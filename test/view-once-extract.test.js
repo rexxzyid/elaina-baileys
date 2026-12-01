@@ -98,6 +98,204 @@ test('ExtracViewOnceMessageTYPE rejects unavailable placeholders instead of inve
     await assert.rejects(rvo.extract(placeholder), /unavailable or unsupported/);
 });
 
+test('ExtracViewOnceMessageTYPE captures raw snapshots without downloading until extraction', async () => {
+    const calls = [];
+    const rvo = new ExtracViewOnceMessageTYPE({ download: downloader(calls) });
+    const record = rvo.capture(incoming('SNAPSHOT', {
+        imageMessage: {
+            mediaKey: Buffer.alloc(32, 1),
+            directPath: '/snapshot',
+            mimetype: 'image/jpeg',
+            viewOnce: true
+        }
+    }));
+    assert.equal(record.parsed.hasKeys, true);
+    assert.equal(calls.length, 0);
+    const result = await rvo.extract(quoted('SNAPSHOT', { imageMessage: { viewOnce: true } }));
+    assert.equal(result.buffer.toString(), 'decrypted:/snapshot:image');
+    assert.equal(result.source, 'id');
+    assert.equal(calls.length, 1);
+});
+
+test('ExtracViewOnceMessageTYPE matches original media by fileSha256', async () => {
+    const rvo = new ExtracViewOnceMessageTYPE({ download: downloader([]) });
+    const fileSha256 = Buffer.alloc(32, 7);
+    rvo.capture(incoming('HASH_SOURCE', {
+        imageMessage: {
+            mediaKey: Buffer.alloc(32, 2),
+            fileSha256,
+            directPath: '/hash-source',
+            viewOnce: true
+        }
+    }));
+    const result = await rvo.extract(quoted('DIFFERENT_ID', {
+        imageMessage: { fileSha256, viewOnce: true }
+    }));
+    assert.equal(result.source, 'fileSha256');
+    assert.equal(result.buffer.toString(), 'decrypted:/hash-source:image');
+});
+
+test('ExtracViewOnceMessageTYPE matches original media by thumbnail hash', async () => {
+    const rvo = new ExtracViewOnceMessageTYPE({ download: downloader([]) });
+    const jpegThumbnail = Buffer.from('same-thumbnail');
+    rvo.capture(incoming('THUMB_SOURCE', {
+        imageMessage: {
+            mediaKey: Buffer.alloc(32, 3),
+            directPath: '/thumb-source',
+            jpegThumbnail,
+            viewOnce: true
+        }
+    }));
+    const result = await rvo.extract(quoted('THUMB_QUOTE', {
+        imageMessage: { jpegThumbnail, viewOnce: true }
+    }));
+    assert.equal(result.source, 'thumbnailHash');
+    assert.equal(result.buffer.toString(), 'decrypted:/thumb-source:image');
+});
+
+test('ExtracViewOnceMessageTYPE scans external stores across JID variants', async () => {
+    const searched = [];
+    const stored = incoming('EXTERNAL', {
+        imageMessage: { mediaKey: Buffer.alloc(32, 4), directPath: '/external', viewOnce: true }
+    });
+    const rvo = new ExtracViewOnceMessageTYPE({
+        download: downloader([]),
+        stores: [{
+            async loadMessage(id, jid) {
+                searched.push(`${id}:${jid}`);
+                return jid === '123@lid' ? stored : null;
+            }
+        }]
+    });
+    const result = await rvo.extract({
+        key: { id: 'EXTERNAL', remoteJid: '123:4@s.whatsapp.net' },
+        isViewOnce: true,
+        msg: { imageMessage: { viewOnce: true } }
+    });
+    assert.equal(result.buffer.toString(), 'decrypted:/external:image');
+    assert.ok(searched.some(value => value.endsWith(':123@lid')));
+});
+
+test('ExtracViewOnceMessageTYPE binds upsert and update without replacing keyed snapshots', async () => {
+    const { EventEmitter } = await import('node:events');
+    const ev = new EventEmitter();
+    const client = { ev };
+    const calls = [];
+    const rvo = new ExtracViewOnceMessageTYPE({ download: downloader(calls) });
+    rvo.bind(client);
+    const source = incoming('UPDATE', {
+        imageMessage: { mediaKey: Buffer.alloc(32, 5), directPath: '/update', viewOnce: true }
+    });
+    ev.emit('messages.upsert', { messages: [source] });
+    ev.emit('messages.update', [{
+        key: source.key,
+        update: { message: { imageMessage: { viewOnce: true } } }
+    }]);
+    const result = await rvo.extract(quoted('UPDATE', { imageMessage: { viewOnce: true } }));
+    assert.equal(result.buffer.toString(), 'decrypted:/update:image');
+    assert.equal(calls.length, 1);
+    rvo.unbind(client);
+    assert.equal(ev.listenerCount('messages.upsert'), 0);
+    assert.equal(ev.listenerCount('messages.update'), 0);
+});
+
+test('ExtracViewOnceMessageTYPE falls back to downloadMediaMessage', async () => {
+    const rvo = new ExtracViewOnceMessageTYPE({
+        download: async () => { throw new Error('direct failed'); },
+        mediaDownload: async message => Buffer.from(`fallback:${message.key.id}`)
+    });
+    const result = await rvo.extract(incoming('FALLBACK', {
+        imageMessage: { mediaKey: Buffer.alloc(32, 6), directPath: '/fallback', viewOnce: true }
+    }));
+    assert.equal(result.buffer.toString(), 'fallback:FALLBACK');
+});
+
+test('ExtracViewOnceMessageTYPE refreshes media through updateMediaMessage', async () => {
+    let refreshed = 0;
+    const client = {
+        async updateMediaMessage(message) {
+            refreshed += 1;
+            message.message.imageMessage.directPath = '/fresh';
+            return message;
+        }
+    };
+    const rvo = new ExtracViewOnceMessageTYPE({
+        client,
+        download: async node => {
+            if (node.directPath !== '/fresh') throw new Error('stale path');
+            return (async function* () { yield Buffer.from('fresh-media'); })();
+        },
+        mediaDownload: async () => { throw new Error('fallback failed'); }
+    });
+    const result = await rvo.extract(incoming('REUPLOAD', {
+        imageMessage: { mediaKey: Buffer.alloc(32, 8), directPath: '/stale', viewOnce: true }
+    }));
+    assert.equal(result.buffer.toString(), 'fresh-media');
+    assert.equal(refreshed, 1);
+});
+
+test('ExtracViewOnceMessageTYPE supports PTV sticker document and generic content', async () => {
+    const rvo = new ExtracViewOnceMessageTYPE({ download: downloader([]) });
+    const ptv = await rvo.extract(incoming('PTV', {
+        ptvMessage: { mediaKey: Buffer.alloc(32, 9), directPath: '/ptv', viewOnce: true }
+    }));
+    const sticker = await rvo.extract(incoming('STICKER', {
+        stickerMessage: { mediaKey: Buffer.alloc(32, 10), directPath: '/sticker', viewOnce: true }
+    }));
+    const document = await rvo.extract(incoming('DOCUMENT', {
+        documentMessage: { mediaKey: Buffer.alloc(32, 11), directPath: '/document', fileName: 'secret.pdf', viewOnce: true }
+    }));
+    const location = await rvo.extract(incoming('LOCATION', {
+        locationMessage: { degreesLatitude: 1, degreesLongitude: 2, viewOnce: true }
+    }));
+    assert.equal(ptv.mediaType, 'video');
+    assert.equal(ptv.ptv, true);
+    assert.equal(sticker.mediaType, 'sticker');
+    assert.equal(document.mediaType, 'document');
+    assert.equal(document.fileName, 'secret.pdf');
+    assert.equal(location.mediaType, 'message');
+    assert.equal(location.content.locationMessage.viewOnce, undefined);
+});
+
+test('ExtracViewOnceMessageTYPE returns an explicit thumbnail fallback', async () => {
+    const jpegThumbnail = Buffer.from('preview-only');
+    const rvo = new ExtracViewOnceMessageTYPE({
+        download: async () => { throw new Error('no media'); },
+        mediaDownload: async () => { throw new Error('no media'); }
+    });
+    const result = await rvo.extract(quoted('PREVIEW', {
+        imageMessage: { jpegThumbnail, viewOnce: true }
+    }));
+    assert.equal(result.mediaType, 'image');
+    assert.equal(result.thumbnail, true);
+    assert.equal(result.buffer, jpegThumbnail);
+});
+
+test('ExtracViewOnceMessageTYPE never guesses an unrelated recent media by type', async () => {
+    const calls = [];
+    const rvo = new ExtracViewOnceMessageTYPE({ download: downloader(calls) });
+    rvo.capture(incoming('RECENT_SOURCE', {
+        imageMessage: {
+            mediaKey: Buffer.alloc(32, 12),
+            fileSha256: Buffer.alloc(32, 12),
+            jpegThumbnail: Buffer.from('original-thumb'),
+            directPath: '/must-not-leak',
+            viewOnce: true
+        }
+    }));
+    const preview = Buffer.from('different-thumb');
+    const result = await rvo.extract(quoted('UNRELATED', {
+        imageMessage: {
+            fileSha256: Buffer.alloc(32, 13),
+            jpegThumbnail: preview,
+            viewOnce: true
+        }
+    }));
+    assert.equal(result.thumbnail, true);
+    assert.equal(result.buffer, preview);
+    assert.equal(calls.length, 0);
+});
+
 test('ExtracViewOnceMessageTYPE is exported from the package root', async () => {
     const root = await import('../src/index.js');
     assert.equal(root.ExtracViewOnceMessageTYPE, ExtracViewOnceMessageTYPE);
