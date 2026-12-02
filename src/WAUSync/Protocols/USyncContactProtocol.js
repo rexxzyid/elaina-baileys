@@ -1,13 +1,14 @@
 /* Elaina Baileys maintained distribution. Upstream notices and license are preserved in LICENSE and NOTICE.md. */
 import { getBinaryNodeChild } from '../../WABinary/index.js';
 export class USyncContactProtocol {
-    constructor() {
+    constructor(addressingMode) {
         this.name = 'contact';
+        this.addressingMode = addressingMode;
     }
     getQueryElement() {
         return {
             tag: 'contact',
-            attrs: {}
+            attrs: this.addressingMode === 'lid' ? { addressing_mode: 'lid' } : {}
         };
     }
     getUserElement(user) {
@@ -36,10 +37,7 @@ export class USyncContactProtocol {
                 }
             };
         }
-        return {
-            tag: 'contact',
-            attrs: {}
-        };
+        return null;
     }
     parser(node) {
         if (node.tag !== 'contact') {

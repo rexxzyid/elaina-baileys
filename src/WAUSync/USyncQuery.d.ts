@@ -18,7 +18,7 @@ export class USyncQuery {
         refresh: Record<string, number>;
     } | undefined;
     withDeviceProtocol(): this;
-    withContactProtocol(): this;
+    withContactProtocol(addressingMode?: string): this;
     withStatusProtocol(): this;
     withDisappearingModeProtocol(): this;
     withBotProfileProtocol(): this;

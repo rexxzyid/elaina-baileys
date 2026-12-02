@@ -119,6 +119,15 @@ test('usync-query-result-error-refresh', () => {
     assert.deepEqual(parsed.list, [{ username: 'rexx', id: '628123@s.whatsapp.net' }]);
 });
 
+test('usync-contact-addressing-mode', () => {
+    const q = new USyncQuery().withContactProtocol('lid');
+    assert.deepEqual(q.protocols[0].getQueryElement(), {
+        tag: 'contact',
+        attrs: { addressing_mode: 'lid' }
+    });
+    assert.equal(q.protocols[0].getUserElement(new USyncUser().withId('628123@s.whatsapp.net')), null);
+});
+
 test('username-notification-payloads', () => {
     assert.equal(normalizeUsernameJid('123456'), '123456@lid');
     assert.equal(normalizeUsernameJid('123456@lid'), '123456@lid');

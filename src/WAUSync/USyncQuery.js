@@ -87,8 +87,8 @@ export class USyncQuery {
         this.protocols.push(new USyncDeviceProtocol());
         return this;
     }
-    withContactProtocol() {
-        this.protocols.push(new USyncContactProtocol());
+    withContactProtocol(addressingMode) {
+        this.protocols.push(new USyncContactProtocol(addressingMode));
         return this;
     }
     withStatusProtocol() {
