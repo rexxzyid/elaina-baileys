@@ -2,7 +2,9 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { USyncQuery } from '../src/WAUSync/USyncQuery.js';
 import { USyncUser } from '../src/WAUSync/USyncUser.js';
+import { USyncContactProtocol } from '../src/WAUSync/Protocols/USyncContactProtocol.js';
 import { USyncUsernameProtocol } from '../src/WAUSync/Protocols/USyncUsernameProtocol.js';
+import { normalizeUsernameJid, parseUsernameNotification } from '../src/Utils/username-notification.js';
 import { validateUsername, isUsernamePin, displayUsername, stripUsernamePrefix } from '../src/Utils/username.js';
 
 test('usync-username-query-nodes', () => {
@@ -58,4 +60,107 @@ test('username-validation', () => {
     assert.equal(isUsernamePin('12'), false);
     assert.equal(displayUsername('rexx'), '@rexx');
     assert.equal(stripUsernamePrefix('@rexx'), 'rexx');
+});
+
+test('usync-username-user-element', () => {
+    const proto = new USyncUsernameProtocol();
+    assert.equal(proto.getUserElement(new USyncUser().withId('628123@s.whatsapp.net')), null);
+    assert.deepEqual(proto.getUserElement(new USyncUser().withUsername('rexx')), {
+        tag: 'username',
+        attrs: { username: 'rexx' }
+    });
+});
+
+test('usync-protocol-errors-are-partial', () => {
+    const usernameProto = new USyncUsernameProtocol();
+    const contactProto = new USyncContactProtocol();
+    assert.deepEqual(usernameProto.parser({ tag: 'username', attrs: {}, content: [{ tag: 'error', attrs: { code: '404', text: 'not found' } }] }), {
+        errorCode: '404',
+        errorText: 'not found'
+    });
+    assert.deepEqual(contactProto.parser({ tag: 'contact', attrs: {}, content: [{ tag: 'error', attrs: { code: '401', text: 'denied' } }] }), {
+        errorCode: '401',
+        errorText: 'denied'
+    });
+    assert.deepEqual(contactProto.parser({ tag: 'contact', attrs: { type: 'in' } }), { type: 'in' });
+    assert.deepEqual(contactProto.parser({ tag: 'contact', attrs: { type: 'out' } }), { type: 'out' });
+});
+
+test('usync-query-result-error-refresh', () => {
+    const q = new USyncQuery().withUsernameProtocol().withContactProtocol();
+    const parsed = q.parseUSyncQueryResult({
+        attrs: { type: 'result' },
+        content: [{
+            tag: 'usync',
+            attrs: {},
+            content: [
+                {
+                    tag: 'result',
+                    attrs: {},
+                    content: [
+                        { tag: 'username', attrs: { refresh: '3600' } },
+                        { tag: 'contact', attrs: {}, content: [{ tag: 'error', attrs: { code: '401', text: 'denied', backoff: '5' } }] }
+                    ]
+                },
+                {
+                    tag: 'list',
+                    attrs: {},
+                    content: [{
+                        tag: 'user',
+                        attrs: { jid: '628123@s.whatsapp.net' },
+                        content: [{ tag: 'username', attrs: {}, content: 'rexx' }]
+                    }]
+                }
+            ]
+        }]
+    });
+    assert.deepEqual(parsed.refresh, { username: 3600 });
+    assert.deepEqual(parsed.error, { contact: { errorCode: 401, errorText: 'denied', errorBackoff: 5 } });
+    assert.deepEqual(parsed.list, [{ username: 'rexx', id: '628123@s.whatsapp.net' }]);
+});
+
+test('username-notification-payloads', () => {
+    assert.equal(normalizeUsernameJid('123456'), '123456@lid');
+    assert.equal(normalizeUsernameJid('123456@lid'), '123456@lid');
+    assert.equal(normalizeUsernameJid(''), null);
+
+    const set = parseUsernameNotification('UsernameSetNotification', {
+        xwa2_notify_username_on_change: { username: 'elaina', lid: '123456@lid' }
+    });
+    assert.equal(set.id, '123456@lid');
+    assert.equal(set.username, 'elaina');
+    assert.equal(set.self, false);
+
+    const del = parseUsernameNotification('UsernameDeleteNotification', {
+        xwa2_notify_username_delete: { lid: '123456@lid', display_name: 'Elaina' }
+    });
+    assert.equal(del.username, null);
+    assert.equal(del.displayName, 'Elaina');
+
+    const sideSub = parseUsernameNotification('UsernameUpdateNotification', {
+        xwa2_notify_username_on_update_side_sub: { hash: 'abc123' }
+    });
+    assert.equal(sideSub.id, null);
+    assert.equal(sideSub.hash, 'abc123');
+
+    const sync = parseUsernameNotification('AccountSyncUsernameNotification', {
+        xwa2_notify_wa_user: {
+            lid_jid: '999@lid',
+            username_info: { username: 'elaina', state: 'ACTIVE', pin: '1234', context: 'USER_INPUT' }
+        }
+    });
+    assert.equal(sync.id, '999@lid');
+    assert.equal(sync.username, 'elaina');
+    assert.equal(sync.state, 'ACTIVE');
+    assert.equal(sync.pin, '1234');
+    assert.equal(sync.self, true);
+    assert.equal(sync.hasInfo, true);
+
+    const badPin = parseUsernameNotification('AccountSyncUsernameNotification', {
+        xwa2_notify_wa_user: { lid_jid: '999@lid', username_info: { username: 'elaina', pin: '12' } }
+    });
+    assert.equal(badPin.pin, null);
+
+    assert.equal(parseUsernameNotification('UsernameSetNotification', {}), null);
+    assert.equal(parseUsernameNotification('UnknownNotification', {}), null);
 });

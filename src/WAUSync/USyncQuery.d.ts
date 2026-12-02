@@ -8,8 +8,14 @@ export class USyncQuery {
     withContext(context: any): this;
     withUser(user: any): this;
     parseUSyncQueryResult(result: any): {
-        list: never[];
-        sideList: never[];
+        list: Array<Record<string, any>>;
+        sideList: unknown[];
+        error: Record<string, {
+            errorCode: number | null;
+            errorText: string | null;
+            errorBackoff: number | null;
+        }>;
+        refresh: Record<string, number>;
     } | undefined;
     withDeviceProtocol(): this;
     withContactProtocol(): this;

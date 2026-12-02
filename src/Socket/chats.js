@@ -335,7 +335,7 @@ export const makeChatsSocket = (config) => {
         return {
             username: info?.username ?? null,
             state: info?.state ?? null,
-            pin: info?.pin ?? null
+            pin: isUsernamePin(info?.pin) ? info.pin : null
         };
     };
     const assertUsername = (username) => {
@@ -382,7 +382,7 @@ export const makeChatsSocket = (config) => {
         return response?.result === 'SUCCESS';
     };
     const removeUsernamePin = async () => {
-        const response = await executeWMexQuery({ pin: null }, QueryIds.USERNAME_PIN_SET, XWAPaths.xwa2_username_pin_set);
+        const response = await executeWMexQuery({}, QueryIds.USERNAME_PIN_SET, XWAPaths.xwa2_username_pin_set);
         return response?.result === 'SUCCESS';
     };
     const updateTextStatus = async (text, options = {}) => {
@@ -1144,11 +1144,16 @@ export const makeChatsSocket = (config) => {
     };
     const upsertMessage = ev.createBufferedFunction(async (msg, type) => {
         ev.emit('messages.upsert', { messages: [msg], type });
-        if (!!msg.pushName) {
+        const learnedUsername = msg.key.participantUsername || (!msg.key.fromMe ? msg.key.remoteJidUsername : undefined);
+        if (!!msg.pushName || !!learnedUsername) {
             let jid = msg.key.fromMe ? authState.creds.me.id : msg.key.participant || msg.key.remoteJid;
             jid = jidNormalizedUser(jid);
             if (!msg.key.fromMe) {
-                ev.emit('contacts.update', [{ id: jid, notify: msg.pushName, verifiedName: msg.verifiedBizName }]);
+                const contactUpdate = { id: jid, notify: msg.pushName, verifiedName: msg.verifiedBizName };
+                if (learnedUsername) {
+                    contactUpdate.username = learnedUsername;
+                }
+                ev.emit('contacts.update', [contactUpdate]);
             }
 
             if (msg.key.fromMe && msg.pushName && authState.creds.me?.name !== msg.pushName) {

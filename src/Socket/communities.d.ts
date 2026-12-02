@@ -566,8 +566,18 @@ export function makeCommunitiesSocket(config: any): {
     sendWAMBuffer: (wamBuffer: any) => Promise<any>;
     executeUSyncQuery: (usyncQuery: any) => Promise<any>;
     onWhatsApp: (...phoneNumber: any[]) => Promise<any>;
-    onWhatsAppUsername: (...usernames: any[]) => Promise<any>;
-    getUsernames: (...jids: any[]) => Promise<any>;
+    onWhatsAppUsername: (...usernames: (string | {
+        username: string;
+        pin?: string;
+        usernameKey?: string;
+    })[]) => Promise<Array<{
+        jid: string;
+        exists: boolean;
+    }>>;
+    getUsernames: (...jids: (string | string[])[]) => Promise<Array<{
+        jid: string;
+        username: string;
+    }>>;
     fetchAccountReachoutTimelock: () => Promise<{
         isActive: boolean;
         timeEnforcementEnds: Date | undefined;

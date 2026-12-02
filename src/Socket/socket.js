@@ -232,7 +232,9 @@ export const makeSocket = (config) => {
         }
         const results = await executeUSyncQuery(usyncQuery);
         if (results) {
-            return results.list.filter(a => !!a.contact).map(({ contact, id }) => ({ jid: id, exists: contact }));
+            return results.list
+                .filter(a => a.id && a.contact?.type === 'in')
+                .map(({ id }) => ({ jid: id, exists: true }));
         }
     };
     const onWhatsAppUsername = async (...usernames) => {
@@ -257,7 +259,9 @@ export const makeSocket = (config) => {
         }
         const results = await executeUSyncQuery(usyncQuery);
         if (results) {
-            return results.list.filter(a => !!a.contact).map(({ contact, id }) => ({ jid: id, exists: contact }));
+            return results.list
+                .filter(a => a.id && a.contact && a.contact.type !== 'out')
+                .map(({ id }) => ({ jid: id, exists: true }));
         }
         return [];
     };

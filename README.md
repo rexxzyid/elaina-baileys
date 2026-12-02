@@ -890,6 +890,7 @@ sock.ev.process(async (events) => {
 | `chats.upsert` / `chats.update` / `chats.delete` | daftar chat berubah |
 | `chats.lock` | satu chat dikunci atau dibuka |
 | `contacts.upsert` / `contacts.update` | kontak berubah |
+| `username.update` | username akun sendiri atau kontak berubah |
 | `presence.update` | sedang menulis, merekam, online |
 | `blocklist.update` | daftar blokir berubah |
 | `settings.update` | pengaturan privasi atau akun berubah |
@@ -4197,6 +4198,31 @@ displayUsername('rexx')            // '@rexx'
 ```
 
 `@` di depan dilepas untukmu, jadi `setUsername('@elaina')` dan `setUsername('elaina')` itu panggilan yang sama.
+
+#### Username di pesan masuk
+
+Username yang ikut di stanza masuk tidak dibuang. Bentuknya mengikuti asal datanya:
+
+| Lokasi | Isi |
+|---|---|
+| `msg.key.remoteJidUsername` | username lawan chat pada pesan satu-satu |
+| `msg.key.participantUsername` | username pengirim pada pesan grup |
+| `authorUsername` | username pembuat perubahan di `group-participants.update`, `groups.update`, dan `group.join-request` |
+
+Saat pesan masuk membawa username, library juga memancarkan `contacts.update` dengan `{ id, username }`, jadi store kontak bisa langsung memakainya tanpa query tambahan.
+
+Perubahan username dari server ditangani sebagai event, bukan dibiarkan lewat `mex.notification`:
+
+```js
+sock.ev.on('username.update', (update) => {
+  console.log(update.operation) // UsernameSetNotification, UsernameDeleteNotification, ...
+  console.log(update.id, update.username)
+})
+```
+
+Empat operasi yang dipetakan: `UsernameSetNotification`, `UsernameDeleteNotification`, `UsernameUpdateNotification`, dan `AccountSyncUsernameNotification`. Payload `username.update` selalu berisi `operation`, `id`, `username`, `displayName`, `state`, `pin`, `context`, `hash`, `self`, dan `hasInfo`. Untuk notifikasi side-sub, `id` bernilai `null` dan `hash` diisi hash kontak karena library tidak menyimpan database kontak. Untuk `AccountSyncUsernameNotification`, `self` bernilai `true`; kalau payload membawa `username_info`, `creds.me.username` ikut diperbarui dan `creds.update` dipancarkan.
+
+`username.update` tidak dibuffer selama sinkronisasi riwayat, jadi event ini selalu sampai segera.
 
 ### Info / Status Teks
 

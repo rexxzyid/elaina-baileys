@@ -30,12 +30,32 @@ export class USyncQuery {
             return [protocol.name, protocol.parser];
         }));
         const queryResult = {
-
             list: [],
-            sideList: []
+            sideList: [],
+            error: {},
+            refresh: {}
         };
         const usyncNode = getBinaryNodeChild(result, 'usync');
-
+        const resultNode = usyncNode ? getBinaryNodeChild(usyncNode, 'result') : undefined;
+        if (resultNode?.content && Array.isArray(resultNode.content)) {
+            for (const node of resultNode.content) {
+                const protocol = node?.tag;
+                if (!protocol) {
+                    continue;
+                }
+                const errorNode = getBinaryNodeChild(node, 'error');
+                if (errorNode) {
+                    queryResult.error[protocol] = {
+                        errorCode: errorNode.attrs?.code !== undefined ? Number(errorNode.attrs.code) : null,
+                        errorText: errorNode.attrs?.text ?? null,
+                        errorBackoff: errorNode.attrs?.backoff !== undefined ? Number(errorNode.attrs.backoff) : null
+                    };
+                }
+                else if (node.attrs?.refresh !== undefined) {
+                    queryResult.refresh[protocol] = Number(node.attrs.refresh);
+                }
+            }
+        }
         const listNode = usyncNode ? getBinaryNodeChild(usyncNode, 'list') : undefined;
         if (listNode?.content && Array.isArray(listNode.content)) {
             queryResult.list = listNode.content.reduce((acc, node) => {

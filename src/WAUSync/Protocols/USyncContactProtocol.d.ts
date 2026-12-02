@@ -33,5 +33,12 @@ export class USyncContactProtocol {
         };
         content?: undefined;
     };
-    parser(node: any): boolean;
+    parser(node: any): {
+        type?: string | null;
+        username?: string;
+        content?: string;
+    } | {
+        errorCode: number | null;
+        errorText: string | null;
+    } | null;
 }
