@@ -45,4 +45,3 @@ export * from "./html-multiplayer.js";
 export * from "./optional-media.js";
 export * from "./audio-sticker.js";
 export * from "./chat-theme.js";
-export * from "./extract-view-once.js";
