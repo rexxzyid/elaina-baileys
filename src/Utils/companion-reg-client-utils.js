@@ -1,4 +1,5 @@
 /* Elaina Baileys maintained distribution. Upstream notices and license are preserved in LICENSE and NOTICE.md. */
+import { proto } from '../../WAProto/index.js';
 export var CompanionWebClientType;
 (function (CompanionWebClientType) {
     CompanionWebClientType[CompanionWebClientType["UNKNOWN"] = 0] = "UNKNOWN";
@@ -12,23 +13,31 @@ export var CompanionWebClientType;
     CompanionWebClientType[CompanionWebClientType["UWP"] = 8] = "UWP";
     CompanionWebClientType[CompanionWebClientType["OTHER_WEB_CLIENT"] = 9] = "OTHER_WEB_CLIENT";
 })(CompanionWebClientType || (CompanionWebClientType = {}));
-const BROWSER_TO_COMPANION_WEB_CLIENT = {
-    Chrome: CompanionWebClientType.CHROME,
-    Edge: CompanionWebClientType.EDGE,
-    Firefox: CompanionWebClientType.FIREFOX,
-    IE: CompanionWebClientType.IE,
-    Opera: CompanionWebClientType.OPERA,
-    Safari: CompanionWebClientType.SAFARI
+
+const BROWSER_NAME_MAP = {
+    chrome: CompanionWebClientType.CHROME,
+    edge: CompanionWebClientType.EDGE,
+    firefox: CompanionWebClientType.FIREFOX,
+    ie: CompanionWebClientType.IE,
+    opera: CompanionWebClientType.OPERA,
+    safari: CompanionWebClientType.SAFARI,
+    electron: CompanionWebClientType.ELECTRON,
+    desktop: CompanionWebClientType.ELECTRON
 };
+
 export const getCompanionWebClientType = ([os, browserName]) => {
-    if (browserName === 'Desktop') {
-        return os === 'Windows' ? CompanionWebClientType.UWP : CompanionWebClientType.ELECTRON;
+    const osLower = typeof os === 'string' ? os.toLowerCase() : '';
+    if (osLower === 'windows') {
+        return CompanionWebClientType.UWP;
     }
-    return BROWSER_TO_COMPANION_WEB_CLIENT[browserName] || CompanionWebClientType.OTHER_WEB_CLIENT;
+    const name = typeof browserName === 'string' ? browserName.toLowerCase() : '';
+    return BROWSER_NAME_MAP[name] || CompanionWebClientType.OTHER_WEB_CLIENT;
 };
+
 export const getCompanionPlatformId = (browser) => {
     return getCompanionWebClientType(browser).toString();
 };
+
 export const buildPairingQRData = (ref, noiseKeyB64, identityKeyB64, advB64, browser) => {
     return 'https://wa.me/settings/linked_devices#' + [
         ref,
@@ -37,4 +46,15 @@ export const buildPairingQRData = (ref, noiseKeyB64, identityKeyB64, advB64, bro
         advB64,
         getCompanionPlatformId(browser)
     ].join(',');
+};
+
+export const getPlatformType = (platform) => {
+    const platformUpper = (platform ?? '').toUpperCase();
+    if (platformUpper === 'WINDOWS' || platformUpper === 'DESKTOP') {
+        return proto.DeviceProps.PlatformType.DESKTOP;
+    }
+    if (platformUpper === 'ANDROID') {
+        return proto.DeviceProps.PlatformType.ANDROID_PHONE;
+    }
+    return proto.DeviceProps.PlatformType[platformUpper] || proto.DeviceProps.PlatformType.CHROME;
 };

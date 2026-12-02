@@ -4,6 +4,7 @@ import { createHash } from 'crypto';
 import { proto } from '../../WAProto/index.js';
 import { KEY_BUNDLE_TYPE, WA_ADV_ACCOUNT_SIG_PREFIX, WA_ADV_DEVICE_SIG_PREFIX, WA_ADV_HOSTED_ACCOUNT_SIG_PREFIX } from '../Defaults/index.js';
 import { getBinaryNodeChild, jidDecode, S_WHATSAPP_NET } from '../WABinary/index.js';
+import { getPlatformType } from './companion-reg-client-utils.js';
 import { Curve, hmacSign } from './crypto.js';
 import { encodeBigEndian } from './generics.js';
 import { createSignalIdentity } from './signal.js';
@@ -66,14 +67,6 @@ export const generateLoginNode = (userJid, config) => {
         lidDbMigrated: false
     };
     return proto.ClientPayload.fromObject(payload);
-};
-const getPlatformType = (platform) => {
-    const platformType = platform.toUpperCase();
-    if (platformType === 'ANDROID') {
-        return proto.DeviceProps.PlatformType.ANDROID_PHONE;
-    }
-    return (proto.DeviceProps.PlatformType[platformType] ||
-        proto.DeviceProps.PlatformType.CHROME);
 };
 export const generateRegistrationNode = ({ registrationId, signedPreKey, signedIdentityKey }, config) => {
 

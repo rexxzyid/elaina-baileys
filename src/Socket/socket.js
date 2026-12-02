@@ -695,7 +695,6 @@ export const makeSocket = (config) => {
                     {
                         tag: 'link_code_companion_reg',
                         attrs: {
-                            jid: authState.creds.me.id,
                             stage: 'companion_hello',
                             should_show_push_notification: 'true'
                         },
@@ -719,6 +718,18 @@ export const makeSocket = (config) => {
                                 tag: 'companion_platform_display',
                                 attrs: {},
                                 content: `${browser[1]} (${browser[0]})`
+                            },
+                            {
+                                tag: 'link_code_primary_by_phone_deprecated',
+                                attrs: {},
+                                content: [
+                                    {
+                                        tag: 'link_code_companion_reg',
+                                        attrs: {
+                                            jid: authState.creds.me.id
+                                        }
+                                    }
+                                ]
                             },
                             {
                                 tag: 'link_code_pairing_nonce',
