@@ -1338,51 +1338,58 @@ export const makeMessagesRecvSocket = (config) => {
 
                         const unavailableNode = getBinaryNodeChild(node, 'unavailable');
                         const unavailableType = unavailableNode?.attrs?.type;
-                        if (unavailableType === 'bot_unavailable_fanout' ||
+                        if (unavailableType === 'view_once') {
+                            logger.debug({ msgId: msg.key.id, unavailableType }, 'acking view-once placeholder without requesting a resend');
+                            acked = true;
+                            await sendMessageAck(node);
+                        }
+                        else if (unavailableType === 'bot_unavailable_fanout' ||
                             unavailableType === 'hosted_unavailable_fanout' ||
                             unavailableType === 'view_once_unavailable_fanout') {
                             logger.debug({ msgId: msg.key.id, unavailableType }, 'skipping placeholder resend for excluded unavailable type');
                             acked = true;
                             return sendMessageAck(node);
                         }
-                        const messageAge = unixTimestampSeconds() - toNumber(msg.messageTimestamp);
-                        if (messageAge > PLACEHOLDER_MAX_AGE_SECONDS) {
-                            logger.debug({ msgId: msg.key.id, messageAge }, 'skipping placeholder resend for old message');
-                            acked = true;
-                            return sendMessageAck(node);
-                        }
-
-                        const cleanKey = {
-                            remoteJid: msg.key.remoteJid,
-                            fromMe: msg.key.fromMe,
-                            id: msg.key.id,
-                            participant: msg.key.participant
-                        };
-
-                        const msgData = {
-                            key: msg.key,
-                            messageTimestamp: msg.messageTimestamp,
-                            pushName: msg.pushName,
-                            participant: msg.participant,
-                            verifiedBizName: msg.verifiedBizName
-                        };
-                        requestPlaceholderResend(cleanKey, msgData)
-                            .then(requestId => {
-                            if (requestId && requestId !== 'RESOLVED') {
-                                logger.debug({ msgId: msg.key.id, requestId }, 'requested placeholder resend for unavailable message');
-                                ev.emit('messages.update', [
-                                    {
-                                        key: msg.key,
-                                        update: { messageStubParameters: [NO_MESSAGE_FOUND_ERROR_TEXT, requestId] }
-                                    }
-                                ]);
+                        else {
+                            const messageAge = unixTimestampSeconds() - toNumber(msg.messageTimestamp);
+                            if (messageAge > PLACEHOLDER_MAX_AGE_SECONDS) {
+                                logger.debug({ msgId: msg.key.id, messageAge }, 'skipping placeholder resend for old message');
+                                acked = true;
+                                return sendMessageAck(node);
                             }
-                        })
-                            .catch(err => {
-                            logger.warn({ err, msgId: msg.key.id }, 'failed to request placeholder resend for unavailable message');
-                        });
-                        acked = true;
-                        await sendMessageAck(node);
+
+                            const cleanKey = {
+                                remoteJid: msg.key.remoteJid,
+                                fromMe: msg.key.fromMe,
+                                id: msg.key.id,
+                                participant: msg.key.participant
+                            };
+
+                            const msgData = {
+                                key: msg.key,
+                                messageTimestamp: msg.messageTimestamp,
+                                pushName: msg.pushName,
+                                participant: msg.participant,
+                                verifiedBizName: msg.verifiedBizName
+                            };
+                            requestPlaceholderResend(cleanKey, msgData)
+                                .then(requestId => {
+                                if (requestId && requestId !== 'RESOLVED') {
+                                    logger.debug({ msgId: msg.key.id, requestId }, 'requested placeholder resend for unavailable message');
+                                    ev.emit('messages.update', [
+                                        {
+                                            key: msg.key,
+                                            update: { messageStubParameters: [NO_MESSAGE_FOUND_ERROR_TEXT, requestId] }
+                                        }
+                                    ]);
+                                }
+                            })
+                                .catch(err => {
+                                logger.warn({ err, msgId: msg.key.id }, 'failed to request placeholder resend for unavailable message');
+                            });
+                            acked = true;
+                            await sendMessageAck(node);
+                        }
 
                     }
                     else {

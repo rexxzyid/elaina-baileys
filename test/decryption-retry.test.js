@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { decryptMessageNode, getDecryptionRetryReason } from '../src/Utils/decode-wa-message.js';
+import { NO_MESSAGE_FOUND_ERROR_TEXT, decryptMessageNode, getDecryptionRetryReason } from '../src/Utils/decode-wa-message.js';
 import { MessageRetryManager, RetryReason } from '../src/Utils/message-retry-manager.js';
+import { proto } from '../WAProto/index.js';
 
 const logger = {
     trace() {}, debug() {}, info() {}, warn() {}, error() {}
@@ -49,6 +50,44 @@ test('decryptMessageNode returns the Bad MAC reason for retry handling', async (
     assert.deepEqual(decoded.fullMessage.messageStubParameters, ['Bad MAC']);
     assert.equal(errorLogs.length, 0, 'Bad MAC is hidden from error logs');
     assert.equal(debugLogs.length, 1, 'diagnostics remain available at debug level');
+});
+
+test('an unavailable view-once stanza yields a ciphertext stub instead of an empty message', async () => {
+    const stanza = {
+        tag: 'message',
+        attrs: {
+            from: '628123@s.whatsapp.net',
+            id: 'VIEW-ONCE-1',
+            t: '1700000000',
+            type: 'text'
+        },
+        content: [{ tag: 'unavailable', attrs: { type: 'view_once' } }]
+    };
+    const decoded = decryptMessageNode(stanza, '628999@s.whatsapp.net', '', {}, logger);
+    const errorCode = await decoded.decrypt();
+    assert.equal(errorCode, undefined);
+    assert.equal(decoded.fullMessage.key.isViewOnce, true);
+    assert.equal(decoded.fullMessage.message, undefined);
+    assert.equal(decoded.fullMessage.messageStubType, proto.WebMessageInfo.StubType.CIPHERTEXT);
+    assert.deepEqual(decoded.fullMessage.messageStubParameters, [NO_MESSAGE_FOUND_ERROR_TEXT]);
+});
+
+test('an unavailable stanza without view-once still yields a ciphertext stub', async () => {
+    const stanza = {
+        tag: 'message',
+        attrs: {
+            from: '628123@s.whatsapp.net',
+            id: 'HOSTED-UNAVAILABLE-1',
+            t: '1700000000',
+            type: 'text'
+        },
+        content: [{ tag: 'unavailable', attrs: { hosted: 'true' } }]
+    };
+    const decoded = decryptMessageNode(stanza, '628999@s.whatsapp.net', '', {}, logger);
+    await decoded.decrypt();
+    assert.equal(decoded.fullMessage.key.isViewOnce, undefined);
+    assert.equal(decoded.fullMessage.messageStubType, proto.WebMessageInfo.StubType.CIPHERTEXT);
+    assert.deepEqual(decoded.fullMessage.messageStubParameters, [NO_MESSAGE_FOUND_ERROR_TEXT]);
 });
 
 test('retry manager consumes the remote MAC error code', () => {

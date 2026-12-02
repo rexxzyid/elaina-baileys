@@ -384,7 +384,7 @@ export const decryptMessageNode = (stanza, meId, meLid, repository, logger) => {
                 }
             }
 
-            if (!decryptables && !fullMessage.key?.isViewOnce) {
+            if (!decryptables) {
                 fullMessage.messageStubType = proto.WebMessageInfo.StubType.CIPHERTEXT;
                 fullMessage.messageStubParameters = [NO_MESSAGE_FOUND_ERROR_TEXT];
             }
