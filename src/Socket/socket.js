@@ -642,13 +642,18 @@ export const makeSocket = (config) => {
         }
         pendingPairing = undefined;
     };
+    const abortPendingPairing = () => {
+        const restore = pendingPairing?.restore;
+        clearPendingPairing();
+        restore?.();
+    };
 
     const cancelPairingCode = () => {
         const wasPending = Boolean(pendingPairing);
-        clearPendingPairing();
+        abortPendingPairing();
         return wasPending;
     };
-    socketEndHandlers.push(clearPendingPairing);
+    socketEndHandlers.push(abortPendingPairing);
     const requestPairingCode = async (phoneNumber, customPairingCode) => {
         if (pendingPairing) {
             const secondsLeft = Math.max(0, Math.ceil((pendingPairing.expiresAt - Date.now()) / 1000));
@@ -671,10 +676,22 @@ export const makeSocket = (config) => {
         const guardMs = pairingCodeTimeoutMs + PAIRING_RESPONSE_GRACE_MS;
         const timer = setTimeout(() => {
             logger.info({ phoneNumber: normalizedNumber }, 'pairing code expired without being used');
-            pendingPairing = undefined;
+            abortPendingPairing();
         }, guardMs);
         timer.unref?.();
-        pendingPairing = { phoneNumber: normalizedNumber, expiresAt: Date.now() + pairingCodeTimeoutMs, timer };
+        const previous = {
+            pairingCode: authState.creds.pairingCode,
+            me: authState.creds.me
+        };
+        pendingPairing = {
+            phoneNumber: normalizedNumber,
+            expiresAt: Date.now() + pairingCodeTimeoutMs,
+            timer,
+            restore: () => {
+                authState.creds.pairingCode = previous.pairingCode;
+                authState.creds.me = previous.me;
+            }
+        };
         authState.creds.pairingCode = pairingCode;
         authState.creds.me = {
             id: jidEncode(normalizedNumber, 's.whatsapp.net'),
@@ -742,12 +759,12 @@ export const makeSocket = (config) => {
             });
         }
         catch (error) {
-            clearPendingPairing();
+            abortPendingPairing();
             throw error;
         }
 
         if (!response) {
-            clearPendingPairing();
+            abortPendingPairing();
             throw new Boom('the server never answered the pairing request', {
                 statusCode: DisconnectReason.timedOut,
                 data: { phoneNumber: normalizedNumber }
@@ -756,7 +773,7 @@ export const makeSocket = (config) => {
         const registration = getBinaryNodeChild(response, 'link_code_companion_reg');
         const pairingRef = registration && getBinaryNodeChild(registration, 'link_code_pairing_ref');
         if (!pairingRef?.content) {
-            clearPendingPairing();
+            abortPendingPairing();
             throw new Boom('the server accepted the pairing request without registering it', {
                 statusCode: 500,
                 data: { response: binaryNodeToString(response) }

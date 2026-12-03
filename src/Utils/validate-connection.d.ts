@@ -19,6 +19,7 @@ export function configureSuccessfulPairing(stanza: any, { advSecretKey, signedId
         };
         signalIdentities: any[];
         platform: any;
+        registered: boolean;
     };
     reply: {
         tag: string;

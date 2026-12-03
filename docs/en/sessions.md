@@ -20,6 +20,10 @@ const { state, saveCreds } = await useMultiFileAuthState('./session')
 
 It writes many small files — a busy account produces thousands of pre-key files. That is normal; deleting them mid-session breaks the session.
 
+When `makeWASocket` starts, it locks the folder through `.session.lock`. A second instance from another process using the same folder is rejected with status 409 instead of being allowed to fight over the session. The lock is released when the socket closes; a lock from a dead process on the same host is taken over automatically.
+
+`creds.json` is written through a temporary file and `rename`, so a process dying mid-write cannot leave a half-written JSON file. Credentials with `creds.me` but `registered: false` and no `account` are treated as an unfinished pairing: the socket refuses to connect and asks for a new pairing. Older QR sessions that already have `account` are migrated automatically.
+
 ## Single file
 
 Everything in one JSON file. Easier to back up or move between hosts, but it slows down as the key set grows because the whole file is rewritten on every change.

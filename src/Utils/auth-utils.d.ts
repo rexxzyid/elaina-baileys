@@ -20,6 +20,8 @@ export function addTransactionCapability(state: any, logger: any, { maxCommitRet
     transaction: (work: any, key: any) => Promise<any>;
 };
 export function assertMeId(creds: any): any;
+export function ensureAuthCreds(creds: any): any;
+export function canPersistCreds(creds: any): boolean;
 export function initAuthCreds(): {
     noiseKey: {
         private: any;

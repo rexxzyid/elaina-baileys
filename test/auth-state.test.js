@@ -3,8 +3,9 @@ import { mkdtemp, mkdir, readFile, readdir, rm, stat, writeFile } from 'node:fs/
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
+import makeWASocket from '../src/Socket/index.js';
 import { makeAuthStateFromStore } from '../src/Utils/auth-store.js';
-import { makeCacheableSignalKeyStore } from '../src/Utils/auth-utils.js';
+import { canPersistCreds, ensureAuthCreds, makeCacheableSignalKeyStore } from '../src/Utils/auth-utils.js';
 import { useMultiFileAuthState } from '../src/Utils/use-multi-file-auth-state.js';
 import { useSingleFileAuthState } from '../src/Utils/use-single-file-auth-state.js';
 import { useNekoDBAuth } from '../src/Utils/useNekoDBAuth.js';
@@ -155,6 +156,69 @@ test('single-file auth reports write failures and can retry', async () => {
         const saved = JSON.parse(await readFile(fileName, 'utf8'));
         assert.equal(saved.creds.registrationId, auth.state.creds.registrationId);
         await auth.close();
+    });
+});
+
+test('incomplete pairing credentials are rejected and not persisted', async () => {
+    const creds = { me: { id: '628111@s.whatsapp.net' }, registered: false, pairingCode: 'ABCDEFGH' };
+    assert.throws(() => ensureAuthCreds(creds), /registration is incomplete/);
+    assert.equal(canPersistCreds(creds), false);
+    await withTempDir(async dir => {
+        const folder = join(dir, 'session');
+        const auth = await useMultiFileAuthState(folder);
+        Object.assign(auth.state.creds, creds);
+        await auth.saveCreds();
+        await assert.rejects(() => readFile(join(folder, 'creds.json')), error => error?.code === 'ENOENT');
+        auth.state.creds.registered = true;
+        await auth.saveCreds();
+        assert.equal(JSON.parse(await readFile(join(folder, 'creds.json'), 'utf8')).registered, true);
+    });
+});
+
+test('completed QR credentials without a registered flag are migrated', () => {
+    const creds = { me: { id: '628111@s.whatsapp.net' }, account: {}, registered: false };
+    assert.equal(canPersistCreds(creds), true);
+    assert.equal(ensureAuthCreds(creds).registered, true);
+    assert.equal(canPersistCreds(creds), true);
+});
+
+test('fresh credentials do not require registration yet', () => {
+    const creds = { registered: false };
+    assert.equal(ensureAuthCreds(creds), creds);
+    assert.equal(canPersistCreds(creds), true);
+});
+
+test('socket refuses incomplete pairing credentials before connecting', () => {
+    assert.throws(() => makeWASocket({
+        auth: {
+            creds: { me: { id: '628111@s.whatsapp.net' }, registered: false },
+            keys: {}
+        }
+    }), /registration is incomplete/);
+});
+
+test('socket acquires the auth session lock before connecting', () => {
+    assert.throws(() => makeWASocket({
+        auth: {
+            creds: { registered: false },
+            keys: {},
+            acquireSessionLock() {
+                throw new Error('locked for test');
+            }
+        }
+    }), /locked for test/);
+});
+
+test('multi-file auth exposes a session lock', async () => {
+    await withTempDir(async dir => {
+        const folder = join(dir, 'session');
+        const auth = await useMultiFileAuthState(folder);
+        const release = auth.state.acquireSessionLock();
+        assert.equal(typeof release, 'function');
+        release();
+        await assert.rejects(() => readFile(join(folder, '.session.lock')), error => error?.code === 'ENOENT');
+        const again = auth.state.acquireSessionLock();
+        again();
     });
 });
 

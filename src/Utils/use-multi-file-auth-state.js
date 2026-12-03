@@ -4,8 +4,9 @@ import { randomBytes } from 'crypto';
 import { chmod, mkdir, readFile, rename, stat, unlink, writeFile } from 'fs/promises';
 import { join } from 'path';
 import { proto } from '../../WAProto/index.js';
-import { initAuthCreds } from './auth-utils.js';
+import { canPersistCreds, initAuthCreds } from './auth-utils.js';
 import { BufferJSON } from './generics.js';
+import { acquireSessionLock } from './session-lock.js';
 
 const fileLocks = new Map();
 
@@ -94,35 +95,43 @@ export const useMultiFileAuthState = async (folder) => {
     await chmod(folder, 0o700);
     const fixFileName = (file) => file?.replace(/\//g, '__')?.replace(/:/g, '-');
     const creds = (await readData('creds.json')) || initAuthCreds();
-    return {
-        state: {
-            creds,
-            keys: {
-                get: async (type, ids) => {
-                    const data = {};
-                    await Promise.all(ids.map(async (id) => {
-                        let value = await readData(`${type}-${id}.json`);
-                        if (type === 'app-state-sync-key' && value) {
-                            value = proto.Message.AppStateSyncKeyData.fromObject(value);
-                        }
-                        data[id] = value;
-                    }));
-                    return data;
-                },
-                set: async (data) => {
-                    const tasks = [];
-                    for (const category in data) {
-                        for (const id in data[category]) {
-                            const value = data[category][id];
-                            const file = `${category}-${id}.json`;
-                            tasks.push(value !== null && value !== undefined ? writeData(value, file) : removeData(file));
-                        }
+    const lockPath = join(folder, '.session.lock');
+    const state = {
+        creds,
+        keys: {
+            get: async (type, ids) => {
+                const data = {};
+                await Promise.all(ids.map(async (id) => {
+                    let value = await readData(`${type}-${id}.json`);
+                    if (type === 'app-state-sync-key' && value) {
+                        value = proto.Message.AppStateSyncKeyData.fromObject(value);
                     }
-                    await Promise.all(tasks);
+                    data[id] = value;
+                }));
+                return data;
+            },
+            set: async (data) => {
+                const tasks = [];
+                for (const category in data) {
+                    for (const id in data[category]) {
+                        const value = data[category][id];
+                        const file = `${category}-${id}.json`;
+                        tasks.push(value !== null && value !== undefined ? writeData(value, file) : removeData(file));
+                    }
                 }
+                await Promise.all(tasks);
             }
-        },
+        }
+    };
+    Object.defineProperty(state, 'acquireSessionLock', {
+        value: () => acquireSessionLock(lockPath)
+    });
+    return {
+        state,
         saveCreds: async () => {
+            if (!canPersistCreds(creds)) {
+                return;
+            }
             return writeData(creds, 'creds.json');
         }
     };
