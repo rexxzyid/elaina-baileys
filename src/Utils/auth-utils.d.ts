@@ -1,61 +1,23 @@
 /* Elaina Baileys maintained distribution. Upstream notices and license are preserved in LICENSE and NOTICE.md. */
+import type { AuthenticationCreds, CacheStore, SignalKeyStore, SignalKeyStoreWithTransaction, TransactionCapabilityOptions } from '../Types/index.js';
+import type { ILogger } from './logger.js';
+
 /**
  * Adds caching capability to a SignalKeyStore
  * @param store the store to add caching to
  * @param logger to log trace events
  * @param _cache cache store to use
  */
-export function makeCacheableSignalKeyStore(store: any, logger: any, _cache: any): {
-    get(type: any, ids: any): Promise<any>;
-    set(data: any): Promise<any>;
-    clear(): Promise<void>;
-};
-export function addTransactionCapability(state: any, logger: any, { maxCommitRetries, delayBetweenTriesMs }: {
-    maxCommitRetries: any;
-    delayBetweenTriesMs: any;
-}): {
-    get: (type: any, ids: any) => Promise<any>;
-    set: (data: any) => Promise<void>;
-    isInTransaction: () => boolean;
-    transaction: (work: any, key: any) => Promise<any>;
-};
-export function assertMeId(creds: any): any;
-export function ensureAuthCreds(creds: any): any;
-export function canPersistCreds(creds: any): boolean;
-export function initAuthCreds(): {
-    noiseKey: {
-        private: any;
-        public: any;
-    };
-    pairingEphemeralKeyPair: {
-        private: any;
-        public: any;
-    };
-    signedIdentityKey: {
-        private: any;
-        public: any;
-    };
-    signedPreKey: {
-        keyPair: {
-            private: any;
-            public: any;
-        };
-        signature: any;
-        keyId: any;
-    };
-    registrationId: number;
-    advSecretKey: any;
-    processedHistoryMessages: never[];
-    nextPreKeyId: number;
-    firstUnuploadedPreKeyId: number;
-    accountSyncCounter: number;
-    accountSettings: {
-        unarchiveChats: boolean;
-    };
-    registered: boolean;
-    pairingCode: undefined;
-    lastPropHash: undefined;
-    serverProps: undefined;
-    routingInfo: undefined;
-    additionalData: undefined;
-};
+export declare function makeCacheableSignalKeyStore(store: SignalKeyStore, logger?: ILogger, _cache?: CacheStore): SignalKeyStore;
+
+/**
+ * Adds DB-like transaction capability to the SignalKeyStore
+ * @param state the key store to apply this capability to
+ * @param logger logger to log events
+ */
+export declare function addTransactionCapability(state: SignalKeyStore, logger: ILogger, { maxCommitRetries, delayBetweenTriesMs }: TransactionCapabilityOptions): SignalKeyStoreWithTransaction;
+
+/** Returns the authenticated user's JID, or throws if creds are not authenticated. */
+export declare function assertMeId(creds: AuthenticationCreds): string;
+
+export declare function initAuthCreds(): AuthenticationCreds;

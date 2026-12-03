@@ -257,16 +257,6 @@ export const assertMeId = (creds) => {
     }
     return id;
 };
-export const ensureAuthCreds = (creds) => {
-    if (!creds?.me?.id || creds.registered === true) {
-        return creds;
-    }
-    if (creds.account) {
-        creds.registered = true;
-    }
-    return creds;
-};
-export const canPersistCreds = () => true;
 export const initAuthCreds = () => {
     const identityKey = Curve.generateKeyPair();
     return {

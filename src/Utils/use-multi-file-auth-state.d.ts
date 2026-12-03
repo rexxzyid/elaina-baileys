@@ -1,13 +1,12 @@
 /* Elaina Baileys maintained distribution. Upstream notices and license are preserved in LICENSE and NOTICE.md. */
-export function useMultiFileAuthState(folder: any): Promise<{
-    state: {
-        creds: any;
-        keys: {
-            get: (type: any, ids: any) => Promise<{}>;
-            set: (data: any) => Promise<void>;
-        };
-        acquireSessionLock?: () => () => void;
-    };
-    saveCreds: () => Promise<any>;
+import type { AuthenticationState } from '../Types/index.js';
+
+/**
+ * Stores the authentication state in a folder.
+ */
+export declare const useMultiFileAuthState: (folder: string) => Promise<{
+    state: AuthenticationState;
+    saveCreds: () => Promise<void>;
 }>;
-export function countAuthFileLocks(): number;
+
+export declare function countAuthFileLocks(): number;

@@ -20,10 +20,6 @@ const { state, saveCreds } = await useMultiFileAuthState('./session')
 
 It writes many small files — a busy account produces thousands of pre-key files. That is normal; deleting them mid-session breaks the session.
 
-When `makeWASocket` starts, it locks the folder through `.session.lock`. A second instance from another process using the same folder is rejected with status 409 instead of being allowed to fight over the session. The lock is released when the socket closes; a lock from a dead process on the same host is taken over automatically.
-
-`creds.json` is written through a temporary file and `rename`, so a process dying mid-write cannot leave a half-written JSON file. Pairing metadata is saved as soon as it exists; an interrupted pairing no longer blocks reconnects or produces a new error. Older QR sessions that already have `account` but `registered: false` are migrated automatically.
-
 ## Single file
 
 Everything in one JSON file. Easier to back up or move between hosts, but it slows down as the key set grows because the whole file is rewritten on every change.
@@ -57,7 +53,7 @@ const database = new Database('./bot.db')
 const { state, saveCreds } = await useSqliteAuthState({ database })
 ```
 
-Two tables are created on first use: `creds` and `signal_keys`. When `dbPath` is used, the database folder is also locked through `<dbPath>.lock`, so two processes cannot share one session; pass your own `lockPath` if you hand over an existing `database` connection.
+Two tables are created on first use: `creds` and `signal_keys`.
 
 ## PostgreSQL, MySQL, MongoDB, Redis
 

@@ -20,10 +20,6 @@ const { state, saveCreds } = await useMultiFileAuthState('./session')
 
 Ia menulis banyak berkas kecil — akun yang sibuk menghasilkan ribuan berkas pre-key. Itu normal; menghapusnya di tengah sesi merusak sesinya.
 
-Saat `makeWASocket` dipanggil, folder itu dikunci lewat `.session.lock`. Instance kedua dari proses lain yang memakai folder yang sama akan ditolak dengan status 409, bukan dibiarkan berebut sesi. Lock dilepas ketika socket ditutup; lock dari proses yang sudah mati di host yang sama diambil alih otomatis.
-
-Penulisan `creds.json` memakai berkas sementara dan `rename`, jadi proses yang mati di tengah penulisan tidak meninggalkan JSON setengah jadi. Metadata pairing langsung disimpan begitu ada; pairing yang terputus tidak lagi memblokir reconnect atau memunculkan error baru. Sesi QR lama yang sudah punya `account` tetapi `registered: false` dimigrasikan otomatis.
-
 ## Satu berkas
 
 Semuanya dalam satu berkas JSON. Lebih mudah dibackup atau dipindah antar host, tapi melambat begitu kumpulan kuncinya membesar karena seluruh berkas ditulis ulang setiap ada perubahan.
@@ -59,7 +55,7 @@ const database = new Database('./bot.db')
 const { state, saveCreds } = await useSqliteAuthState({ database })
 ```
 
-Dua tabel dibuat saat pertama dipakai: `creds` dan `signal_keys`. Kalau `dbPath` dipakai, folder database juga dikunci lewat `<dbPath>.lock`, jadi dua proses tidak bisa memakai sesi yang sama; berikan `lockPath` sendiri kalau kamu menyerahkan koneksi `database` yang sudah ada.
+Dua tabel dibuat saat pertama dipakai: `creds` dan `signal_keys`.
 
 ## PostgreSQL, MySQL, MongoDB, Redis
 

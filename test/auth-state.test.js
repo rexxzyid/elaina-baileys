@@ -3,9 +3,8 @@ import { mkdtemp, mkdir, readFile, readdir, rm, stat, writeFile } from 'node:fs/
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import makeWASocket from '../src/Socket/index.js';
 import { makeAuthStateFromStore } from '../src/Utils/auth-store.js';
-import { canPersistCreds, ensureAuthCreds, makeCacheableSignalKeyStore } from '../src/Utils/auth-utils.js';
+import { makeCacheableSignalKeyStore } from '../src/Utils/auth-utils.js';
 import { useMultiFileAuthState } from '../src/Utils/use-multi-file-auth-state.js';
 import { useSingleFileAuthState } from '../src/Utils/use-single-file-auth-state.js';
 import { useNekoDBAuth } from '../src/Utils/useNekoDBAuth.js';
@@ -156,72 +155,6 @@ test('single-file auth reports write failures and can retry', async () => {
         const saved = JSON.parse(await readFile(fileName, 'utf8'));
         assert.equal(saved.creds.registrationId, auth.state.creds.registrationId);
         await auth.close();
-    });
-});
-
-test('pending pairing credentials are persisted and do not block reconnects', async () => {
-    const creds = { me: { id: '628111@s.whatsapp.net' }, registered: false, pairingCode: 'ABCDEFGH' };
-    assert.equal(ensureAuthCreds(creds), creds);
-    assert.equal(canPersistCreds(creds), true);
-    await withTempDir(async dir => {
-        const folder = join(dir, 'session');
-        const auth = await useMultiFileAuthState(folder);
-        Object.assign(auth.state.creds, creds);
-        await auth.saveCreds();
-        const saved = JSON.parse(await readFile(join(folder, 'creds.json'), 'utf8'));
-        assert.equal(saved.me.id, creds.me.id);
-        assert.equal(saved.registered, false);
-        assert.equal(saved.pairingCode, creds.pairingCode);
-    });
-});
-
-test('credentials without an account identity are accepted during pairing', () => {
-    const creds = { me: { id: '628111@s.whatsapp.net' }, registered: true };
-    assert.equal(ensureAuthCreds(creds), creds);
-    assert.equal(canPersistCreds(creds), true);
-});
-
-test('completed QR credentials without a registered flag are migrated', () => {
-    const creds = { me: { id: '628111@s.whatsapp.net' }, account: {}, registered: false };
-    assert.equal(canPersistCreds(creds), true);
-    assert.equal(ensureAuthCreds(creds).registered, true);
-    assert.equal(canPersistCreds(creds), true);
-});
-
-test('fresh credentials do not require registration yet', () => {
-    const creds = { registered: false };
-    assert.equal(ensureAuthCreds(creds), creds);
-    assert.equal(canPersistCreds(creds), true);
-});
-
-test('socket accepts in-progress pairing credentials', () => {
-    const creds = { me: { id: '628111@s.whatsapp.net' }, registered: false };
-    assert.doesNotThrow(() => ensureAuthCreds(creds));
-    assert.equal(ensureAuthCreds(creds), creds);
-});
-
-test('socket acquires the auth session lock before connecting', () => {
-    assert.throws(() => makeWASocket({
-        auth: {
-            creds: { registered: false },
-            keys: {},
-            acquireSessionLock() {
-                throw new Error('locked for test');
-            }
-        }
-    }), /locked for test/);
-});
-
-test('multi-file auth exposes a session lock', async () => {
-    await withTempDir(async dir => {
-        const folder = join(dir, 'session');
-        const auth = await useMultiFileAuthState(folder);
-        const release = auth.state.acquireSessionLock();
-        assert.equal(typeof release, 'function');
-        release();
-        await assert.rejects(() => readFile(join(folder, '.session.lock')), error => error?.code === 'ENOENT');
-        const again = auth.state.acquireSessionLock();
-        again();
     });
 });
 

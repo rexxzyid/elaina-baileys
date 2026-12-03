@@ -1,5 +1,5 @@
 import { proto } from '../../WAProto/index.js'
-import { canPersistCreds, initAuthCreds } from './auth-utils.js'
+import { initAuthCreds } from './auth-utils.js'
 import { BufferJSON } from './generics.js'
 
 export async function useNekoDBAuth(db, collectionName = 'baileys_elaina_auth') {
@@ -97,9 +97,6 @@ export async function useNekoDBAuth(db, collectionName = 'baileys_elaina_auth') 
         },
 
         saveCreds: async () => {
-            if (!canPersistCreds(creds)) {
-                return
-            }
             await writeData(creds, 'creds')
         },
 

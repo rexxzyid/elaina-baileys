@@ -184,8 +184,7 @@ export const configureSuccessfulPairing = (stanza, { advSecretKey, signedIdentit
         account,
         me: { id: jid, name: bizName, lid },
         signalIdentities: [...(signalIdentities || []), identity],
-        platform: platformNode?.attrs.name,
-        registered: true
+        platform: platformNode?.attrs.name
     };
     return {
         creds: authUpdate,
