@@ -1818,6 +1818,7 @@ export const FUTURE_PROOF_MESSAGE_KEYS = [
     'acp2SettingMessage',
     'associatedChildMessage',
     'audioStickerMessage',
+    'audioStickerPackMessage',
     'botForwardedMessage',
     'botGroupParticipantMessage',
     'botInvokeMessage',
