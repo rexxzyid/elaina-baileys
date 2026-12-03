@@ -66,7 +66,7 @@ const { state, saveCreds } = await useSqliteAuthState({ dbPath: './session.db' }
 
 const database = new Database('./bot.db')
 const { state, saveCreds } = await useSqliteAuthState({ database })</code></pre></div>
-<p>Dua tabel dibuat saat pertama dipakai: <code>creds</code> dan <code>signal_keys</code>.</p>
+<p>Dua tabel dibuat saat pertama dipakai: <code>creds</code> dan <code>signal_keys</code>. Kalau <code>dbPath</code> dipakai, folder database juga dikunci lewat <code>&lt;dbPath&gt;.lock</code>, jadi dua proses tidak bisa memakai sesi yang sama; berikan <code>lockPath</code> sendiri kalau kamu menyerahkan koneksi <code>database</code> yang sudah ada.</p>
 <h2 id="postgresql-mysql-mongodb-redis">PostgreSQL, MySQL, MongoDB, Redis<a class="anchor" href="#postgresql-mysql-mongodb-redis" aria-label="link">#</a></h2>
 <p>Untuk bot yang sudah menjalankan database, atau beberapa bot yang berbagi satu database. Masing-masing menerima koneksi yang sudah kamu punya atau detail untuk membuka koneksinya sendiri, dan masing-masing menyimpan barisnya di bawah satu nama <code>session</code>, jadi satu database bisa memuat banyak akun.</p>
 <div class="code-block"><span class="code-lang">bash</span><button class="copy" type="button" data-copy>copy</button><pre><code>npm i pg        # PostgreSQL
