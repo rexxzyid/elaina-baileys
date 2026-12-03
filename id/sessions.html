@@ -19,7 +19,7 @@
 <header class="topbar">
   <button class="menu-toggle" type="button" aria-label="Menu" data-menu>☰</button>
   <a class="brand" href="./index.html"><span class="brand-mark">💜</span><span>Elaina Baileys</span></a>
-  <span class="version">v1.4.11</span>
+  <span class="version">v1.4.12</span>
   <div class="topbar-actions">
     <a class="lang" href="../en/sessions.html">EN</a>
     <button class="theme" type="button" data-theme-toggle aria-label="Theme">◐</button>
@@ -47,6 +47,8 @@
 
 const { state, saveCreds } = await useMultiFileAuthState('./session')</code></pre></div>
 <p>Ia menulis banyak berkas kecil — akun yang sibuk menghasilkan ribuan berkas pre-key. Itu normal; menghapusnya di tengah sesi merusak sesinya.</p>
+<p>Saat <code>makeWASocket</code> dipanggil, folder itu dikunci lewat <code>.session.lock</code>. Instance kedua dari proses lain yang memakai folder yang sama akan ditolak dengan status 409, bukan dibiarkan berebut sesi. Lock dilepas ketika socket ditutup; lock dari proses yang sudah mati di host yang sama diambil alih otomatis.</p>
+<p>Penulisan <code>creds.json</code> memakai berkas sementara dan <code>rename</code>, jadi proses yang mati di tengah penulisan tidak meninggalkan JSON setengah jadi. Kredensial dengan <code>creds.me</code> tetapi <code>registered: false</code> tanpa <code>account</code> dianggap pairing belum selesai: socket menolak connect dan meminta pairing ulang. Sesi QR lama yang sudah punya <code>account</code> dimigrasikan otomatis.</p>
 <h2 id="satu-berkas">Satu berkas<a class="anchor" href="#satu-berkas" aria-label="link">#</a></h2>
 <p>Semuanya dalam satu berkas JSON. Lebih mudah dibackup atau dipindah antar host, tapi melambat begitu kumpulan kuncinya membesar karena seluruh berkas ditulis ulang setiap ada perubahan.</p>
 <div class="code-block"><span class="code-lang">js</span><button class="copy" type="button" data-copy>copy</button><pre><code>import { useSingleFileAuthState } from '@rexxhayanasi/elaina-baileys'

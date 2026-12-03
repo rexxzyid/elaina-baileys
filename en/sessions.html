@@ -19,7 +19,7 @@
 <header class="topbar">
   <button class="menu-toggle" type="button" aria-label="Menu" data-menu>☰</button>
   <a class="brand" href="./index.html"><span class="brand-mark">💜</span><span>Elaina Baileys</span></a>
-  <span class="version">v1.4.11</span>
+  <span class="version">v1.4.12</span>
   <div class="topbar-actions">
     <a class="lang" href="../id/sessions.html">ID</a>
     <button class="theme" type="button" data-theme-toggle aria-label="Theme">◐</button>
@@ -47,6 +47,8 @@
 
 const { state, saveCreds } = await useMultiFileAuthState('./session')</code></pre></div>
 <p>It writes many small files — a busy account produces thousands of pre-key files. That is normal; deleting them mid-session breaks the session.</p>
+<p>When <code>makeWASocket</code> starts, it locks the folder through <code>.session.lock</code>. A second instance from another process using the same folder is rejected with status 409 instead of being allowed to fight over the session. The lock is released when the socket closes; a lock from a dead process on the same host is taken over automatically.</p>
+<p><code>creds.json</code> is written through a temporary file and <code>rename</code>, so a process dying mid-write cannot leave a half-written JSON file. Credentials with <code>creds.me</code> but <code>registered: false</code> and no <code>account</code> are treated as an unfinished pairing: the socket refuses to connect and asks for a new pairing. Older QR sessions that already have <code>account</code> are migrated automatically.</p>
 <h2 id="single-file">Single file<a class="anchor" href="#single-file" aria-label="link">#</a></h2>
 <p>Everything in one JSON file. Easier to back up or move between hosts, but it slows down as the key set grows because the whole file is rewritten on every change.</p>
 <div class="code-block"><span class="code-lang">js</span><button class="copy" type="button" data-copy>copy</button><pre><code>import { useSingleFileAuthState } from '@rexxhayanasi/elaina-baileys'
