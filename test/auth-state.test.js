@@ -170,9 +170,16 @@ test('incomplete pairing credentials are rejected and not persisted', async () =
         await auth.saveCreds();
         await assert.rejects(() => readFile(join(folder, 'creds.json')), error => error?.code === 'ENOENT');
         auth.state.creds.registered = true;
+        auth.state.creds.account = {};
         await auth.saveCreds();
         assert.equal(JSON.parse(await readFile(join(folder, 'creds.json'), 'utf8')).registered, true);
     });
+});
+
+test('credentials without an account identity are rejected and not persisted', async () => {
+    const creds = { me: { id: '628111@s.whatsapp.net' }, registered: true };
+    assert.throws(() => ensureAuthCreds(creds), /no account identity/);
+    assert.equal(canPersistCreds(creds), false);
 });
 
 test('completed QR credentials without a registered flag are migrated', () => {

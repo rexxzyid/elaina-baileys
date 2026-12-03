@@ -6,6 +6,7 @@ export function useSqliteAuthState(opts: any): Promise<{
             get: (type: any, ids: any) => Promise<{}>;
             set: (data: any) => Promise<void>;
         };
+        acquireSessionLock?: () => () => void;
     };
     saveCreds: () => Promise<void>;
     clearAuth: () => Promise<void>;

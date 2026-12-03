@@ -59,7 +59,7 @@ const database = new Database('./bot.db')
 const { state, saveCreds } = await useSqliteAuthState({ database })
 ```
 
-Dua tabel dibuat saat pertama dipakai: `creds` dan `signal_keys`.
+Dua tabel dibuat saat pertama dipakai: `creds` dan `signal_keys`. Kalau `dbPath` dipakai, folder database juga dikunci lewat `<dbPath>.lock`, jadi dua proses tidak bisa memakai sesi yang sama; berikan `lockPath` sendiri kalau kamu menyerahkan koneksi `database` yang sudah ada.
 
 ## PostgreSQL, MySQL, MongoDB, Redis
 

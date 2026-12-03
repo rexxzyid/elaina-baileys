@@ -1,7 +1,8 @@
 /* Elaina Baileys maintained distribution. Upstream notices and license are preserved in LICENSE and NOTICE.md. */
 import { proto } from '../../WAProto/index.js';
-import { initAuthCreds } from './auth-utils.js';
+import { canPersistCreds, initAuthCreds } from './auth-utils.js';
 import { BufferJSON } from './generics.js';
+import { acquireSessionLock } from './session-lock.js';
 async function loadBetterSqlite3() {
     try {
 
@@ -65,44 +66,54 @@ export async function useSqliteAuthState(opts) {
         stmts.credsUpsert.run(CREDS_ROW_KEY, JSON.stringify(creds, BufferJSON.replacer));
     };
     const creds = loadCreds();
-    return {
-        state: {
-            creds,
-            keys: {
-                get: async (type, ids) => {
-                    const data = {};
-                    for (const id of ids) {
-                        const row = stmts.keySelect.get(type, id);
-                        if (row) {
-                            let value = JSON.parse(row.value, BufferJSON.reviver);
-                            if (type === 'app-state-sync-key' && value) {
-                                value = proto.Message.AppStateSyncKeyData.fromObject(value);
+    const lockPath = opts.lockPath ?? (opts.dbPath && opts.dbPath !== ':memory:' ? `${opts.dbPath}.lock` : null);
+    const state = {
+        creds,
+        keys: {
+            get: async (type, ids) => {
+                const data = {};
+                for (const id of ids) {
+                    const row = stmts.keySelect.get(type, id);
+                    if (row) {
+                        let value = JSON.parse(row.value, BufferJSON.reviver);
+                        if (type === 'app-state-sync-key' && value) {
+                            value = proto.Message.AppStateSyncKeyData.fromObject(value);
+                        }
+                        data[id] = value;
+                    }
+                }
+                return data;
+            },
+            set: async (data) => {
+                const writeTx = db.transaction(() => {
+                    for (const category in data) {
+                        for (const id in data[category]) {
+                            const value = data[category][id];
+                            if (value !== null && value !== undefined) {
+                                const stringified = JSON.stringify(value, BufferJSON.replacer);
+                                stmts.keyUpsert.run(category, id, stringified);
                             }
-                            data[id] = value;
+                            else {
+                                stmts.keyDelete.run(category, id);
+                            }
                         }
                     }
-                    return data;
-                },
-                set: async (data) => {
-                    const writeTx = db.transaction(() => {
-                        for (const category in data) {
-                            for (const id in data[category]) {
-                                const value = data[category][id];
-                                if (value !== null && value !== undefined) {
-                                    const stringified = JSON.stringify(value, BufferJSON.replacer);
-                                    stmts.keyUpsert.run(category, id, stringified);
-                                }
-                                else {
-                                    stmts.keyDelete.run(category, id);
-                                }
-                            }
-                        }
-                    });
-                    writeTx();
-                }
+                });
+                writeTx();
             }
-        },
+        }
+    };
+    if (lockPath) {
+        Object.defineProperty(state, 'acquireSessionLock', {
+            value: () => acquireSessionLock(lockPath)
+        });
+    }
+    return {
+        state,
         saveCreds: async () => {
+            if (!canPersistCreds(creds)) {
+                return;
+            }
             persistCreds(creds);
         },
         clearAuth: async () => {

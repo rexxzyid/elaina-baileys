@@ -57,7 +57,7 @@ const database = new Database('./bot.db')
 const { state, saveCreds } = await useSqliteAuthState({ database })
 ```
 
-Two tables are created on first use: `creds` and `signal_keys`.
+Two tables are created on first use: `creds` and `signal_keys`. When `dbPath` is used, the database folder is also locked through `<dbPath>.lock`, so two processes cannot share one session; pass your own `lockPath` if you hand over an existing `database` connection.
 
 ## PostgreSQL, MySQL, MongoDB, Redis
 

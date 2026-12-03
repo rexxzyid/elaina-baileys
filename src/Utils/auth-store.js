@@ -1,6 +1,6 @@
 /* Elaina Baileys maintained distribution. Upstream notices and license are preserved in LICENSE and NOTICE.md. */
 import { proto } from '../../WAProto/index.js';
-import { initAuthCreds } from './auth-utils.js';
+import { canPersistCreds, initAuthCreds } from './auth-utils.js';
 import { BufferJSON } from './generics.js';
 export const CREDS_KEY = 'creds';
 export const encodeAuthValue = (value) => JSON.stringify(value, BufferJSON.replacer);
@@ -65,6 +65,9 @@ export const makeAuthStateFromStore = async (store) => {
     return {
         state,
         saveCreds: async () => {
+            if (!canPersistCreds(creds)) {
+                return;
+            }
             await store.write(CREDS_KEY, CREDS_KEY, encodeAuthValue(creds));
         },
         clearAuth: async () => {

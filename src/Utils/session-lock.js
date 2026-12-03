@@ -45,7 +45,7 @@ const staleLock = (path, owner) => {
         return lockAge(path) > LOCK_STALE_MS;
     }
     if (owner.hostname === hostname()) {
-        return !processAlive(owner.pid);
+        return !processAlive(owner.pid) || lockAge(path) > LOCK_STALE_MS;
     }
     return lockAge(path) > LOCK_STALE_MS;
 };
@@ -80,6 +80,21 @@ const releaseEntry = (path, entry) => {
         }
     }
 };
+const releaseAllLocks = () => {
+    for (const [path, entry] of held) {
+        clearInterval(entry.heartbeat);
+        const current = readOwner(path);
+        if (current?.token !== entry.owner.token) {
+            continue;
+        }
+        try {
+            unlinkSync(path);
+        }
+        catch { }
+    }
+    held.clear();
+};
+let exitHookInstalled = false;
 
 export const acquireSessionLock = inputPath => {
     const path = resolve(inputPath);
@@ -133,6 +148,10 @@ export const acquireSessionLock = inputPath => {
             statusCode: 409,
             data: { lockPath: path }
         });
+    }
+    if (!exitHookInstalled) {
+        process.once('exit', releaseAllLocks);
+        exitHookInstalled = true;
     }
     const heartbeat = setInterval(() => {
         const current = readOwner(path);
