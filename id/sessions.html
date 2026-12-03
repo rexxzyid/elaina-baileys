@@ -47,8 +47,6 @@
 
 const { state, saveCreds } = await useMultiFileAuthState('./session')</code></pre></div>
 <p>Ia menulis banyak berkas kecil — akun yang sibuk menghasilkan ribuan berkas pre-key. Itu normal; menghapusnya di tengah sesi merusak sesinya.</p>
-<p>Saat <code>makeWASocket</code> dipanggil, folder itu dikunci lewat <code>.session.lock</code>. Instance kedua dari proses lain yang memakai folder yang sama akan ditolak dengan status 409, bukan dibiarkan berebut sesi. Lock dilepas ketika socket ditutup; lock dari proses yang sudah mati di host yang sama diambil alih otomatis.</p>
-<p>Penulisan <code>creds.json</code> memakai berkas sementara dan <code>rename</code>, jadi proses yang mati di tengah penulisan tidak meninggalkan JSON setengah jadi. Metadata pairing langsung disimpan begitu ada; pairing yang terputus tidak lagi memblokir reconnect atau memunculkan error baru. Sesi QR lama yang sudah punya <code>account</code> tetapi <code>registered: false</code> dimigrasikan otomatis.</p>
 <h2 id="satu-berkas">Satu berkas<a class="anchor" href="#satu-berkas" aria-label="link">#</a></h2>
 <p>Semuanya dalam satu berkas JSON. Lebih mudah dibackup atau dipindah antar host, tapi melambat begitu kumpulan kuncinya membesar karena seluruh berkas ditulis ulang setiap ada perubahan.</p>
 <div class="code-block"><span class="code-lang">js</span><button class="copy" type="button" data-copy>copy</button><pre><code>import { useSingleFileAuthState } from '@rexxhayanasi/elaina-baileys'
@@ -66,7 +64,7 @@ const { state, saveCreds } = await useSqliteAuthState({ dbPath: './session.db' }
 
 const database = new Database('./bot.db')
 const { state, saveCreds } = await useSqliteAuthState({ database })</code></pre></div>
-<p>Dua tabel dibuat saat pertama dipakai: <code>creds</code> dan <code>signal_keys</code>. Kalau <code>dbPath</code> dipakai, folder database juga dikunci lewat <code>&lt;dbPath&gt;.lock</code>, jadi dua proses tidak bisa memakai sesi yang sama; berikan <code>lockPath</code> sendiri kalau kamu menyerahkan koneksi <code>database</code> yang sudah ada.</p>
+<p>Dua tabel dibuat saat pertama dipakai: <code>creds</code> dan <code>signal_keys</code>.</p>
 <h2 id="postgresql-mysql-mongodb-redis">PostgreSQL, MySQL, MongoDB, Redis<a class="anchor" href="#postgresql-mysql-mongodb-redis" aria-label="link">#</a></h2>
 <p>Untuk bot yang sudah menjalankan database, atau beberapa bot yang berbagi satu database. Masing-masing menerima koneksi yang sudah kamu punya atau detail untuk membuka koneksinya sendiri, dan masing-masing menyimpan barisnya di bawah satu nama <code>session</code>, jadi satu database bisa memuat banyak akun.</p>
 <div class="code-block"><span class="code-lang">bash</span><button class="copy" type="button" data-copy>copy</button><pre><code>npm i pg        # PostgreSQL
