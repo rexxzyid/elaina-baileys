@@ -7,7 +7,8 @@ import { proto } from '../../WAProto/index.js';
 import { DEF_CALLBACK_PREFIX, DEF_TAG_PREFIX, INITIAL_PREKEY_COUNT, MIN_PREKEY_COUNT, NOISE_WA_HEADER, PROCESSABLE_HISTORY_TYPES, TimeMs, UPLOAD_TIMEOUT, PAIRING_RESPONSE_GRACE_MS } from '../Defaults/index.js';
 import { NewChatMessageCappingStatusType, QueryIds, ReachoutTimelockEnforcementType } from '../Types/index.js';
 import { DisconnectReason, XWAPaths } from '../Types/index.js';
-import { addTransactionCapability, aesEncryptCTR, bindWaitForConnectionUpdate, buildPairingQRData, bytesToCrockford, configureSuccessfulPairing, Curve, derivePairingCodeKey, generateLoginNode, generateMdTagPrefix, generateRegistrationNode, getCodeFromWSError, getCompanionPlatformId, getErrorCodeFromStreamError, getNextPreKeysNode, makeEventBuffer, makeNoiseHandler, promiseTimeout, signedKeyPair, USERNAME_MAX_LENGTH, USERNAME_MIN_LENGTH, xmppSignedPreKey } from '../Utils/index.js';
+import { addTransactionCapability, aesEncryptCTR, bindWaitForConnectionUpdate, buildPairingQRData, bytesToCrockford, configureSuccessfulPairing, Curve, derivePairingCodeKey, generateLoginNode, generateMdTagPrefix, generateRegistrationNode, getCodeFromWSError, getCompanionPlatformId, getErrorCodeFromStreamError, getNextPreKeysNode, makeEventBuffer, makeNoiseHandler, promiseTimeout, sanitizeBrowser, signedKeyPair, USERNAME_MAX_LENGTH, USERNAME_MIN_LENGTH, xmppSignedPreKey } from '../Utils/index.js';
+import { applyPairingProgress, clearPairingCode, restorePairingProgress, snapshotPairingProgress } from '../Utils/pairing-progress.js';
 import { assertNodeErrorFree, binaryNodeToString, encodeBinaryNode, getAllBinaryNodeChildren, getBinaryNodeChild, getBinaryNodeChildren, isLidUser, jidDecode, jidEncode, jidNormalizedUser, S_WHATSAPP_NET } from '../WABinary/index.js';
 import { BinaryInfo } from '../WAM/BinaryInfo.js';
 import { USyncQuery, USyncUser } from '../WAUSync/index.js';
@@ -15,7 +16,9 @@ import { WebSocketClient } from './Client/index.js';
 import { executeWMexQuery } from './mex.js';
 
 export const makeSocket = (config) => {
-    const { waWebSocketUrl, connectTimeoutMs, logger, keepAliveIntervalMs, browser, auth: authState, printQRInTerminal, defaultQueryTimeoutMs, transactionOpts, qrTimeout, pairingCodeTimeoutMs, makeSignalRepository } = config;
+    const { waWebSocketUrl, connectTimeoutMs, logger, keepAliveIntervalMs, browser: configuredBrowser, auth: authState, printQRInTerminal, defaultQueryTimeoutMs, transactionOpts, qrTimeout, pairingCodeTimeoutMs, makeSignalRepository } = config;
+    const browser = sanitizeBrowser(configuredBrowser);
+    config.browser = browser;
     const publicWAMBuffer = new BinaryInfo();
     let serverTimeOffsetMs = 0;
     const uqTagId = generateMdTagPrefix();
@@ -642,10 +645,19 @@ export const makeSocket = (config) => {
         }
         pendingPairing = undefined;
     };
+    const abortPendingPairing = () => {
+        if (!pendingPairing) {
+            return;
+        }
+        const snapshot = pendingPairing.previous;
+        clearPendingPairing();
+        restorePairingProgress(authState.creds, snapshot);
+        ev.emit('creds.update', authState.creds);
+    };
 
     const cancelPairingCode = () => {
         const wasPending = Boolean(pendingPairing);
-        clearPendingPairing();
+        abortPendingPairing();
         return wasPending;
     };
     socketEndHandlers.push(clearPendingPairing);
@@ -655,6 +667,11 @@ export const makeSocket = (config) => {
             throw new Boom('a pairing code is already pending; finish it, wait for it to expire, or call cancelPairingCode()', {
                 statusCode: 409,
                 data: { phoneNumber: pendingPairing.phoneNumber, secondsLeft }
+            });
+        }
+        if (!ws.isOpen) {
+            throw new Boom('Wait for the connection to open before requesting a pairing code', {
+                statusCode: DisconnectReason.connectionClosed
             });
         }
         const normalizedNumber = String(phoneNumber ?? '').replace(/\D/g, '');
@@ -669,17 +686,20 @@ export const makeSocket = (config) => {
             throw new Error('Custom pairing code must be exactly 8 chars');
         }
         const guardMs = pairingCodeTimeoutMs + PAIRING_RESPONSE_GRACE_MS;
+        const previous = snapshotPairingProgress(authState.creds);
         const timer = setTimeout(() => {
             logger.info({ phoneNumber: normalizedNumber }, 'pairing code expired without being used');
-            pendingPairing = undefined;
+            abortPendingPairing();
         }, guardMs);
         timer.unref?.();
-        pendingPairing = { phoneNumber: normalizedNumber, expiresAt: Date.now() + pairingCodeTimeoutMs, timer };
-        authState.creds.pairingCode = pairingCode;
-        authState.creds.me = {
-            id: jidEncode(normalizedNumber, 's.whatsapp.net'),
-            name: '~'
-        };
+        pendingPairing = { phoneNumber: normalizedNumber, expiresAt: Date.now() + pairingCodeTimeoutMs, timer, previous };
+        applyPairingProgress(authState.creds, {
+            pairingCode,
+            me: {
+                id: jidEncode(normalizedNumber, 's.whatsapp.net'),
+                name: '~'
+            }
+        });
         ev.emit('creds.update', authState.creds);
         let response;
         try {
@@ -742,12 +762,12 @@ export const makeSocket = (config) => {
             });
         }
         catch (error) {
-            clearPendingPairing();
+            abortPendingPairing();
             throw error;
         }
 
         if (!response) {
-            clearPendingPairing();
+            abortPendingPairing();
             throw new Boom('the server never answered the pairing request', {
                 statusCode: DisconnectReason.timedOut,
                 data: { phoneNumber: normalizedNumber }
@@ -756,7 +776,7 @@ export const makeSocket = (config) => {
         const registration = getBinaryNodeChild(response, 'link_code_companion_reg');
         const pairingRef = registration && getBinaryNodeChild(registration, 'link_code_pairing_ref');
         if (!pairingRef?.content) {
-            clearPendingPairing();
+            abortPendingPairing();
             throw new Boom('the server accepted the pairing request without registering it', {
                 statusCode: 500,
                 data: { response: binaryNodeToString(response) }
@@ -844,10 +864,12 @@ export const makeSocket = (config) => {
 
     ws.on('CB:iq,,pair-success', async (stanza) => {
         logger.debug('pair success recv');
+        const pairingSnapshot = pendingPairing?.previous;
         try {
             updateServerTimeOffset(stanza);
             clearPendingPairing();
             const { reply, creds: updatedCreds } = configureSuccessfulPairing(stanza, creds);
+            clearPairingCode(authState.creds);
             logger.info({ me: updatedCreds.me, platform: updatedCreds.platform }, 'pairing configured successfully, expect to restart the connection...');
             ev.emit('creds.update', updatedCreds);
             ev.emit('connection.update', { isNewLogin: true, qr: undefined });
@@ -855,6 +877,8 @@ export const makeSocket = (config) => {
             void sendUnifiedSession();
         }
         catch (error) {
+            restorePairingProgress(authState.creds, pairingSnapshot);
+            ev.emit('creds.update', authState.creds);
             logger.info({ trace: error.stack }, 'error in pairing');
             void end(error);
         }
