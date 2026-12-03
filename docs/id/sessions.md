@@ -22,7 +22,7 @@ Ia menulis banyak berkas kecil — akun yang sibuk menghasilkan ribuan berkas pr
 
 Saat `makeWASocket` dipanggil, folder itu dikunci lewat `.session.lock`. Instance kedua dari proses lain yang memakai folder yang sama akan ditolak dengan status 409, bukan dibiarkan berebut sesi. Lock dilepas ketika socket ditutup; lock dari proses yang sudah mati di host yang sama diambil alih otomatis.
 
-Penulisan `creds.json` memakai berkas sementara dan `rename`, jadi proses yang mati di tengah penulisan tidak meninggalkan JSON setengah jadi. Kredensial dengan `creds.me` tetapi `registered: false` tanpa `account` dianggap pairing belum selesai: socket menolak connect dan meminta pairing ulang. Sesi QR lama yang sudah punya `account` dimigrasikan otomatis.
+Penulisan `creds.json` memakai berkas sementara dan `rename`, jadi proses yang mati di tengah penulisan tidak meninggalkan JSON setengah jadi. Metadata pairing langsung disimpan begitu ada; pairing yang terputus tidak lagi memblokir reconnect atau memunculkan error baru. Sesi QR lama yang sudah punya `account` tetapi `registered: false` dimigrasikan otomatis.
 
 ## Satu berkas
 

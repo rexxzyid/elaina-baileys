@@ -22,7 +22,7 @@ It writes many small files — a busy account produces thousands of pre-key file
 
 When `makeWASocket` starts, it locks the folder through `.session.lock`. A second instance from another process using the same folder is rejected with status 409 instead of being allowed to fight over the session. The lock is released when the socket closes; a lock from a dead process on the same host is taken over automatically.
 
-`creds.json` is written through a temporary file and `rename`, so a process dying mid-write cannot leave a half-written JSON file. Credentials with `creds.me` but `registered: false` and no `account` are treated as an unfinished pairing: the socket refuses to connect and asks for a new pairing. Older QR sessions that already have `account` are migrated automatically.
+`creds.json` is written through a temporary file and `rename`, so a process dying mid-write cannot leave a half-written JSON file. Pairing metadata is saved as soon as it exists; an interrupted pairing no longer blocks reconnects or produces a new error. Older QR sessions that already have `account` but `registered: false` are migrated automatically.
 
 ## Single file
 

@@ -258,20 +258,15 @@ export const assertMeId = (creds) => {
     return id;
 };
 export const ensureAuthCreds = (creds) => {
-    if (!creds?.me?.id) {
+    if (!creds?.me?.id || creds.registered === true) {
         return creds;
     }
-    if (!creds.account) {
-        throw new Boom(creds.registered === true
-            ? 'Auth state has a user identity but no account identity; delete the session and pair again'
-            : 'Auth state has a user identity but registration is incomplete; delete the session and pair again', { statusCode: 500 });
-    }
-    if (creds.registered !== true) {
+    if (creds.account) {
         creds.registered = true;
     }
     return creds;
 };
-export const canPersistCreds = (creds) => !(creds?.me?.id && !creds.account);
+export const canPersistCreds = () => true;
 export const initAuthCreds = () => {
     const identityKey = Curve.generateKeyPair();
     return {

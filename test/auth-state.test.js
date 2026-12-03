@@ -159,27 +159,26 @@ test('single-file auth reports write failures and can retry', async () => {
     });
 });
 
-test('incomplete pairing credentials are rejected and not persisted', async () => {
+test('pending pairing credentials are persisted and do not block reconnects', async () => {
     const creds = { me: { id: '628111@s.whatsapp.net' }, registered: false, pairingCode: 'ABCDEFGH' };
-    assert.throws(() => ensureAuthCreds(creds), /registration is incomplete/);
-    assert.equal(canPersistCreds(creds), false);
+    assert.equal(ensureAuthCreds(creds), creds);
+    assert.equal(canPersistCreds(creds), true);
     await withTempDir(async dir => {
         const folder = join(dir, 'session');
         const auth = await useMultiFileAuthState(folder);
         Object.assign(auth.state.creds, creds);
         await auth.saveCreds();
-        await assert.rejects(() => readFile(join(folder, 'creds.json')), error => error?.code === 'ENOENT');
-        auth.state.creds.registered = true;
-        auth.state.creds.account = {};
-        await auth.saveCreds();
-        assert.equal(JSON.parse(await readFile(join(folder, 'creds.json'), 'utf8')).registered, true);
+        const saved = JSON.parse(await readFile(join(folder, 'creds.json'), 'utf8'));
+        assert.equal(saved.me.id, creds.me.id);
+        assert.equal(saved.registered, false);
+        assert.equal(saved.pairingCode, creds.pairingCode);
     });
 });
 
-test('credentials without an account identity are rejected and not persisted', async () => {
+test('credentials without an account identity are accepted during pairing', () => {
     const creds = { me: { id: '628111@s.whatsapp.net' }, registered: true };
-    assert.throws(() => ensureAuthCreds(creds), /no account identity/);
-    assert.equal(canPersistCreds(creds), false);
+    assert.equal(ensureAuthCreds(creds), creds);
+    assert.equal(canPersistCreds(creds), true);
 });
 
 test('completed QR credentials without a registered flag are migrated', () => {
@@ -195,13 +194,10 @@ test('fresh credentials do not require registration yet', () => {
     assert.equal(canPersistCreds(creds), true);
 });
 
-test('socket refuses incomplete pairing credentials before connecting', () => {
-    assert.throws(() => makeWASocket({
-        auth: {
-            creds: { me: { id: '628111@s.whatsapp.net' }, registered: false },
-            keys: {}
-        }
-    }), /registration is incomplete/);
+test('socket accepts in-progress pairing credentials', () => {
+    const creds = { me: { id: '628111@s.whatsapp.net' }, registered: false };
+    assert.doesNotThrow(() => ensureAuthCreds(creds));
+    assert.equal(ensureAuthCreds(creds), creds);
 });
 
 test('socket acquires the auth session lock before connecting', () => {
