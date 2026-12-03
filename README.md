@@ -751,21 +751,23 @@ await sock.requestPairingCode('081234567890')
 // kode negara lalu nomor nasionalnya, hanya digit
 ```
 
-### Permintaannya dikonfirmasi server
+### Arti nilai kembaliannya
 
-`requestPairingCode` menunggu jawaban WhatsApp dan baru kembali setelah server mendaftarkan kodenya. Penolakan dilempar, bukan ditelan, jadi kode yang kamu terima memang kode yang benar-benar diketahui server:
+`requestPairingCode` mengirim permintaan `companion_hello` lewat socket yang sudah terenkripsi, lalu mengembalikan kodenya begitu frame terkirim. WhatsApp menjawab permintaan itu belakangan dengan notifikasi `link_code_companion_reg`, yang menyelesaikan tautannya; panggilan ini tidak menunggu jawaban tersebut. Jadi kode yang kembali berarti permintaannya sudah terkirim, bukan bahwa server sudah mengonfirmasinya.
+
+Yang tetap dilempar adalah hal-hal yang membuat permintaan tidak bisa dikirim — nomor tidak valid, kode lain masih menggantung, atau socket yang belum siap:
 
 ```js
 try {
   const code = await sock.requestPairingCode(phoneNumber)
   console.log('Kode pairing:', code)
 } catch (error) {
-  console.log(error.message)   // misalnya rate-overlimit, not-allowed
-  console.log(error.data)      // misalnya 429
+  console.log(error.message)   // misalnya Connection Closed
+  console.log(error.data)
 }
 ```
 
-Dua penolakan yang paling sering kamu temui: `rate-overlimit` — terlalu banyak percobaan, tunggu dulu sebelum mencoba lagi — dan varian not-allowed, artinya tautan-lewat-nomor-telepon tidak diaktifkan untuk akun itu.
+Kalau servernya sendiri yang menolak tautan (terlalu banyak percobaan, fitur tautan-lewat-nomor tidak aktif, dan seterusnya), penolakan itu tidak dilaporkan oleh panggilan ini. Ia muncul lewat event koneksi atau log setelahnya, jadi pantau itu alih-alih menunggu exception di sini.
 
 ### Satu kode dalam satu waktu
 
@@ -811,7 +813,7 @@ console.log(code)
 node script/testpairing.js 6281234567890 --check-only
 ```
 
-`--check-only` melaporkan apakah server menerima registrasinya dan tidak pernah mencetak kodenya — pakai itu di tempat mana pun yang outputnya bisa dibaca orang lain. Lepas flag-nya untuk mencetak kode dan menunggu penautannya selesai.
+`--check-only` hanya memastikan permintaannya bisa dikirim dan tidak pernah mencetak kodenya — pakai itu di tempat mana pun yang outputnya bisa dibaca orang lain. Lepas flag-nya untuk mencetak kode dan menunggu penautannya selesai.
 
 ---
 
@@ -6266,17 +6268,18 @@ Nilai kustomnya harus berisi tepat delapan karakter.
 
 ### Kode pairing muncul tapi ponselnya tidak pernah menampilkan prompt
 
-Periksa apa yang dilempar permintaannya sebelum menganggap notifikasinya yang salah. `requestPairingCode` sekarang menunggu server dan melaporkan penolakan ketimbang mengembalikan kode yang tidak pernah terdaftar:
+`requestPairingCode` kembali setelah permintaan terkirim, jadi penolakan dari server tidak muncul sebagai exception dari panggilan itu. Periksa `connection.update` dan stream error setelahnya sebelum menyalahkan notifikasinya:
 
-| Pesan | Artinya |
+| Yang terlihat | Artinya |
 |---|---|
-| `rate-overlimit` (`429`) | terlalu banyak percobaan — tunggu, mencoba lagi malah memperburuk |
-| `not-allowed` / error fitur | tautan-lewat-nomor-telepon tidak aktif untuk akun itu |
-| `must be in international format` (`400`) | nomornya bukan `<kode negara><nomor nasional>` |
-| `accepted without registering` | server menjawab tanpa ref pairing |
-| `never answered` | tidak ada jawaban yang datang sama sekali |
+| penolakan dari server (mis. terlalu banyak percobaan, fitur tautan tidak aktif) | tidak dilempar oleh `requestPairingCode`; periksa event koneksi dan log setelah kode dikirim |
+| Boom `must be in international format` (`400`) | nomornya bukan `<kode negara><nomor nasional>` |
+| Boom `Connection Closed` | socket belum siap atau sudah tertutup, jadi permintaan tidak terkirim |
+| Boom `409` | masih ada kode lain yang menggantung — lihat bagian 409 di bawah |
 
-Kalau tidak ada satu pun dari ini yang muncul dan kodenya terdaftar, masukkan manual lewat **WhatsApp → Perangkat Tertaut → Tautkan dengan nomor telepon**. Kalau diterima di situ, registrasinya baik-baik saja dan hanya notifikasi push-nya yang tidak datang, dan itu ditentukan di sisi server.
+Pesan `the server never answered the pairing request` sudah tidak dipakai lagi: dulu permintaan menunggu balasan IQ yang memang tidak pernah dikirim WhatsApp, dan timeout itulah yang dilaporkan sebagai 408. Sekarang permintaan dikirim lewat jalur notifikasi `link_code_companion_reg`, jadi tidak ada lagi penantian yang salah.
+
+Kalau tidak ada satu pun dari ini yang muncul, masukkan manual lewat **WhatsApp → Perangkat Tertaut → Tautkan dengan nomor telepon**. Kalau diterima di situ, registrasinya baik-baik saja dan hanya notifikasi push-nya yang tidak datang, dan itu ditentukan di sisi server.
 
 Verifikasi dari luar botmu dengan `node script/testpairing.js <nomor> --check-only`.
 
