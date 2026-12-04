@@ -1815,7 +1815,7 @@ class AIRich extends BaseBuilder {
 					width,
 					height,
 				},
-				imagine_type: 'IMAGINE',
+				imagine_type: 'IMAGE',
 				status: {
 					status,
 					update_text,
@@ -2160,7 +2160,9 @@ class AIRich extends BaseBuilder {
 
 		const type = layout ?? (suggest.length === 1 ? 'Single' : scroll ? 'HScroll' : 'ActionRow');
 
-		const section = AIRich.newLayout(type, type === 'Single' ? suggest[0] : suggest);
+		const section = AIRich.newLayout(type, type === 'Single' ? suggest[0] : suggest, {
+			__typename: AIRich.SECTION_TYPENAME,
+		});
 
 		const submessage = this.createAlert('GenAIFollowUpSuggestionPillPrimitive');
 
@@ -3185,16 +3187,12 @@ class AIRich extends BaseBuilder {
 	static UNIFIED_RESPONSE_TYPENAME = 'XMSGGenAIUnifiedResponse';
 
 	static normalizeSection(section) {
-		if (!section || typeof section !== 'object' || Array.isArray(section) || typeof section.then === 'function') {
-			return section;
-		}
-		return section.__typename ? section : { __typename: AIRich.SECTION_TYPENAME, ...section };
+		return section;
 	}
 
 	static newLayout(name, data, extra = {}) {
 		const field = AIRich.LAYOUT_FIELDS[name] ?? (Array.isArray(data) ? 'primitives' : 'primitive');
 		return {
-			__typename: AIRich.SECTION_TYPENAME,
 			...extra,
 			view_model: {
 				[field]: data,

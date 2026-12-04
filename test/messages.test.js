@@ -1392,7 +1392,7 @@ test('airich-quota-upsell', async () => {
     });
 
     const primitive = section.view_model.primitive;
-    assert.equal(section.__typename, 'GenAIUnifiedResponseSection');
+    assert.equal('__typename' in section, false, 'sections go over the wire as { view_model }');
     assert.equal(primitive.__typename, 'GenAIMetaSubsQuotaUpsellPrimitive');
     assert.deepEqual(Object.keys(primitive).sort(), [
         '__typename', 'benefit_type', 'body', 'body_line1', 'body_line2', 'buttons', 'meter_usage_type', 'title'
@@ -1413,14 +1413,15 @@ test('airich-section-typename', async () => {
     const { AIRich } = await import('../src/index.js');
 
     const bare = { view_model: { __typename: 'GenAISingleLayoutViewModel', primitive: { __typename: 'GenAIMarkdownTextUXPrimitive', text: 'halo' } } };
-    assert.equal(AIRich.normalizeSection(bare).__typename, 'GenAIUnifiedResponseSection');
-    assert.equal(Object.keys(AIRich.normalizeSection(bare))[0], '__typename', 'the stamp goes first, the way newLayout writes it');
+    assert.equal(AIRich.normalizeSection(bare), bare);
+    assert.equal(AIRich.normalizeSection(bare).__typename, undefined);
 
-    const already = AIRich.newLayout('Single', { __typename: 'GenAIDividerPrimitive' });
-    assert.equal(AIRich.normalizeSection(already), already, 'a section that already carries one is returned untouched');
+    const built = AIRich.newLayout('Single', { __typename: 'GenAIDividerPrimitive' });
+    assert.equal('__typename' in built, false, 'newLayout does not stamp a section wrapper');
+    assert.equal(AIRich.normalizeSection(built), built, 'a section that carries one is returned untouched');
 
     const rich = new AIRich({}).addSection(bare).addFooterSection({ view_model: { __typename: 'GenAISingleLayoutViewModel', primitive: { __typename: 'GenAIDividerPrimitive' } } });
-    assert.equal(rich.sections[0].__typename, 'GenAIUnifiedResponseSection', 'a builder that omits the section typename still gets a valid section');
+    assert.equal(rich.sections[0].__typename, undefined, 'the builder does not invent a section wrapper');
     assert.equal(bare.__typename, undefined, 'the caller object is never mutated');
 });
 

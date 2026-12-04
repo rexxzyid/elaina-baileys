@@ -550,8 +550,7 @@ test('embedded-screen', async () => {
     assert.equal(embeddedTab({ typename: 'FOAUnifiedResponseTab' }).__typename, 'FOAUnifiedResponseTab');
     assert.throws(() => embeddedTab({ typename: '  ' }), TypeError);
 
-    /** Every section carries the section typename the client parses against. */
-    assert.equal(tab.sections[0].__typename, AI_RICH_SECTION_TYPENAME);
+    assert.equal('__typename' in tab.sections[0], false);
     assert.equal(AI_RICH_SECTION_TYPENAME, 'GenAIUnifiedResponseSection');
     assert.equal(tab.sections[0].view_model.__typename, 'GenAISingleLayoutViewModel');
 
@@ -583,7 +582,7 @@ test('embedded-screen', async () => {
     /** Content and tabs can coexist: the tab container is appended after the plain sections. */
     const mixed = embeddedScreen({ content: [htmlSection('<b>intro</b>')], tabs: [tab] });
     assert.equal(mixed.content.length, 2);
-    assert.equal(mixed.content[0].__typename, AI_RICH_SECTION_TYPENAME);
+    assert.equal('__typename' in mixed.content[0], false, 'a plain section stays untyped');
     assert.equal(mixed.content[1].__typename, EMBEDDED_SCREEN_TABBED_TYPENAME);
 
     assert.throws(() => embeddedScreen({ content: 'x' }), TypeError);
@@ -602,8 +601,8 @@ test('embedded-screen', async () => {
     assert.equal(decoded.embeddedScreens.length, 1);
     assert.equal(decoded.unified.embedded_screens[0].id, 'layar');
     assert.equal(decoded.unified.embedded_screens[0].content[0].view_model.primitive.payload, '<b>dalam</b>');
-    assert.equal(decoded.unified.sections[0].__typename, AI_RICH_SECTION_TYPENAME, 'the typename survives the base64 round trip');
-    assert.equal(decoded.unified.embedded_screens[0].content[0].__typename, AI_RICH_SECTION_TYPENAME);
+    assert.equal('__typename' in decoded.unified.sections[0], false, 'the section goes over the wire as { view_model }');
+    assert.equal('__typename' in decoded.unified.embedded_screens[0].content[0], false);
     assert.equal(decoded.embeddedSections.length, 1);
     assert.deepEqual(decoded.embeddedTabs, []);
     assert.equal(
@@ -622,7 +621,7 @@ test('embedded-screen', async () => {
     assert.equal(screenWire.title, 'Preview');
     assert.equal(screenWire.content[0].__typename, EMBEDDED_SCREEN_TABBED_TYPENAME);
     assert.equal(screenWire.content[0].tabs[0].tab_header, 'Dino Runner');
-    assert.equal(screenWire.content[0].tabs[0].sections[0].__typename, AI_RICH_SECTION_TYPENAME);
+    assert.equal('__typename' in screenWire.content[0].tabs[0].sections[0], false);
     assert.equal(screenWire.content[0].tabs[0].sections[0].view_model.__typename, 'GenAISingleLayoutViewModel');
     assert.equal(nested.embeddedTabs.length, 1);
     assert.equal(nested.embeddedSections.length, 1);
@@ -927,7 +926,7 @@ test('metaai-sections', async () => {
             timestampPlaceholderSection('baru saja')
         ];
         for (const section of sections) {
-            assert.equal(section.__typename, 'GenAIUnifiedResponseSection');
+            assert.equal('__typename' in section, false, 'helpers emit the client shape, not a wrapper typename');
             assert.equal(section.view_model.__typename, 'GenAISingleLayoutViewModel');
             assert.ok(primitive(section).__typename.startsWith('GenAI'), 'primitive carries its own typename');
             assert.ok(AI_RICH_PRIMITIVES.includes(primitive(section).__typename), primitive(section).__typename);

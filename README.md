@@ -2441,7 +2441,7 @@ rich.addSection(MB.customSection('GenAITopicLinkItem', { title: 'Bali' }, { layo
 await rich.send(jid)
 ```
 
-`addSection` dan `addFooterSection` menambal satu hal yang mudah terlewat kalau section-nya dibangun di luar pabrik ini: section tanpa `__typename` distempel `GenAIUnifiedResponseSection` sebelum masuk. Objek yang kamu serahkan tidak diubah, yang sudah membawa typename dilewatkan apa adanya, dan `AIRich.normalizeSection(section)` terbuka kalau kamu butuh menambalnya sendiri. Tanpa stempel itu klien tidak punya apa pun untuk mendispatch section-nya, dan seluruh kartu keluar kosong.
+Section tidak pernah diberi `__typename` pembungkus. Payload Meta AI yang diteruskan klien berbentuk `{ view_model }` per section, dan itulah yang dikirim `newLayout`/`addSection`: menambahkan `__typename: 'GenAIUnifiedResponseSection'` di tingkat section justru membuat kartu kosong di klien, karena parser membaca `section.view_model` dan tidak memakai wrapper itu untuk dispatch. Objek yang kamu serahkan tidak diubah, dan `AIRich.normalizeSection(section)` kini meneruskan section apa adanya. Satu-satunya section yang memang membawa wrapper itu adalah `addSuggest`, karena payload saran Meta AI sendiri memakainya.
 
 Enum untuk semua yang di atas ikut bersama builder-nya: `MapQueryStatus`, `PlaceDetailsItemType`, `PlaceOpeningStatus`, `PlacePriceLevel`, `SportsLeague`, `SportsGameStatus`, `SportsSeasonType`, `CompactEntityType`, `CompactEntityActionType`, `ActionListRowType`, `SocialEntityItemType`, `SourceApp`, `PostType`, `PostOrientation`, `ProductSourceType`, `SearchPlannerStepStatus`, `OrchestratorSearchEngine`, `ProfessionalConsentStatus`, `AccountLinkingIntegration`, `AccountLinkingStatus`, `CalendarEventOperation`, `CalendarEventState`, `WidgetCtaKind`, `WidgetCtaState`, `MultipleResponseLayoutType`, `ThreadSurfingEntityType`, `ThreadSurfingActionType`, `MediaShape`, `MediaHorizontalAlignment`, `MediaVerticalAlignment`, `AddonActionAlignment`, `ImageAssetQueryStatus`, `CodeBlockType`, `FollowUpSuggestionCategory`, `InformTreatmentRenderingType`, `UnifiedResponseSectionType`, dan `UnifiedResponseMessageGroupKind`.
 
@@ -2965,7 +2965,6 @@ Kamu bisa memberi keduanya. Kontainer tab-nya ditambahkan **setelah** `content` 
   "response_id": "183d0aee-fb35-4349-8bc5-7793b11859db",
   "sections": [
     {
-      "__typename": "GenAIUnifiedResponseSection",
       "view_model": {
         "__typename": "GenAISingleLayoutViewModel",
         "primitive": {
@@ -2989,7 +2988,6 @@ Kamu bisa memberi keduanya. Kontainer tab-nya ditambahkan **setelah** `content` 
               "tab_header": "Dino Runner",
               "sections": [
                 {
-                  "__typename": "GenAIUnifiedResponseSection",
                   "view_model": {
                     "__typename": "GenAISingleLayoutViewModel",
                     "primitive": { "__typename": "GenAIaeacdsnwHtmlPrimitive", "payload": "<body…>" }
@@ -3035,7 +3033,6 @@ await sock.relayMessage(m.chat, {
             response_id: '183d0aee-fb35-4349-8bc5-7793b11859db',
             sections: [
               {
-                __typename: 'GenAIUnifiedResponseSection',
                 view_model: {
                   __typename: 'GenAISingleLayoutViewModel',
                   primitive: { __typename: 'GenAIMarkdownTextUXPrimitive', text: '> Dino Runner' }
@@ -3054,7 +3051,6 @@ await sock.relayMessage(m.chat, {
                         tab_header: 'Dino Runner',
                         sections: [
                           {
-                            __typename: 'GenAIUnifiedResponseSection',
                             view_model: {
                               __typename: 'GenAISingleLayoutViewModel',
                               primitive: {
@@ -3091,7 +3087,7 @@ Builder-nya tetap layak dipakai — ia membangkitkan id-nya, membuang field koso
 
 | Konstanta | Nilai | Tempatnya |
 | --- | --- | --- |
-| `AI_RICH_SECTION_TYPENAME` | `GenAIUnifiedResponseSection` | setiap section, tingkat atas maupun tersarang |
+| `AI_RICH_SECTION_TYPENAME` | `GenAIUnifiedResponseSection` | hanya section `addSuggest`; section lain dikirim sebagai `{ view_model }` |
 | `AI_RICH_UNIFIED_RESPONSE_TYPENAME` | `XMSGGenAIUnifiedResponse` | akar unified response-nya |
 | `EMBEDDED_SCREEN_TABBED_TYPENAME` | `FOAEmbeddedScreenContentTabbed` | entri `content` yang memegang tab |
 | `EMBEDDED_SCREEN_TAB_TYPENAME` | `FOAUnifiedResponseTab` | satu tab, kalau kamu mau ia diberi nama |
@@ -3099,10 +3095,10 @@ Builder-nya tetap layak dipakai — ia membangkitkan id-nya, membuang field koso
 
 Asal-usulnya, supaya kamu bisa memeriksanya sendiri:
 
-- `GenAIUnifiedResponseSection` dan `XMSGGenAIUnifiedResponse` ada di bundle WhatsApp Web, di perintah debug `injectRichResponseTestMessage`, yang membangun bentuk section itu persis.
+- `GenAIUnifiedResponseSection` dan `XMSGGenAIUnifiedResponse` ada di bundle WhatsApp Web, di perintah debug `injectRichResponseTestMessage`. Debug injector itu bukan jalur forward yang sebenarnya: payload Meta AI yang diteruskan tidak memasang wrapper `__typename` di section, dan `XMSGGenAIUnifiedResponse` hanya dipakai sebagai tipe akar di sisi model.
 - Tiga nama `FOA…` itu model Kotlin klien Android: `FOAEmbeddedScreenContentTabbedImpl.kt`, `FOAUnifiedResponseTabImpl.kt`, `FOAUnifiedResponseEmbeddedScreenImpl.kt`. Nama field `embedded_screens`, `tab_header`, `step_entries`, dan `poll_id` ada di dex yang sama.
 
-Section selalu mendapat typename-nya. Layar dan tab-nya tetap tanpa tipe kecuali kamu memintanya:
+Section dikirim sebagai `{ view_model }` tanpa wrapper `__typename`; layar dan tab-nya juga tetap tanpa tipe kecuali kamu memintanya:
 
 ```js
 import { MB } from '@rexxhayanasi/elaina-baileys'
@@ -3140,7 +3136,7 @@ Baris terakhir itu penting. Seperti pada `htmlSection`, **Android tidak membandi
 | `id` | `id` | UUID dibangkitkan kalau dihilangkan |
 | `tabHeader` | `tab_header` | label di strip tab-nya |
 | `header` | `header` | diteruskan apa adanya |
-| `sections` | `sections` | masing-masing mendapat `GenAIUnifiedResponseSection` |
+| `sections` | `sections` | diteruskan apa adanya; tidak ada wrapper yang ditambahkan |
 | `typename` | `__typename` | dihilangkan kecuali diberikan |
 
 `embeddedTabbedContent(tabs, { typename })` membangun kontainernya sendiri, untuk saat kamu mau menaruhnya di dalam `content` secara manual.
