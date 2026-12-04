@@ -390,7 +390,10 @@ export const makeSocket = (config) => {
         logger.trace({ handshake }, 'handshake recv from WA');
         const keyEnc = noise.processHandshake(handshake, creds.noiseKey);
         let node;
-        if (!creds.me) {
+        // requestPairingCode persists me + pairingCode before the server accepts it.
+        // Reconnecting after a failed attempt must register again, not log in.
+        const pendingPairingCode = !creds.registered && Boolean(creds.me && creds.pairingCode);
+        if (!creds.me || pendingPairingCode) {
             node = generateRegistrationNode(creds, config);
             logger.info({ node }, 'not logged in, attempting registration...');
         }
