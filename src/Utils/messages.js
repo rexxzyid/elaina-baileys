@@ -1669,9 +1669,15 @@ export const generateWAMessageContent = async (message, options) => {
     }
 
     const markInnerViewOnce = (inner) => {
-        const key = getContentType(inner);
-        const target = key && inner[key];
-        if (target && typeof target === 'object' && 'viewOnce' in proto.Message[key.charAt(0).toUpperCase() + key.slice(1)].prototype) {
+        let node = inner;
+        let key = getContentType(node);
+        while (key && FUTURE_PROOF_MESSAGE_KEYS.includes(key) && node[key]?.message) {
+            node = node[key].message;
+            key = getContentType(node);
+        }
+        const target = key && node[key];
+        const content = key && proto.Message[key.charAt(0).toUpperCase() + key.slice(1)];
+        if (target && typeof target === 'object' && content && 'viewOnce' in content.prototype) {
             target.viewOnce = true;
         }
     };

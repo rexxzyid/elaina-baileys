@@ -737,6 +737,13 @@ test('view-once-text', async () => {
     const v1 = await generateWAMessageContent({ text: 'halo', viewOnce: true }, { upload });
     assert.equal(v1.viewOnceMessage.message.extendedTextMessage.viewOnce, true);
 
+    // spoiler wraps first, so the view-once marker has to reach through the wrapper.
+    const spoiler = await generateWAMessageContent({ text: 'rahasia', spoiler: true, viewOnce: true }, { upload });
+    const spoilerInner = spoiler.viewOnceMessage.message.spoilerMessage.message.extendedTextMessage;
+    assert.equal(spoilerInner.viewOnce, true);
+    assert.equal(spoilerInner.contextInfo.isSpoiler, true);
+    assert.equal(normalizeMessageContent(spoiler).extendedTextMessage.text, 'rahasia');
+
     const polos = await generateWAMessageContent({ text: 'biasa' }, { upload });
     assert.equal(polos.viewOnceMessageV2Extension ?? null, null);
     assert.equal(polos.extendedTextMessage.viewOnce ?? null, null);
