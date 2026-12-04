@@ -35,7 +35,7 @@
     </div>
   </aside>
   <main id="content">
-    <nav class="toc"><span class="toc-title">On this page</span><a href="#what-the-return-value-means">What the return value means</a><a href="#one-code-at-a-time">One code at a time</a><a href="#custom-pairing-code">Custom pairing code</a><a href="#checking-pairing-without-touching-a-running-bot">Checking pairing without touching a running bot</a><a href="#next">Next</a></nav>
+    <nav class="toc"><span class="toc-title">On this page</span><a href="#the-request-is-confirmed-by-the-server">The request is confirmed by the server</a><a href="#one-code-at-a-time">One code at a time</a><a href="#custom-pairing-code">Custom pairing code</a><a href="#checking-pairing-without-touching-a-running-bot">Checking pairing without touching a running bot</a><a href="#next">Next</a></nav>
     
     <article class="prose"><h1 id="pairing-code">Pairing code<a class="anchor" href="#pairing-code" aria-label="link">#</a></h1>
 <p>Pairing by code avoids scanning a QR. A code can be requested after the socket is built, and only if the account is not yet registered.</p>
@@ -49,17 +49,16 @@ if (!state.creds.registered) {
 <div class="code-block"><span class="code-lang">js</span><button class="copy" type="button" data-copy>copy</button><pre><code>await sock.requestPairingCode('081234567890')
 // Boom 400: phoneNumber must be in international format:
 // country code then the national number, digits only</code></pre></div>
-<h2 id="what-the-return-value-means">What the return value means<a class="anchor" href="#what-the-return-value-means" aria-label="link">#</a></h2>
-<p><code>requestPairingCode</code> sends the <code>companion_hello</code> request over the encrypted socket and returns the code once the frame has been written. WhatsApp answers that request later with a <code>link_code_companion_reg</code> notification, which finishes the link; the call does not wait for it. A returned code therefore means the request was sent, not that the server has already confirmed it.</p>
-<p>Anything that prevents the request from being sent is still thrown — an invalid number, a code already pending, or a socket that is not ready:</p>
+<h2 id="the-request-is-confirmed-by-the-server">The request is confirmed by the server<a class="anchor" href="#the-request-is-confirmed-by-the-server" aria-label="link">#</a></h2>
+<p><code>requestPairingCode</code> waits for WhatsApp's answer and only returns once the server has registered the code. Rejections are thrown, not swallowed, so the code you receive is the one the server actually knows:</p>
 <div class="code-block"><span class="code-lang">js</span><button class="copy" type="button" data-copy>copy</button><pre><code>try {
   const code = await sock.requestPairingCode(phoneNumber)
   console.log('Pairing code:', code)
 } catch (error) {
-  console.log(error.message)   // e.g. Connection Closed
-  console.log(error.data)
+  console.log(error.message)   // e.g. rate-overlimit, not-allowed
+  console.log(error.data)      // e.g. 429
 }</code></pre></div>
-<p>If the server refuses the link itself (too many attempts, link-by-phone disabled, ...), that refusal is not reported by this call. It shows up through the connection events or the logs afterwards, so watch those instead of expecting an exception here.</p>
+<p>The two rejections you meet most: <code>rate-overlimit</code> — too many attempts, wait before trying again — and a not-allowed variant, meaning link-by-phone-number is not enabled for that account.</p>
 <h2 id="one-code-at-a-time">One code at a time<a class="anchor" href="#one-code-at-a-time" aria-label="link">#</a></h2>
 <p>A pairing response can only be decrypted by the key that produced it, so a second request while the first is still pending destroys the first. That is rejected with a <code>409</code>:</p>
 <div class="code-block"><span class="code-lang">js</span><button class="copy" type="button" data-copy>copy</button><pre><code>try {
@@ -84,7 +83,7 @@ console.log(code)</code></pre></div>
 <h2 id="checking-pairing-without-touching-a-running-bot">Checking pairing without touching a running bot<a class="anchor" href="#checking-pairing-without-touching-a-running-bot" aria-label="link">#</a></h2>
 <p><code>script/testpairing.js</code> runs a single pairing request against a throwaway session directory, so a connected bot's credentials are never overwritten:</p>
 <div class="code-block"><span class="code-lang">bash</span><button class="copy" type="button" data-copy>copy</button><pre><code>node script/testpairing.js 6281234567890 --check-only</code></pre></div>
-<p><code>--check-only</code> only verifies that the request could be sent and never prints the code — use it anywhere the output can be read by someone else. Drop the flag to print the code and wait for the link to finish.</p>
+<p><code>--check-only</code> reports whether the server accepted the registration and never prints the code — use it anywhere the output can be read by someone else. Drop the flag to print the code and wait for the link to finish.</p>
 <div class="alert alert-important"><span class="alert-label">important</span><p>If a code appears but the phone never shows a prompt, the number requested is usually not the one that opens WhatsApp on that phone. The code goes to the number in the argument, not to the device running your bot.</p></div>
 <h2 id="next">Next<a class="anchor" href="#next" aria-label="link">#</a></h2>
 <p>Once connected, move on to <a href="./messages.html">Messages</a> to read what comes in and reply, or <a href="./events.html">Events</a> to see everything the socket emits.</p></article>
