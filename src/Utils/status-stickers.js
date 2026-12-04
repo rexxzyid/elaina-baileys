@@ -139,6 +139,13 @@ export const messageSticker = ({ stanzaId, message, area } = {}) => {
     })
 }
 
+export const stickerMessageSticker = ({ sticker, area } = {}) => {
+    if (!sticker || typeof sticker !== 'object' || Array.isArray(sticker)) {
+        throw new TypeError('stickerMessageSticker needs a StickerMessage object')
+    }
+    return annotation(area, { sticker })
+}
+
 const ACTIONS = ['location', 'newsletter', 'embeddedAction', 'tapAction']
 
 export const normalizeStickers = (stickers) => {
@@ -174,9 +181,11 @@ export const readStickers = (message) => {
                         ? 'link'
                         : music
                             ? 'music'
-                            : item.embeddedContent?.embeddedMessage
-                                ? 'message'
-                                : 'unknown',
+                            : item.sticker
+                                ? 'sticker'
+                                : item.embeddedContent?.embeddedMessage
+                                    ? 'message'
+                                    : 'unknown',
             area: topLeft && bottomRight
                 ? { x: topLeft.x, y: topLeft.y, width: bottomRight.x - topLeft.x, height: bottomRight.y - topLeft.y }
                 : undefined,
@@ -184,6 +193,7 @@ export const readStickers = (message) => {
             channel: item.newsletter ?? undefined,
             link: item.tapAction ? { url: item.tapAction.tapUrl, title: item.tapAction.title, linkType: item.statusLinkType } : undefined,
             music: music ? { songId: music.songId, title: music.title, author: music.author } : undefined,
+            sticker: item.sticker ?? undefined,
             message: item.embeddedContent?.embeddedMessage ?? undefined,
             annotation: item
         }

@@ -28492,6 +28492,7 @@ export const proto = $root.proto = (() => {
             FeatureEligibilities.prototype.canBeReshared = null;
             FeatureEligibilities.prototype.canReceiveMultiReact = null;
 
+            FeatureEligibilities.prototype.canReceivePersonalizedQuickReplyEmojis = null;
             let $oneOfFields;
 
             // Virtual OneOf for proto3 optional field
@@ -28524,6 +28525,11 @@ export const proto = $root.proto = (() => {
                 set: $util.oneOfSetter($oneOfFields)
             });
 
+            Object.defineProperty(FeatureEligibilities.prototype, "_canReceivePersonalizedQuickReplyEmojis", {
+                get: $util.oneOfGetter($oneOfFields = ["canReceivePersonalizedQuickReplyEmojis"]),
+                set: $util.oneOfSetter($oneOfFields)
+            });
+
             FeatureEligibilities.create = function create(properties) {
                 return new FeatureEligibilities(properties);
             };
@@ -28541,6 +28547,8 @@ export const proto = $root.proto = (() => {
                     w.uint32(32).bool(m.canBeReshared);
                 if (m.canReceiveMultiReact != null && Object.hasOwnProperty.call(m, "canReceiveMultiReact"))
                     w.uint32(40).bool(m.canReceiveMultiReact);
+                if (m.canReceivePersonalizedQuickReplyEmojis != null && Object.hasOwnProperty.call(m, "canReceivePersonalizedQuickReplyEmojis"))
+                    w.uint32(48).bool(m.canReceivePersonalizedQuickReplyEmojis);
                 return w;
             };
 
@@ -28577,6 +28585,10 @@ export const proto = $root.proto = (() => {
                             m.canReceiveMultiReact = r.bool();
                             break;
                         }
+                    case 6: {
+                            m.canReceivePersonalizedQuickReplyEmojis = r.bool();
+                            break;
+                        }
                     default:
                         r.skipType(t & 7, n);
                         break;
@@ -28607,6 +28619,9 @@ export const proto = $root.proto = (() => {
                 }
                 if (d.canReceiveMultiReact != null) {
                     m.canReceiveMultiReact = Boolean(d.canReceiveMultiReact);
+                }
+                if (d.canReceivePersonalizedQuickReplyEmojis != null) {
+                    m.canReceivePersonalizedQuickReplyEmojis = Boolean(d.canReceivePersonalizedQuickReplyEmojis);
                 }
                 return m;
             };
@@ -28639,6 +28654,11 @@ export const proto = $root.proto = (() => {
                     d.canReceiveMultiReact = m.canReceiveMultiReact;
                     if (o.oneofs)
                         d._canReceiveMultiReact = "canReceiveMultiReact";
+                }
+                if (m.canReceivePersonalizedQuickReplyEmojis != null && m.hasOwnProperty("canReceivePersonalizedQuickReplyEmojis")) {
+                    d.canReceivePersonalizedQuickReplyEmojis = m.canReceivePersonalizedQuickReplyEmojis;
+                    if (o.oneofs)
+                        d._canReceivePersonalizedQuickReplyEmojis = "canReceivePersonalizedQuickReplyEmojis";
                 }
                 return d;
             };
@@ -39777,6 +39797,7 @@ export const proto = $root.proto = (() => {
         HistorySync.prototype.omittedConversationsProvided = null;
         HistorySync.prototype.omittedConversationMetadata = null;
         HistorySync.prototype.omittedConversationMetadataSnapshotId = null;
+        HistorySync.prototype.spieKey = null;
         let $oneOfFields;
 
         // Virtual OneOf for proto3 optional field
@@ -39851,6 +39872,11 @@ export const proto = $root.proto = (() => {
 
         Object.defineProperty(HistorySync.prototype, "_omittedConversationMetadataSnapshotId", {
             get: $util.oneOfGetter($oneOfFields = ["omittedConversationMetadataSnapshotId"]),
+            set: $util.oneOfSetter($oneOfFields)
+        });
+
+        Object.defineProperty(HistorySync.prototype, "_spieKey", {
+            get: $util.oneOfGetter($oneOfFields = ["spieKey"]),
             set: $util.oneOfSetter($oneOfFields)
         });
 
@@ -39933,6 +39959,8 @@ export const proto = $root.proto = (() => {
                 $root.proto.OmittedConversationMetadata.encode(m.omittedConversationMetadata, w.uint32(202).fork()).ldelim();
             if (m.omittedConversationMetadataSnapshotId != null && Object.hasOwnProperty.call(m, "omittedConversationMetadataSnapshotId"))
                 w.uint32(210).string(m.omittedConversationMetadataSnapshotId);
+            if (m.spieKey != null && Object.hasOwnProperty.call(m, "spieKey"))
+                w.uint32(218).bytes(m.spieKey);
             return w;
         };
 
@@ -40069,6 +40097,10 @@ export const proto = $root.proto = (() => {
                     }
                 case 26: {
                         m.omittedConversationMetadataSnapshotId = r.string();
+                        break;
+                    }
+                case 27: {
+                        m.spieKey = r.bytes();
                         break;
                     }
                 default:
@@ -40298,6 +40330,12 @@ export const proto = $root.proto = (() => {
             if (d.omittedConversationMetadataSnapshotId != null) {
                 m.omittedConversationMetadataSnapshotId = String(d.omittedConversationMetadataSnapshotId);
             }
+            if (d.spieKey != null) {
+                if (typeof d.spieKey === "string")
+                    $util.base64.decode(d.spieKey, m.spieKey = $util.newBuffer($util.base64.length(d.spieKey)), 0);
+                else if (d.spieKey.length >= 0)
+                    m.spieKey = d.spieKey;
+            }
             return m;
         };
 
@@ -40452,6 +40490,11 @@ export const proto = $root.proto = (() => {
                 d.omittedConversationMetadataSnapshotId = m.omittedConversationMetadataSnapshotId;
                 if (o.oneofs)
                     d._omittedConversationMetadataSnapshotId = "omittedConversationMetadataSnapshotId";
+            }
+            if (m.spieKey != null && m.hasOwnProperty("spieKey")) {
+                d.spieKey = o.bytes === String ? $util.base64.encode(m.spieKey, 0, m.spieKey.length) : o.bytes === Array ? Array.prototype.slice.call(m.spieKey) : m.spieKey;
+                if (o.oneofs)
+                    d._spieKey = "spieKey";
             }
             return d;
         };
@@ -42405,6 +42448,7 @@ export const proto = $root.proto = (() => {
         InteractiveAnnotation.prototype.tapAction = null;
 
         InteractiveAnnotation.prototype.pixKey = null;
+        InteractiveAnnotation.prototype.sticker = null;
         let $oneOfFields;
 
         // Virtual OneOf for proto3 optional field
@@ -42435,6 +42479,11 @@ export const proto = $root.proto = (() => {
             set: $util.oneOfSetter($oneOfFields)
         });
 
+        Object.defineProperty(InteractiveAnnotation.prototype, "_sticker", {
+            get: $util.oneOfGetter($oneOfFields = ["sticker"]),
+            set: $util.oneOfSetter($oneOfFields)
+        });
+
         InteractiveAnnotation.create = function create(properties) {
             return new InteractiveAnnotation(properties);
         };
@@ -42462,6 +42511,8 @@ export const proto = $root.proto = (() => {
                 w.uint32(64).int32(m.statusLinkType);
             if (m.pixKey != null && Object.hasOwnProperty.call(m, "pixKey"))
                 $root.proto.StatusPixKey.encode(m.pixKey, w.uint32(74).fork()).ldelim();
+            if (m.sticker != null && Object.hasOwnProperty.call(m, "sticker"))
+                $root.proto.Message.StickerMessage.encode(m.sticker, w.uint32(82).fork()).ldelim();
             return w;
         };
 
@@ -42514,6 +42565,10 @@ export const proto = $root.proto = (() => {
                     }
                 case 9: {
                         m.pixKey = $root.proto.StatusPixKey.decode(r, r.uint32(), undefined, n + 1);
+                        break;
+                    }
+                case 10: {
+                        m.sticker = $root.proto.Message.StickerMessage.decode(r, r.uint32(), undefined, n + 1);
                         break;
                     }
                 default:
@@ -42593,6 +42648,11 @@ export const proto = $root.proto = (() => {
                     throw TypeError(".proto.pixKey: object expected");
                 m.pixKey = $root.proto.StatusPixKey.fromObject(d.pixKey, n + 1);
             }
+            if (d.sticker != null) {
+                if (typeof d.sticker !== "object")
+                    throw TypeError(".proto.sticker: object expected");
+                m.sticker = $root.proto.Message.StickerMessage.fromObject(d.sticker, n + 1);
+            }
             return m;
         };
 
@@ -42648,6 +42708,11 @@ export const proto = $root.proto = (() => {
                 d.pixKey = $root.proto.StatusPixKey.toObject(m.pixKey, o);
                 if (o.oneofs)
                     d._pixKey = "pixKey";
+            }
+            if (m.sticker != null && m.hasOwnProperty("sticker")) {
+                d.sticker = $root.proto.Message.StickerMessage.toObject(m.sticker, o);
+                if (o.oneofs)
+                    d._sticker = "sticker";
             }
             return d;
         };
@@ -55524,6 +55589,7 @@ export const proto = $root.proto = (() => {
             ExtendedTextMessage.prototype.musicMetadata = null;
             ExtendedTextMessage.prototype.paymentExtendedMetadata = null;
 
+            ExtendedTextMessage.prototype.canonicalUrl = null;
             let $oneOfFields;
 
             // Virtual OneOf for proto3 optional field
@@ -55712,6 +55778,11 @@ export const proto = $root.proto = (() => {
                 set: $util.oneOfSetter($oneOfFields)
             });
 
+            Object.defineProperty(ExtendedTextMessage.prototype, "_canonicalUrl", {
+                get: $util.oneOfGetter($oneOfFields = ["canonicalUrl"]),
+                set: $util.oneOfSetter($oneOfFields)
+            });
+
             ExtendedTextMessage.create = function create(properties) {
                 return new ExtendedTextMessage(properties);
             };
@@ -55785,6 +55856,8 @@ export const proto = $root.proto = (() => {
                     $root.proto.EmbeddedMusic.encode(m.musicMetadata, w.uint32(306).fork()).ldelim();
                 if (m.paymentExtendedMetadata != null && Object.hasOwnProperty.call(m, "paymentExtendedMetadata"))
                     $root.proto.Message.PaymentExtendedMetadata.encode(m.paymentExtendedMetadata, w.uint32(314).fork()).ldelim();
+                if (m.canonicalUrl != null && Object.hasOwnProperty.call(m, "canonicalUrl"))
+                    w.uint32(34).string(m.canonicalUrl);
                 return w;
             };
 
@@ -55929,6 +56002,10 @@ export const proto = $root.proto = (() => {
                         }
                     case 39: {
                             m.paymentExtendedMetadata = $root.proto.Message.PaymentExtendedMetadata.decode(r, r.uint32(), undefined, n + 1);
+                            break;
+                        }
+                    case 4: {
+                            m.canonicalUrl = r.string();
                             break;
                         }
                     default:
@@ -56192,6 +56269,9 @@ export const proto = $root.proto = (() => {
                         throw TypeError(".proto.Message.ExtendedTextMessage.paymentExtendedMetadata: object expected");
                     m.paymentExtendedMetadata = $root.proto.Message.PaymentExtendedMetadata.fromObject(d.paymentExtendedMetadata, n + 1);
                 }
+                if (d.canonicalUrl != null) {
+                    m.canonicalUrl = String(d.canonicalUrl);
+                }
                 return m;
             };
 
@@ -56365,6 +56445,11 @@ export const proto = $root.proto = (() => {
                     d.paymentExtendedMetadata = $root.proto.Message.PaymentExtendedMetadata.toObject(m.paymentExtendedMetadata, o);
                     if (o.oneofs)
                         d._paymentExtendedMetadata = "paymentExtendedMetadata";
+                }
+                if (m.canonicalUrl != null && m.hasOwnProperty("canonicalUrl")) {
+                    d.canonicalUrl = m.canonicalUrl;
+                    if (o.oneofs)
+                        d._canonicalUrl = "canonicalUrl";
                 }
                 return d;
             };

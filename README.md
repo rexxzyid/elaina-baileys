@@ -3376,6 +3376,7 @@ import {
   channelSticker,
   linkSticker,
   musicSticker,
+  stickerMessageSticker,
   StatusLinkType
 } from '@rexxhayanasi/elaina-baileys'
 
@@ -3408,6 +3409,7 @@ Opsinya `statusStickers`, bukan `stickers` — kunci itu sudah dipakai untuk mem
 | `linkSticker` | `tapAction` + `statusLinkType` | `url`, `title` opsional |
 | `musicSticker` | `embeddedContent.embeddedMusic` | `songId` atau `mediaId`, plus `title`, `author`, `startTimeMs`, `durationMs`, field artwork |
 | `messageSticker` | `embeddedContent.embeddedMessage` | `message` yang ditanam, `stanzaId` opsional |
+| `stickerMessageSticker` | `sticker` | `sticker` berupa `Message.StickerMessage` yang sudah dibangun |
 
 `location`, `newsletter`, `embeddedAction`, dan `tapAction` itu satu `oneof` di protobuf, jadi satu stiker membawa tepat satu di antaranya — menyerahkan dua akan melempar error, bukan membuang salah satunya tanpa suara. Musik dan pesan tertanam duduk di luar kelompok itu dan bisa dipasangkan dengan sebuah aksi.
 

@@ -4056,6 +4056,7 @@ export namespace proto {
         }
 
         interface IFeatureEligibilities {
+            canReceivePersonalizedQuickReplyEmojis?: (boolean|null);
             cannotBeReactedTo?: (boolean|null);
             cannotBeRanked?: (boolean|null);
             canRequestFeedback?: (boolean|null);
@@ -4064,6 +4065,7 @@ export namespace proto {
         }
 
         class FeatureEligibilities implements IFeatureEligibilities {
+            public canReceivePersonalizedQuickReplyEmojis?: (boolean|null);
             constructor(p?: proto.ContextInfo.IFeatureEligibilities);
             public cannotBeReactedTo?: (boolean|null);
             public cannotBeRanked?: (boolean|null);
@@ -5575,6 +5577,7 @@ export namespace proto {
     }
 
     interface IHistorySync {
+        spieKey?: (Uint8Array|null);
         omittedConversationMetadata?: (proto.IOmittedConversationMetadata|null);
         omittedConversationMetadataSnapshotId?: (string|null);
         favoriteStickers?: (proto.IStickerMetadata[]|null);
@@ -5603,6 +5606,7 @@ export namespace proto {
     }
 
     class HistorySync implements IHistorySync {
+        public spieKey?: (Uint8Array|null);
         public omittedConversationMetadata?: (proto.IOmittedConversationMetadata|null);
         public omittedConversationMetadataSnapshotId?: (string|null);
         public favoriteStickers?: (proto.IStickerMetadata[]|null);
@@ -5923,6 +5927,7 @@ export namespace proto {
     }
 
     interface IInteractiveAnnotation {
+        sticker?: (proto.Message.IStickerMessage|null);
         pixKey?: (proto.IStatusPixKey|null);
         polygonVertices?: (proto.IPoint[]|null);
         shouldSkipConfirmation?: (boolean|null);
@@ -5935,6 +5940,7 @@ export namespace proto {
     }
 
     class InteractiveAnnotation implements IInteractiveAnnotation {
+        public sticker?: (proto.Message.IStickerMessage|null);
         public pixKey?: (proto.IStatusPixKey|null);
         constructor(p?: proto.IInteractiveAnnotation);
         public polygonVertices: proto.IPoint[];
@@ -7771,6 +7777,7 @@ export namespace proto {
         }
 
         interface IExtendedTextMessage {
+            canonicalUrl?: (string|null);
             text?: (string|null);
             matchedText?: (string|null);
             description?: (string|null);
@@ -7806,6 +7813,7 @@ export namespace proto {
         }
 
         class ExtendedTextMessage implements IExtendedTextMessage {
+            public canonicalUrl?: (string|null);
             constructor(p?: proto.Message.IExtendedTextMessage);
             public text?: (string|null);
             public matchedText?: (string|null);

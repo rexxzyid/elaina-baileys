@@ -66,17 +66,23 @@ export declare function messageSticker(options: {
     area?: StickerArea | proto.IPoint[];
 }): proto.IInteractiveAnnotation;
 
+export declare function stickerMessageSticker(options: {
+    sticker: proto.Message.IStickerMessage;
+    area?: StickerArea | proto.IPoint[];
+}): proto.IInteractiveAnnotation;
+
 export declare function normalizeStickers(
     stickers: proto.IInteractiveAnnotation | proto.IInteractiveAnnotation[]
 ): proto.InteractiveAnnotation[];
 
 export interface ReadSticker {
-    kind: 'location' | 'channel' | 'link' | 'music' | 'message' | 'unknown';
+    kind: 'location' | 'channel' | 'link' | 'music' | 'sticker' | 'message' | 'unknown';
     area?: StickerArea;
     location?: proto.ILocation;
     channel?: proto.ContextInfo.IForwardedNewsletterMessageInfo;
     link?: { url?: string; title?: string; linkType?: number };
     music?: { songId?: string; title?: string; author?: string };
+    sticker?: proto.Message.IStickerMessage;
     message?: proto.IEmbeddedMessage;
     annotation: proto.IInteractiveAnnotation;
 }

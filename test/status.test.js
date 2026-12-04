@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { proto } from '../WAProto/index.js';
-import { MusicMessageStyle, STICKER_DEFAULT_AREA, StatusLinkType, channelSticker, linkSticker, locationSticker, messageSticker, musicSticker, normalizeStickers, readStickers, buildMusicMessage, isMusicHostAllowed, MUSIC_ALLOWED_HOSTS, readMusicMessage, stickerArea } from '../src/Utils/status-stickers.js';
+import { MusicMessageStyle, STICKER_DEFAULT_AREA, StatusLinkType, channelSticker, linkSticker, locationSticker, messageSticker, stickerMessageSticker, musicSticker, normalizeStickers, readStickers, buildMusicMessage, isMusicHostAllowed, MUSIC_ALLOWED_HOSTS, readMusicMessage, stickerArea } from '../src/Utils/status-stickers.js';
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -87,6 +87,7 @@ test('status-stickers', async () => {
         assert.throws(() => linkSticker({}), TypeError);
         assert.throws(() => musicSticker({ title: 'Lagu' }), TypeError);
         assert.throws(() => messageSticker({ stanzaId: 'A' }), TypeError);
+        assert.throws(() => stickerMessageSticker({}), TypeError);
 
         assert.throws(() => normalizeStickers([{ polygonVertices: [{ x: 0, y: 0 }], location: {} }]), TypeError, 'needs four corners');
         assert.throws(
@@ -124,16 +125,18 @@ test('status-stickers', async () => {
         const stickers = normalizeStickers([
             locationSticker({ latitude: -6.2088, longitude: 106.8456, area: { x: 0.2, y: 0.3, width: 0.4, height: 0.2 } }),
             channelSticker({ jid: '120363000000000000@newsletter', name: 'Elaina' }),
-            musicSticker({ songId: '123', title: 'Lagu' })
+            musicSticker({ songId: '123', title: 'Lagu' }),
+            stickerMessageSticker({ sticker: { url: 'https://mmg.whatsapp.net/sticker.webp', mimetype: 'image/webp' } })
         ]);
         const read = readStickers({ imageMessage: { interactiveAnnotations: stickers } });
 
-        assert.deepEqual(read.map(sticker => sticker.kind), ['location', 'channel', 'music']);
+        assert.deepEqual(read.map(sticker => sticker.kind), ['location', 'channel', 'music', 'sticker']);
         assert.equal(read[0].location.degreesLatitude, -6.2088);
         assert.ok(Math.abs(read[0].area.width - 0.4) < 1e-9);
         assert.ok(Math.abs(read[0].area.height - 0.2) < 1e-9);
         assert.equal(read[1].channel.newsletterName, 'Elaina');
         assert.equal(read[2].music.title, 'Lagu');
+        assert.equal(read[3].sticker.url, 'https://mmg.whatsapp.net/sticker.webp');
 
         assert.deepEqual(readStickers({ imageMessage: {} }), []);
         assert.deepEqual(readStickers(undefined), []);
