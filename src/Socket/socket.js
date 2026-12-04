@@ -716,8 +716,9 @@ export const makeSocket = (config) => {
             name: '~'
         };
         ev.emit('creds.update', authState.creds);
+        let response;
         try {
-            await sendNode({
+            response = await query({
                 tag: 'iq',
                 attrs: {
                     to: S_WHATSAPP_NET,
@@ -729,6 +730,7 @@ export const makeSocket = (config) => {
                     {
                         tag: 'link_code_companion_reg',
                         attrs: {
+                            jid: authState.creds.me.id,
                             stage: 'companion_hello',
                             should_show_push_notification: 'true'
                         },
@@ -754,18 +756,6 @@ export const makeSocket = (config) => {
                                 content: `${browser[1]} (${browser[0]})`
                             },
                             {
-                                tag: 'link_code_primary_by_phone_deprecated',
-                                attrs: {},
-                                content: [
-                                    {
-                                        tag: 'link_code_companion_reg',
-                                        attrs: {
-                                            jid: authState.creds.me.id
-                                        }
-                                    }
-                                ]
-                            },
-                            {
                                 tag: 'link_code_pairing_nonce',
                                 attrs: {},
                                 content: new Uint8Array(1)
@@ -780,10 +770,27 @@ export const makeSocket = (config) => {
             throw error;
         }
 
-        // WhatsApp acknowledges companion_hello with a link_code_companion_reg
-        // notification, not an IQ result. Waiting for the IQ is what produced the
-        // 408 "the server never answered the pairing request" after a valid send.
-        logger.info({ phoneNumber: normalizedNumber }, 'pairing code sent to the server');
+        if (!response) {
+            clearPendingPairing();
+            throw new Boom('the server never answered the pairing request', {
+                statusCode: DisconnectReason.timedOut,
+                data: { phoneNumber: normalizedNumber }
+            });
+        }
+        const registration = getBinaryNodeChild(response, 'link_code_companion_reg');
+        const pairingRef = registration && getBinaryNodeChild(registration, 'link_code_pairing_ref');
+        if (!pairingRef?.content) {
+            clearPendingPairing();
+            throw new Boom('the server accepted the pairing request without registering it', {
+                statusCode: 500,
+                data: { response: binaryNodeToString(response) }
+            });
+        }
+        logger.info({
+            phoneNumber: normalizedNumber,
+            refLength: pairingRef.content.length,
+            stage: registration.attrs?.stage
+        }, 'pairing code registered with the server');
         return authState.creds.pairingCode;
     };
     async function generatePairingKey() {

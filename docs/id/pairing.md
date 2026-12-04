@@ -19,23 +19,21 @@ await sock.requestPairingCode('081234567890')
 // kode negara lalu nomor nasionalnya, hanya digit
 ```
 
-## Arti nilai kembaliannya
+## Permintaannya dikonfirmasi server
 
-`requestPairingCode` mengirim permintaan `companion_hello` lewat socket yang sudah terenkripsi, lalu mengembalikan kodenya begitu frame terkirim. WhatsApp menjawab permintaan itu belakangan dengan notifikasi `link_code_companion_reg`, yang menyelesaikan tautannya; panggilan ini tidak menunggu jawaban tersebut. Jadi kode yang kembali berarti permintaannya sudah terkirim, bukan bahwa server sudah mengonfirmasinya.
-
-Yang tetap dilempar adalah hal-hal yang membuat permintaan tidak bisa dikirim — nomor tidak valid, kode lain masih menggantung, atau socket yang belum siap:
+`requestPairingCode` menunggu jawaban WhatsApp dan baru kembali setelah server mendaftarkan kodenya. Penolakan dilempar, bukan ditelan, jadi kode yang kamu terima memang kode yang benar-benar diketahui server:
 
 ```js
 try {
   const code = await sock.requestPairingCode(phoneNumber)
   console.log('Kode pairing:', code)
 } catch (error) {
-  console.log(error.message)   // misalnya Connection Closed
-  console.log(error.data)
+  console.log(error.message)   // misalnya rate-overlimit, not-allowed
+  console.log(error.data)      // misalnya 429
 }
 ```
 
-Kalau servernya sendiri yang menolak tautan (terlalu banyak percobaan, fitur tautan-lewat-nomor tidak aktif, dan seterusnya), penolakan itu tidak dilaporkan oleh panggilan ini. Ia muncul lewat event koneksi atau log setelahnya, jadi pantau itu alih-alih menunggu exception di sini.
+Dua penolakan yang paling sering muncul: `rate-overlimit` — terlalu banyak percobaan, tunggu dulu sebelum mencoba lagi — dan varian not-allowed, artinya tautan-lewat-nomor-telepon tidak diaktifkan untuk akun itu.
 
 ## Satu kode dalam satu waktu
 
@@ -81,7 +79,7 @@ console.log(code)
 node script/testpairing.js 6281234567890 --check-only
 ```
 
-`--check-only` hanya memastikan permintaannya bisa dikirim dan tidak pernah mencetak kodenya — pakai itu di tempat mana pun yang outputnya bisa dibaca orang lain. Lepas flag-nya untuk mencetak kode dan menunggu penautannya selesai.
+`--check-only` melaporkan apakah server menerima registrasinya dan tidak pernah mencetak kodenya — pakai itu di tempat mana pun yang outputnya bisa dibaca orang lain. Lepas flag-nya untuk mencetak kode dan menunggu penautannya selesai.
 
 > [!IMPORTANT]
 > Kalau kode muncul tapi ponsel tidak pernah menampilkan prompt, biasanya nomor yang diminta bukan nomor yang membuka WhatsApp di ponsel itu. Kode dikirim ke nomor di argumen, bukan ke perangkat yang menjalankan botmu.

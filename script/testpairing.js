@@ -12,7 +12,7 @@ if (!nomor) {
     console.error('Contoh: node script/testpairing.js 6281234567890')
     console.error('Nomor juga bisa lewat env PAIRING_PHONE.')
     console.error('')
-    console.error('--check-only  hanya memastikan permintaan bisa dikirim, kode tidak pernah dicetak.')
+    console.error('--check-only  hanya melaporkan diterima/ditolak server, kode tidak pernah dicetak.')
     console.error('              Wajib dipakai di lingkungan yang lognya bisa dibaca orang lain.')
     process.exit(2)
 }
@@ -83,24 +83,24 @@ try {
     const kode = await sock.requestPairingCode(nomor)
     console.log('')
     if (hanyaCek) {
-        log('permintaan pairing terkirim — server belum tentu sudah mengonfirmasi')
+        log('registrasi DITERIMA server — ref tercatat')
         log('Kode tidak dicetak karena --check-only aktif.')
-        log('Kalau tidak ada stream error setelah ini, pengiriman dan format nomornya benar.')
+        log('Server menerima permintaan, jadi tidak ada rate limit maupun blokir fitur.')
         await tutup(0)
     }
     console.log('  KODE PAIRING : ' + kode.match(/.{1,4}/g).join('-'))
     console.log('')
-    log('permintaan pairing terkirim')
+    log('registrasi DITERIMA server — ref tercatat')
     log('Cek HP sekarang: notifikasi "Perangkat baru mencoba terhubung" seharusnya muncul.')
     log('Kalau tidak ada notifikasi, buka WhatsApp > Perangkat Tertaut > Tautkan dengan nomor telepon,')
-    log('lalu ketik kode di atas. Kalau kode diterima, berarti registrasinya berhasil')
+    log('lalu ketik kode di atas. Kalau kode diterima, berarti registrasi memang berhasil')
     log('dan yang tidak berjalan hanya push notification-nya.')
     console.log('')
     log('menunggu sampai 3 menit...')
 }
 catch (error) {
     console.log('')
-    log('PERMINTAAN GAGAL DIKIRIM')
+    log('REGISTRASI DITOLAK')
     log('pesan :', error.message)
     log('kode  :', error.output?.statusCode ?? error.data ?? '-')
     console.log('')
@@ -113,11 +113,8 @@ catch (error) {
     else if (String(error.message).includes('international format')) {
         log('Artinya: format nomor salah. Pakai kode negara tanpa 0 di depan, contoh 6281234567890.')
     }
-    else if (String(error.message).includes('Connection Closed')) {
-        log('Artinya: socket belum siap atau sudah tertutup saat permintaan dikirim.')
-    }
     else {
-        log('Periksa juga connection.update setelah ini; penolakan server bisa datang lewat stream error.')
+        log('Ini balasan mentah dari server — sebelum perbaikan, error ini tidak pernah terlihat.')
     }
     await tutup(1)
 }

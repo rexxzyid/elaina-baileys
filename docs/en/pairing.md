@@ -19,23 +19,21 @@ await sock.requestPairingCode('081234567890')
 // country code then the national number, digits only
 ```
 
-## What the return value means
+## The request is confirmed by the server
 
-`requestPairingCode` sends the `companion_hello` request over the encrypted socket and returns the code once the frame has been written. WhatsApp answers that request later with a `link_code_companion_reg` notification, which finishes the link; the call does not wait for it. A returned code therefore means the request was sent, not that the server has already confirmed it.
-
-Anything that prevents the request from being sent is still thrown — an invalid number, a code already pending, or a socket that is not ready:
+`requestPairingCode` waits for WhatsApp's answer and only returns once the server has registered the code. Rejections are thrown, not swallowed, so the code you receive is the one the server actually knows:
 
 ```js
 try {
   const code = await sock.requestPairingCode(phoneNumber)
   console.log('Pairing code:', code)
 } catch (error) {
-  console.log(error.message)   // e.g. Connection Closed
-  console.log(error.data)
+  console.log(error.message)   // e.g. rate-overlimit, not-allowed
+  console.log(error.data)      // e.g. 429
 }
 ```
 
-If the server refuses the link itself (too many attempts, link-by-phone disabled, ...), that refusal is not reported by this call. It shows up through the connection events or the logs afterwards, so watch those instead of expecting an exception here.
+The two rejections you meet most: `rate-overlimit` — too many attempts, wait before trying again — and a not-allowed variant, meaning link-by-phone-number is not enabled for that account.
 
 ## One code at a time
 
@@ -81,7 +79,7 @@ console.log(code)
 node script/testpairing.js 6281234567890 --check-only
 ```
 
-`--check-only` only verifies that the request could be sent and never prints the code — use it anywhere the output can be read by someone else. Drop the flag to print the code and wait for the link to finish.
+`--check-only` reports whether the server accepted the registration and never prints the code — use it anywhere the output can be read by someone else. Drop the flag to print the code and wait for the link to finish.
 
 > [!IMPORTANT]
 > If a code appears but the phone never shows a prompt, the number requested is usually not the one that opens WhatsApp on that phone. The code goes to the number in the argument, not to the device running your bot.
