@@ -799,7 +799,7 @@ export const bloksWidget = ({ type, data, uuid, fallback = '' } = {}) => ({
     fallback: String(fallback)
 })
 
-export const A2UI_VERSION = '1.0'
+export const A2UI_VERSION = 'v0.9'
 export const A2UI_BASIC_CATALOG = 'https://meta.ai/a2ui/catalogs/meta_ai/v1/catalog.json'
 export const A2UI_ROOT_ID = 'root'
 

@@ -17,7 +17,7 @@ const richOf = message => message?.botForwardedMessage?.message?.richResponseMes
 const protocolOf = message => message?.botForwardedMessage?.message?.protocolMessage ?? message?.protocolMessage;
 
 test('a2ui', async () => {
-    assert.equal(A2UI_VERSION, '1.0');
+    assert.equal(A2UI_VERSION, 'v0.9');
     assert.equal(A2UI_BASIC_CATALOG, 'https://meta.ai/a2ui/catalogs/meta_ai/v1/catalog.json');
 
     assert.deepEqual(a2uiText('t', 'Halo'), { id: 't', component: 'Text', text: 'Halo', variant: 'body' });
@@ -40,7 +40,7 @@ test('a2ui', async () => {
     ];
 
     const surface = a2uiSurface(components, { surfaceId: 'card-1' });
-    assert.equal(surface.version, '1.0');
+    assert.equal(surface.version, 'v0.9');
     assert.equal(surface.createSurface.surfaceId, 'card-1');
     assert.equal(surface.createSurface.root, 'root');
     assert.equal('catalogId' in surface.createSurface, false);
@@ -73,7 +73,7 @@ test('a2ui', async () => {
     assert.equal(typeof widget.data, 'string');
     assert.equal(JSON.parse(widget.data).createSurface.surfaceId, 'card-u-1');
     assert.equal(JSON.parse(widget.data).createSurface.root, 'root');
-    assert.equal(JSON.parse(widget.data).version, '1.0');
+    assert.equal(JSON.parse(widget.data).version, 'v0.9');
     assert.equal('catalogId' in JSON.parse(widget.data).createSurface, false);
 
     const encoded = proto.Message.encode({ interactiveMessage: { bloksWidget: widget } }).finish();
@@ -1075,7 +1075,7 @@ test('read-rich', async () => {
     assert.equal(a2ui.text, 'Welcome!\nHalo dunia');
     assert.equal(a2ui.a2ui.surfaceId, 'card-u-1');
     assert.equal(a2ui.a2ui.root, 'root');
-    assert.equal(a2ui.a2ui.version, '1.0');
+    assert.equal(a2ui.a2ui.version, 'v0.9');
     assert.equal(a2ui.a2ui.components.length, 3);
     assert.equal(a2ui.bloks.type, 'im_a2ui');
     assert.deepEqual(a2ui.buttons, [{ name: 'cta_url', params: { display_text: 'Join', url: 'https://x' } }]);

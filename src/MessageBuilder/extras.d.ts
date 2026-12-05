@@ -232,7 +232,7 @@ export declare function footerActionSection(actionType: string, options?: {
     url?: string;
 }): any;
 
-export declare const A2UI_VERSION: '1.0';
+export declare const A2UI_VERSION: 'v0.9';
 export declare const A2UI_BASIC_CATALOG: string;
 export declare const A2UI_ROOT_ID: 'root';
 

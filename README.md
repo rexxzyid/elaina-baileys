@@ -2633,7 +2633,7 @@ Pembungkus `a2uiSurface` membangun payload-nya sendiri kalau kamu mau menulis ta
 
 ```js
 {
-  version: '1.0',
+  version: 'v0.9',
   createSurface: {
     surfaceId: 'card-<uuid>',
     root: 'root',
@@ -2642,7 +2642,7 @@ Pembungkus `a2uiSurface` membangun payload-nya sendiri kalau kamu mau menulis ta
 }
 ```
 
-Isi `catalogId` untuk menyebut kosakata komponennya. `A2UI_VERSION` sekarang `'1.0'`, dan `A2UI_BASIC_CATALOG` menunjuk katalog Meta `https://meta.ai/a2ui/catalogs/meta_ai/v1/catalog.json`; katalog lain tersedia di `v2` sampai `v5` dengan pola URL yang sama. Fixture debug WhatsApp tidak mengirim `catalogId` sama sekali dan tetap tergambar, jadi biarkan kosong kalau komponennya dari katalog dasar. `Column`, `Row`, `Text`, `Image`, dan `Card` sudah terkonfirmasi di perangkat — `Card` membungkus tepat satu anak dan memakai field tunggal `child`, itu sebabnya `a2uiCard` menolak array; katalognya mendaftar lebih banyak, dan `a2uiSurface` akan membawa objek apa pun yang kamu beri, tapi anggap sisanya belum teruji.
+Isi `catalogId` untuk menyebut kosakata komponennya. `A2UI_VERSION` sekarang `'v0.9'`, dan `A2UI_BASIC_CATALOG` menunjuk katalog Meta `https://meta.ai/a2ui/catalogs/meta_ai/v1/catalog.json`; katalog lain tersedia di `v2` sampai `v5` dengan pola URL yang sama. Fixture debug WhatsApp tidak mengirim `catalogId` sama sekali dan tetap tergambar, jadi biarkan kosong kalau komponennya dari katalog dasar. `Column`, `Row`, `Text`, `Image`, dan `Card` sudah terkonfirmasi di perangkat — `Card` membungkus tepat satu anak dan memakai field tunggal `child`, itu sebabnya `a2uiCard` menolak array; katalognya mendaftar lebih banyak, dan `a2uiSurface` akan membawa objek apa pun yang kamu beri, tapi anggap sisanya belum teruji.
 
 Kartu A2UI dan button native-flow hidup di `interactiveMessage` yang sama, dan begitulah kartunya mendapat baris button di bawahnya. `decodeBloksWidget(msg)` membacanya kembali, dengan `params` yang sudah di-parse.
 
