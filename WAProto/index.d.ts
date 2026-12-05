@@ -10471,6 +10471,7 @@ export namespace proto {
         }
 
         interface IProtocolMessage {
+            syncRequestMutationRetry?: (proto.Message.ProtocolMessage.ISyncRequestMutationRetry|null);
             draftMessageSync?: (proto.IDraftMessageSync|null);
             messageEditDisplayType?: (number|null);
             groupRootKeyRequest?: (proto.IGroupRootKeyRequest|null);
@@ -10513,6 +10514,7 @@ export namespace proto {
         }
 
         class ProtocolMessage implements IProtocolMessage {
+            public syncRequestMutationRetry?: (proto.Message.ProtocolMessage.ISyncRequestMutationRetry|null);
             public draftMessageSync?: (proto.IDraftMessageSync|null);
             public messageEditDisplayType?: (number|null);
             public groupRootKeyRequest?: (proto.IGroupRootKeyRequest|null);
@@ -10563,6 +10565,26 @@ export namespace proto {
         }
 
         namespace ProtocolMessage {
+            interface ISyncRequestMutationRetry {
+                collections?: (string[]|null);
+                count?: (number|null);
+            }
+
+            class SyncRequestMutationRetry implements ISyncRequestMutationRetry {
+                constructor(p?: proto.Message.ProtocolMessage.ISyncRequestMutationRetry);
+                public collections?: (string[]|null);
+                public count?: (number|null);
+                public _count?: "count";
+                public static create(properties?: proto.Message.ProtocolMessage.ISyncRequestMutationRetry): proto.Message.ProtocolMessage.SyncRequestMutationRetry;
+                public static encode(m: proto.Message.ProtocolMessage.ISyncRequestMutationRetry, w?: $protobuf.Writer): $protobuf.Writer;
+                public static decode(r: ($protobuf.Reader|Uint8Array), l?: number): proto.Message.ProtocolMessage.SyncRequestMutationRetry;
+                public static fromObject(d: { [k: string]: any }): proto.Message.ProtocolMessage.SyncRequestMutationRetry;
+                public static toObject(m: proto.Message.ProtocolMessage.SyncRequestMutationRetry, o?: $protobuf.IConversionOptions): { [k: string]: any };
+                public toJSON(): { [k: string]: any };
+                public static getTypeUrl(typeUrlPrefix?: string): string;
+            }
+
+
 
             enum Type {
                 REVOKE = 0,
@@ -13835,6 +13857,199 @@ export namespace proto {
         public static getTypeUrl(typeUrlPrefix?: string): string;
     }
 
+    interface IPaymentTransactionInfo {
+        amount1000?: (number|Long|null);
+        bankTransactionId?: (string|null);
+        credentialId?: (string|null);
+        currency?: (string|null);
+        errorCode?: (string|null);
+        groupJid?: (string|null);
+        messageStanzaId?: (string|null);
+        recieverJid?: (string|null);
+        senderJid?: (string|null);
+        status?: (number|Long|null);
+        timestamp?: (number|Long|null);
+        transactionId?: (string|null);
+        type?: (number|null);
+        metadata?: (proto.IPaymentTransactionMetadata|null);
+    }
+
+    class PaymentTransactionInfo implements IPaymentTransactionInfo {
+        constructor(p?: proto.IPaymentTransactionInfo);
+        public amount1000?: (number|Long|null);
+        public bankTransactionId?: (string|null);
+        public credentialId?: (string|null);
+        public currency?: (string|null);
+        public errorCode?: (string|null);
+        public groupJid?: (string|null);
+        public messageStanzaId?: (string|null);
+        public recieverJid?: (string|null);
+        public senderJid?: (string|null);
+        public status?: (number|Long|null);
+        public timestamp?: (number|Long|null);
+        public transactionId?: (string|null);
+        public type?: (number|null);
+        public metadata?: (proto.IPaymentTransactionMetadata|null);
+        public _amount1000?: "amount1000";
+        public _bankTransactionId?: "bankTransactionId";
+        public _credentialId?: "credentialId";
+        public _currency?: "currency";
+        public _errorCode?: "errorCode";
+        public _groupJid?: "groupJid";
+        public _messageStanzaId?: "messageStanzaId";
+        public _recieverJid?: "recieverJid";
+        public _senderJid?: "senderJid";
+        public _status?: "status";
+        public _timestamp?: "timestamp";
+        public _transactionId?: "transactionId";
+        public _type?: "type";
+        public _metadata?: "metadata";
+        public static create(properties?: proto.IPaymentTransactionInfo): proto.PaymentTransactionInfo;
+        public static encode(m: proto.IPaymentTransactionInfo, w?: $protobuf.Writer): $protobuf.Writer;
+        public static decode(r: ($protobuf.Reader|Uint8Array), l?: number): proto.PaymentTransactionInfo;
+        public static fromObject(d: { [k: string]: any }): proto.PaymentTransactionInfo;
+        public static toObject(m: proto.PaymentTransactionInfo, o?: $protobuf.IConversionOptions): { [k: string]: any };
+        public toJSON(): { [k: string]: any };
+        public static getTypeUrl(typeUrlPrefix?: string): string;
+    }
+
+    interface IPaymentTransactionMetadata {
+        amount?: (proto.IPaymentMoney|null);
+        collectRequestId?: (string|null);
+        counter?: (string|null);
+        expiryTimestamp?: (number|Long|null);
+        lastStatusTimestamp?: (number|Long|null);
+        localTransactionId?: (string|null);
+        messageKey?: (proto.IMessageKey|null);
+        previousStatus?: (number|Long|null);
+        previousType?: (number|Long|null);
+        referenceMessageId?: (string|null);
+        service?: (string|null);
+        version?: (number|null);
+        marketMetadata?: (Uint8Array|null);
+        order?: (proto.IOrderDetails|null);
+        offerClaim?: (proto.IOfferClaim|null);
+        messageType?: (number|null);
+        messageContainsBackground?: (boolean|null);
+        senderAlias?: (string|null);
+    }
+
+    class PaymentTransactionMetadata implements IPaymentTransactionMetadata {
+        constructor(p?: proto.IPaymentTransactionMetadata);
+        public amount?: (proto.IPaymentMoney|null);
+        public collectRequestId?: (string|null);
+        public counter?: (string|null);
+        public expiryTimestamp?: (number|Long|null);
+        public lastStatusTimestamp?: (number|Long|null);
+        public localTransactionId?: (string|null);
+        public messageKey?: (proto.IMessageKey|null);
+        public previousStatus?: (number|Long|null);
+        public previousType?: (number|Long|null);
+        public referenceMessageId?: (string|null);
+        public service?: (string|null);
+        public version?: (number|null);
+        public marketMetadata?: (Uint8Array|null);
+        public order?: (proto.IOrderDetails|null);
+        public offerClaim?: (proto.IOfferClaim|null);
+        public messageType?: (number|null);
+        public messageContainsBackground?: (boolean|null);
+        public senderAlias?: (string|null);
+        public _amount?: "amount";
+        public _collectRequestId?: "collectRequestId";
+        public _counter?: "counter";
+        public _expiryTimestamp?: "expiryTimestamp";
+        public _lastStatusTimestamp?: "lastStatusTimestamp";
+        public _localTransactionId?: "localTransactionId";
+        public _messageKey?: "messageKey";
+        public _previousStatus?: "previousStatus";
+        public _previousType?: "previousType";
+        public _referenceMessageId?: "referenceMessageId";
+        public _service?: "service";
+        public _version?: "version";
+        public _marketMetadata?: "marketMetadata";
+        public _order?: "order";
+        public _offerClaim?: "offerClaim";
+        public _messageType?: "messageType";
+        public _messageContainsBackground?: "messageContainsBackground";
+        public _senderAlias?: "senderAlias";
+        public static create(properties?: proto.IPaymentTransactionMetadata): proto.PaymentTransactionMetadata;
+        public static encode(m: proto.IPaymentTransactionMetadata, w?: $protobuf.Writer): $protobuf.Writer;
+        public static decode(r: ($protobuf.Reader|Uint8Array), l?: number): proto.PaymentTransactionMetadata;
+        public static fromObject(d: { [k: string]: any }): proto.PaymentTransactionMetadata;
+        public static toObject(m: proto.PaymentTransactionMetadata, o?: $protobuf.IConversionOptions): { [k: string]: any };
+        public toJSON(): { [k: string]: any };
+        public static getTypeUrl(typeUrlPrefix?: string): string;
+    }
+
+    interface IPaymentMoney {
+        value?: (number|Long|null);
+        offset?: (number|null);
+        currencyCode?: (string|null);
+    }
+
+    class PaymentMoney implements IPaymentMoney {
+        constructor(p?: proto.IPaymentMoney);
+        public value?: (number|Long|null);
+        public offset?: (number|null);
+        public currencyCode?: (string|null);
+        public _value?: "value";
+        public _offset?: "offset";
+        public _currencyCode?: "currencyCode";
+        public static create(properties?: proto.IPaymentMoney): proto.PaymentMoney;
+        public static encode(m: proto.IPaymentMoney, w?: $protobuf.Writer): $protobuf.Writer;
+        public static decode(r: ($protobuf.Reader|Uint8Array), l?: number): proto.PaymentMoney;
+        public static fromObject(d: { [k: string]: any }): proto.PaymentMoney;
+        public static toObject(m: proto.PaymentMoney, o?: $protobuf.IConversionOptions): { [k: string]: any };
+        public toJSON(): { [k: string]: any };
+        public static getTypeUrl(typeUrlPrefix?: string): string;
+    }
+
+    interface IOrderDetails {
+        id?: (string|null);
+        messageKey?: (proto.IMessageKey|null);
+    }
+
+    class OrderDetails implements IOrderDetails {
+        constructor(p?: proto.IOrderDetails);
+        public id?: (string|null);
+        public messageKey?: (proto.IMessageKey|null);
+        public _id?: "id";
+        public _messageKey?: "messageKey";
+        public static create(properties?: proto.IOrderDetails): proto.OrderDetails;
+        public static encode(m: proto.IOrderDetails, w?: $protobuf.Writer): $protobuf.Writer;
+        public static decode(r: ($protobuf.Reader|Uint8Array), l?: number): proto.OrderDetails;
+        public static fromObject(d: { [k: string]: any }): proto.OrderDetails;
+        public static toObject(m: proto.OrderDetails, o?: $protobuf.IConversionOptions): { [k: string]: any };
+        public toJSON(): { [k: string]: any };
+        public static getTypeUrl(typeUrlPrefix?: string): string;
+    }
+
+    interface IOfferClaim {
+        offerId?: (number|Long|null);
+        id?: (number|Long|null);
+        incentiveTransactionId?: (string|null);
+        parentTransactionId?: (string|null);
+    }
+
+    class OfferClaim implements IOfferClaim {
+        constructor(p?: proto.IOfferClaim);
+        public offerId?: (number|Long|null);
+        public id?: (number|Long|null);
+        public incentiveTransactionId?: (string|null);
+        public parentTransactionId?: (string|null);
+        public _offerId?: "offerId";
+        public _id?: "id";
+        public _incentiveTransactionId?: "incentiveTransactionId";
+        public _parentTransactionId?: "parentTransactionId";
+        public static create(properties?: proto.IOfferClaim): proto.OfferClaim;
+        public static encode(m: proto.IOfferClaim, w?: $protobuf.Writer): $protobuf.Writer;
+        public static decode(r: ($protobuf.Reader|Uint8Array), l?: number): proto.OfferClaim;
+        public static fromObject(d: { [k: string]: any }): proto.OfferClaim;
+        public static toObject(m: proto.OfferClaim, o?: $protobuf.IConversionOptions): { [k: string]: any };
+        public toJSON(): { [k: string]: any };
+        public static getTypeUrl(typeUrlPrefix?: string): string;
+    }
+
     interface IReportingTokenInfo {
         reportingTagTimestamp?: (number|Long|null);
         reportingTag?: (Uint8Array|null);
@@ -14029,6 +14244,7 @@ export namespace proto {
     }
 
     interface ISessionStructure {
+        pendingKyberPreKey?: (proto.SessionStructure.IPendingKyberPreKey|null);
         sessionVersion?: (number|null);
         localIdentityPublic?: (Uint8Array|null);
         remoteIdentityPublic?: (Uint8Array|null);
@@ -14045,6 +14261,7 @@ export namespace proto {
     }
 
     class SessionStructure implements ISessionStructure {
+        public pendingKyberPreKey?: (proto.SessionStructure.IPendingKyberPreKey|null);
         constructor(p?: proto.ISessionStructure);
         public sessionVersion?: (number|null);
         public localIdentityPublic?: (Uint8Array|null);
@@ -14069,6 +14286,27 @@ export namespace proto {
     }
 
     namespace SessionStructure {
+        interface IPendingKyberPreKey {
+            preKeyId?: (number|null);
+            ciphertext?: (Uint8Array|null);
+        }
+
+        class PendingKyberPreKey implements IPendingKyberPreKey {
+            constructor(p?: proto.SessionStructure.IPendingKyberPreKey);
+            public preKeyId?: (number|null);
+            public ciphertext?: (Uint8Array|null);
+            public _preKeyId?: "preKeyId";
+            public _ciphertext?: "ciphertext";
+            public static create(properties?: proto.SessionStructure.IPendingKyberPreKey): proto.SessionStructure.PendingKyberPreKey;
+            public static encode(m: proto.SessionStructure.IPendingKyberPreKey, w?: $protobuf.Writer): $protobuf.Writer;
+            public static decode(r: ($protobuf.Reader|Uint8Array), l?: number): proto.SessionStructure.PendingKyberPreKey;
+            public static fromObject(d: { [k: string]: any }): proto.SessionStructure.PendingKyberPreKey;
+            public static toObject(m: proto.SessionStructure.PendingKyberPreKey, o?: $protobuf.IConversionOptions): { [k: string]: any };
+            public toJSON(): { [k: string]: any };
+            public static getTypeUrl(typeUrlPrefix?: string): string;
+        }
+
+
 
         interface IChain {
             senderRatchetKey?: (Uint8Array|null);
@@ -17624,6 +17862,7 @@ export namespace proto {
     }
 
     interface IWebMessageInfo {
+        paymentTransactionInfo?: (proto.IPaymentTransactionInfo|null);
         groupHistoryLastCountedMessageTimestamp?: (number|Long|null);
         eventInviteAdditionalMetadata?: (proto.IEventInviteAdditionalMetadata|null);
         key?: (proto.IMessageKey|null);
@@ -17701,6 +17940,7 @@ export namespace proto {
     }
 
     class WebMessageInfo implements IWebMessageInfo {
+        public paymentTransactionInfo?: (proto.IPaymentTransactionInfo|null);
         public groupHistoryLastCountedMessageTimestamp?: (number|Long|null);
         public eventInviteAdditionalMetadata?: (proto.IEventInviteAdditionalMetadata|null);
         constructor(p?: proto.IWebMessageInfo);
