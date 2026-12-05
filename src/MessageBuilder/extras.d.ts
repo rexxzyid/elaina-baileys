@@ -339,11 +339,16 @@ export interface AIRichSubmessage {
     [key: string]: any;
 }
 
-export type AIRichSubmessageKind = 'text' | 'inline_image' | 'table' | 'content_items';
+export type AIRichSubmessageKind = 'text' | 'inline_image' | 'table' | 'content_items' | 'grid_image' | 'code' | 'dynamic' | 'map' | 'latex';
 
+export declare const AI_RICH_SUBMESSAGE_GRID_IMAGE: 1;
 export declare const AI_RICH_SUBMESSAGE_TEXT: 2;
 export declare const AI_RICH_SUBMESSAGE_INLINE_IMAGE: 3;
 export declare const AI_RICH_SUBMESSAGE_TABLE: 4;
+export declare const AI_RICH_SUBMESSAGE_CODE: 5;
+export declare const AI_RICH_SUBMESSAGE_DYNAMIC: 6;
+export declare const AI_RICH_SUBMESSAGE_MAP: 7;
+export declare const AI_RICH_SUBMESSAGE_LATEX: 8;
 export declare const AI_RICH_SUBMESSAGE_CONTENT_ITEMS: 9;
 export declare const AI_RICH_SUBMESSAGE_KINDS: readonly AIRichSubmessageKind[];
 
@@ -362,6 +367,42 @@ export declare function aiRichTable(table: {
     title?: string;
 }): AIRichSubmessage;
 export declare function aiRichContentItems(content: { items: any[]; [key: string]: any }): AIRichSubmessage;
+export declare function aiRichGridImage(image: {
+    gridImageUrl?: { imagePreviewUrl?: string; imageHighResUrl?: string; sourceUrl?: string };
+    imageUrls?: { imagePreviewUrl?: string; imageHighResUrl?: string; sourceUrl?: string }[];
+}): AIRichSubmessage;
+export declare function aiRichCode(code: {
+    language?: string;
+    blocks: (string | { highlightType?: number; codeContent?: string; content?: string })[];
+}): AIRichSubmessage;
+export declare function aiRichDynamic(dynamic: {
+    type?: number;
+    version?: number;
+    url?: string;
+    loopCount?: number;
+}): AIRichSubmessage;
+export declare function aiRichMap(map: {
+    centerLatitude?: number;
+    centerLongitude?: number;
+    latitudeDelta?: number;
+    longitudeDelta?: number;
+    annotations?: { annotationNumber?: number; latitude?: number; longitude?: number; title?: string; body?: string }[];
+    showInfoList?: boolean;
+}): AIRichSubmessage;
+export declare function aiRichLatex(latex: {
+    text?: string;
+    expressions?: {
+        latexExpression?: string;
+        url?: string;
+        width?: number;
+        height?: number;
+        fontHeight?: number;
+        imageTopPadding?: number;
+        imageLeadingPadding?: number;
+        imageBottomPadding?: number;
+        imageTrailingPadding?: number;
+    }[];
+}): AIRichSubmessage;
 
 export declare const AIRichMessage: {
     SUBMESSAGE_KINDS: readonly AIRichSubmessageKind[];
@@ -369,6 +410,11 @@ export declare const AIRichMessage: {
     inlineImage: typeof aiRichInlineImage;
     table: typeof aiRichTable;
     contentItems: typeof aiRichContentItems;
+    gridImage: typeof aiRichGridImage;
+    code: typeof aiRichCode;
+    dynamic: typeof aiRichDynamic;
+    map: typeof aiRichMap;
+    latex: typeof aiRichLatex;
     submessage: typeof aiRichSubmessage;
     textSection: (text: string) => any;
     nativeFlowSection: (name: string, params?: any, options?: { uuid?: string; initialResponse?: string; versioningId?: string }) => any;

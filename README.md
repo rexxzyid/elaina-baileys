@@ -1422,7 +1422,7 @@ MessageBuilder v4.7 sudah disertakan langsung di dalam `@rexxhayanasi/elaina-bai
 
 ### Satu impor, seluruh builder
 
-Permukaan builder-nya terdiri dari 214 nama yang tersebar di empat modul, dan itulah kenapa satu bot bisa berakhir dengan satu paragraf impor cuma untuk menggambar satu kartu. `MB` (nama panjangnya: `MessageBuilder`) membawa semuanya — kelima kelas builder, semua pabrik section dan item, semua enum, pemeriksa native flow, helper tanda tangan. Tidak ada lagi yang perlu ikut di baris impor:
+Permukaan builder-nya terdiri dari 227 nama yang tersebar di empat modul, dan itulah kenapa satu bot bisa berakhir dengan satu paragraf impor cuma untuk menggambar satu kartu. `MB` (nama panjangnya: `MessageBuilder`) membawa semuanya — kelima kelas builder, semua pabrik section dan item, semua enum, pemeriksa native flow, helper tanda tangan. Tidak ada lagi yang perlu ikut di baris impor:
 
 ```js
 import { MB } from '@rexxhayanasi/elaina-baileys'
@@ -1648,7 +1648,9 @@ MB.isWebSupportedButtonName('quick_reply')  // true
 
 Tergambar di mana-mana: `quick_reply`, `cta_url`, `cta_call`, `cta_copy`, `cta_catalog`, `catalog_message`, `galaxy_message`, `order_status`, `payment_reminder`, `booking_confirmation`, `payment_request`, `api_signup`, `inapp_signup`, `cta_app`, `form_message`.
 
-Hanya Android: `single_select`, `send_location`, `address_message`, `cta_reminder`, `cta_cancel_reminder`.
+Hanya Android: `single_select`, `send_location`, `address_message`, `cta_reminder`, `cta_cancel_reminder`, `account_authentication_request`.
+
+In-thread authentication Android memakai native flow `account_authentication_request`. `MB.accountAuthenticationRequest({ businessId, ttlMinutes })` dan `MB.accountAuthenticationResponse({ businessScopedPasskeyHash, status })` membangun objek pembungkus yang siap dijadikan `nativeFlowMessage.messageParamsJson`; kuncinya `business_id`/`ttl_minutes` untuk permintaan dan `business_scoped_passkey_hash`/`status` untuk jawaban. `MB.IN_THREAD_AUTH_STATUS` mendaftar `VERIFIED`, `VERIFICATION_FAILED`, `INTERACTION_CANCELED`, dan `UNSUPPORTED`.
 
 Dua batas, dibaca dari klien, bukan dikira-kira:
 
@@ -2199,7 +2201,7 @@ await MB.sendAIRichMessage(sock, jid, {
 })
 ```
 
-`AIRichMessage.text`, `inlineImage`, `table`, dan `contentItems` adalah pabrik submessage; `AIRichMessage.textSection` dan `nativeFlowSection` adalah pabrik section. `AIRichMessage.submessage(kind, payload)` memilih pabrik berdasarkan `AI_RICH_SUBMESSAGE_KINDS` (`text`, `inline_image`, `table`, `content_items`). Konteks penerusan yang dipasang `AIRich.build` kini menyertakan `botMessageSharingInfo` dengan `botEntryPointOrigin: 31` (`META_AI_FORWARD`) dan `forwardScore` yang sama dengan `forwardingScore`, persis dua field yang diisi generator resmi; keduanya bisa dimatikan lewat opsi `messageSharing`/`forwarded`. `AIRich.addSubmessage` juga sudah bisa dipakai tanpa section, jadi submessage bisa ditempel ke pesan yang sectionnya kosong.
+`AIRichMessage.text`, `inlineImage`, `table`, `contentItems`, `gridImage`, `code`, `dynamic`, `map`, dan `latex` adalah pabrik submessage; `AIRichMessage.textSection` dan `nativeFlowSection` adalah pabrik section. `AIRichMessage.submessage(kind, payload)` memilih pabrik berdasarkan `AI_RICH_SUBMESSAGE_KINDS` (`text`, `inline_image`, `table`, `content_items`, `grid_image`, `code`, `dynamic`, `map`, `latex`). `gridImage` menerima `gridImageUrl` atau `imageUrls`; `code` menerima `language` dan `blocks` (string atau objek `highlightType`/`codeContent`); `dynamic` menerima `type`, `version`, `url`, dan `loopCount`; `map` menerima koordinat pusat, delta, `annotations`, dan `showInfoList`; `latex` menerima `text` atau `expressions`. Konteks penerusan yang dipasang `AIRich.build` kini menyertakan `botMessageSharingInfo` dengan `botEntryPointOrigin: 31` (`META_AI_FORWARD`) dan `forwardScore` yang sama dengan `forwardingScore`, persis dua field yang diisi generator resmi; keduanya bisa dimatikan lewat opsi `messageSharing`/`forwarded`. `AIRich.addSubmessage` juga sudah bisa dipakai tanpa section, jadi submessage bisa ditempel ke pesan yang sectionnya kosong.
 
 Peringatan render A2UI tetap berlaku untuk bentuk apa pun: lihat [Kartu A2UI](#kartu-a2ui).
 

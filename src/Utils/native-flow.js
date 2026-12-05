@@ -25,6 +25,7 @@ export const NATIVE_FLOW_NAMES = Object.freeze([
     'form_message',
     'menu_options',
     'a2ui_reply_action',
+    'account_authentication_request',
     'address_message',
     'mpm'
 ])
@@ -53,6 +54,7 @@ const BUTTON_NAME_TO_FLOW = Object.freeze({
     inapp_signup: 'inapp_signup',
     cta_app: 'cta_app',
     form_message: 'form_message',
+    account_authentication_request: 'account_authentication_request',
     address_message: 'address_message',
     mpm: 'mpm'
 })
@@ -79,6 +81,45 @@ export const NATIVE_FLOW_BUTTON_LIMIT = Object.freeze({
     quickReply: 10,
     other: 3
 })
+
+export const IN_THREAD_AUTH_STATUS = Object.freeze({
+    VERIFIED: 'VERIFIED',
+    VERIFICATION_FAILED: 'VERIFICATION_FAILED',
+    INTERACTION_CANCELED: 'INTERACTION_CANCELED',
+    UNSUPPORTED: 'UNSUPPORTED'
+})
+
+const IN_THREAD_AUTH_STATUSES = Object.freeze(Object.values(IN_THREAD_AUTH_STATUS))
+
+export const accountAuthenticationRequest = ({ businessId, ttlMinutes } = {}) => {
+    if (typeof businessId !== 'string' || businessId.trim() === '') {
+        throw new TypeError('accountAuthenticationRequest requires a businessId')
+    }
+    if (!Number.isInteger(ttlMinutes) || ttlMinutes <= 0) {
+        throw new TypeError('accountAuthenticationRequest requires a positive ttlMinutes integer')
+    }
+    return {
+        account_authentication_request: {
+            business_id: businessId,
+            ttl_minutes: ttlMinutes
+        }
+    }
+}
+
+export const accountAuthenticationResponse = ({ businessScopedPasskeyHash, status } = {}) => {
+    if (typeof businessScopedPasskeyHash !== 'string' || businessScopedPasskeyHash.trim() === '') {
+        throw new TypeError('accountAuthenticationResponse requires a businessScopedPasskeyHash')
+    }
+    if (!IN_THREAD_AUTH_STATUSES.includes(status)) {
+        throw new TypeError('accountAuthenticationResponse status must be one of ' + IN_THREAD_AUTH_STATUSES.join(', '))
+    }
+    return {
+        account_authentication_request: {
+            business_scoped_passkey_hash: businessScopedPasskeyHash,
+            status
+        }
+    }
+}
 
 export const getNativeFlowNameByButtonName = (name) => BUTTON_NAME_TO_FLOW[name]
 

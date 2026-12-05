@@ -959,9 +959,14 @@ export const sendA2UIBloks = async (sock, jid, components, { uuid, surfaceId, ro
     return rich.send(jid, options)
 }
 
+export const AI_RICH_SUBMESSAGE_GRID_IMAGE = 1
 export const AI_RICH_SUBMESSAGE_TEXT = 2
 export const AI_RICH_SUBMESSAGE_INLINE_IMAGE = 3
 export const AI_RICH_SUBMESSAGE_TABLE = 4
+export const AI_RICH_SUBMESSAGE_CODE = 5
+export const AI_RICH_SUBMESSAGE_DYNAMIC = 6
+export const AI_RICH_SUBMESSAGE_MAP = 7
+export const AI_RICH_SUBMESSAGE_LATEX = 8
 export const AI_RICH_SUBMESSAGE_CONTENT_ITEMS = 9
 
 const AIRICH_TYPENAME = 'FOABloksPrimitive'
@@ -1009,6 +1014,52 @@ const AI_RICH_SUBMESSAGE_FACTORIES = Object.freeze({
             messageType: AI_RICH_SUBMESSAGE_CONTENT_ITEMS,
             contentItemsMetadata: { ...rest, items }
         }
+    },
+    grid_image: ({ gridImageUrl, imageUrls } = {}) => {
+        const urls = Array.isArray(imageUrls) ? imageUrls : []
+        if (!gridImageUrl && urls.length === 0) {
+            throw new TypeError('grid_image requires gridImageUrl or imageUrls')
+        }
+        return {
+            messageType: AI_RICH_SUBMESSAGE_GRID_IMAGE,
+            gridImageMetadata: trimEmpty({ gridImageUrl, imageUrls: urls.length ? urls : undefined })
+        }
+    },
+    code: ({ language, blocks } = {}) => {
+        if (!Array.isArray(blocks) || blocks.length === 0) {
+            throw new TypeError('code requires a non-empty blocks array')
+        }
+        return {
+            messageType: AI_RICH_SUBMESSAGE_CODE,
+            codeMetadata: trimEmpty({
+                codeLanguage: language,
+                codeBlocks: blocks.map(block => {
+                    if (typeof block === 'string') return { codeContent: block }
+                    if (!block || typeof block !== 'object') {
+                        throw new TypeError('code blocks must be strings or objects')
+                    }
+                    return trimEmpty({ highlightType: block.highlightType, codeContent: block.codeContent ?? block.content })
+                })
+            })
+        }
+    },
+    dynamic: ({ type, version, url, loopCount } = {}) => ({
+        messageType: AI_RICH_SUBMESSAGE_DYNAMIC,
+        dynamicMetadata: trimEmpty({ type, version, url, loopCount })
+    }),
+    map: ({ centerLatitude, centerLongitude, latitudeDelta, longitudeDelta, annotations, showInfoList } = {}) => ({
+        messageType: AI_RICH_SUBMESSAGE_MAP,
+        mapMetadata: trimEmpty({ centerLatitude, centerLongitude, latitudeDelta, longitudeDelta, annotations, showInfoList })
+    }),
+    latex: ({ text, expressions } = {}) => {
+        const list = Array.isArray(expressions) ? expressions : []
+        if ((typeof text !== 'string' || text === '') && list.length === 0) {
+            throw new TypeError('latex requires text or a non-empty expressions array')
+        }
+        return {
+            messageType: AI_RICH_SUBMESSAGE_LATEX,
+            latexMetadata: trimEmpty({ text, expressions: list.length ? list : undefined })
+        }
     }
 })
 
@@ -1032,12 +1083,27 @@ export const aiRichTable = (table) => aiRichSubmessage('table', table)
 
 export const aiRichContentItems = (content) => aiRichSubmessage('content_items', content)
 
+export const aiRichGridImage = (image) => aiRichSubmessage('grid_image', image)
+
+export const aiRichCode = (code) => aiRichSubmessage('code', code)
+
+export const aiRichDynamic = (dynamic) => aiRichSubmessage('dynamic', dynamic)
+
+export const aiRichMap = (map) => aiRichSubmessage('map', map)
+
+export const aiRichLatex = (latex) => aiRichSubmessage('latex', latex)
+
 export const AIRichMessage = {
     SUBMESSAGE_KINDS: AI_RICH_SUBMESSAGE_KINDS,
     text: aiRichText,
     inlineImage: aiRichInlineImage,
     table: aiRichTable,
     contentItems: aiRichContentItems,
+    gridImage: aiRichGridImage,
+    code: aiRichCode,
+    dynamic: aiRichDynamic,
+    map: aiRichMap,
+    latex: aiRichLatex,
     submessage: aiRichSubmessage,
     textSection: (text) => AIRich.newLayout('Single', {
         __typename: AIRICH_TYPENAME,

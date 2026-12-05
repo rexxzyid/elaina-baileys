@@ -1,11 +1,11 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { proto } from '../WAProto/index.js';
-import { A2UI_BASIC_CATALOG, A2UI_VERSION, AI_RICH_SUBMESSAGE_CONTENT_ITEMS, AI_RICH_SUBMESSAGE_INLINE_IMAGE, AI_RICH_SUBMESSAGE_KINDS, AI_RICH_SUBMESSAGE_TABLE, AI_RICH_SUBMESSAGE_TEXT, AIRichMessage, aiRichInlineImage, aiRichSubmessage, aiRichTable, BLOKS_A2UI_TYPE, a2uiCard, a2uiChoices, a2uiColumn, a2uiConfirmation, a2uiFallback, a2uiImage, a2uiInfoCard, a2uiListCard, a2uiRow, a2uiSurface, a2uiText, a2uiWidget, buildA2UISection, decodeBloksWidget, sendA2UI, sendA2UIBloks, sendAIRichMessage, autoHeight, HTML_APP_BRIDGE, AI_RICH_PRIMITIVES, BLOKS_A2UI_REPLY_ACTION, BLOKS_A2UI_SUPPORTED_ELEMENTS, bloksSection, bloksWidget, decodeAIRich, sendBloksWidget, AI_RICH_INLINE_ENTITIES, AI_RICH_SECTION_TYPENAME, EMBEDDED_SCREEN_PRESENTATION, EMBEDDED_SCREEN_TABBED_TYPENAME, SourceProvider, botSourcesMetadata, embeddedScreen, embeddedTab, embeddedTabbedContent, htmlSection, readEmbeddedSections, readEmbeddedTabs, readRichMessage, HTML_MIME_TYPE, fileLinkSection, fileSection, sendHtmlDocument, FooterActionType, footerActionSection, AI_RICH_HTML_PRIMITIVE, AI_RICH_PRIMITIVES_WEB_RENDERED, lockHeight, sendHtmlApp, AI_RICH_ITEMS, AI_RICH_LAYOUTS } from '../src/MessageBuilder/extras.js';
+import { A2UI_BASIC_CATALOG, A2UI_VERSION, AI_RICH_SUBMESSAGE_CODE, AI_RICH_SUBMESSAGE_CONTENT_ITEMS, AI_RICH_SUBMESSAGE_DYNAMIC, AI_RICH_SUBMESSAGE_GRID_IMAGE, AI_RICH_SUBMESSAGE_INLINE_IMAGE, AI_RICH_SUBMESSAGE_KINDS, AI_RICH_SUBMESSAGE_LATEX, AI_RICH_SUBMESSAGE_MAP, AI_RICH_SUBMESSAGE_TABLE, AI_RICH_SUBMESSAGE_TEXT, AIRichMessage, aiRichCode, aiRichDynamic, aiRichGridImage, aiRichInlineImage, aiRichLatex, aiRichMap, aiRichSubmessage, aiRichTable, BLOKS_A2UI_TYPE, a2uiCard, a2uiChoices, a2uiColumn, a2uiConfirmation, a2uiFallback, a2uiImage, a2uiInfoCard, a2uiListCard, a2uiRow, a2uiSurface, a2uiText, a2uiWidget, buildA2UISection, decodeBloksWidget, sendA2UI, sendA2UIBloks, sendAIRichMessage, autoHeight, HTML_APP_BRIDGE, AI_RICH_PRIMITIVES, BLOKS_A2UI_REPLY_ACTION, BLOKS_A2UI_SUPPORTED_ELEMENTS, bloksSection, bloksWidget, decodeAIRich, sendBloksWidget, AI_RICH_INLINE_ENTITIES, AI_RICH_SECTION_TYPENAME, EMBEDDED_SCREEN_PRESENTATION, EMBEDDED_SCREEN_TABBED_TYPENAME, SourceProvider, botSourcesMetadata, embeddedScreen, embeddedTab, embeddedTabbedContent, htmlSection, readEmbeddedSections, readEmbeddedTabs, readRichMessage, HTML_MIME_TYPE, fileLinkSection, fileSection, sendHtmlDocument, FooterActionType, footerActionSection, AI_RICH_HTML_PRIMITIVE, AI_RICH_PRIMITIVES_WEB_RENDERED, lockHeight, sendHtmlApp, AI_RICH_ITEMS, AI_RICH_LAYOUTS } from '../src/MessageBuilder/extras.js';
 import { AIRich, Toolkit, ContentValidationError } from '../src/MessageBuilder/index.js';
 import { checkHtmlApp } from '../src/Utils/html-app.js';
 import { accountLinkingApp, accountLinkingSection, actionListRow, actionListSection, addonActionSection, calendarEvent, calendarWidgetSection, chainOfThoughtSection, chainingSuggestionSection, commentSection, compactEntitySection, contextualSourcesSection, customSection, locationPermissionSection, mapSection, mediaGridSection, mediaItem, multipleResponseSection, placeItem, plannerSnippetSection, plannerStep, productEntityItem, reminderSection, searchAdSection, searchPlannerSection, searchResultV2Section, sideBySideSurveyItem, socialEntityItem, sportsSection, threadSurfingItem, timestampPlaceholderSection, transparencySection, transparencySignal, videoSection, ActionListRowType, CompactEntityType, MapQueryStatus, MultipleResponseLayoutType, SearchPlannerStepStatus, SportsGameStatus, SportsLeague, forwardRichResponse, readSignedRichResponse, verifyRichResponseSignature } from '../src/MessageBuilder/metaai.js';
-import { NATIVE_FLOW_BUTTON_LIMIT, NATIVE_FLOW_NAMES, checkNativeFlowButtons, getNativeFlowNameByButtonName, isWebSupportedButtonName } from '../src/Utils/native-flow.js';
+import { IN_THREAD_AUTH_STATUS, NATIVE_FLOW_BUTTON_LIMIT, NATIVE_FLOW_NAMES, accountAuthenticationRequest, accountAuthenticationResponse, checkNativeFlowButtons, getNativeFlowNameByButtonName, isWebSupportedButtonName } from '../src/Utils/native-flow.js';
 import { BOT_SIGNATURE_ROOT_CERTIFICATE, constructSignaturePayload, loadBotSignatureRoot, verifyBotSignature } from '../src/MessageBuilder/bot-signature.js';
 import { X509Certificate, sign as cryptoSign, createPrivateKey } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
@@ -1137,8 +1137,24 @@ test('native-flow', async () => {
     assert.equal(getNativeFlowNameByButtonName('open_webview'), 'message_with_link');
     assert.equal(getNativeFlowNameByButtonName('address_message'), 'address_message');
     assert.equal(getNativeFlowNameByButtonName('mpm'), 'mpm');
+    assert.equal(getNativeFlowNameByButtonName('account_authentication_request'), 'account_authentication_request');
     assert.equal(NATIVE_FLOW_NAMES.includes('address_message'), true);
+    assert.equal(NATIVE_FLOW_NAMES.includes('account_authentication_request'), true);
     assert.equal(isWebSupportedButtonName('address_message'), false);
+    assert.equal(isWebSupportedButtonName('account_authentication_request'), false);
+
+    assert.equal(IN_THREAD_AUTH_STATUS.VERIFIED, 'VERIFIED');
+    assert.deepEqual(accountAuthenticationRequest({ businessId: 'biz-1', ttlMinutes: 600 }), {
+        account_authentication_request: { business_id: 'biz-1', ttl_minutes: 600 }
+    });
+    assert.deepEqual(accountAuthenticationResponse({ businessScopedPasskeyHash: 'hash-1', status: 'VERIFIED' }), {
+        account_authentication_request: { business_scoped_passkey_hash: 'hash-1', status: 'VERIFIED' }
+    });
+    assert.throws(() => accountAuthenticationRequest({ businessId: '', ttlMinutes: 1 }), TypeError);
+    assert.throws(() => accountAuthenticationRequest({ businessId: 'biz-1', ttlMinutes: 0 }), TypeError);
+    assert.throws(() => accountAuthenticationRequest({ businessId: 'biz-1', ttlMinutes: 1.5 }), TypeError);
+    assert.throws(() => accountAuthenticationResponse({ businessScopedPasskeyHash: '', status: 'VERIFIED' }), TypeError);
+    assert.throws(() => accountAuthenticationResponse({ businessScopedPasskeyHash: 'x', status: 'NOPE' }), TypeError);
 
     assert.equal(isWebSupportedButtonName('quick_reply'), true);
     assert.equal(isWebSupportedButtonName('cta_url'), true);
@@ -1576,10 +1592,15 @@ test('new-airich-sections-2.26.37.6', async () => {
 });
 
 test('airich-message-surface', async () => {
-    assert.deepEqual(AI_RICH_SUBMESSAGE_KINDS, ['text', 'inline_image', 'table', 'content_items']);
+    assert.deepEqual(AI_RICH_SUBMESSAGE_KINDS, ['text', 'inline_image', 'table', 'content_items', 'grid_image', 'code', 'dynamic', 'map', 'latex']);
+    assert.equal(AI_RICH_SUBMESSAGE_GRID_IMAGE, 1);
     assert.equal(AI_RICH_SUBMESSAGE_TEXT, 2);
     assert.equal(AI_RICH_SUBMESSAGE_INLINE_IMAGE, 3);
     assert.equal(AI_RICH_SUBMESSAGE_TABLE, 4);
+    assert.equal(AI_RICH_SUBMESSAGE_CODE, 5);
+    assert.equal(AI_RICH_SUBMESSAGE_DYNAMIC, 6);
+    assert.equal(AI_RICH_SUBMESSAGE_MAP, 7);
+    assert.equal(AI_RICH_SUBMESSAGE_LATEX, 8);
     assert.equal(AI_RICH_SUBMESSAGE_CONTENT_ITEMS, 9);
 
     assert.deepEqual(AIRichMessage.text('halo'), { messageType: 2, messageText: 'halo' });
@@ -1588,9 +1609,27 @@ test('airich-message-surface', async () => {
     assert.deepEqual(AIRichMessage.table({ rows: [{ items: ['a', 'b'], isHeading: true }] }).tableMetadata.rows[0].items, ['a', 'b']);
     assert.equal(AIRichMessage.contentItems({ items: [{ id: '1' }] }).messageType, 9);
 
+    assert.equal(AIRichMessage.gridImage({ gridImageUrl: { imagePreviewUrl: 'https://x/g.jpg' } }).messageType, 1);
+    assert.equal(AIRichMessage.gridImage({ imageUrls: [{ imagePreviewUrl: 'https://x/g.jpg' }] }).gridImageMetadata.imageUrls.length, 1);
+    assert.deepEqual(AIRichMessage.code({ language: 'js', blocks: ['const a = 1'] }).codeMetadata, {
+        codeLanguage: 'js', codeBlocks: [{ codeContent: 'const a = 1' }]
+    });
+    assert.equal(AIRichMessage.code({ blocks: [{ highlightType: 1, codeContent: 'x' }] }).codeMetadata.codeBlocks[0].highlightType, 1);
+    assert.deepEqual(AIRichMessage.dynamic({ type: 1, url: 'https://x/a.gif', loopCount: 2 }).dynamicMetadata, {
+        type: 1, url: 'https://x/a.gif', loopCount: 2
+    });
+    assert.deepEqual(AIRichMessage.map({ centerLatitude: 1, centerLongitude: 2 }).mapMetadata, {
+        centerLatitude: 1, centerLongitude: 2
+    });
+    assert.deepEqual(AIRichMessage.latex({ text: 'x^2' }).latexMetadata, { text: 'x^2' });
+
     assert.throws(() => aiRichSubmessage('tidak_ada'), TypeError);
     assert.throws(() => aiRichInlineImage({}), TypeError);
     assert.throws(() => aiRichTable({ rows: [] }), TypeError);
+    assert.throws(() => aiRichGridImage({}), TypeError);
+    assert.throws(() => aiRichCode({ blocks: [] }), TypeError);
+    assert.throws(() => aiRichCode({ blocks: [42] }), TypeError);
+    assert.throws(() => aiRichLatex({}), TypeError);
 
     const textSection = AIRichMessage.textSection('Halo');
     assert.equal(textSection.view_model.primitive.__typename, 'FOABloksPrimitive');
