@@ -1422,7 +1422,7 @@ MessageBuilder v4.7 sudah disertakan langsung di dalam `@rexxhayanasi/elaina-bai
 
 ### Satu impor, seluruh builder
 
-Permukaan builder-nya terdiri dari 212 nama yang tersebar di empat modul, dan itulah kenapa satu bot bisa berakhir dengan satu paragraf impor cuma untuk menggambar satu kartu. `MB` (nama panjangnya: `MessageBuilder`) membawa semuanya — kelima kelas builder, semua pabrik section dan item, semua enum, pemeriksa native flow, helper tanda tangan. Tidak ada lagi yang perlu ikut di baris impor:
+Permukaan builder-nya terdiri dari 214 nama yang tersebar di empat modul, dan itulah kenapa satu bot bisa berakhir dengan satu paragraf impor cuma untuk menggambar satu kartu. `MB` (nama panjangnya: `MessageBuilder`) membawa semuanya — kelima kelas builder, semua pabrik section dan item, semua enum, pemeriksa native flow, helper tanda tangan. Tidak ada lagi yang perlu ikut di baris impor:
 
 ```js
 import { MB } from '@rexxhayanasi/elaina-baileys'
@@ -2570,7 +2570,7 @@ Ada dua bentuk A2UI, dan bedanya penting:
 
 | Bentuk | Isi `data` | Bukti |
 |---|---|---|
-| Elemen siap pakai | `{"type":"info_card", …}` dan `{"type":"list_card", …}` | Android mengenal persis kedua jenis ini, dan AB prop `a2ui_supported_elements` milik WA Web berisi `"info_card, list_card"` |
+| Elemen siap pakai | `{"type":"info_card", …}`, `{"type":"list_card", …}`, `{"type":"choices", …}`, dan `{"type":"confirmation", …}` | Android mengenal keempat jenis ini; AB prop `a2ui_supported_elements` berisi `"info_card, list_card, choices, confirmation"` |
 | Pohon `createSurface` | `{version, createSurface:{surfaceId, root, components}}` | Fixture debug WA Web; renderer-nya lazy-loaded sehingga belum terverifikasi dari bundle |
 
 `sendA2UI` dan `sendA2UIBloks` mengirim elemen yang sama lewat dua pembungkus berbeda. Keduanya tetap bergantung pada gerbang klien di atas, jadi anggap keduanya alat untuk memverifikasi bentuk payload — bukan cara yang dijamin tampil:
@@ -2585,7 +2585,7 @@ await MB.sendA2UIBloks(sock, jid, [
 
 `sendA2UIBloks` menerima pohon `components` yang sama dengan `sendA2UI` (termasuk objek `data` mentah), lalu membungkusnya lewat `AIRich` + `bloksSection`. `buildA2UISection(components, options)` mengembalikan section-nya kalau kamu mau merangkai sendiri ke builder `AIRich`.
 
-Karena Android hanya menggambar `info_card` dan `list_card`, gunakan elemen itu untuk jalur yang paling pasti. Helper `a2uiInfoCard`/`a2uiListCard` merakit objeknya, dan kedua `sendA2UI`/`sendA2UIBloks` menerima elemen apa pun lewat `data`:
+Karena Android hanya menggambar `info_card`, `list_card`, `choices`, dan `confirmation`, gunakan elemen itu untuk jalur yang paling pasti. Helper `a2uiInfoCard`/`a2uiListCard`/`a2uiChoices`/`a2uiConfirmation` merakit objeknya, dan kedua `sendA2UI`/`sendA2UIBloks` menerima elemen apa pun lewat `data`:
 
 ```js
 await MB.sendA2UI(sock, jid, [], {
@@ -2624,12 +2624,14 @@ Layout-nya daftar datar yang dialamati lewat id: tepat satu komponen harus berna
 | `a2uiCard(id, child)` | `Card` — menerima satu id anak, bukan array |
 | `a2uiInfoCard({ title, body, … })` | `{"type":"info_card", …}` — elemen siap pakai, bukan pohon `createSurface` |
 | `a2uiListCard({ title, body, … })` | `{"type":"list_card", …}` |
+| `a2uiChoices({ title, options, … })` | `{"type":"choices", …}` |
+| `a2uiConfirmation({ title, body, … })` | `{"type":"confirmation", …}` |
 
 Pembungkus `a2uiSurface` membangun payload-nya sendiri kalau kamu mau menulis tangan komponen yang belum dicakup helper-nya. `root` selalu ikut; `catalogId`, `sendDataModel`, dan `version` hanya dikirim kalau kamu mengisinya:
 
 ```js
 {
-  version: 'v0.9',
+  version: '1.0',
   createSurface: {
     surfaceId: 'card-<uuid>',
     root: 'root',
@@ -2638,7 +2640,7 @@ Pembungkus `a2uiSurface` membangun payload-nya sendiri kalau kamu mau menulis ta
 }
 ```
 
-Isi `catalogId` untuk menyebut kosakata komponennya. Fixture debug WhatsApp tidak mengirim `catalogId` sama sekali dan tetap tergambar, jadi biarkan kosong kalau komponennya dari katalog dasar. `Column`, `Row`, `Text`, `Image`, dan `Card` sudah terkonfirmasi di perangkat — `Card` membungkus tepat satu anak dan memakai field tunggal `child`, itu sebabnya `a2uiCard` menolak array; katalognya mendaftar lebih banyak, dan `a2uiSurface` akan membawa objek apa pun yang kamu beri, tapi anggap sisanya belum teruji.
+Isi `catalogId` untuk menyebut kosakata komponennya. `A2UI_VERSION` sekarang `'1.0'`, dan `A2UI_BASIC_CATALOG` menunjuk katalog Meta `https://meta.ai/a2ui/catalogs/meta_ai/v1/catalog.json`; katalog lain tersedia di `v2` sampai `v5` dengan pola URL yang sama. Fixture debug WhatsApp tidak mengirim `catalogId` sama sekali dan tetap tergambar, jadi biarkan kosong kalau komponennya dari katalog dasar. `Column`, `Row`, `Text`, `Image`, dan `Card` sudah terkonfirmasi di perangkat — `Card` membungkus tepat satu anak dan memakai field tunggal `child`, itu sebabnya `a2uiCard` menolak array; katalognya mendaftar lebih banyak, dan `a2uiSurface` akan membawa objek apa pun yang kamu beri, tapi anggap sisanya belum teruji.
 
 Kartu A2UI dan button native-flow hidup di `interactiveMessage` yang sama, dan begitulah kartunya mendapat baris button di bawahnya. `decodeBloksWidget(msg)` membacanya kembali, dengan `params` yang sudah di-parse.
 

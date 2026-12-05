@@ -232,7 +232,7 @@ export declare function footerActionSection(actionType: string, options?: {
     url?: string;
 }): any;
 
-export declare const A2UI_VERSION: 'v0.9';
+export declare const A2UI_VERSION: '1.0';
 export declare const A2UI_BASIC_CATALOG: string;
 export declare const A2UI_ROOT_ID: 'root';
 
@@ -243,7 +243,7 @@ export interface A2UIComponent {
 }
 
 export interface A2UIElement {
-    type: 'info_card' | 'list_card';
+    type: 'info_card' | 'list_card' | 'choices' | 'confirmation';
     [key: string]: any;
 }
 
@@ -254,6 +254,8 @@ export declare function a2uiRow(id: string, children?: string[]): A2UIComponent;
 export declare function a2uiCard(id: string, child: string): A2UIComponent;
 export declare function a2uiInfoCard(element?: Record<string, any>): A2UIElement;
 export declare function a2uiListCard(element?: Record<string, any>): A2UIElement;
+export declare function a2uiChoices(element?: Record<string, any>): A2UIElement;
+export declare function a2uiConfirmation(element?: Record<string, any>): A2UIElement;
 export declare function a2uiFallback(components: any[]): string;
 
 export declare function a2uiSurface(components: A2UIComponent[], options?: {

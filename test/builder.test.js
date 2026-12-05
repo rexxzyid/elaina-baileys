@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { proto } from '../WAProto/index.js';
-import { A2UI_BASIC_CATALOG, A2UI_VERSION, AI_RICH_SUBMESSAGE_CONTENT_ITEMS, AI_RICH_SUBMESSAGE_INLINE_IMAGE, AI_RICH_SUBMESSAGE_KINDS, AI_RICH_SUBMESSAGE_TABLE, AI_RICH_SUBMESSAGE_TEXT, AIRichMessage, aiRichInlineImage, aiRichSubmessage, aiRichTable, BLOKS_A2UI_TYPE, a2uiCard, a2uiColumn, a2uiFallback, a2uiImage, a2uiInfoCard, a2uiListCard, a2uiRow, a2uiSurface, a2uiText, a2uiWidget, buildA2UISection, decodeBloksWidget, sendA2UI, sendA2UIBloks, sendAIRichMessage, autoHeight, HTML_APP_BRIDGE, AI_RICH_PRIMITIVES, BLOKS_A2UI_REPLY_ACTION, BLOKS_A2UI_SUPPORTED_ELEMENTS, bloksSection, bloksWidget, decodeAIRich, sendBloksWidget, AI_RICH_INLINE_ENTITIES, AI_RICH_SECTION_TYPENAME, EMBEDDED_SCREEN_PRESENTATION, EMBEDDED_SCREEN_TABBED_TYPENAME, SourceProvider, botSourcesMetadata, embeddedScreen, embeddedTab, embeddedTabbedContent, htmlSection, readEmbeddedSections, readEmbeddedTabs, readRichMessage, HTML_MIME_TYPE, fileLinkSection, fileSection, sendHtmlDocument, FooterActionType, footerActionSection, AI_RICH_HTML_PRIMITIVE, AI_RICH_PRIMITIVES_WEB_RENDERED, lockHeight, sendHtmlApp, AI_RICH_ITEMS, AI_RICH_LAYOUTS } from '../src/MessageBuilder/extras.js';
+import { A2UI_BASIC_CATALOG, A2UI_VERSION, AI_RICH_SUBMESSAGE_CONTENT_ITEMS, AI_RICH_SUBMESSAGE_INLINE_IMAGE, AI_RICH_SUBMESSAGE_KINDS, AI_RICH_SUBMESSAGE_TABLE, AI_RICH_SUBMESSAGE_TEXT, AIRichMessage, aiRichInlineImage, aiRichSubmessage, aiRichTable, BLOKS_A2UI_TYPE, a2uiCard, a2uiChoices, a2uiColumn, a2uiConfirmation, a2uiFallback, a2uiImage, a2uiInfoCard, a2uiListCard, a2uiRow, a2uiSurface, a2uiText, a2uiWidget, buildA2UISection, decodeBloksWidget, sendA2UI, sendA2UIBloks, sendAIRichMessage, autoHeight, HTML_APP_BRIDGE, AI_RICH_PRIMITIVES, BLOKS_A2UI_REPLY_ACTION, BLOKS_A2UI_SUPPORTED_ELEMENTS, bloksSection, bloksWidget, decodeAIRich, sendBloksWidget, AI_RICH_INLINE_ENTITIES, AI_RICH_SECTION_TYPENAME, EMBEDDED_SCREEN_PRESENTATION, EMBEDDED_SCREEN_TABBED_TYPENAME, SourceProvider, botSourcesMetadata, embeddedScreen, embeddedTab, embeddedTabbedContent, htmlSection, readEmbeddedSections, readEmbeddedTabs, readRichMessage, HTML_MIME_TYPE, fileLinkSection, fileSection, sendHtmlDocument, FooterActionType, footerActionSection, AI_RICH_HTML_PRIMITIVE, AI_RICH_PRIMITIVES_WEB_RENDERED, lockHeight, sendHtmlApp, AI_RICH_ITEMS, AI_RICH_LAYOUTS } from '../src/MessageBuilder/extras.js';
 import { AIRich, Toolkit, ContentValidationError } from '../src/MessageBuilder/index.js';
 import { checkHtmlApp } from '../src/Utils/html-app.js';
 import { accountLinkingApp, accountLinkingSection, actionListRow, actionListSection, addonActionSection, calendarEvent, calendarWidgetSection, chainOfThoughtSection, chainingSuggestionSection, commentSection, compactEntitySection, contextualSourcesSection, customSection, locationPermissionSection, mapSection, mediaGridSection, mediaItem, multipleResponseSection, placeItem, plannerSnippetSection, plannerStep, productEntityItem, reminderSection, searchAdSection, searchPlannerSection, searchResultV2Section, sideBySideSurveyItem, socialEntityItem, sportsSection, threadSurfingItem, timestampPlaceholderSection, transparencySection, transparencySignal, videoSection, ActionListRowType, CompactEntityType, MapQueryStatus, MultipleResponseLayoutType, SearchPlannerStepStatus, SportsGameStatus, SportsLeague, forwardRichResponse, readSignedRichResponse, verifyRichResponseSignature } from '../src/MessageBuilder/metaai.js';
@@ -17,8 +17,8 @@ const richOf = message => message?.botForwardedMessage?.message?.richResponseMes
 const protocolOf = message => message?.botForwardedMessage?.message?.protocolMessage ?? message?.protocolMessage;
 
 test('a2ui', async () => {
-    assert.equal(A2UI_VERSION, 'v0.9');
-    assert.equal(A2UI_BASIC_CATALOG, 'https://a2ui.org/specification/v0_9/catalogs/basic/catalog.json');
+    assert.equal(A2UI_VERSION, '1.0');
+    assert.equal(A2UI_BASIC_CATALOG, 'https://meta.ai/a2ui/catalogs/meta_ai/v1/catalog.json');
 
     assert.deepEqual(a2uiText('t', 'Halo'), { id: 't', component: 'Text', text: 'Halo', variant: 'body' });
     assert.deepEqual(a2uiText('t', 'Judul', { variant: 'h1' }).variant, 'h1');
@@ -40,7 +40,7 @@ test('a2ui', async () => {
     ];
 
     const surface = a2uiSurface(components, { surfaceId: 'card-1' });
-    assert.equal(surface.version, 'v0.9');
+    assert.equal(surface.version, '1.0');
     assert.equal(surface.createSurface.surfaceId, 'card-1');
     assert.equal(surface.createSurface.root, 'root');
     assert.equal('catalogId' in surface.createSurface, false);
@@ -50,6 +50,9 @@ test('a2ui', async () => {
     const infoCard = a2uiInfoCard({ title: '✨ MENU', body: 'Pilih kategori' });
     assert.deepEqual(infoCard, { type: 'info_card', title: '✨ MENU', body: 'Pilih kategori' });
     assert.equal(a2uiListCard().type, 'list_card');
+    assert.equal(a2uiChoices({ title: 'Pilih' }).type, 'choices');
+    assert.equal(a2uiConfirmation({ title: 'Setuju?' }).type, 'confirmation');
+    assert.throws(() => a2uiChoices([]), TypeError);
     assert.throws(() => a2uiInfoCard([]), TypeError);
     assert.equal(a2uiFallback([a2uiText('t', 'Halo'), { type: 'info_card', title: 'Judul' }]), 'Halo\nJudul');
     assert.equal(a2uiFallback(null), '');
@@ -70,7 +73,7 @@ test('a2ui', async () => {
     assert.equal(typeof widget.data, 'string');
     assert.equal(JSON.parse(widget.data).createSurface.surfaceId, 'card-u-1');
     assert.equal(JSON.parse(widget.data).createSurface.root, 'root');
-    assert.equal(JSON.parse(widget.data).version, 'v0.9');
+    assert.equal(JSON.parse(widget.data).version, '1.0');
     assert.equal('catalogId' in JSON.parse(widget.data).createSurface, false);
 
     const encoded = proto.Message.encode({ interactiveMessage: { bloksWidget: widget } }).finish();
@@ -271,7 +274,7 @@ test('auto-height', async () => {
 test('bloks-widget', async () => {
     assert.equal(BLOKS_A2UI_TYPE, 'im_a2ui');
     assert.equal(BLOKS_A2UI_REPLY_ACTION, 'a2ui_reply_action');
-    assert.deepEqual(BLOKS_A2UI_SUPPORTED_ELEMENTS, ['info_card', 'list_card']);
+    assert.deepEqual(BLOKS_A2UI_SUPPORTED_ELEMENTS, ['info_card', 'list_card', 'choices', 'confirmation']);
     assert.equal(AI_RICH_PRIMITIVES.includes('FOABloksPrimitive'), true);
 
     const section = bloksSection(BLOKS_A2UI_TYPE, { title: 'halo' }, { uuid: 'u-1', versioningId: '123' });
@@ -325,7 +328,7 @@ test('bloks-widget', async () => {
 
     const interactive = calls[0].message.interactiveMessage;
     assert.equal(interactive.bloksWidget.type, BLOKS_A2UI_TYPE);
-    assert.equal(interactive.bloksWidget.data, '{"a2ui_supported_elements":"info_card, list_card"}');
+    assert.equal(interactive.bloksWidget.data, '{"a2ui_supported_elements":"info_card, list_card, choices, confirmation"}');
     assert.equal(interactive.body.text, 'Kartu tidak didukung di sini');
     assert.equal(interactive.header, undefined);
     assert.equal(interactive.footer, undefined);
@@ -337,7 +340,7 @@ test('bloks-widget', async () => {
     const decoded = decodeBloksWidget(calls[0].message);
     assert.equal(decoded.type, BLOKS_A2UI_TYPE);
     assert.equal(decoded.fallback, 'Kartu tidak didukung di sini');
-    assert.deepEqual(decoded.params, { a2ui_supported_elements: 'info_card, list_card' });
+    assert.deepEqual(decoded.params, { a2ui_supported_elements: 'info_card, list_card, choices, confirmation' });
 
     assert.equal(decodeBloksWidget({ message: { conversation: 'halo' } }), null);
     assert.deepEqual(
@@ -1072,7 +1075,7 @@ test('read-rich', async () => {
     assert.equal(a2ui.text, 'Welcome!\nHalo dunia');
     assert.equal(a2ui.a2ui.surfaceId, 'card-u-1');
     assert.equal(a2ui.a2ui.root, 'root');
-    assert.equal(a2ui.a2ui.version, 'v0.9');
+    assert.equal(a2ui.a2ui.version, '1.0');
     assert.equal(a2ui.a2ui.components.length, 3);
     assert.equal(a2ui.bloks.type, 'im_a2ui');
     assert.deepEqual(a2ui.buttons, [{ name: 'cta_url', params: { display_text: 'Join', url: 'https://x' } }]);

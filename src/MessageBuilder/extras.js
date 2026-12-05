@@ -760,7 +760,7 @@ export const footerActionSection = (actionType, { buttonText = '', url } = {}) =
 
 export const BLOKS_A2UI_TYPE = 'im_a2ui'
 export const BLOKS_A2UI_REPLY_ACTION = 'a2ui_reply_action'
-export const BLOKS_A2UI_SUPPORTED_ELEMENTS = Object.freeze(['info_card', 'list_card'])
+export const BLOKS_A2UI_SUPPORTED_ELEMENTS = Object.freeze(['info_card', 'list_card', 'choices', 'confirmation'])
 
 const bloksPayloadData = (data) => {
     if (data === undefined || data === null) {
@@ -799,8 +799,8 @@ export const bloksWidget = ({ type, data, uuid, fallback = '' } = {}) => ({
     fallback: String(fallback)
 })
 
-export const A2UI_VERSION = 'v0.9'
-export const A2UI_BASIC_CATALOG = 'https://a2ui.org/specification/v0_9/catalogs/basic/catalog.json'
+export const A2UI_VERSION = '1.0'
+export const A2UI_BASIC_CATALOG = 'https://meta.ai/a2ui/catalogs/meta_ai/v1/catalog.json'
 export const A2UI_ROOT_ID = 'root'
 
 const a2uiNode = (component) => (id, extra = {}) => {
@@ -846,6 +846,8 @@ const a2uiElement = (type) => (element = {}) => {
 
 export const a2uiInfoCard = a2uiElement('info_card')
 export const a2uiListCard = a2uiElement('list_card')
+export const a2uiChoices = a2uiElement('choices')
+export const a2uiConfirmation = a2uiElement('confirmation')
 
 const A2UI_FALLBACK_KEYS = Object.freeze(['text', 'title', 'label', 'body'])
 
