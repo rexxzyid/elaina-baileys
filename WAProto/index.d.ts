@@ -6581,6 +6581,48 @@ export namespace proto {
     }
 
     namespace Message {
+        interface IChatModeFutureProof {
+            chatMode?: (number|null);
+        }
+
+        class ChatModeFutureProof implements IChatModeFutureProof {
+            constructor(p?: proto.Message.IChatModeFutureProof);
+            public chatMode?: (number|null);
+            public _chatMode?: "chatMode";
+            public static create(properties?: proto.Message.IChatModeFutureProof): proto.Message.ChatModeFutureProof;
+            public static encode(m: proto.Message.IChatModeFutureProof, w?: $protobuf.Writer): $protobuf.Writer;
+            public static decode(r: ($protobuf.Reader|Uint8Array), l?: number): proto.Message.ChatModeFutureProof;
+            public static fromObject(d: { [k: string]: any }): proto.Message.ChatModeFutureProof;
+            public static toObject(m: proto.Message.ChatModeFutureProof, o?: $protobuf.IConversionOptions): { [k: string]: any };
+            public toJSON(): { [k: string]: any };
+            public static getTypeUrl(typeUrlPrefix?: string): string;
+        }
+
+
+        interface ICompanionRecoveryKeyDistribution {
+            primaryRecoveryPubKey?: (Uint8Array|null);
+            recoveryKeyDistributionTimestamp?: (number|Long|null);
+            primaryRecoveryKemPubKey?: (Uint8Array|null);
+        }
+
+        class CompanionRecoveryKeyDistribution implements ICompanionRecoveryKeyDistribution {
+            constructor(p?: proto.Message.ICompanionRecoveryKeyDistribution);
+            public primaryRecoveryPubKey?: (Uint8Array|null);
+            public recoveryKeyDistributionTimestamp?: (number|Long|null);
+            public primaryRecoveryKemPubKey?: (Uint8Array|null);
+            public _primaryRecoveryPubKey?: "primaryRecoveryPubKey";
+            public _recoveryKeyDistributionTimestamp?: "recoveryKeyDistributionTimestamp";
+            public _primaryRecoveryKemPubKey?: "primaryRecoveryKemPubKey";
+            public static create(properties?: proto.Message.ICompanionRecoveryKeyDistribution): proto.Message.CompanionRecoveryKeyDistribution;
+            public static encode(m: proto.Message.ICompanionRecoveryKeyDistribution, w?: $protobuf.Writer): $protobuf.Writer;
+            public static decode(r: ($protobuf.Reader|Uint8Array), l?: number): proto.Message.CompanionRecoveryKeyDistribution;
+            public static fromObject(d: { [k: string]: any }): proto.Message.CompanionRecoveryKeyDistribution;
+            public static toObject(m: proto.Message.CompanionRecoveryKeyDistribution, o?: $protobuf.IConversionOptions): { [k: string]: any };
+            public toJSON(): { [k: string]: any };
+            public static getTypeUrl(typeUrlPrefix?: string): string;
+        }
+
+
         interface ICoexConnectionDescriptor {
             providerId?: (number|Long|null);
             product?: (string|null);
@@ -10471,6 +10513,7 @@ export namespace proto {
         }
 
         interface IProtocolMessage {
+            companionRecoveryKeyDistribution?: (proto.Message.ICompanionRecoveryKeyDistribution|null);
             syncRequestMutationRetry?: (proto.Message.ProtocolMessage.ISyncRequestMutationRetry|null);
             draftMessageSync?: (proto.IDraftMessageSync|null);
             messageEditDisplayType?: (number|null);
@@ -10514,6 +10557,7 @@ export namespace proto {
         }
 
         class ProtocolMessage implements IProtocolMessage {
+            public companionRecoveryKeyDistribution?: (proto.Message.ICompanionRecoveryKeyDistribution|null);
             public syncRequestMutationRetry?: (proto.Message.ProtocolMessage.ISyncRequestMutationRetry|null);
             public draftMessageSync?: (proto.IDraftMessageSync|null);
             public messageEditDisplayType?: (number|null);
@@ -11756,6 +11800,7 @@ export namespace proto {
     }
 
     interface IMessageContextInfo {
+        chatModeFutureProof?: (proto.Message.IChatModeFutureProof|null);
         lightE2Ee?: (boolean|null);
         acp2Setting?: (proto.IACP2Setting|null);
         teeContextAnchorMessageId?: (string|null);
@@ -11781,6 +11826,7 @@ export namespace proto {
     }
 
     class MessageContextInfo implements IMessageContextInfo {
+        public chatModeFutureProof?: (proto.Message.IChatModeFutureProof|null);
         public lightE2Ee?: (boolean|null);
         public acp2Setting?: (proto.IACP2Setting|null);
         public teeContextAnchorMessageId?: (string|null);
@@ -11884,6 +11930,7 @@ export namespace proto {
     }
 
     interface IMsgOpaqueData {
+        pollShuffleOptions?: (boolean|null);
         reportingTokenContentInfo?: (proto.MsgOpaqueData.IReportingTokenContentInfo|null);
         sharableEventInviteStatus?: (string|null);
         sharableEventInviteLocationName?: (string|null);
@@ -11951,6 +11998,7 @@ export namespace proto {
     }
 
     class MsgOpaqueData implements IMsgOpaqueData {
+        public pollShuffleOptions?: (boolean|null);
         public reportingTokenContentInfo?: (proto.MsgOpaqueData.IReportingTokenContentInfo|null);
         public sharableEventInviteStatus?: (string|null);
         public sharableEventInviteLocationName?: (string|null);
@@ -12215,6 +12263,7 @@ export namespace proto {
         }
 
         interface IPollOption {
+            authoredIndex?: (number|null);
             localId?: (number|null);
             addOptionMsgT?: (number|null);
             addOptionMsgKey?: (string|null);
@@ -12223,6 +12272,7 @@ export namespace proto {
         }
 
         class PollOption implements IPollOption {
+            public authoredIndex?: (number|null);
             public localId?: (number|null);
             public addOptionMsgT?: (number|null);
             public addOptionMsgKey?: (string|null);
