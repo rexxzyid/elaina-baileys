@@ -1,12 +1,12 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { extractGroupMetadata } from '../src/Socket/groups.js';
-import { describeUnusableGroupMetadata, isUsableGroupMetadata } from '../src/Utils/group-metadata-cache.js';
+import { describeUnusableGroupMetadata, isUsableGroupMetadata } from '../src/groups/cache.js';
 import { toNewsletterUserSettingInput, toNewsletterServerIds } from '../src/Socket/newsletter.js';
 import { QueryIds, XWAPaths } from '../src/Types/index.js';
 import { EventEmitter } from 'node:events';
-import { parseNewsletterStatusAck, waitForNewsletterStatusServerId } from '../src/Utils/newsletter-status.js';
-import { processSyncAction } from '../src/Utils/chat-utils.js';
+import { parseNewsletterStatusAck, waitForNewsletterStatusServerId } from '../src/newsletter/status.js';
+import { processSyncAction } from '../src/chat/utils.js';
 import { GroupHistoryToggleMode } from '../src/Types/index.js';
 
 test('group-metadata', async () => {

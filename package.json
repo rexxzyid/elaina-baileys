@@ -5,9 +5,17 @@
   "main": "src/index.js",
   "types": "src/index.d.ts",
   "type": "module",
+  "exports": {
+    ".": {
+      "types": "./src/index.d.ts",
+      "default": "./src/index.js"
+    },
+    "./package.json": "./package.json"
+  },
   "scripts": {
     "preinstall": "node ./engine-requirements.js",
     "test": "node --test \"test/*.test.js\"",
+    "lint:boundaries": "dependency-cruise src --config .dependency-cruiser.cjs",
     "update:version": "node ./script/updatewa.js",
     "check:proto": "node ./script/checkproto.js",
     "sync:proto": "node ./script/syncproto.js",
@@ -49,6 +57,7 @@
   "dependencies": {
     "@adiwajshing/keyed-db": "^0.2.4",
     "@hapi/boom": "^9.1.3",
+    "@rexxhayanasi/wangcap-id-bridge": "^1.0.0",
     "async-mutex": "^0.5.0",
     "fflate": "^0.8.2",
     "libsignal": "^6.0.0",
@@ -57,7 +66,6 @@
     "p-queue": "^9.1.0",
     "pino": "^9.6.0",
     "protobufjs": "^7.5.6",
-    "@rexxhayanasi/wangcap-id-bridge": "^1.0.0",
     "ws": "^8.19.0"
   },
   "optionalDependencies": {
@@ -143,5 +151,8 @@
     "tmp": "^0.2.5",
     "underscore": "^1.13.8",
     "yaml@npm:^2.6.1": "^2.8.4"
+  },
+  "devDependencies": {
+    "dependency-cruiser": "^18.9.0"
   }
 }

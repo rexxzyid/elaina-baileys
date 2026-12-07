@@ -29,11 +29,11 @@
 
 const VERSION = '4.7';
 
-import { generateWAMessageFromContent, prepareWAMessageMedia } from '../Utils/messages.js';
-import { generateMessageIDV2 } from '../Utils/generics.js';
+import { generateWAMessageFromContent, prepareWAMessageMedia } from '../messages/build.js';
+import { generateMessageIDV2 } from '../internal/generics.js';
 import * as crypto from 'node:crypto';
 import { readFile } from 'node:fs/promises';
-import { loadFfmpeg, loadSharp } from '../Utils/optional-media.js';
+import { loadFfmpeg, loadSharp } from '../media/optional.js';
 import { isParsableCertificateChain } from './bot-signature.js';
 import { PassThrough, Readable } from 'node:stream';
 

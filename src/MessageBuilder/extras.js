@@ -1,8 +1,8 @@
 /* Elaina Baileys maintained distribution. Upstream notices and license are preserved in LICENSE and NOTICE.md. */
 import { randomUUID } from 'crypto'
 import { AIRich } from './index.js'
-import { extractMessageContent, generateWAMessageFromContent, prepareWAMessageMedia } from '../Utils/messages.js'
-import { checkHtmlApp } from '../Utils/html-app.js'
+import { extractMessageContent, generateWAMessageFromContent, prepareWAMessageMedia } from '../messages/build.js'
+import { checkHtmlApp } from '../features/html-app.js'
 
 export const AI_RICH_LAYOUTS = Object.freeze([
     'Single',

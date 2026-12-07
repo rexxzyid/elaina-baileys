@@ -1,18 +1,18 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { proto } from '../WAProto/index.js';
-import { useMongoAuthState } from '../src/Utils/use-mongo-auth-state.js';
-import { useMySQLAuthState } from '../src/Utils/use-mysql-auth-state.js';
-import { usePostgresAuthState } from '../src/Utils/use-postgres-auth-state.js';
-import { useRedisAuthState } from '../src/Utils/use-redis-auth-state.js';
+import { useMongoAuthState } from '../src/auth/providers/mongo.js';
+import { useMySQLAuthState } from '../src/auth/providers/mysql.js';
+import { usePostgresAuthState } from '../src/auth/providers/postgres.js';
+import { useRedisAuthState } from '../src/auth/providers/redis.js';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { useSqliteAuthState } from '../src/Utils/use-sqlite-auth-state.js';
-import { commitSenderKeyDelivery, deliveredSenderKeyJids, pickSenderKeyRecipients, senderKeyResetSummary } from '../src/Utils/sender-key-memory.js';
-import { DEFAULT_MAX_EVENT_LISTENERS, makeEventBuffer } from '../src/Utils/event-buffer.js';
+import { useSqliteAuthState } from '../src/auth/providers/sqlite.js';
+import { commitSenderKeyDelivery, deliveredSenderKeyJids, pickSenderKeyRecipients, senderKeyResetSummary } from '../src/Signal/sender-key-memory.js';
+import { DEFAULT_MAX_EVENT_LISTENERS, makeEventBuffer } from '../src/Socket/event-buffer.js';
 import { DEFAULT_CONNECTION_CONFIG } from '../src/Defaults/index.js';
-import { generateWAMessageContent } from '../src/Utils/messages.js';
+import { generateWAMessageContent } from '../src/messages/build.js';
 
 test('auth-state-db', async () => {
     const preKey = { public: Buffer.from([1, 2, 3]), private: Buffer.from([4, 5, 6]) };

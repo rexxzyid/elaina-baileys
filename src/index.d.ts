@@ -1,6 +1,6 @@
 /* Elaina Baileys maintained distribution. Upstream notices and license are preserved in LICENSE and NOTICE.md. */
 export * from "../WAProto/index.js";
-export * from "./Utils/index.js";
+export * from "./public-api.js";
 export * from "./Types/index.js";
 export * from "./Store/index.js";
 export * from "./Defaults/index.js";
@@ -13,7 +13,7 @@ export * from "./MessageBuilder/metaai.js";
 export * from "./MessageBuilder/bot-signature.js";
 export * from "./Voip/index.js";
 import baseMakeWASocket from './Socket/index.js';
-import type { NewsletterStatusFetchOptions, NewsletterStatusList, NewsletterStatusSendOptions, NewsletterStatusSendResult, NewsletterStatusStanzaResult, NewsletterStatusUpdatesFetchOptions } from './Utils/newsletter-status.js';
+import type { NewsletterStatusFetchOptions, NewsletterStatusList, NewsletterStatusSendOptions, NewsletterStatusSendResult, NewsletterStatusStanzaResult, NewsletterStatusUpdatesFetchOptions } from './newsletter/status.js';
 type BaseWASocket = ReturnType<typeof baseMakeWASocket>;
 export type WASocket = BaseWASocket & {
     sendNewsletterStatus: (jid: string, content: any, options?: NewsletterStatusSendOptions) => Promise<NewsletterStatusSendResult>;
@@ -28,8 +28,8 @@ import { AIRich as AIRichBuilder, Button as ButtonBuilder, ButtonV2 as ButtonV2B
 type BuilderMembers = typeof import('./MessageBuilder/extras.js')
     & typeof import('./MessageBuilder/metaai.js')
     & typeof import('./MessageBuilder/bot-signature.js')
-    & typeof import('./Utils/native-flow.js')
-    & Pick<typeof import('./Utils/messages.js'), 'nativeFlowButtonsViolateConstraints'>;
+    & typeof import('./messages/native-flow.js')
+    & Pick<typeof import('./messages/build.js'), 'nativeFlowButtonsViolateConstraints'>;
 export declare const AIRich: typeof AIRichBuilder & BuilderMembers;
 export type AIRich = AIRichBuilder;
 export declare const Button: typeof ButtonBuilder & BuilderMembers;

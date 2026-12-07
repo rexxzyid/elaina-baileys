@@ -4,10 +4,10 @@ import { AIRich, Button, ButtonV2, Carousel, MessageBuilder, Toolkit } from './M
 import * as messageBuilderExtras from './MessageBuilder/extras.js';
 import * as metaAiSections from './MessageBuilder/metaai.js';
 import * as botSignature from './MessageBuilder/bot-signature.js';
-import * as nativeFlow from './Utils/native-flow.js';
-import { nativeFlowButtonsViolateConstraints } from './Utils/messages.js';
+import * as nativeFlow from './messages/native-flow.js';
+import { nativeFlowButtonsViolateConstraints } from './messages/build.js';
 export * from '../WAProto/index.js';
-export * from './Utils/index.js';
+export * from './public-api.js';
 export * from './Types/index.js';
 export * from './Store/index.js';
 export * from './Defaults/index.js';

@@ -1,8 +1,8 @@
 /* Elaina Baileys maintained distribution. Upstream notices and license are preserved in LICENSE and NOTICE.md. */
 import { proto } from '../../WAProto/index.js';
 import { WAMessageStubType } from '../Types/index.js';
-import { generateMessageID, generateMessageIDV2, unixTimestampSeconds } from '../Utils/index.js';
-import logger from '../Utils/logger.js';
+import { generateMessageID, generateMessageIDV2, unixTimestampSeconds } from '../public-api.js';
+import logger from '../internal/logger.js';
 import { getBinaryNodeChild, getBinaryNodeChildren, getBinaryNodeChildString, jidEncode, jidNormalizedUser } from '../WABinary/index.js';
 import { makeBusinessSocket } from './business.js';
 export const makeCommunitiesSocket = (config) => {

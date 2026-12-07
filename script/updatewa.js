@@ -27,7 +27,7 @@ const update = (file, pattern, replacement) => {
 const version = await fetchVersion()
 const value = `[${version.join(', ')}]`
 const defaultsChanged = update('src/Defaults/index.js', /const\s+version\s*=\s*\[\s*\d+\s*,\s*\d+\s*,\s*\d+\s*\]\s*;/, `const version = ${value};`)
-const genericsChanged = update('src/Utils/generics.js', /const\s+baileysVersion\s*=\s*\[\s*\d+\s*,\s*\d+\s*,\s*\d+\s*\]\s*;/, `const baileysVersion = ${value};`)
+const genericsChanged = update('src/internal/generics.js', /const\s+baileysVersion\s*=\s*\[\s*\d+\s*,\s*\d+\s*,\s*\d+\s*\]\s*;/, `const baileysVersion = ${value};`)
 console.log(`WhatsApp Web version: ${value}`)
 console.log(`Defaults: ${defaultsChanged ? 'updated' : 'unchanged'}`)
 console.log(`Generics: ${genericsChanged ? 'updated' : 'unchanged'}`)

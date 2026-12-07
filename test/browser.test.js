@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { Browsers, sanitizeBrowser } from '../src/Utils/browser-utils.js';
+import { Browsers, sanitizeBrowser } from '../src/Socket/browser.js';
 
 const assertValidTuple = (tuple, os) => {
     assert.ok(Array.isArray(tuple), `expected a tuple, got ${typeof tuple}`);

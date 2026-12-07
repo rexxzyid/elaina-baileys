@@ -212,7 +212,7 @@ export function makeCommunitiesSocket(config: any): {
     rejectCall: (callId: any, callFrom: any) => Promise<void>;
     fetchMessageHistory: (count: any, oldestMsgKey: any, oldestMsgTimestamp: any) => Promise<any>;
     requestPlaceholderResend: (messageKey: any, msgData: any) => Promise<any>;
-    messageRetryManager: import("../Utils/message-retry-manager.js").MessageRetryManager | null;
+    messageRetryManager: import("../messages/retry.js").MessageRetryManager | null;
     userDevicesCache: any;
     devicesMutex: {
         mutex(code: any): any;

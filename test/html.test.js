@@ -1,10 +1,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { HTML_APP_BYTE_LIMIT, checkHtmlApp, HTML_APP_BYTE_BUDGET } from '../src/Utils/html-app.js';
+import { HTML_APP_BYTE_LIMIT, checkHtmlApp, HTML_APP_BYTE_BUDGET } from '../src/features/html-app.js';
 import { createHash } from 'node:crypto';
 import { AIRich, ContentValidationError } from '../src/MessageBuilder/index.js';
 import { botMediaMetadata, decodeAIRich, prepareFileArtifact, sendHtmlArtifact, dataUri, htmlMedia } from '../src/MessageBuilder/extras.js';
-import { htmlMultiplayerPrelude, withHtmlMultiplayer } from '../src/Utils/html-multiplayer.js';
+import { htmlMultiplayerPrelude, withHtmlMultiplayer } from '../src/features/html-multiplayer.js';
 
 test('html-app-guard', async () => {
     const clean = checkHtmlApp('<style>html,body{height:300px;margin:0}</style><div>halo</div>', { height: 300 });

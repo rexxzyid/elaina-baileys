@@ -2,7 +2,7 @@
 import { Boom } from '@hapi/boom';
 import { proto } from '../../WAProto/index.js';
 import { WAMessageAddressingMode, WAMessageStubType } from '../Types/index.js';
-import { generateMessageIDV2, unixTimestampSeconds } from '../Utils/index.js';
+import { generateMessageIDV2, unixTimestampSeconds } from '../public-api.js';
 import { getBinaryNodeChild, getBinaryNodeChildren, getBinaryNodeChildString, isLidUser, isPnUser, jidEncode, jidNormalizedUser } from '../WABinary/index.js';
 import { makeChatsSocket } from './chats.js';
 export const makeGroupsSocket = (config) => {

@@ -1,5 +1,5 @@
 /* Elaina Baileys maintained distribution. Upstream notices and license are preserved in LICENSE and NOTICE.md. */
-import type { proto } from '../../WAProto';
+import type { proto } from '../../WAProto/index.js';
 export type DayOfWeekBussines = 'sun' | 'mon' | 'tue' | 'wed' | 'thu' | 'fri' | 'sat';
 export type HoursDay = {
     day: DayOfWeekBussines;

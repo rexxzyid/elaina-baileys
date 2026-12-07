@@ -6,7 +6,7 @@ import { chmod, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { proto } from '../WAProto/index.js';
-import { hkdf } from '../src/Utils/crypto.js';
+import { hkdf } from '../src/crypto/index.js';
 import {
     CHAT_ANIMATED_WALLPAPER_PRESETS,
     CHAT_BUBBLE_PRESETS,
@@ -15,7 +15,7 @@ import {
     getChatThemeExamples,
     prepareChatThemeMessage,
     prepareChatThemeMessages
-} from '../src/Utils/chat-theme.js';
+} from '../src/chat/theme.js';
 
 const encodeAndDecode = content => proto.Message.decode(proto.Message.encode(content).finish());
 const logger = { debug() {}, info() {}, warn() {} };

@@ -2,7 +2,7 @@
 import type { Agent } from 'https';
 import type { URL } from 'url';
 import { proto } from '../../WAProto/index.js';
-import type { ILogger } from '../Utils/logger.js';
+import type { ILogger } from '../internal/logger.js';
 import type { AuthenticationState, LIDMapping, SignalAuthState, TransactionCapabilityOptions } from './Auth.js';
 import type { GroupMetadata } from './GroupMetadata.js';
 import { type MediaConnInfo, type WAMessageKey } from './Message.js';

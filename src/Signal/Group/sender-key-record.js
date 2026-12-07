@@ -1,5 +1,5 @@
 /* Elaina Baileys maintained distribution. Upstream notices and license are preserved in LICENSE and NOTICE.md. */
-import { BufferJSON } from '../../Utils/generics.js';
+import { BufferJSON } from '../../internal/generics.js';
 import { SenderKeyState } from './sender-key-state.js';
 export class SenderKeyRecord {
     constructor(serialized) {

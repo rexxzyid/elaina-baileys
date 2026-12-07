@@ -1,6 +1,6 @@
 import { loadBundle } from './protobundle.js'
 import waproto from '../WAProto/index.js'
-import { FUTURE_PROOF_MESSAGE_KEYS } from '../src/Utils/messages.js'
+import { FUTURE_PROOF_MESSAGE_KEYS } from '../src/messages/build.js'
 
 const { proto } = waproto
 
