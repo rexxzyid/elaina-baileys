@@ -13694,12 +13694,16 @@ export namespace proto {
     }
 
     interface IGroupRootKey {
+        createdTimestampMs?: (number|Long|null);
+        keySource?: (number|null);
         keyId?: (string|null);
         rootKey?: (Uint8Array|null);
         isCurrent?: (boolean|null);
     }
 
     class GroupRootKey implements IGroupRootKey {
+        public createdTimestampMs?: (number|Long|null);
+        public keySource?: (number|null);
         constructor(p?: proto.IGroupRootKey);
         public keyId?: (string|null);
         public rootKey?: (Uint8Array|null);
