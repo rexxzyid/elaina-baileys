@@ -5,10 +5,13 @@ export function generateRegistrationNode({ registrationId, signedPreKey, signedI
     signedPreKey: any;
     signedIdentityKey: any;
 }, config: any): proto.ClientPayload;
-export function configureSuccessfulPairing(stanza: any, { advSecretKey, signedIdentityKey, signalIdentities }: {
+export function configureSuccessfulPairing(stanza: any, { advSecretKey, signedIdentityKey, signalIdentities, noiseKey }: {
     advSecretKey: any;
     signedIdentityKey: any;
     signalIdentities: any;
+    noiseKey?: {
+        public: any;
+    };
 }): {
     creds: {
         account: proto.ADVSignedDeviceIdentity;
@@ -40,6 +43,7 @@ export function configureSuccessfulPairing(stanza: any, { advSecretKey, signedId
             }[];
         }[];
     };
+    canonical: import('./canonical-registration.js').CanonicalRegistration;
 };
 export function encodeSignedDeviceIdentity(account: any, includeSignatureKey: any): any;
 import { proto } from '../../WAProto/index.js';

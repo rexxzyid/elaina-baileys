@@ -8,6 +8,7 @@ import { getPlatformType } from '../auth/companion-reg.js';
 import { Curve, hmacSign } from '../crypto/index.js';
 import { encodeBigEndian } from '../internal/generics.js';
 import { createSignalIdentity } from '../Signal/wrapper.js';
+import { readCanonicalRegistration } from './canonical-registration.js';
 const getUserAgent = (config) => {
     return {
         appVersion: {
@@ -118,7 +119,7 @@ export const generateRegistrationNode = ({ registrationId, signedPreKey, signedI
     };
     return proto.ClientPayload.fromObject(registerPayload);
 };
-export const configureSuccessfulPairing = (stanza, { advSecretKey, signedIdentityKey, signalIdentities }) => {
+export const configureSuccessfulPairing = (stanza, { advSecretKey, signedIdentityKey, signalIdentities, noiseKey }) => {
     const msgId = stanza.attrs.id;
     const pairSuccessNode = getBinaryNodeChild(stanza, 'pair-success');
     const deviceIdentityNode = getBinaryNodeChild(pairSuccessNode, 'device-identity');
@@ -186,9 +187,11 @@ export const configureSuccessfulPairing = (stanza, { advSecretKey, signedIdentit
         signalIdentities: [...(signalIdentities || []), identity],
         platform: platformNode?.attrs.name
     };
+    const canonical = readCanonicalRegistration({ pairSuccessNode, advSecretKey, noiseKey });
     return {
         creds: authUpdate,
-        reply
+        reply,
+        canonical
     };
 };
 export const encodeSignedDeviceIdentity = (account, includeSignatureKey) => {

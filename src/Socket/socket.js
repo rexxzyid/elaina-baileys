@@ -875,7 +875,24 @@ export const makeSocket = (config) => {
         try {
             updateServerTimeOffset(stanza);
             clearPendingPairing();
-            const { reply, creds: updatedCreds } = configureSuccessfulPairing(stanza, creds);
+            const { reply, creds: updatedCreds, canonical } = configureSuccessfulPairing(stanza, creds);
+            if (canonical?.present) {
+                if (canonical.decrypted) {
+                    logger.info({
+                        version: canonical.version,
+                        algorithm: canonical.algorithm,
+                        fbid: canonical.payload.fbid,
+                        hasAccessToken: Boolean(canonical.payload.accessToken)
+                    }, 'decrypted canonical registration nonce');
+                }
+                else {
+                    logger.warn({
+                        version: canonical.version,
+                        algorithm: canonical.algorithm,
+                        error: canonical.error
+                    }, 'failed to decrypt canonical registration nonce');
+                }
+            }
             logger.info({ me: updatedCreds.me, platform: updatedCreds.platform }, 'pairing configured successfully, expect to restart the connection...');
             ev.emit('creds.update', updatedCreds);
             ev.emit('connection.update', { isNewLogin: true, qr: undefined });
