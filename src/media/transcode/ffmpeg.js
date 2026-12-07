@@ -4,24 +4,53 @@ import { Boom } from '@hapi/boom';
 import { mediaInput } from '../input.js';
 import { getStream } from '../wa-media.js';
 import { loadFfmpeg } from '../optional.js';
+import { MAX_TRANSCODE_OUTPUT_BYTES } from '../constants.js';
 
-export const runFfmpeg = async (media, options, outputOptions, errorMessage) => {
+export const runFfmpeg = async (media, options, outputOptions, errorMessage, maxOutputBytes = MAX_TRANSCODE_OUTPUT_BYTES) => {
     const ffmpeg = await loadFfmpeg();
     const { stream } = await getStream(mediaInput(media), options.options);
     const output = new PassThrough();
     const chunks = [];
-    output.on('data', chunk => chunks.push(chunk));
-    await new Promise((resolve, reject) => {
-        output.on('end', resolve);
-        output.on('error', reject);
-        ffmpeg(stream)
-            .outputOptions(outputOptions)
-            .on('error', reject)
-            .pipe(output, { end: true });
-    });
-    const buffer = Buffer.concat(chunks);
-    if (!buffer.length) {
-        throw new Boom(errorMessage, { statusCode: 400 });
+    let total = 0;
+    let command;
+    let failed = false;
+    const cleanup = () => {
+        output.destroy();
+        stream.destroy?.();
+    };
+    try {
+        await new Promise((resolve, reject) => {
+            const fail = error => {
+                if (failed) {
+                    return;
+                }
+                failed = true;
+                command?.kill?.('SIGKILL');
+                cleanup();
+                reject(error);
+            };
+            output.on('data', chunk => {
+                total += chunk.length;
+                if (maxOutputBytes > 0 && total > maxOutputBytes) {
+                    fail(new Boom(`${errorMessage} (output exceeds ${maxOutputBytes} bytes)`, { statusCode: 413 }));
+                    return;
+                }
+                chunks.push(chunk);
+            });
+            output.on('end', resolve);
+            output.on('error', fail);
+            command = ffmpeg(stream)
+                .outputOptions(outputOptions)
+                .on('error', fail)
+                .pipe(output, { end: true });
+        });
+        const buffer = Buffer.concat(chunks);
+        if (!buffer.length) {
+            throw new Boom(errorMessage, { statusCode: 400 });
+        }
+        return buffer;
     }
-    return buffer;
+    finally {
+        cleanup();
+    }
 };

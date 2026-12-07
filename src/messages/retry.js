@@ -8,6 +8,9 @@ const DEFAULT_MAX_MSG_RETRY_COUNT = 5;
 
 const RECREATE_SESSION_TIMEOUT = 60 * 60 * 1000;
 const PHONE_REQUEST_DELAY = 3000;
+const MAX_SESSION_RECREATE_ENTRIES = 10000;
+const MAX_RETRY_COUNTER_ENTRIES = 20000;
+const MAX_PENDING_PHONE_REQUESTS = 1024;
 
 export var RetryReason;
 (function (RetryReason) {
@@ -55,10 +58,12 @@ export class MessageRetryManager {
         });
         this.messageKeyIndex = new Map();
         this.sessionRecreateHistory = new LRUCache({
+            max: MAX_SESSION_RECREATE_ENTRIES,
             ttl: RECREATE_SESSION_TIMEOUT * 2,
             ttlAutopurge: true
         });
         this.retryCounters = new LRUCache({
+            max: MAX_RETRY_COUNTER_ENTRIES,
             ttl: 15 * 60 * 1000,
             ttlAutopurge: true,
             updateAgeOnGet: true
@@ -189,6 +194,10 @@ export class MessageRetryManager {
     schedulePhoneRequest(messageId, callback, delay = PHONE_REQUEST_DELAY) {
 
         this.cancelPendingPhoneRequest(messageId);
+        while (Object.keys(this.pendingPhoneRequests).length >= MAX_PENDING_PHONE_REQUESTS) {
+            const oldest = Object.keys(this.pendingPhoneRequests)[0];
+            this.cancelPendingPhoneRequest(oldest);
+        }
         this.pendingPhoneRequests[messageId] = setTimeout(() => {
             delete this.pendingPhoneRequests[messageId];
             this.statistics.phoneRequests++;

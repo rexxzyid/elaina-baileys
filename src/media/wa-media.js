@@ -291,12 +291,22 @@ export const toReadable = (buffer) => {
     readable.push(null);
     return readable;
 };
-export const toBuffer = async (stream) => {
+export const toBuffer = async (stream, { maxBytes = 0 } = {}) => {
     const chunks = [];
-    for await (const chunk of stream) {
-        chunks.push(chunk);
+    let total = 0;
+    try {
+        for await (const chunk of stream) {
+            const buffer = Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk);
+            total += buffer.length;
+            if (maxBytes > 0 && total > maxBytes) {
+                throw new Boom(`media exceeds the ${maxBytes} byte limit`, { statusCode: 413 });
+            }
+            chunks.push(buffer);
+        }
     }
-    stream.destroy();
+    finally {
+        stream.destroy?.();
+    }
     return Buffer.concat(chunks);
 };
 export const getStream = async (item, opts) => {

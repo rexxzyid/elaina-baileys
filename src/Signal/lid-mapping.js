@@ -1,9 +1,11 @@
 /* Elaina Baileys maintained distribution. Upstream notices and license are preserved in LICENSE and NOTICE.md. */
 import { LRUCache } from 'lru-cache';
 import { isHostedPnUser, isLidUser, isPnUser, jidDecode, jidNormalizedUser, WAJIDDomains } from '../WABinary/index.js';
+const MAX_LID_MAPPING_ENTRIES = 20000;
 export class LIDMappingStore {
     constructor(keys, logger, pnToLIDFunc) {
         this.mappingCache = new LRUCache({
+            max: MAX_LID_MAPPING_ENTRIES,
             ttl: 3 * 24 * 60 * 60 * 1000,
             ttlAutopurge: true,
             updateAgeOnGet: true

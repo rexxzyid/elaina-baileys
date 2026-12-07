@@ -23,7 +23,7 @@ export class TTLCache {
         const limit = Number(max ?? maxKeys);
         this.#store = new LRUCache({
             max: Number.isFinite(limit) && limit > 0 ? limit : DEFAULT_CACHE_MAX_KEYS,
-            ...(this.#ttl ? { ttl: this.#ttl } : {})
+            ...(this.#ttl ? { ttl: this.#ttl, ttlAutopurge: true } : {})
         });
     }
 

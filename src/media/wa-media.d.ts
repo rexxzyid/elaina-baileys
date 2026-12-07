@@ -40,7 +40,9 @@ export function generateProfilePicture(mediaUpload: any, dimensions: any): Promi
 }>;
 export function mediaMessageSHA256B64(message: any): any;
 export function toReadable(buffer: any): any;
-export function toBuffer(stream: any): Promise<any>;
+export function toBuffer(stream: any, options?: {
+    maxBytes?: number;
+}): Promise<any>;
 export function getStream(item: any, opts: any): Promise<{
     stream: any;
     type: string;

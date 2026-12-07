@@ -3,12 +3,12 @@ import { Boom } from '@hapi/boom';
 import { getImageProcessingLibrary, getStream, toBuffer } from '../wa-media.js';
 import { mediaInput } from '../input.js';
 import { isAnimatedWebp, isIsoBmff, isWebp } from '../sniff.js';
-import { STICKER_SIZE, WEBP_QUALITY } from '../constants.js';
+import { STICKER_SIZE, WEBP_QUALITY, MAX_TRANSCODE_INPUT_BYTES } from '../constants.js';
 import { videoToWebp } from './video.js';
 
 export const imageToWebp = async (image, options) => {
     const { stream } = await getStream(mediaInput(image), options.options);
-    const source = await toBuffer(stream);
+    const source = await toBuffer(stream, { maxBytes: MAX_TRANSCODE_INPUT_BYTES });
     if (isWebp(source)) {
         return { buffer: source, isAnimated: isAnimatedWebp(source), isVideo: false };
     }

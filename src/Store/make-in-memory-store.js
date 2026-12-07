@@ -9,6 +9,15 @@ import { md5, toNumber, updateMessageWithReceipt, updateMessageWithReaction } fr
 import { jidDecode, jidNormalizedUser } from '../WABinary/index.js';
 import { makeOrderedDictionary } from './make-ordered-dictionary.js';
 import { ObjectRepository } from './object-repository.js';
+import { resolvePositive, setBoundedObjectEntry, trimObjectToLimit } from '../internal/bounded.js';
+export const DEFAULT_STORE_LIMITS = Object.freeze({
+    maxMessagesPerChat: 5000,
+    maxChats: 10000,
+    maxContacts: 20000,
+    maxGroupMetadata: 4096,
+    maxPresences: 5000,
+    maxLabelAssociations: 10000
+});
 export const waChatKey = (pin) => ({
     key: (c) => (pin ? (c.pinned ? '1' : '0') : '') + (c.archived ? '0' : '1') + (c.conversationTimestamp ? c.conversationTimestamp.toString(16).padStart(8, '0') : '') + c.id,
     compare: (k1, k2) => k2.localeCompare(k1)
@@ -18,12 +27,20 @@ export const waLabelAssociationKey = {
     key: (la) => (la.type === LabelAssociationType.Chat ? la.chatId + la.labelId : la.chatId + la.messageId + la.labelId),
     compare: (k1, k2) => k2.localeCompare(k1)
 };
-const makeMessagesDictionary = () => makeOrderedDictionary(waMessageID);
+const makeMessagesDictionary = (maxItems) => makeOrderedDictionary(waMessageID, { maxItems });
 export const makeInMemoryStore = (config = {}) => {
     const socket = config.socket;
     const chatKey = config.chatKey || waChatKey(true);
     const labelAssociationKey = config.labelAssociationKey || waLabelAssociationKey;
     const logger = config.logger || DEFAULT_CONNECTION_CONFIG.logger.child({ stream: 'in-mem-store' });
+    const limits = {
+        maxMessagesPerChat: resolvePositive(config.maxMessagesPerChat, DEFAULT_STORE_LIMITS.maxMessagesPerChat, 'maxMessagesPerChat'),
+        maxChats: resolvePositive(config.maxChats, DEFAULT_STORE_LIMITS.maxChats, 'maxChats'),
+        maxContacts: resolvePositive(config.maxContacts, DEFAULT_STORE_LIMITS.maxContacts, 'maxContacts'),
+        maxGroupMetadata: resolvePositive(config.maxGroupMetadata, DEFAULT_STORE_LIMITS.maxGroupMetadata, 'maxGroupMetadata'),
+        maxPresences: resolvePositive(config.maxPresences, DEFAULT_STORE_LIMITS.maxPresences, 'maxPresences'),
+        maxLabelAssociations: resolvePositive(config.maxLabelAssociations, DEFAULT_STORE_LIMITS.maxLabelAssociations, 'maxLabelAssociations')
+    };
     const KeyedDB = keyedDB?.default ?? keyedDB;
     const chats = new KeyedDB(chatKey, c => c.id);
     const messages = {};
@@ -33,9 +50,14 @@ export const makeInMemoryStore = (config = {}) => {
     const state = { connection: 'close' };
     const labels = new ObjectRepository();
     const labelAssociations = new KeyedDB(labelAssociationKey, labelAssociationKey.key);
+    const trimChats = () => {
+        while (chats.length > limits.maxChats) {
+            chats.deleteById(chats.last.id);
+        }
+    };
     const assertMessageList = (jid) => {
         if (!messages[jid]) {
-            messages[jid] = makeMessagesDictionary();
+            messages[jid] = makeMessagesDictionary(limits.maxMessagesPerChat);
         }
         return messages[jid];
     };
@@ -45,6 +67,7 @@ export const makeInMemoryStore = (config = {}) => {
             oldContacts.delete(contact.id);
             contacts[contact.id] = Object.assign(contacts[contact.id] || {}, contact);
         }
+        trimObjectToLimit(contacts, limits.maxContacts);
         return oldContacts;
     };
     const labelsUpsert = (newLabels) => {
@@ -53,11 +76,16 @@ export const makeInMemoryStore = (config = {}) => {
         }
     };
 
+    const bindings = [];
     const bind = (ev) => {
-        ev.on('connection.update', update => {
+        const on = (event, handler) => {
+            ev.on(event, handler);
+            bindings.push(() => ev.off(event, handler));
+        };
+        on('connection.update', update => {
             Object.assign(state, update);
         });
-        ev.on('messaging-history.set', ({ chats: newChats, contacts: newContacts, messages: newMessages, isLatest, syncType }) => {
+        on('messaging-history.set', ({ chats: newChats, contacts: newContacts, messages: newMessages, isLatest, syncType }) => {
             if (syncType === WAProto.HistorySync.HistorySyncType.ON_DEMAND) {
                 return;
 
@@ -69,6 +97,7 @@ export const makeInMemoryStore = (config = {}) => {
                 }
             }
             const chatsAdded = chats.insertIfAbsent(...newChats).length;
+            trimChats();
             logger.debug({ chatsAdded }, 'synced chats');
             const oldContacts = contactsUpsert(newContacts);
             if (isLatest) {
@@ -84,10 +113,10 @@ export const makeInMemoryStore = (config = {}) => {
             }
             logger.debug({ messages: newMessages.length }, 'synced messages');
         });
-        ev.on('contacts.upsert', contacts => {
+        on('contacts.upsert', contacts => {
             contactsUpsert(contacts);
         });
-        ev.on('contacts.update', async (updates) => {
+        on('contacts.update', async (updates) => {
             var _a;
             for (const update of updates) {
                 let contact;
@@ -115,10 +144,11 @@ export const makeInMemoryStore = (config = {}) => {
                 Object.assign(contacts[contact.id], contact);
             }
         });
-        ev.on('chats.upsert', newChats => {
+        on('chats.upsert', newChats => {
             chats.upsert(...newChats);
+            trimChats();
         });
-        ev.on('chats.update', updates => {
+        on('chats.update', updates => {
             for (let update of updates) {
                 const result = chats.update(update.id, chat => {
                     if (update.unreadCount > 0) {
@@ -132,7 +162,7 @@ export const makeInMemoryStore = (config = {}) => {
                 }
             }
         });
-        ev.on('labels.edit', (label) => {
+        on('labels.edit', (label) => {
             if (label.deleted) {
                 return labels.deleteById(label.id);
             }
@@ -142,10 +172,13 @@ export const makeInMemoryStore = (config = {}) => {
             }
             logger.error('Labels count exceed');
         });
-        ev.on('labels.association', ({ type, association }) => {
+        on('labels.association', ({ type, association }) => {
             switch (type) {
                 case 'add':
                     labelAssociations.upsert(association);
+                    while (labelAssociations.length > limits.maxLabelAssociations) {
+                        labelAssociations.delete(labelAssociations.last);
+                    }
                     break;
                 case 'remove':
                     labelAssociations.delete(association);
@@ -154,18 +187,18 @@ export const makeInMemoryStore = (config = {}) => {
                     console.error(`unknown operation type [${type}]`);
             }
         });
-        ev.on('presence.update', ({ id, presences: update }) => {
-            presences[id] = presences[id] || {};
+        on('presence.update', ({ id, presences: update }) => {
+            setBoundedObjectEntry(presences, id, presences[id] || {}, limits.maxPresences);
             Object.assign(presences[id], update);
         });
-        ev.on('chats.delete', deletions => {
+        on('chats.delete', deletions => {
             for (const item of deletions) {
                 if (chats.get(item)) {
                     chats.deleteById(item);
                 }
             }
         });
-        ev.on('messages.upsert', ({ messages: newMessages, type }) => {
+        on('messages.upsert', ({ messages: newMessages, type }) => {
             switch (type) {
                 case 'append':
                 case 'notify':
@@ -186,7 +219,7 @@ export const makeInMemoryStore = (config = {}) => {
                     break;
             }
         });
-        ev.on('messages.update', updates => {
+        on('messages.update', updates => {
             var _a;
             for (const { update, key } of updates) {
                 const list = assertMessageList(jidNormalizedUser(key.remoteJid));
@@ -204,10 +237,11 @@ export const makeInMemoryStore = (config = {}) => {
                 }
             }
         });
-        ev.on('messages.delete', item => {
+        on('messages.delete', item => {
             if ('all' in item) {
                 const list = messages[item.jid];
                 list === null || list === void 0 ? void 0 : list.clear();
+                delete messages[item.jid];
             }
             else {
                 const jid = item.keys[0].remoteJidAlt || item.keys[0].remoteJid;
@@ -215,10 +249,13 @@ export const makeInMemoryStore = (config = {}) => {
                 if (list) {
                     const idSet = new Set(item.keys.map(k => k.id));
                     list.filter(m => !idSet.has(m.key.id));
+                    if (!list.array.length) {
+                        delete messages[jid];
+                    }
                 }
             }
         });
-        ev.on('groups.update', updates => {
+        on('groups.update', updates => {
             for (const update of updates) {
                 const id = update.id;
                 if (groupMetadata[id]) {
@@ -229,7 +266,7 @@ export const makeInMemoryStore = (config = {}) => {
                 }
             }
         });
-        ev.on('group-participants.update', ({ id, participants, action }) => {
+        on('group-participants.update', ({ id, participants, action }) => {
             const metadata = groupMetadata[id];
             if (metadata) {
                 switch (action) {
@@ -263,7 +300,7 @@ export const makeInMemoryStore = (config = {}) => {
                 }
             }
         });
-        ev.on('message-receipt.update', updates => {
+        on('message-receipt.update', updates => {
             for (const { key, receipt } of updates) {
                 const obj = messages[key.remoteJidAlt || key.remoteJid];
                 const msg = obj === null || obj === void 0 ? void 0 : obj.get(key.id);
@@ -272,7 +309,7 @@ export const makeInMemoryStore = (config = {}) => {
                 }
             }
         });
-        ev.on('messages.reaction', (reactions) => {
+        on('messages.reaction', (reactions) => {
             for (const { key, reaction } of reactions) {
                 const obj = messages[key.remoteJidAlt || key.remoteJid];
                 const msg = obj === null || obj === void 0 ? void 0 : obj.get(key.id);
@@ -281,6 +318,31 @@ export const makeInMemoryStore = (config = {}) => {
                 }
             }
         });
+        return () => {
+            for (const off of bindings.splice(0)) {
+                off();
+            }
+        };
+    };
+    const close = () => {
+        for (const off of bindings.splice(0)) {
+            off();
+        }
+        chats.clear();
+        for (const jid of Object.keys(messages)) {
+            delete messages[jid];
+        }
+        for (const key of Object.keys(contacts)) {
+            delete contacts[key];
+        }
+        for (const key of Object.keys(groupMetadata)) {
+            delete groupMetadata[key];
+        }
+        for (const key of Object.keys(presences)) {
+            delete presences[key];
+        }
+        labels.entityMap.clear();
+        labelAssociations.clear();
     };
     const toJSON = () => ({
         chats,
@@ -291,7 +353,11 @@ export const makeInMemoryStore = (config = {}) => {
     });
     const fromJSON = (json) => {
         chats.upsert(...json.chats);
+        trimChats();
         labelAssociations.upsert(...json.labelAssociations || []);
+        while (labelAssociations.length > limits.maxLabelAssociations) {
+            labelAssociations.delete(labelAssociations.last);
+        }
         contactsUpsert(Object.values(json.contacts));
         labelsUpsert(Object.values(json.labels || {}));
         for (const jid in json.messages) {
@@ -303,6 +369,7 @@ export const makeInMemoryStore = (config = {}) => {
     };
     return {
         chats,
+        limits,
         contacts,
         messages,
         groupMetadata,
@@ -311,6 +378,7 @@ export const makeInMemoryStore = (config = {}) => {
         labels,
         labelAssociations,
         bind,
+        close,
 
         loadMessages: async (jid, count, cursor) => {
             const list = assertMessageList(jid);
@@ -371,7 +439,7 @@ export const makeInMemoryStore = (config = {}) => {
             if (!groupMetadata[jid]) {
                 const metadata = await (sock === null || sock === void 0 ? void 0 : sock.groupMetadata(jid));
                 if (metadata) {
-                    groupMetadata[jid] = metadata;
+                    setBoundedObjectEntry(groupMetadata, jid, metadata, limits.maxGroupMetadata);
                 }
             }
             return groupMetadata[jid];

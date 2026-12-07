@@ -1,5 +1,7 @@
 /* Elaina Baileys maintained distribution. Upstream notices and license are preserved in LICENSE and NOTICE.md. */
-export function makeOrderedDictionary(idGetter: any): {
+export function makeOrderedDictionary(idGetter: any, options?: {
+    maxItems?: number;
+}): {
     array: any[];
     get: (id: any) => any;
     upsert: (item: any, mode: any) => void;
