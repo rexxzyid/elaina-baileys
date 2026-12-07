@@ -259,7 +259,7 @@ export const readClientRevision = source => {
     return Number.parseInt(match[1], 10)
 }
 
-const PINNED_FILES = ['src/Defaults/index.js', 'src/Utils/generics.js']
+const PINNED_FILES = ['src/Defaults/index.js', 'src/internal/generics.js']
 const PINNED_PATTERN = /(\[\s*\d+\s*,\s*\d+\s*,\s*)(\d+)(\s*\])/
 
 export const pinnedRevision = () => {

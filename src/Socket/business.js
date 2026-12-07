@@ -1,6 +1,6 @@
 /* Elaina Baileys maintained distribution. Upstream notices and license are preserved in LICENSE and NOTICE.md. */
-import { getRawMediaUploadData } from '../Utils/index.js';
-import { parseCatalogNode, parseCollectionsNode, parseOrderDetailsNode, parseProductNode, toProductNode, uploadingNecessaryImagesOfProduct } from '../Utils/business.js';
+import { getRawMediaUploadData } from '../public-api.js';
+import { parseCatalogNode, parseCollectionsNode, parseOrderDetailsNode, parseProductNode, toProductNode, uploadingNecessaryImagesOfProduct } from '../business/index.js';
 import { jidNormalizedUser, S_WHATSAPP_NET } from '../WABinary/index.js';
 import { getBinaryNodeChild } from '../WABinary/generic-utils.js';
 import { makeMessagesRecvSocket } from './messages-recv.js';

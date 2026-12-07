@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { NO_MESSAGE_FOUND_ERROR_TEXT, decryptMessageNode, getDecryptionRetryReason } from '../src/Utils/decode-wa-message.js';
-import { MessageRetryManager, RetryReason } from '../src/Utils/message-retry-manager.js';
+import { NO_MESSAGE_FOUND_ERROR_TEXT, decryptMessageNode, getDecryptionRetryReason } from '../src/messages/decode.js';
+import { MessageRetryManager, RetryReason } from '../src/messages/retry.js';
 import { proto } from '../WAProto/index.js';
 
 const logger = {

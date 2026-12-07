@@ -1,8 +1,8 @@
 /* Elaina Baileys maintained distribution. Upstream notices and license are preserved in LICENSE and NOTICE.md. */
 import { DEFAULT_CONNECTION_CONFIG } from '../Defaults/index.js';
-import { prepareModernMessageContent } from '../Utils/modern-messages.js';
-import { makeNewsletterStatusFetcher, makeNewsletterStatusUpdatesFetcher, makeNewsletterStatusReactionSender, makeNewsletterStatusRevokeSender, makeNewsletterStatusSender } from '../Utils/newsletter-status.js';
-import { bindVoiceRecognition } from '../Utils/voice-recognition.js';
+import { prepareModernMessageContent } from '../messages/modern.js';
+import { makeNewsletterStatusFetcher, makeNewsletterStatusUpdatesFetcher, makeNewsletterStatusReactionSender, makeNewsletterStatusRevokeSender, makeNewsletterStatusSender } from '../newsletter/status.js';
+import { bindVoiceRecognition } from '../media/voice.js';
 import { makeCommunitiesSocket } from './communities.js';
 
 const makeWASocket = (config) => {

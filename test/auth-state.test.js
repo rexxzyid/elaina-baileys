@@ -3,11 +3,11 @@ import { mkdtemp, mkdir, readFile, readdir, rm, stat, writeFile } from 'node:fs/
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { makeAuthStateFromStore } from '../src/Utils/auth-store.js';
-import { makeCacheableSignalKeyStore } from '../src/Utils/auth-utils.js';
-import { useMultiFileAuthState } from '../src/Utils/use-multi-file-auth-state.js';
-import { useSingleFileAuthState } from '../src/Utils/use-single-file-auth-state.js';
-import { useNekoDBAuth } from '../src/Utils/useNekoDBAuth.js';
+import { makeAuthStateFromStore } from '../src/auth/store.js';
+import { makeCacheableSignalKeyStore } from '../src/auth/utils.js';
+import { useMultiFileAuthState } from '../src/auth/providers/multi-file.js';
+import { useSingleFileAuthState } from '../src/auth/providers/single-file.js';
+import { useNekoDBAuth } from '../src/auth/providers/nekodb.js';
 
 const withTempDir = async work => {
     const dir = await mkdtemp(join(tmpdir(), 'elaina-auth-state-'));

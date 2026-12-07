@@ -1,15 +1,15 @@
 /* Elaina Baileys maintained distribution. Upstream notices and license are preserved in LICENSE and NOTICE.md. */
-import { TTLCache } from '../Utils/ttl-cache.js';
+import { TTLCache } from '../internal/ttl-cache.js';
 import { Boom } from '@hapi/boom';
 import { proto } from '../../WAProto/index.js';
 import { DEFAULT_CACHE_TTLS, HISTORY_SYNC_PAUSED_TIMEOUT_MS, PROCESSABLE_HISTORY_TYPES } from '../Defaults/index.js';
 import { ALL_WA_PATCH_NAMES, SPAM_FLOWS } from '../Types/index.js';
 import { SyncState } from '../Types/State.js';
-import { chatModificationToAppPatch, decodePatches, decodeSyncdSnapshot, encodeSyncdPatch, ensureLTHashStateVersion, extractSyncdPatches, generateProfilePicture, getHistoryMsg, isAppStateSyncIrrecoverable, isMissingKeyError, MAX_SYNC_ATTEMPTS, newLTHashState, processSyncAction } from '../Utils/index.js';
-import { makeMutex } from '../Utils/make-mutex.js';
-import processMessage from '../Utils/process-message.js';
-import { buildTcTokenFromJid } from '../Utils/tc-token-utils.js';
-import { isUsernamePin, stripUsernamePrefix, validateUsername } from '../Utils/username.js';
+import { chatModificationToAppPatch, decodePatches, decodeSyncdSnapshot, encodeSyncdPatch, ensureLTHashStateVersion, extractSyncdPatches, generateProfilePicture, getHistoryMsg, isAppStateSyncIrrecoverable, isMissingKeyError, MAX_SYNC_ATTEMPTS, newLTHashState, processSyncAction } from '../public-api.js';
+import { makeMutex } from '../internal/mutex.js';
+import processMessage from '../messages/process.js';
+import { buildTcTokenFromJid } from '../protocol/tc-token.js';
+import { isUsernamePin, stripUsernamePrefix, validateUsername } from '../username/index.js';
 import { executeWMexQuery as genericExecuteWMexQuery } from './mex.js';
 import { QueryIds, XWAPaths } from '../Types/Mex.js';
 import { getBinaryNodeChild, getBinaryNodeChildren, isHostedLidUser, isHostedPnUser, isJidGroup, isLidUser, isPnUser, jidDecode, jidNormalizedUser, reduceBinaryNodeToDictionary, S_WHATSAPP_NET } from '../WABinary/index.js';

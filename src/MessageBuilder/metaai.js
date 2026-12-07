@@ -1,7 +1,7 @@
 /* Elaina Baileys maintained distribution. Upstream notices and license are preserved in LICENSE and NOTICE.md. */
 import { AIRich } from './index.js'
 import { AddonActionType } from './extras.js'
-import { generateWAMessageFromContent } from '../Utils/messages.js'
+import { generateWAMessageFromContent } from '../messages/build.js'
 import { BOT_SIGNATURE_USE_CASE_WA_BOT_MSG, verifyBotSignature } from './bot-signature.js'
 
 export const MapQueryStatus = Object.freeze({ FETCHING: 'FETCHING', FETCHED: 'FETCHED', FAILED: 'FAILED' })

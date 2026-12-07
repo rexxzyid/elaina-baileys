@@ -4,8 +4,8 @@ import { USyncQuery } from '../src/WAUSync/USyncQuery.js';
 import { USyncUser } from '../src/WAUSync/USyncUser.js';
 import { USyncContactProtocol } from '../src/WAUSync/Protocols/USyncContactProtocol.js';
 import { USyncUsernameProtocol } from '../src/WAUSync/Protocols/USyncUsernameProtocol.js';
-import { normalizeUsernameJid, parseUsernameNotification } from '../src/Utils/username-notification.js';
-import { validateUsername, isUsernamePin, displayUsername, stripUsernamePrefix } from '../src/Utils/username.js';
+import { normalizeUsernameJid, parseUsernameNotification } from '../src/username/notification.js';
+import { validateUsername, isUsernamePin, displayUsername, stripUsernamePrefix } from '../src/username/index.js';
 
 test('usync-username-query-nodes', () => {
     const q = new USyncQuery().withUsernameProtocol();

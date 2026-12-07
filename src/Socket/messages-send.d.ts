@@ -48,9 +48,9 @@ export function makeMessagesSocket(config: any): {
         stickerOptions?: Record<string, any>;
         audioOptions?: Record<string, any>;
     }, options?: any) => Promise<proto.WebMessageInfo>;
-    setThemeGroup: (jid: string, content: import("../Utils/chat-theme.js").ChatThemeContent, options?: any) => Promise<proto.WebMessageInfo | import("../Utils/chat-theme.js").ChatThemeCatalog>;
-    setThemGroup: (jid: string, content: import("../Utils/chat-theme.js").ChatThemeContent, options?: any) => Promise<proto.WebMessageInfo | import("../Utils/chat-theme.js").ChatThemeCatalog>;
-    setTgemGroup: (jid: string, content: import("../Utils/chat-theme.js").ChatThemeContent, options?: any) => Promise<proto.WebMessageInfo | import("../Utils/chat-theme.js").ChatThemeCatalog>;
+    setThemeGroup: (jid: string, content: import("../chat/theme.js").ChatThemeContent, options?: any) => Promise<proto.WebMessageInfo | import("../chat/theme.js").ChatThemeCatalog>;
+    setThemGroup: (jid: string, content: import("../chat/theme.js").ChatThemeContent, options?: any) => Promise<proto.WebMessageInfo | import("../chat/theme.js").ChatThemeCatalog>;
+    setTgemGroup: (jid: string, content: import("../chat/theme.js").ChatThemeContent, options?: any) => Promise<proto.WebMessageInfo | import("../chat/theme.js").ChatThemeCatalog>;
     sendReceipt: (jid: any, participant: any, messageIds: any, type: any) => Promise<void>;
     sendReceipts: (keys: any, type: any) => Promise<void>;
     readMessages: (keys: any) => Promise<void>;
@@ -399,5 +399,5 @@ export function makeMessagesSocket(config: any): {
     }>;
     fetchNewChatMessageCap: () => Promise<any>;
 };
-import { MessageRetryManager } from '../Utils/index.js';
+import { MessageRetryManager } from '../public-api.js';
 import { proto } from '../../WAProto/index.js';
