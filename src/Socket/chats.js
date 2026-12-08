@@ -12,6 +12,7 @@ import { buildTcTokenFromJid } from '../protocol/tc-token.js';
 import { isUsernamePin, stripUsernamePrefix, validateUsername } from '../username/index.js';
 import { executeWMexQuery as genericExecuteWMexQuery } from './mex.js';
 import { buildContactDiscoveryInput, buildContactsDeltaSyncInput, buildMembershipApprovalRequestsVariables, buildMembershipFormVariables } from './mex-jobs.js';
+import { buildSharableEventCreateInput, buildSharableEventGetInput, buildSharableEventIdInput, buildSharableEventInvitationsInput, buildSharableEventInviteLinkInput, buildSharableEventListInput, buildSharableEventPlaceSearchInput, buildSharableEventReconcileInput, buildSharableEventRsvpInput, buildSharableEventUpdateInput } from './sharable-events.js';
 import { QueryIds, XWAPaths } from '../Types/Mex.js';
 import { getBinaryNodeChild, getBinaryNodeChildren, isHostedLidUser, isHostedPnUser, isJidGroup, isLidUser, isPnUser, jidDecode, jidNormalizedUser, reduceBinaryNodeToDictionary, S_WHATSAPP_NET } from '../WABinary/index.js';
 import { USyncQuery, USyncUser } from '../WAUSync/index.js';
@@ -416,6 +417,62 @@ export const makeChatsSocket = (config) => {
     const fetchGroupMembershipFormForJoin = async (surface) => {
         const { queryId, variables } = buildMembershipFormVariables(surface);
         return executeWMexQuery(variables, queryId, XWAPaths.xwa2_group_query_by_id);
+    };
+    const getSharableEvent = async (eventId, options = {}) => {
+        return executeWMexQuery({ input: buildSharableEventGetInput(eventId, options) }, QueryIds.SHARABLE_EVENT_GET, 'xwa_event_get');
+    };
+    const listSharableEvents = async (options = {}) => {
+        return executeWMexQuery({ input: buildSharableEventListInput(options) }, QueryIds.SHARABLE_EVENT_LIST, 'xwa_event_list');
+    };
+    const createSharableEvent = async (input = {}) => {
+        return executeWMexQuery({ input: buildSharableEventCreateInput(input) }, QueryIds.SHARABLE_EVENT_CREATE, 'xwa_event_create');
+    };
+    const updateSharableEvent = async (input = {}) => {
+        return executeWMexQuery({ input: buildSharableEventUpdateInput(input) }, QueryIds.SHARABLE_EVENT_UPDATE, 'xwa_event_update');
+    };
+    const deleteSharableEvent = async (eventId) => {
+        const response = await executeWMexQuery({ input: buildSharableEventIdInput(eventId) }, QueryIds.SHARABLE_EVENT_DELETE, 'xwa_event_delete');
+        return response?.success === true;
+    };
+    const leaveSharableEvent = async (eventId) => {
+        const response = await executeWMexQuery({ input: buildSharableEventIdInput(eventId) }, QueryIds.SHARABLE_EVENT_LEAVE, 'xwa_event_remove_self_invitation');
+        return response?.success === true;
+    };
+    const joinSharableEventViaLink = async (linkToken, rsvp = 'going', extraGuestCount) => {
+        return executeWMexQuery({ input: { link_token: linkToken, ...buildSharableEventRsvpInput(rsvp, extraGuestCount) } }, QueryIds.SHARABLE_EVENT_JOIN_VIA_LINK, 'xwa_event_join_via_link');
+    };
+    const updateSharableEventRsvp = async (eventId, rsvp = 'going', extraGuestCount) => {
+        return executeWMexQuery({ input: { event_id: eventId, ...buildSharableEventRsvpInput(rsvp, extraGuestCount) } }, QueryIds.SHARABLE_EVENT_UPDATE_RSVP, 'event_update_rsvp');
+    };
+    const getOrCreateSharableEventInviteLink = async (eventId, pushname = '') => {
+        const response = await executeWMexQuery({ input: buildSharableEventInviteLinkInput(eventId, pushname) }, QueryIds.SHARABLE_EVENT_INVITE_LINK_GET, 'xwa_event_get_or_create_invite_link');
+        return { linkToken: response?.link_token ?? null };
+    };
+    const rotateSharableEventInviteLink = async (eventId, pushname = '') => {
+        const response = await executeWMexQuery({ input: buildSharableEventInviteLinkInput(eventId, pushname) }, QueryIds.SHARABLE_EVENT_INVITE_LINK_ROTATE, 'xwa_event_rotate_invite_link');
+        return { linkToken: response?.link_token ?? null };
+    };
+    const invalidateSharableEventInviteLink = async (eventId) => {
+        const response = await executeWMexQuery({ input: buildSharableEventIdInput(eventId) }, QueryIds.SHARABLE_EVENT_INVITE_LINK_INVALIDATE, 'xwa_event_invalidate_invite_link');
+        return response?.success === true;
+    };
+    const addSharableEventInvitations = async (eventId, userIds) => {
+        return executeWMexQuery({ input: buildSharableEventInvitationsInput(eventId, userIds) }, QueryIds.SHARABLE_EVENT_ADD_INVITATIONS, 'event_add_invitations');
+    };
+    const removeSharableEventInvitations = async (eventId, userIds) => {
+        return executeWMexQuery({ input: buildSharableEventInvitationsInput(eventId, userIds) }, QueryIds.SHARABLE_EVENT_REMOVE_INVITATIONS, 'xwa_event_remove_invitations');
+    };
+    const previewSharableEventLink = async (linkToken) => {
+        return executeWMexQuery({ input: { link_token: linkToken } }, QueryIds.SHARABLE_EVENT_LINK_PREVIEW, 'xwa_event_get_link_preview');
+    };
+    const listSharableEventPresetCovers = async () => {
+        return executeWMexQuery({ input: {} }, QueryIds.SHARABLE_EVENT_PRESET_COVERS, 'xwa_event_list_preset_cover_images');
+    };
+    const searchSharableEventPlaces = async (query, center) => {
+        return executeWMexQuery({ input: buildSharableEventPlaceSearchInput(query, center) }, QueryIds.SHARABLE_EVENT_PLACE_SEARCH, 'whatsapp_maps_typeahead');
+    };
+    const validateSharableEventIds = async (eventIds) => {
+        return executeWMexQuery({ input: buildSharableEventReconcileInput(eventIds) }, QueryIds.SHARABLE_EVENT_RECONCILE, 'xwa_event_validate_cached_event_ids');
     };
     const fetchAbout = async (jid) => {
         const normalized = jidNormalizedUser(jid);
@@ -1472,6 +1529,23 @@ export const makeChatsSocket = (config) => {
         contactsDeltaSync,
         fetchMembershipApprovalRequests,
         fetchGroupMembershipFormForJoin,
+        getSharableEvent,
+        listSharableEvents,
+        createSharableEvent,
+        updateSharableEvent,
+        deleteSharableEvent,
+        leaveSharableEvent,
+        joinSharableEventViaLink,
+        updateSharableEventRsvp,
+        getOrCreateSharableEventInviteLink,
+        rotateSharableEventInviteLink,
+        invalidateSharableEventInviteLink,
+        addSharableEventInvitations,
+        removeSharableEventInvitations,
+        previewSharableEventLink,
+        listSharableEventPresetCovers,
+        searchSharableEventPlaces,
+        validateSharableEventIds,
         fetchAbout,
         fetchServerLinkPreview,
         fetchUserNotices,

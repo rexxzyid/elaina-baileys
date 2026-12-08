@@ -123,6 +123,20 @@ for (const file of ['src/Socket/newsletter.js', 'src/Socket/socket.js']) {
     }
 }
 
+const sharableSource = readFileSync('src/Socket/chats.js', 'utf8')
+
+for (const [index, line] of sharableSource.split('\n').entries()) {
+    const match = /executeWMexQuery\(\{ input: .+\}, QueryIds\.(SHARABLE_EVENT_[A-Z_0-9]+), '([a-z0-9_]+)'\);/.exec(line)
+    if (!match) continue
+    callSites.push({
+        file: 'src/Socket/chats.js',
+        line: index + 1,
+        query: match[1],
+        path: match[2],
+        sent: ['input']
+    })
+}
+
 const failures = []
 
 for (const [name, id] of Object.entries(idOf)) {

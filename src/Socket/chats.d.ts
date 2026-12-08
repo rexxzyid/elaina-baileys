@@ -144,6 +144,87 @@ export function makeChatsSocket(config: any): {
         subgroupId?: string;
         subGroupJidHint?: string | null;
     }) => Promise<any>;
+    getSharableEvent: (eventId: string, options?: {
+        eventLastUpdatedTsUsec?: number | string;
+        invitationLastUpdatedTsUsec?: number | string;
+    }) => Promise<any>;
+    listSharableEvents: (options?: {
+        categories?: string[];
+        pageSize?: number;
+        startTsSec?: number;
+        endTsSec?: number;
+    }) => Promise<any>;
+    createSharableEvent: (input: {
+        name: string;
+        startTsSec?: number | string;
+        start_ts_sec?: number | string;
+        description?: string;
+        endTsSec?: number | string;
+        end_ts_sec?: number | string;
+        reminderTsSec?: number | string;
+        reminder_ts_sec?: number | string;
+        location?: {
+            name?: string;
+            address?: string | null;
+            webUrl?: string | null;
+            web_url?: string | null;
+            latitude?: number;
+            longitude?: number;
+            coordinates?: { latitude?: number; longitude?: number };
+        };
+        allowPlusOne?: boolean;
+        maxAdditionalGuests?: number;
+        max_additional_guests?: number;
+        hideInviteeList?: boolean;
+        hide_invitee_list?: boolean;
+        cover?: { kind: 'preset'; handle: string } | { kind: 'photo'; base64Jpeg: string };
+        coverImageHandle?: string;
+        coverImageBlob?: string;
+        isPresetImage?: boolean;
+        callLinkMediaType?: string;
+        callLinkWaitingRoomEnabled?: boolean;
+        creationCtx?: { orgId?: string | null; org_id?: string | null; chatJid?: string | null; chat_jid?: string | null };
+    }) => Promise<any>;
+    updateSharableEvent: (input: {
+        eventId: string;
+        lastUpdatedTsSec: number | string;
+        name?: string;
+        description?: string | null;
+        startTsSec?: number | string;
+        endTsSec?: number | string | null;
+        reminderTsSec?: number | string | null;
+        clearLocation?: boolean;
+        location?: {
+            name?: string;
+            address?: string | null;
+            webUrl?: string | null;
+            latitude?: number;
+            longitude?: number;
+            coordinates?: { latitude?: number; longitude?: number };
+        };
+        allowPlusOne?: boolean;
+        maxAdditionalGuests?: number;
+        hideInviteeList?: boolean;
+        cover?: { kind: 'preset'; handle: string } | { kind: 'photo'; base64Jpeg: string };
+        coverImageHandle?: string;
+        coverImageBlob?: string;
+        isPresetImage?: boolean;
+        callLinkMediaType?: string;
+        callLinkWaitingRoomEnabled?: boolean;
+    }) => Promise<any>;
+    deleteSharableEvent: (eventId: string) => Promise<boolean>;
+    leaveSharableEvent: (eventId: string) => Promise<boolean>;
+    joinSharableEventViaLink: (linkToken: string, rsvp?: string, extraGuestCount?: number) => Promise<any>;
+    updateSharableEventRsvp: (eventId: string, rsvp?: string, extraGuestCount?: number) => Promise<any>;
+    getOrCreateSharableEventInviteLink: (eventId: string, pushname?: string) => Promise<{ linkToken: string | null }>;
+    rotateSharableEventInviteLink: (eventId: string, pushname?: string) => Promise<{ linkToken: string | null }>;
+    invalidateSharableEventInviteLink: (eventId: string) => Promise<boolean>;
+    addSharableEventInvitations: (eventId: string, userIds: string[] | string) => Promise<any>;
+    removeSharableEventInvitations: (eventId: string, userIds: string[] | string) => Promise<any>;
+    previewSharableEventLink: (linkToken: string) => Promise<any>;
+    listSharableEventPresetCovers: () => Promise<any>;
+    searchSharableEventPlaces: (query: string, center?: { latitude?: number; longitude?: number; lat?: number; lng?: number }) => Promise<any>;
+    validateSharableEventIds: (eventIds: string[] | string) => Promise<any>;
     fetchAbout: (jid: string) => Promise<{
         jid: string;
         status: string | null;
