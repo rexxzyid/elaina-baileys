@@ -78,9 +78,22 @@ export const makeMessagesSocket = (config) => {
     let mediaConn;
 
     let mediaHost = DEF_MEDIA_HOST;
+    const safeAwaitMediaConn = async () => {
+        if (!mediaConn) {
+            return undefined;
+        }
+        try {
+            return await mediaConn;
+        }
+        catch (err) {
+            logger.warn({ err }, 'previous media_conn fetch failed, will retry');
+            mediaConn = undefined;
+            return undefined;
+        }
+    };
     const refreshMediaConn = async (forceGet = false) => {
         return mediaConnMutex.mutex('media-conn', async () => {
-            const media = await mediaConn;
+            const media = await safeAwaitMediaConn();
             if (!media || forceGet || new Date().getTime() - media.fetchDate.getTime() > media.ttl * 1000) {
                 mediaConn = (async () => {
                     const result = await query({
@@ -1145,11 +1158,13 @@ export const makeMessagesSocket = (config) => {
             }
         };
         const parent = await generateWAMessage(jid, parentContent, { ...genOpts, messageId: generateMessageIDV2(userJid) });
-        parent.message[mediaKey].contextInfo = { ...(parent.message[mediaKey].contextInfo || {}), pairedMediaType: parentPaired };
+        const parentInner = normalizeMessageContent(parent.message);
+        parentInner[mediaKey].contextInfo = { ...(parentInner[mediaKey].contextInfo || {}), pairedMediaType: parentPaired };
         await relayMessage(jid, parent.message, { messageId: parent.key.id, ...relayOpts });
         emit(parent);
         const child = await generateWAMessage(jid, isVideo ? { video: hdSource } : { image: hdSource }, { ...genOpts, messageId: generateMessageIDV2(userJid) });
-        child.message[mediaKey].contextInfo = { ...(child.message[mediaKey].contextInfo || {}), pairedMediaType: childPaired };
+        const childInner = normalizeMessageContent(child.message);
+        childInner[mediaKey].contextInfo = { ...(childInner[mediaKey].contextInfo || {}), pairedMediaType: childPaired };
         child.message.messageContextInfo = { ...(child.message.messageContextInfo || {}), messageAssociation: { parentMessageKey: parent.key, associationType: association } };
         await relayMessage(jid, child.message, { messageId: child.key.id, ...relayOpts });
         emit(child);

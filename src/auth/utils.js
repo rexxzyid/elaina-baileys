@@ -84,6 +84,7 @@ export const addTransactionCapability = (state, logger, { maxCommitRetries, dela
 
     const txMutexes = new Map();
     const txMutexRefCounts = new Map();
+    const txReadMutexes = new Map();
 
     const preKeyManager = new PreKeyManager(state, logger);
 
@@ -100,6 +101,13 @@ export const addTransactionCapability = (state, logger, { maxCommitRetries, dela
             txMutexRefCounts.set(key, 0);
         }
         return txMutexes.get(key);
+    }
+
+    function getTxReadMutex(key) {
+        if (!txReadMutexes.has(key)) {
+            txReadMutexes.set(key, new Mutex());
+        }
+        return txReadMutexes.get(key);
     }
 
     function acquireTxMutexRef(key) {
@@ -159,7 +167,7 @@ export const addTransactionCapability = (state, logger, { maxCommitRetries, dela
             if (missing.length > 0) {
                 ctx.dbQueries++;
                 logger.trace({ type, count: missing.length }, 'fetching missing keys in transaction');
-                const fetched = await getTxMutex(type).runExclusive(() => state.get(type, missing));
+                const fetched = await getTxReadMutex(type).runExclusive(() => state.get(type, missing));
 
                 ctx.cache[type] = ctx.cache[type] || {};
                 Object.assign(ctx.cache[type], fetched);

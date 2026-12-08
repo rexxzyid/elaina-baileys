@@ -40,6 +40,10 @@ export class WebSocketClient extends AbstractSocketClient {
         if (!this.socket) {
             return;
         }
+        if (this.socket.readyState === WebSocket.CLOSED) {
+            this.socket = null;
+            return;
+        }
         const closePromise = new Promise(resolve => {
             this.socket?.once('close', resolve);
         });

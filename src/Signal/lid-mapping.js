@@ -29,7 +29,12 @@ export class LIDMappingStore {
             const pnDecoded = jidDecode(pn);
             if (!lidDecoded || !pnDecoded)
                 continue;
-            validatedPairs.push({ pnUser: pnDecoded.user, lidUser: lidDecoded.user });
+            if (isLidUser(lid)) {
+                validatedPairs.push({ pnUser: pnDecoded.user, lidUser: lidDecoded.user });
+            }
+            else {
+                validatedPairs.push({ pnUser: lidDecoded.user, lidUser: pnDecoded.user });
+            }
         }
         if (validatedPairs.length === 0)
             return;

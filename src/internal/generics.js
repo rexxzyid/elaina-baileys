@@ -173,7 +173,7 @@ export function bindWaitForEvent(ev, event) {
 export const bindWaitForConnectionUpdate = (ev) => bindWaitForEvent(ev, 'connection.update');
 
 export const fetchLatestBaileysVersion = async (options = {}) => {
-    const URL = 'https://raw.githubusercontent.com/rexxhayanasi/elaina-baileys/main/src/Defaults/index.js';
+    const URL = 'https://raw.githubusercontent.com/rexxzyid/elaina-baileys/main/src/Defaults/index.js';
     try {
         const response = await fetch(URL, {
             dispatcher: options.dispatcher,
@@ -185,9 +185,7 @@ export const fetchLatestBaileysVersion = async (options = {}) => {
         }
         const text = await response.text();
 
-        const lines = text.split('\n');
-        const versionLine = lines[4];
-        const versionMatch = versionLine.match(/const version = \[(\d+),\s*(\d+),\s*(\d+)\]/);
+        const versionMatch = text.match(/^\s*const version = \[(\d+),\s*(\d+),\s*(\d+)\]/m);
         if (versionMatch) {
             const version = [parseInt(versionMatch[1]), parseInt(versionMatch[2]), parseInt(versionMatch[3])];
             return {
@@ -196,7 +194,7 @@ export const fetchLatestBaileysVersion = async (options = {}) => {
             };
         }
         else {
-            throw new Error('Could not parse version from Defaults/index.ts');
+            throw new Error('Could not parse version from Defaults/index.js');
         }
     }
     catch (error) {

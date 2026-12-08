@@ -397,7 +397,7 @@ export const encryptedStream = async (media, mediaType, { logger, saveOriginalFi
             fileLength += data.length;
             if (type === 'remote' &&
                 opts?.maxContentLength &&
-                fileLength + data.length > opts.maxContentLength) {
+                fileLength > opts.maxContentLength) {
                 throw new Boom(`content length exceeded when encrypting "${type}"`, {
                     data: { media, type }
                 });

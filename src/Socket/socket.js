@@ -37,7 +37,7 @@ export const makeSocket = (config) => {
     if (config.mobile || url.protocol === 'tcp:') {
         throw new Boom('Mobile API is not supported anymore', { statusCode: DisconnectReason.loggedOut });
     }
-    if (url.protocol === 'wss' && authState?.creds?.routingInfo) {
+    if (url.protocol === 'wss:' && authState?.creds?.routingInfo) {
         url.searchParams.append('ED', authState.creds.routingInfo.toString('base64url'));
     }
 
@@ -1005,7 +1005,7 @@ export const makeSocket = (config) => {
     ev.on('creds.update', update => {
         const name = update.me?.name;
 
-        if (creds.me?.name !== name) {
+        if (typeof name === 'string' && creds.me?.name !== name) {
             logger.debug({ name }, 'updated pushName');
             sendNode({
                 tag: 'presence',
