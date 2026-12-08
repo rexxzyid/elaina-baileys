@@ -11930,6 +11930,7 @@ export namespace proto {
     }
 
     interface IMsgOpaqueData {
+        openingEncryptionNoticeOrigin?: (number|null);
         pollShuffleOptions?: (boolean|null);
         reportingTokenContentInfo?: (proto.MsgOpaqueData.IReportingTokenContentInfo|null);
         sharableEventInviteStatus?: (string|null);
@@ -11998,6 +11999,7 @@ export namespace proto {
     }
 
     class MsgOpaqueData implements IMsgOpaqueData {
+        public openingEncryptionNoticeOrigin?: (number|null);
         public pollShuffleOptions?: (boolean|null);
         public reportingTokenContentInfo?: (proto.MsgOpaqueData.IReportingTokenContentInfo|null);
         public sharableEventInviteStatus?: (string|null);

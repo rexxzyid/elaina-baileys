@@ -87135,6 +87135,7 @@ export const proto = $root.proto = (() => {
         MsgOpaqueData.prototype.sharableEventInviteLastUpdatedTsUsec = null;
         MsgOpaqueData.prototype.reportingTokenContentInfo = null;
         MsgOpaqueData.prototype.pollShuffleOptions = null;
+        MsgOpaqueData.prototype.openingEncryptionNoticeOrigin = null;
         let $oneOfFields;
 
         // Virtual OneOf for proto3 optional field
@@ -87511,6 +87512,11 @@ export const proto = $root.proto = (() => {
             set: $util.oneOfSetter($oneOfFields)
         });
 
+        Object.defineProperty(MsgOpaqueData.prototype, "_openingEncryptionNoticeOrigin", {
+            get: $util.oneOfGetter($oneOfFields = ["openingEncryptionNoticeOrigin"]),
+            set: $util.oneOfSetter($oneOfFields)
+        });
+
         MsgOpaqueData.create = function create(properties) {
             return new MsgOpaqueData(properties);
         };
@@ -87650,6 +87656,8 @@ export const proto = $root.proto = (() => {
                 $root.proto.MsgOpaqueData.ReportingTokenContentInfo.encode(m.reportingTokenContentInfo, w.uint32(554).fork()).ldelim();
             if (m.pollShuffleOptions != null && Object.hasOwnProperty.call(m, "pollShuffleOptions"))
                 w.uint32(560).bool(m.pollShuffleOptions);
+            if (m.openingEncryptionNoticeOrigin != null && Object.hasOwnProperty.call(m, "openingEncryptionNoticeOrigin"))
+                w.uint32(568).int32(m.openingEncryptionNoticeOrigin);
             return w;
         };
 
@@ -87926,6 +87934,10 @@ export const proto = $root.proto = (() => {
                     }
                 case 70: {
                         m.pollShuffleOptions = r.bool();
+                        break;
+                    }
+                case 71: {
+                        m.openingEncryptionNoticeOrigin = r.int32();
                         break;
                     }
                 default:
@@ -88261,6 +88273,9 @@ export const proto = $root.proto = (() => {
             }
             if (d.pollShuffleOptions != null) {
                 m.pollShuffleOptions = Boolean(d.pollShuffleOptions);
+            }
+            if (d.openingEncryptionNoticeOrigin != null) {
+                m.openingEncryptionNoticeOrigin = d.openingEncryptionNoticeOrigin >>> 0;
             }
             return m;
         };
@@ -88618,6 +88633,11 @@ export const proto = $root.proto = (() => {
                 d.pollShuffleOptions = m.pollShuffleOptions;
                 if (o.oneofs)
                     d._pollShuffleOptions = "pollShuffleOptions";
+            }
+            if (m.openingEncryptionNoticeOrigin != null && m.hasOwnProperty("openingEncryptionNoticeOrigin")) {
+                d.openingEncryptionNoticeOrigin = m.openingEncryptionNoticeOrigin;
+                if (o.oneofs)
+                    d._openingEncryptionNoticeOrigin = "openingEncryptionNoticeOrigin";
             }
             return d;
         };
