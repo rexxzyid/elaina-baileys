@@ -7,6 +7,7 @@ import { getBinaryNodeChild, jidDecode, S_WHATSAPP_NET } from '../WABinary/index
 import { getPlatformType } from '../auth/companion-reg.js';
 import { Curve, hmacSign } from '../crypto/index.js';
 import { encodeBigEndian } from '../internal/generics.js';
+import { isAndroidBrowser } from '../internal/android-browser.js';
 import { createSignalIdentity } from '../Signal/wrapper.js';
 import { readCanonicalRegistration } from './canonical-registration.js';
 const getUserAgent = (config) => {
@@ -16,7 +17,7 @@ const getUserAgent = (config) => {
             secondary: config.version[1],
             tertiary: config.version[2]
         },
-        platform: config.browser[1].toLocaleLowerCase().includes('android')
+        platform: isAndroidBrowser(config.browser)
             ? proto.ClientPayload.UserAgent.Platform.ANDROID
             : proto.ClientPayload.UserAgent.Platform.WEB,
         releaseChannel: proto.ClientPayload.UserAgent.ReleaseChannel.RELEASE,
@@ -48,7 +49,7 @@ const getClientPayload = (config) => {
         connectReason: proto.ClientPayload.ConnectReason.USER_ACTIVATED,
         userAgent: getUserAgent(config)
     };
-    if (!config.browser[1].toLocaleLowerCase().includes('android')) {
+    if (!isAndroidBrowser(config.browser)) {
         payload.webInfo = getWebInfo(config);
     }
     if (config.pushName) {
@@ -76,7 +77,7 @@ export const generateRegistrationNode = ({ registrationId, signedPreKey, signedI
         .digest();
     const companion = {
         os: config.browser[0],
-        platformType: getPlatformType(config.browser[1]),
+        platformType: getPlatformType(isAndroidBrowser(config.browser) ? 'ANDROID' : config.browser[1]),
         requireFullSync: config.syncFullHistory,
         historySyncConfig: {
             storageQuotaMb: 10240,
