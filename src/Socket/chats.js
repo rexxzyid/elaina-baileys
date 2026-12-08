@@ -11,6 +11,7 @@ import processMessage from '../messages/process.js';
 import { buildTcTokenFromJid } from '../protocol/tc-token.js';
 import { isUsernamePin, stripUsernamePrefix, validateUsername } from '../username/index.js';
 import { executeWMexQuery as genericExecuteWMexQuery } from './mex.js';
+import { buildContactDiscoveryInput, buildContactsDeltaSyncInput, buildMembershipApprovalRequestsVariables, buildMembershipFormVariables } from './mex-jobs.js';
 import { QueryIds, XWAPaths } from '../Types/Mex.js';
 import { getBinaryNodeChild, getBinaryNodeChildren, isHostedLidUser, isHostedPnUser, isJidGroup, isLidUser, isPnUser, jidDecode, jidNormalizedUser, reduceBinaryNodeToDictionary, S_WHATSAPP_NET } from '../WABinary/index.js';
 import { USyncQuery, USyncUser } from '../WAUSync/index.js';
@@ -399,16 +400,32 @@ export const makeChatsSocket = (config) => {
         const list = (Array.isArray(jids) ? jids : [jids]).map(jid => ({ jid: jidNormalizedUser(jid) }));
         return executeWMexQuery({ input: list }, QueryIds.TEXT_STATUS_LIST, XWAPaths.xwa2_text_status_list);
     };
+    const contactDiscovery = async (contacts, options = {}) => {
+        const input = buildContactDiscoveryInput(contacts, options.context);
+        return executeWMexQuery({ input }, QueryIds.CONTACT_DISCOVERY, XWAPaths.xwa2_contact_discovery);
+    };
+    const contactsDeltaSync = async (options = {}) => {
+        const input = buildContactsDeltaSyncInput(options);
+        return executeWMexQuery({ input }, QueryIds.CONTACTS_DELTA_SYNC, XWAPaths.xwa2_contacts_delta_sync);
+    };
+    const fetchMembershipApprovalRequests = async (groupId, options = {}) => {
+        const variables = buildMembershipApprovalRequestsVariables(groupId, options);
+        const response = await executeWMexQuery(variables, QueryIds.GROUP_MEMBERSHIP_APPROVAL_REQUESTS, XWAPaths.xwa2_group_query_by_id);
+        return response?.membership_approval_requests?.edges ?? [];
+    };
+    const fetchGroupMembershipFormForJoin = async (surface) => {
+        const { queryId, variables } = buildMembershipFormVariables(surface);
+        return executeWMexQuery(variables, queryId, XWAPaths.xwa2_group_query_by_id);
+    };
     const fetchAbout = async (jid) => {
-        const { user } = jidDecode(jidNormalizedUser(jid)) || {};
-        if (!user) {
-            throw new Boom('Invalid user jid', { statusCode: 400 });
-        }
-        const response = await executeWMexQuery({ user: { user_id: user } }, QueryIds.ABOUT_STATUS, XWAPaths.xwa2_users_updates_since);
-        const updates = Array.isArray(response) ? response[0]?.updates : undefined;
+        const normalized = jidNormalizedUser(jid);
+        const usyncQuery = new USyncQuery().withStatusProtocol();
+        usyncQuery.withUser(new USyncUser().withId(normalized));
+        const response = await sock.executeUSyncQuery(usyncQuery);
+        const entry = response?.list?.find(item => item.id === normalized) ?? response?.list?.[0];
         return {
-            jid: jidNormalizedUser(jid),
-            status: updates?.[0]?.text ?? null,
+            jid: normalized,
+            status: entry?.status?.status ?? null,
             response
         };
     };
@@ -1451,6 +1468,10 @@ export const makeChatsSocket = (config) => {
         checkUsernameAvailability,
         updateTextStatus,
         fetchTextStatus,
+        contactDiscovery,
+        contactsDeltaSync,
+        fetchMembershipApprovalRequests,
+        fetchGroupMembershipFormForJoin,
         fetchAbout,
         fetchServerLinkPreview,
         fetchUserNotices,

@@ -110,6 +110,40 @@ export function makeChatsSocket(config: any): {
         ephemeralDurationSec?: number;
     }) => Promise<any>;
     fetchTextStatus: (jids: string[] | string) => Promise<any>;
+    contactDiscovery: (contacts: {
+        phone?: string;
+        username?: string;
+        pin?: string;
+        cachedLid?: string;
+        clientCachedLid?: string;
+    }[], options?: {
+        context?: string;
+    }) => Promise<any>;
+    contactsDeltaSync: (options?: {
+        phoneAdds?: string[];
+        usernameAdds?: string[];
+        removes?: {
+            lid?: string | null;
+            normalizedPhone?: string | null;
+            normalized_phone?: string | null;
+        }[];
+        context?: string;
+    }) => Promise<any>;
+    fetchMembershipApprovalRequests: (groupId: string, options?: {
+        queryContext?: string;
+        includeUsername?: boolean;
+        includeMembershipForm?: boolean;
+    }) => Promise<any[]>;
+    fetchGroupMembershipFormForJoin: (surface: {
+        type: 'inviteCode' | 'privateInvite' | 'subgroup';
+        inviteCode?: string;
+        groupId?: string;
+        adminId?: string | null;
+        code?: string;
+        expiration?: number | string | null;
+        subgroupId?: string;
+        subGroupJidHint?: string | null;
+    }) => Promise<any>;
     fetchAbout: (jid: string) => Promise<{
         jid: string;
         status: string | null;

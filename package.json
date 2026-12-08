@@ -25,6 +25,7 @@
     "audit:apk": "node ./script/auditapk.js",
     "verify:proto": "node ./script/verifyproto.js",
     "verify:mex": "node ./script/verifymex.js",
+    "verify:argo": "node ./script/verifyargo.js",
     "verify:assets": "node ./script/verifyassets.js",
     "fetch:bundle": "node ./script/fetchbundle.js",
     "test:pairing": "node ./script/testpairing.js",
