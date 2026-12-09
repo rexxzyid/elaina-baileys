@@ -17,6 +17,7 @@ export function generateThumbnail(file: any, mediaType: any, options: any): Prom
         width: any;
         height: any;
     } | undefined;
+    duration: any;
 }>;
 export function extensionForMediaMessage(message: any): any;
 export function getImageProcessingLibrary(): Promise<any>;

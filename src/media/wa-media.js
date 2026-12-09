@@ -98,19 +98,20 @@ export async function getMediaKeys(buffer, mediaType, info) {
     };
 }
 
-export const extractVideoThumb = async (path, time, size) => {
-    const ffmpeg = spawn('ffmpeg', [
-        '-loglevel', 'error',
-        '-ss', String(time),
-        '-i', path,
-        '-an', '-sn', '-dn',
-        '-map_metadata', '-1',
-        '-vf', `scale=${size.width}:-1`,
-        '-frames:v', '1',
-        '-c:v', 'mjpeg',
-        '-f', 'image2pipe',
-        'pipe:1'
-    ], {
+const videoThumbArgs = (path, time, filter) => [
+    '-loglevel', 'error',
+    '-ss', String(time),
+    '-i', path,
+    '-an', '-sn', '-dn',
+    '-map_metadata', '-1',
+    '-vf', filter,
+    '-frames:v', '1',
+    '-c:v', 'mjpeg',
+    '-f', 'image2pipe',
+    'pipe:1'
+];
+const runFfmpegImagePipe = async (args) => {
+    const ffmpeg = spawn('ffmpeg', args, {
         stdio: ['ignore', 'pipe', 'pipe']
     });
     let buffer = Buffer.alloc(0);
@@ -129,6 +130,45 @@ export const extractVideoThumb = async (path, time, size) => {
     }
     return buffer;
 };
+const extractVideoThumbAtMaxEdge = (path, time, maxEdge) =>
+    runFfmpegImagePipe(videoThumbArgs(path, time, `scale=${maxEdge}:${maxEdge}:force_original_aspect_ratio=decrease`));
+const probeVideo = async (path) => {
+    const ffprobe = spawn('ffprobe', [
+        '-v', 'error',
+        '-select_streams', 'v:0',
+        '-show_entries', 'stream=width,height,duration:format=duration',
+        '-of', 'json',
+        path
+    ], {
+        stdio: ['ignore', 'pipe', 'pipe']
+    });
+    let stdout = '';
+    const stderrChunks = [];
+    ffprobe.stdout.on('data', (chunk) => {
+        stdout += chunk.toString();
+    });
+    ffprobe.stderr.on('data', (chunk) => stderrChunks.push(chunk));
+    const code = await new Promise((resolve, reject) => {
+        ffprobe.once('error', reject);
+        ffprobe.once('close', resolve);
+    });
+    if (code !== 0) {
+        throw new Boom(`FFprobe failed (code ${code}):\n` +
+            Buffer.concat(stderrChunks).toString('utf8'));
+    }
+    const info = JSON.parse(stdout);
+    const stream = info.streams?.[0] || {};
+    const width = Number(stream.width);
+    const height = Number(stream.height);
+    const duration = Number(stream.duration ?? info.format?.duration);
+    return {
+        width: Number.isFinite(width) && width > 0 ? width : undefined,
+        height: Number.isFinite(height) && height > 0 ? height : undefined,
+        duration: Number.isFinite(duration) && duration > 0 ? duration : undefined
+    };
+};
+export const extractVideoThumb = async (path, time, size) =>
+    runFfmpegImagePipe(videoThumbArgs(path, time, `scale=${size.width}:-1`));
 export const extractImageThumb = async (bufferOrFilePath, width = 32) => {
 
     if (bufferOrFilePath instanceof Readable) {
@@ -330,6 +370,7 @@ export const getStream = async (item, opts) => {
 export async function generateThumbnail(file, mediaType, options) {
     let thumbnail;
     let originalImageDimensions;
+    let duration;
     if (mediaType === 'image') {
         const { buffer, original } = await extractImageThumb(file);
         thumbnail = buffer.toString('base64');
@@ -342,16 +383,30 @@ export async function generateThumbnail(file, mediaType, options) {
     }
     else if (mediaType === 'video') {
         try {
-            const buff = await extractVideoThumb(file, '00:00:00', { width: 32, height: 32 });
+            const buff = await extractVideoThumbAtMaxEdge(file, '00:00:00', 480);
             thumbnail = buff.toString('base64');
         }
         catch (err) {
             options.logger?.debug('could not generate video thumb: ' + err);
         }
+        try {
+            const info = await probeVideo(file);
+            if (info.width && info.height) {
+                originalImageDimensions = {
+                    width: info.width,
+                    height: info.height
+                };
+            }
+            duration = info.duration;
+        }
+        catch (err) {
+            options.logger?.debug('could not probe video: ' + err);
+        }
     }
     return {
         thumbnail,
-        originalImageDimensions
+        originalImageDimensions,
+        duration
     };
 }
 export const getHttpStream = async (url, options = {}) => {

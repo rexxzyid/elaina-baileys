@@ -242,9 +242,11 @@ export const prepareWAMessageMedia = async (message, options) => {
     }
     const requiresDurationComputation = mediaType === 'audio' && typeof uploadData.seconds === 'undefined';
     const requiresThumbnailComputation = (mediaType === 'image' || mediaType === 'video') && typeof uploadData['jpegThumbnail'] === 'undefined';
+    const requiresVideoMetadataComputation = mediaType === 'video' &&
+        (uploadData.width == null || uploadData.height == null || uploadData.seconds == null);
     const requiresWaveformProcessing = mediaType === 'audio' && uploadData.ptt === true && typeof uploadData.waveform === 'undefined';
     const requiresAudioBackground = options.backgroundColor != null && mediaType === 'audio' && uploadData.ptt === true;
-    const requiresOriginalForSomeProcessing = requiresDurationComputation || requiresThumbnailComputation;
+    const requiresOriginalForSomeProcessing = requiresDurationComputation || requiresThumbnailComputation || requiresVideoMetadataComputation;
     const { mediaKey, encFilePath, originalFilePath, fileEncSha256, fileSha256, fileLength } = await encryptedStream(uploadData.media, options.mediaTypeOverride || mediaType, {
         logger,
         saveOriginalFileIfRequired: requiresOriginalForSomeProcessing,
@@ -267,13 +269,22 @@ export const prepareWAMessageMedia = async (message, options) => {
                 logger?.debug('computed backgroundColor audio status');
             }
             try {
-                if (requiresThumbnailComputation) {
-                    const { thumbnail, originalImageDimensions } = await generateThumbnail(originalFilePath, mediaType, options);
-                    uploadData.jpegThumbnail = thumbnail;
-                    if (!uploadData.width && originalImageDimensions) {
-                        uploadData.width = originalImageDimensions.width;
-                        uploadData.height = originalImageDimensions.height;
+                if (requiresThumbnailComputation || requiresVideoMetadataComputation) {
+                    const { thumbnail, originalImageDimensions, duration } = await generateThumbnail(originalFilePath, mediaType, options);
+                    if (requiresThumbnailComputation && thumbnail) {
+                        uploadData.jpegThumbnail = thumbnail;
+                    }
+                    if (originalImageDimensions) {
+                        if (uploadData.width == null) {
+                            uploadData.width = originalImageDimensions.width;
+                        }
+                        if (uploadData.height == null) {
+                            uploadData.height = originalImageDimensions.height;
+                        }
                         logger?.debug('set dimensions');
+                    }
+                    if (uploadData.seconds == null && typeof duration === 'number') {
+                        uploadData.seconds = Math.round(duration);
                     }
                     logger?.debug('generated thumbnail');
                 }
