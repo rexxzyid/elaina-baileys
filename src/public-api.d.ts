@@ -2,6 +2,7 @@
 export * from "./internal/generics.js";
 export * from "./messages/decode.js";
 export * from "./messages/build.js";
+export { getBizNodeForMessage, getInteractiveResponse } from "./messages/interactive.js";
 export * from "./media/wa-media.js";
 export * from "./protocol/validate-connection.js";
 export * from "./crypto/index.js";

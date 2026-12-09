@@ -1,0 +1,294 @@
+/* Elaina Baileys maintained distribution. Upstream notices and license are preserved in LICENSE and NOTICE.md. */
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { generateWAMessageContent, shouldIncludeBizBinaryNode } from '../src/messages/build.js';
+import { getBizNodeForMessage, getInteractiveResponse } from '../src/messages/interactive.js';
+import { getBizBinaryNode } from '../src/WABinary/generic-utils.js';
+
+const build = (content, options = {}) => generateWAMessageContent(content, options);
+
+const params = button => JSON.parse(button.buttonParamsJson);
+
+test('interactive native flow quick replies build like the documented shape', async () => {
+    const content = await build({
+        interactive: {
+            header: { title: 'Sizes' },
+            body: 'Pick a size',
+            footer: 'Shop',
+            nativeFlow: {
+                buttons: [
+                    { type: 'quick_reply', id: 'size_s', text: 'Small' },
+                    { type: 'quick_reply', id: 'size_l', text: 'Large' }
+                ]
+            }
+        }
+    });
+    const im = content.interactiveMessage;
+    assert.equal(im.header.title, 'Sizes');
+    assert.equal(im.header.hasMediaAttachment, false);
+    assert.equal(im.body.text, 'Pick a size');
+    assert.equal(im.footer.text, 'Shop');
+    assert.equal(im.nativeFlowMessage.messageVersion, 1);
+    assert.deepEqual(im.nativeFlowMessage.buttons.map(b => b.name), ['quick_reply', 'quick_reply']);
+    assert.deepEqual(params(im.nativeFlowMessage.buttons[0]), { display_text: 'Small', id: 'size_s' });
+    assert.equal(shouldIncludeBizBinaryNode(content), true);
+    assert.equal(getBizBinaryNode(content).tag, 'biz');
+});
+
+test('interactive call to action buttons map phone numbers and copy codes', async () => {
+    const content = await build({
+        interactive: {
+            body: 'Your order has shipped',
+            nativeFlow: {
+                buttons: [
+                    { type: 'cta_url', text: 'Track', url: 'https://example.com/track/123' },
+                    { type: 'cta_call', text: 'Call us', phoneNumber: '+15550100' },
+                    { type: 'cta_copy', text: 'Copy code', code: 'SAVE10' }
+                ]
+            }
+        }
+    });
+    const buttons = content.interactiveMessage.nativeFlowMessage.buttons;
+    assert.deepEqual(buttons.map(b => b.name), ['cta_url', 'cta_call', 'cta_copy']);
+    assert.equal(params(buttons[0]).url, 'https://example.com/track/123');
+    assert.equal(params(buttons[1]).phone_number, '+15550100');
+    assert.equal(params(buttons[2]).copy_code, 'SAVE10');
+    assert.equal(content.interactiveMessage.header, undefined);
+});
+
+test('interactive single_select keeps sections and rejects empty ones', async () => {
+    const content = await build({
+        interactive: {
+            body: 'What would you like?',
+            nativeFlow: {
+                buttons: [{
+                    type: 'single_select',
+                    title: 'Open menu',
+                    sections: [{ title: 'Drinks', rows: [{ id: 'tea', title: 'Tea', description: 'Black tea' }] }]
+                }]
+            }
+        }
+    });
+    const [button] = content.interactiveMessage.nativeFlowMessage.buttons;
+    assert.equal(button.name, 'single_select');
+    assert.deepEqual(params(button), {
+        title: 'Open menu',
+        sections: [{ title: 'Drinks', rows: [{ header: '', title: 'Tea', description: 'Black tea', id: 'tea' }] }]
+    });
+    await assert.rejects(
+        build({ interactive: { body: 'x', nativeFlow: { buttons: [{ type: 'single_select', title: 'x', sections: [{ title: 'x', rows: [] }] }] } } }),
+        /at least one row/
+    );
+});
+
+test('interactive passes unknown flows through with params or buttonParamsJson', async () => {
+    const content = await build({
+        interactive: {
+            body: 'Pay',
+            nativeFlow: { buttons: [{ name: 'review_and_pay', params: { total: 1000 } }] }
+        }
+    });
+    const [button] = content.interactiveMessage.nativeFlowMessage.buttons;
+    assert.equal(button.name, 'review_and_pay');
+    assert.deepEqual(params(button), { total: 1000 });
+
+    const raw = await build({
+        interactive: {
+            body: 'Pay',
+            nativeFlow: { buttons: [{ name: 'review_and_pay', buttonParamsJson: '{"total":2000}' }] }
+        }
+    });
+    assert.deepEqual(params(raw.interactiveMessage.nativeFlowMessage.buttons[0]), { total: 2000 });
+});
+
+test('interactive requires exactly one of nativeFlow and carousel', async () => {
+    await assert.rejects(build({ interactive: { body: 'x' } }), /exactly one/);
+    await assert.rejects(
+        build({ interactive: { body: 'x', nativeFlow: { buttons: [] }, carousel: { cards: [] } } }),
+        /exactly one/
+    );
+});
+
+test('interactive carousel builds cards with their own buttons', async () => {
+    const prepareMedia = async media => media.video
+        ? { videoMessage: { url: 'video', mimetype: 'video/mp4' } }
+        : { imageMessage: { url: 'image', mimetype: 'image/jpeg' } };
+    const { buildInteractiveMessage } = await import('../src/messages/interactive.js');
+    const im = await buildInteractiveMessage({
+        body: 'Our picks',
+        carousel: {
+            cards: [
+                {
+                    header: { image: { url: './a.jpg' } },
+                    body: 'Blue mug',
+                    buttons: [{ type: 'quick_reply', id: 'mug_blue', text: 'I want this' }]
+                },
+                {
+                    header: { video: { url: './b.mp4' } },
+                    body: 'Red mug',
+                    buttons: [{ type: 'cta_url', text: 'Details', url: 'https://example.com/red' }]
+                }
+            ]
+        }
+    }, prepareMedia);
+    assert.equal(im.carouselMessage.messageVersion, 1);
+    assert.equal(im.carouselMessage.cards.length, 2);
+    assert.equal(im.carouselMessage.cards[0].header.imageMessage.url, 'image');
+    assert.equal(im.carouselMessage.cards[0].body.text, 'Blue mug');
+    assert.equal(im.carouselMessage.cards[0].nativeFlowMessage.buttons[0].name, 'quick_reply');
+    assert.equal(im.carouselMessage.cards[1].nativeFlowMessage.buttons[0].name, 'cta_url');
+    assert.equal(getBizNodeForMessage({ interactiveMessage: im }).tag, 'biz');
+});
+
+test('interactive carousel requires media headers', async () => {
+    const { buildInteractiveMessage } = await import('../src/messages/interactive.js');
+    await assert.rejects(
+        buildInteractiveMessage({
+            body: 'x',
+            carousel: { cards: [{ header: { title: 'no media' }, body: 'x', buttons: [] }] }
+        }, async () => ({})),
+        /image or video header/
+    );
+});
+
+test('list message builds a single select list', async () => {
+    const content = await build({
+        list: {
+            title: 'Menu',
+            body: 'Choose a drink',
+            footer: 'Cafe',
+            buttonText: 'Open menu',
+            sections: [{ title: 'Hot', rows: [{ id: 'tea', title: 'Tea', description: 'Black tea' }, { id: 'coffee', title: 'Coffee' }] }]
+        }
+    });
+    const lm = content.listMessage;
+    assert.equal(lm.title, 'Menu');
+    assert.equal(lm.description, 'Choose a drink');
+    assert.equal(lm.footerText, 'Cafe');
+    assert.equal(lm.buttonText, 'Open menu');
+    assert.equal(lm.listType, 1);
+    assert.deepEqual(lm.sections[0].rows.map(r => r.rowId), ['tea', 'coffee']);
+    assert.equal(shouldIncludeBizBinaryNode(content), true);
+    assert.equal(getBizNodeForMessage(content).content[0].tag, 'list');
+    await assert.rejects(build({ list: { sections: [{ title: 'x', rows: [] }] } }), /at least one row/);
+});
+
+test('reply buttons build a buttons message with a header type', async () => {
+    const content = await build({
+        replyButtons: {
+            header: { title: 'Confirm' },
+            body: 'Continue with the order?',
+            footer: 'Shop',
+            buttons: [{ id: 'yes', text: 'Yes' }, { id: 'no', text: 'No' }]
+        }
+    });
+    const bm = content.buttonsMessage;
+    assert.equal(bm.headerType, 2);
+    assert.equal(bm.text, 'Confirm');
+    assert.equal(bm.contentText, 'Continue with the order?');
+    assert.equal(bm.footerText, 'Shop');
+    assert.deepEqual(bm.buttons.map(b => b.buttonId), ['yes', 'no']);
+    assert.equal(shouldIncludeBizBinaryNode(content), true);
+    await assert.rejects(build({ replyButtons: { body: 'x', buttons: [] } }), /must not be empty/);
+});
+
+test('template message builds hydrated buttons', async () => {
+    const content = await build({
+        template: {
+            body: 'Your appointment is tomorrow',
+            buttons: [
+                { type: 'quick_reply', id: 'confirm', text: 'Confirm' },
+                { type: 'url', text: 'Reschedule', url: 'https://example.com' },
+                { type: 'call', text: 'Call', phoneNumber: '+15550100' }
+            ]
+        }
+    });
+    const tm = content.templateMessage;
+    assert.equal(tm.hydratedTemplate.hydratedContentText, 'Your appointment is tomorrow');
+    assert.equal(tm.hydratedTemplate.hydratedButtons[0].quickReplyButton.id, 'confirm');
+    assert.equal(tm.hydratedTemplate.hydratedButtons[1].urlButton.url, 'https://example.com');
+    assert.equal(tm.hydratedTemplate.hydratedButtons[2].callButton.phoneNumber, '+15550100');
+    assert.equal(shouldIncludeBizBinaryNode(content), true);
+});
+
+test('native flow response builds an interactive response message', async () => {
+    const content = await build({
+        nativeFlowResponse: { name: 'galaxy_message', params: { flow_token: 'abc' }, body: 'Sent' }
+    });
+    const rm = content.interactiveResponseMessage;
+    assert.equal(rm.body.text, 'Sent');
+    assert.equal(rm.nativeFlowResponseMessage.name, 'galaxy_message');
+    assert.equal(rm.nativeFlowResponseMessage.version, 1);
+    assert.deepEqual(JSON.parse(rm.nativeFlowResponseMessage.paramsJson), { flow_token: 'abc' });
+});
+
+test('list reply accepts the documented singleSelectReply shape', async () => {
+    const content = await build({
+        listReply: {
+            title: 'Tea',
+            listType: 1,
+            singleSelectReply: { selectedRowId: 'tea' }
+        }
+    });
+    assert.equal(content.listResponseMessage.singleSelectReply.selectedRowId, 'tea');
+});
+
+test('get biz node stays undefined for plain messages', () => {
+    assert.equal(getBizNodeForMessage({ conversation: 'hi' }), undefined);
+    assert.equal(getBizNodeForMessage(null), undefined);
+    assert.equal(
+        getBizNodeForMessage({ ephemeralMessage: { message: { buttonsMessage: { buttons: [] } } } }).content[0].tag,
+        'buttons'
+    );
+});
+
+test('get interactive response reads every reply type', () => {
+    const quoted = { contextInfo: { stanzaId: 'STANZA', participant: '111@s.whatsapp.net' } };
+    assert.deepEqual(
+        getInteractiveResponse({ key: {}, message: { buttonsResponseMessage: { selectedButtonId: 'yes', selectedDisplayText: 'Yes', ...quoted } } }),
+        { type: 'buttons', id: 'yes', text: 'Yes', quotedId: 'STANZA', quotedParticipant: '111@s.whatsapp.net' }
+    );
+    assert.deepEqual(
+        getInteractiveResponse({ templateButtonReplyMessage: { selectedId: 'size_l', selectedDisplayText: 'Large', selectedIndex: 1, selectedCarouselCardIndex: 2, ...quoted } }),
+        {
+            type: 'template',
+            id: 'size_l',
+            text: 'Large',
+            index: 1,
+            carouselCardIndex: 2,
+            quotedId: 'STANZA',
+            quotedParticipant: '111@s.whatsapp.net'
+        }
+    );
+    assert.deepEqual(
+        getInteractiveResponse({ ephemeralMessage: { message: { listResponseMessage: { title: 'Tea', description: 'Black tea', singleSelectReply: { selectedRowId: 'tea' } } } } }),
+        { type: 'list', id: 'tea', title: 'Tea', description: 'Black tea', quotedId: undefined, quotedParticipant: undefined }
+    );
+    const flow = getInteractiveResponse({
+        message: {
+            interactiveResponseMessage: {
+                body: { text: 'Sent' },
+                nativeFlowResponseMessage: { name: 'galaxy_message', paramsJson: '{"id":"abc"}', version: 1 },
+                ...quoted
+            }
+        }
+    });
+    assert.equal(flow.type, 'native_flow');
+    assert.equal(flow.name, 'galaxy_message');
+    assert.equal(flow.id, 'abc');
+    assert.deepEqual(flow.params, { id: 'abc' });
+    assert.equal(flow.text, 'Sent');
+    assert.equal(getInteractiveResponse({ message: { conversation: 'hi' } }), undefined);
+    assert.equal(getInteractiveResponse(null), undefined);
+});
+
+test('malformed native flow params do not throw', () => {
+    const res = getInteractiveResponse({
+        interactiveResponseMessage: {
+            body: { text: '' },
+            nativeFlowResponseMessage: { name: 'x', paramsJson: '{not json' }
+        }
+    });
+    assert.equal(res.type, 'native_flow');
+    assert.equal(res.params, undefined);
+});

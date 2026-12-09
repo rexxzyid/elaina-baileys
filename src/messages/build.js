@@ -15,6 +15,7 @@ import { buildMusicMessage, normalizeStickers } from './status-stickers.js';
 import { buildSocialPreview } from './link-preview-metadata.js';
 import { buildPaymentReminder, buildSplitPayment, buildSplitPaymentUpdate } from './payments.js';
 import { NATIVE_FLOW_BUTTON_LIMIT, WEB_SUPPORTED_INTERACTIVE_FLOWS, getNativeFlowNameByButtonName } from './native-flow.js';
+import { buildButtonsMessage, buildInteractiveMessage, buildListMessage, buildNativeFlowResponse, buildTemplateMessage } from './interactive.js';
 
 const trimEmptyValues = (object) => {
     for (const key of Object.keys(object)) {
@@ -734,8 +735,24 @@ export const hasValidCarouselHeader = (message) => {
 export const generateWAMessageContent = async (message, options) => {
     var _a, _b;
     let m = {};
+    const prepareInteractiveMedia = media => prepareWAMessageMedia(media, options);
 
-    if (hasNonNullishProperty(message, 'raw')) {
+    if (hasNonNullishProperty(message, 'interactive')) {
+        m.interactiveMessage = await buildInteractiveMessage(message.interactive, prepareInteractiveMedia, options.logger);
+    }
+    else if (hasNonNullishProperty(message, 'replyButtons')) {
+        m.buttonsMessage = await buildButtonsMessage(message.replyButtons, prepareInteractiveMedia);
+    }
+    else if (hasNonNullishProperty(message, 'template')) {
+        m.templateMessage = await buildTemplateMessage(message.template, prepareInteractiveMedia);
+    }
+    else if (hasNonNullishProperty(message, 'list')) {
+        m.listMessage = buildListMessage(message.list);
+    }
+    else if (hasNonNullishProperty(message, 'nativeFlowResponse')) {
+        m.interactiveResponseMessage = buildNativeFlowResponse(message.nativeFlowResponse);
+    }
+    else if (hasNonNullishProperty(message, 'raw')) {
         delete message.raw;
         return message;
     }
@@ -948,9 +965,9 @@ export const generateWAMessageContent = async (message, options) => {
     else if (hasNonNullishProperty(message, 'listReply')) {
         m.listResponseMessage = {
             description: message.listReply.description,
-            listType: proto.Message.ListResponseMessage.ListType.SINGLE_SELECT,
+            listType: message.listReply.listType ?? proto.Message.ListResponseMessage.ListType.SINGLE_SELECT,
             singleSelectReply: {
-                selectedRowId: message.listReply.id
+                selectedRowId: message.listReply.id ?? message.listReply.singleSelectReply?.selectedRowId
             },
             title: message.listReply.title
         };
