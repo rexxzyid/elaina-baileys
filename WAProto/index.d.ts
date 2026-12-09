@@ -7166,6 +7166,7 @@ export namespace proto {
         }
 
         interface ICall {
+            reasonForCalling?: (proto.Message.Call.IReasonForCalling|null);
             callReason?: (string|null);
             callKey?: (Uint8Array|null);
             conversionSource?: (string|null);
@@ -7181,6 +7182,7 @@ export namespace proto {
         }
 
         class Call implements ICall {
+            public reasonForCalling?: (proto.Message.Call.IReasonForCalling|null);
             public callReason?: (string|null);
             constructor(p?: proto.Message.ICall);
             public callKey?: (Uint8Array|null);
@@ -7202,6 +7204,34 @@ export namespace proto {
             public toJSON(): { [k: string]: any };
             public static getTypeUrl(typeUrlPrefix?: string): string;
         }
+
+        namespace Call {
+            interface IReasonForCalling {
+                callId?: (string|null);
+                revision?: (number|null);
+                reason?: (string|null);
+            }
+
+            class ReasonForCalling implements IReasonForCalling {
+                constructor(p?: proto.Message.Call.IReasonForCalling);
+                public callId?: (string|null);
+                public revision?: (number|null);
+                public reason?: (string|null);
+                public _callId?: "callId";
+                public _revision?: "revision";
+                public _reason?: "reason";
+                public static create(properties?: proto.Message.Call.IReasonForCalling): proto.Message.Call.ReasonForCalling;
+                public static encode(m: proto.Message.Call.IReasonForCalling, w?: $protobuf.Writer): $protobuf.Writer;
+                public static decode(r: ($protobuf.Reader|Uint8Array), l?: number): proto.Message.Call.ReasonForCalling;
+                public static fromObject(d: { [k: string]: any }): proto.Message.Call.ReasonForCalling;
+                public static toObject(m: proto.Message.Call.ReasonForCalling, o?: $protobuf.IConversionOptions): { [k: string]: any };
+                public toJSON(): { [k: string]: any };
+                public static getTypeUrl(typeUrlPrefix?: string): string;
+            }
+
+
+        }
+
 
         interface ICallLogMessage {
             isVideo?: (boolean|null);

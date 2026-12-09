@@ -11,7 +11,7 @@ import processMessage from '../messages/process.js';
 import { buildTcTokenFromJid } from '../protocol/tc-token.js';
 import { isUsernamePin, stripUsernamePrefix, validateUsername } from '../username/index.js';
 import { executeWMexQuery as genericExecuteWMexQuery } from './mex.js';
-import { buildContactDiscoveryInput, buildContactsDeltaSyncInput, buildMembershipApprovalRequestsVariables, buildMembershipFormVariables } from './mex-jobs.js';
+import { buildContactDiscoveryInput, buildContactsDeltaSyncInput, buildGroupEmailInviteRemindInput, buildGroupEmailInvitesCreateInput, buildGroupEmailInvitesQueryInput, buildMembershipApprovalRequestsVariables, buildMembershipFormVariables, parseOrgMemberPnLidChange } from './mex-jobs.js';
 import { buildSharableEventCreateInput, buildSharableEventGetInput, buildSharableEventIdInput, buildSharableEventInvitationsInput, buildSharableEventInviteLinkInput, buildSharableEventListInput, buildSharableEventPlaceSearchInput, buildSharableEventReconcileInput, buildSharableEventRsvpInput, buildSharableEventUpdateInput } from './sharable-events.js';
 import { QueryIds, XWAPaths } from '../Types/Mex.js';
 import { getBinaryNodeChild, getBinaryNodeChildren, isHostedLidUser, isHostedPnUser, isJidGroup, isLidUser, isPnUser, jidDecode, jidNormalizedUser, reduceBinaryNodeToDictionary, S_WHATSAPP_NET } from '../WABinary/index.js';
@@ -418,6 +418,16 @@ export const makeChatsSocket = (config) => {
         const { queryId, variables } = buildMembershipFormVariables(surface);
         return executeWMexQuery(variables, queryId, XWAPaths.xwa2_group_query_by_id);
     };
+    const createGroupEmailInvites = async (groupId, emails) => {
+        return executeWMexQuery({ input: buildGroupEmailInvitesCreateInput(groupId, emails) }, QueryIds.GROUP_EMAIL_INVITES_CREATE, XWAPaths.xwa2_group_create_email_invites);
+    };
+    const fetchGroupEmailInvites = async (groupId) => {
+        return executeWMexQuery({ input: buildGroupEmailInvitesQueryInput(groupId) }, QueryIds.GROUP_EMAIL_INVITES_QUERY, XWAPaths.xwa2_group_query_email_invites);
+    };
+    const remindGroupEmailInvite = async (groupId, inviteId) => {
+        return executeWMexQuery({ input: buildGroupEmailInviteRemindInput(groupId, inviteId) }, QueryIds.GROUP_EMAIL_INVITES_REMIND, XWAPaths.xwa2_group_remind_email_invite);
+    };
+    const handleOrgMemberPnLidChange = (notification) => parseOrgMemberPnLidChange(notification);
     const getSharableEvent = async (eventId, options = {}) => {
         return executeWMexQuery({ input: buildSharableEventGetInput(eventId, options) }, QueryIds.SHARABLE_EVENT_GET, 'xwa_event_get');
     };
@@ -1529,6 +1539,10 @@ export const makeChatsSocket = (config) => {
         contactsDeltaSync,
         fetchMembershipApprovalRequests,
         fetchGroupMembershipFormForJoin,
+        createGroupEmailInvites,
+        fetchGroupEmailInvites,
+        remindGroupEmailInvite,
+        handleOrgMemberPnLidChange,
         getSharableEvent,
         listSharableEvents,
         createSharableEvent,

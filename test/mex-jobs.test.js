@@ -1,7 +1,7 @@
 /* Elaina Baileys maintained distribution. Upstream notices and license are preserved in LICENSE and NOTICE.md. */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { buildContactDiscoveryInput, buildContactsDeltaSyncInput, buildMembershipApprovalRequestsVariables, buildMembershipFormVariables } from '../src/Socket/mex-jobs.js';
+import { buildContactDiscoveryInput, buildContactsDeltaSyncInput, buildGroupEmailInviteRemindInput, buildGroupEmailInvitesCreateInput, buildGroupEmailInvitesQueryInput, buildMembershipApprovalRequestsVariables, buildMembershipFormVariables, parseOrgMemberPnLidChange } from '../src/Socket/mex-jobs.js';
 import { QueryIds, XWAPaths } from '../src/Types/Mex.js';
 
 test('contact discovery builds phone and username entries', () => {
@@ -89,7 +89,53 @@ test('membership form variables cover every surface', () => {
     assert.throws(() => buildMembershipFormVariables({ type: 'unknown' }), /unsupported/);
 });
 
+test('group email invite inputs match the job module', () => {
+    assert.deepEqual(buildGroupEmailInvitesCreateInput('1203630@g.us', ['a@example.com', ' b@example.com ', '']), {
+        group_jid: '1203630@g.us',
+        emails: ['a@example.com', 'b@example.com']
+    });
+    assert.deepEqual(buildGroupEmailInvitesQueryInput('1203630@g.us'), { group_jid: '1203630@g.us' });
+    assert.deepEqual(buildGroupEmailInviteRemindInput('1203630@g.us', 'INVITE1'), {
+        group_jid: '1203630@g.us',
+        invite_id: 'INVITE1'
+    });
+    assert.throws(() => buildGroupEmailInvitesCreateInput('1203630@g.us', []), /at least one email/);
+    assert.throws(() => buildGroupEmailInvitesQueryInput(' '), /require a group id/);
+    assert.throws(() => buildGroupEmailInviteRemindInput('1203630@g.us', ''), /requires an invite id/);
+});
+
+test('org member pn lid change parser mirrors the notification handler', () => {
+    const notification = {
+        xwa2_notify_org_on_member_pn_lid_change: {
+            org_id: '1203630',
+            member_lid: '111@lid',
+            new_member_lid: '222@lid',
+            phash: 'abc',
+            org_member_updated_ts_usec: '1700000000'
+        }
+    };
+    assert.deepEqual(parseOrgMemberPnLidChange(notification), {
+        orgId: '1203630',
+        oldLid: '111',
+        newLid: '222',
+        phash: 'abc',
+        memberUpdatedTsUsec: '1700000000'
+    });
+    assert.equal(parseOrgMemberPnLidChange({ org_id: '1203630', member_lid: '111@lid', new_member_lid: '111@lid', phash: 'abc', org_member_updated_ts_usec: '1700000000' }), null);
+    assert.equal(parseOrgMemberPnLidChange({ org_id: ' ', member_lid: '111@lid', new_member_lid: '222@lid', phash: 'abc', org_member_updated_ts_usec: '1700000000' }), null);
+    assert.equal(parseOrgMemberPnLidChange({ org_id: '1203630', member_lid: '111@s.whatsapp.net', new_member_lid: '222@lid', phash: 'abc', org_member_updated_ts_usec: '1700000000' }), null);
+    assert.equal(parseOrgMemberPnLidChange({ org_id: '1203630', member_lid: '111@lid', new_member_lid: '222@lid', phash: 'abc', org_member_updated_ts_usec: '17e9' }), null);
+});
+
 test('mex tables carry the new operations', () => {
+    assert.equal(QueryIds.GROUP_EMAIL_INVITES_CREATE, '28924495523913129');
+    assert.equal(QueryIds.GROUP_EMAIL_INVITES_QUERY, '27742383052126908');
+    assert.equal(QueryIds.GROUP_EMAIL_INVITES_REMIND, '40721519510794913');
+    assert.equal(QueryIds.ORG_MEMBER_PN_LID_CHANGE, '29149456668082979');
+    assert.equal(XWAPaths.xwa2_group_create_email_invites, 'xwa2_group_create_email_invites');
+    assert.equal(XWAPaths.xwa2_group_query_email_invites, 'xwa2_group_query_email_invites');
+    assert.equal(XWAPaths.xwa2_group_remind_email_invite, 'xwa2_group_remind_email_invite');
+    assert.equal(XWAPaths.xwa2_notify_org_on_member_pn_lid_change, 'xwa2_notify_org_on_member_pn_lid_change');
     assert.equal(QueryIds.CONTACT_DISCOVERY, '30099113899677332');
     assert.equal(QueryIds.CONTACTS_DELTA_SYNC, '29075106388788204');
     assert.equal(QueryIds.GROUP_MEMBERSHIP_APPROVAL_REQUESTS, '41213668101565839');

@@ -144,6 +144,29 @@ export function makeChatsSocket(config: any): {
         subgroupId?: string;
         subGroupJidHint?: string | null;
     }) => Promise<any>;
+    createGroupEmailInvites: (groupId: string, emails: string[] | string) => Promise<any>;
+    fetchGroupEmailInvites: (groupId: string) => Promise<any>;
+    remindGroupEmailInvite: (groupId: string, inviteId: string) => Promise<any>;
+    handleOrgMemberPnLidChange: (notification: {
+        xwa2_notify_org_on_member_pn_lid_change?: {
+            org_id?: string;
+            member_lid?: string;
+            new_member_lid?: string;
+            phash?: string;
+            org_member_updated_ts_usec?: string | number;
+        };
+        org_id?: string;
+        member_lid?: string;
+        new_member_lid?: string;
+        phash?: string;
+        org_member_updated_ts_usec?: string | number;
+    }) => {
+        orgId: string;
+        oldLid: string;
+        newLid: string;
+        phash: string;
+        memberUpdatedTsUsec: string;
+    } | null;
     getSharableEvent: (eventId: string, options?: {
         eventLastUpdatedTsUsec?: number | string;
         invitationLastUpdatedTsUsec?: number | string;

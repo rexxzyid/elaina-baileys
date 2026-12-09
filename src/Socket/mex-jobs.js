@@ -1,6 +1,7 @@
 /* Elaina Baileys maintained distribution. Upstream notices and license are preserved in LICENSE and NOTICE.md. */
 import { Boom } from '@hapi/boom';
 import { QueryIds } from '../Types/Mex.js';
+import { jidDecode } from '../WABinary/index.js';
 
 const asArray = value => (Array.isArray(value) ? value : []);
 
@@ -60,6 +61,70 @@ export const buildMembershipApprovalRequestsVariables = (groupId, options = {}) 
         query_context: options.queryContext ?? 'INTERACTIVE',
         include_username: options.includeUsername ?? true,
         include_membership_form: options.includeMembershipForm ?? false
+    };
+};
+
+const requireGroupId = value => {
+    const groupId = String(value ?? '').trim();
+    if (!groupId) {
+        throw new Boom('group email invites require a group id', { statusCode: 400, data: { value } });
+    }
+    return groupId;
+};
+
+export const buildGroupEmailInvitesCreateInput = (groupId, emails) => {
+    const entries = asArray(emails).map(email => String(email ?? '').trim()).filter(Boolean);
+    if (!entries.length) {
+        throw new Boom('group email invites require at least one email', { statusCode: 400 });
+    }
+    return {
+        group_jid: requireGroupId(groupId),
+        emails: entries
+    };
+};
+
+export const buildGroupEmailInvitesQueryInput = groupId => ({
+    group_jid: requireGroupId(groupId)
+});
+
+export const buildGroupEmailInviteRemindInput = (groupId, inviteId) => {
+    const id = String(inviteId ?? '').trim();
+    if (!id) {
+        throw new Boom('group email invite reminder requires an invite id', { statusCode: 400, data: { inviteId } });
+    }
+    return {
+        group_jid: requireGroupId(groupId),
+        invite_id: id
+    };
+};
+
+const lidUserOf = value => {
+    const decoded = jidDecode(value);
+    if (decoded?.server !== 'lid' || !/^\d+$/.test(decoded.user)) {
+        return null;
+    }
+    return decoded.user;
+};
+
+export const parseOrgMemberPnLidChange = notification => {
+    const payload = notification?.xwa2_notify_org_on_member_pn_lid_change ?? notification;
+    const orgId = typeof payload?.org_id === 'string' ? payload.org_id.trim() : '';
+    const phash = typeof payload?.phash === 'string' ? payload.phash.trim() : '';
+    const updatedAt = payload?.org_member_updated_ts_usec;
+    if (!orgId || !phash || !/^\d+$/.test(String(updatedAt ?? ''))) {
+        return null;
+    }
+    const oldLid = lidUserOf(payload?.member_lid);
+    const newLid = lidUserOf(payload?.new_member_lid);
+    if (oldLid === null || newLid === null || oldLid === newLid) {
+        return null;
+    }
+    return {
+        orgId,
+        oldLid,
+        newLid,
+        phash,
+        memberUpdatedTsUsec: String(updatedAt)
     };
 };
 
