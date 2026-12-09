@@ -10,6 +10,10 @@
       "types": "./src/index.d.ts",
       "default": "./src/index.js"
     },
+    "./voip": {
+      "types": "./src/Voip/baileys-voip/dist/index.d.ts",
+      "default": "./src/Voip/baileys-voip/dist/index.js"
+    },
     "./package.json": "./package.json"
   },
   "scripts": {
@@ -84,7 +88,8 @@
     "mongodb": "^6.0.0",
     "mysql2": "^3.0.0",
     "pg": "^8.0.0",
-    "sharp": "^0.35.0"
+    "sharp": "^0.35.0",
+    "node-datachannel": ">=0.33.6"
   },
   "peerDependenciesMeta": {
     "@napi-rs/image": {
@@ -121,6 +126,9 @@
       "optional": true
     },
     "sharp": {
+      "optional": true
+    },
+    "node-datachannel": {
       "optional": true
     }
   },

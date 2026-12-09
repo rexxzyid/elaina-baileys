@@ -1107,6 +1107,7 @@ export const makeSocket = (config) => {
         type: 'md',
         ws,
         ev,
+        getStatus: () => (ws.isOpen ? 'open' : 'close'),
         authState: { creds, keys },
         signalRepository,
         get user() {

@@ -65,6 +65,8 @@ export function makeBusinessSocket(config: any): {
     sendMessageAck: (node: any, errorCode: any) => Promise<void>;
     sendRetryRequest: (node: any, forceIncludeKeys?: boolean, errorCode?: number) => Promise<void>;
     rejectCall: (callId: any, callFrom: any) => Promise<void>;
+    setCallStanzaHandler: (handler: import("../Types/index.js").CallStanzaHandler | undefined) => void;
+    getStatus: () => string;
     fetchMessageHistory: (count: any, oldestMsgKey: any, oldestMsgTimestamp: any) => Promise<any>;
     requestPlaceholderResend: (messageKey: any, msgData: any) => Promise<any>;
     messageRetryManager: import("../messages/retry.js").MessageRetryManager | null;

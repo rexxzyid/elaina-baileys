@@ -34,6 +34,28 @@ export const makeMessagesRecvSocket = (config) => {
 
     const identityAssertDebounce = new TTLCache({ stdTTL: 5 });
     let sendActiveReceipts = false;
+    let callStanzaHandler;
+    const callHandlerAcks = new WeakMap();
+    const setCallStanzaHandler = (handler) => {
+        callStanzaHandler = handler;
+    };
+    const runCallStanzaHandler = (node) => {
+        const handler = callStanzaHandler;
+        if (!handler) {
+            return undefined;
+        }
+        const handled = (decision) => !!decision && typeof decision === 'object' && decision.ack === 'handled';
+        const failed = (err) => {
+            logger.error({ err, node: binaryNodeToString(node) }, 'call stanza handler failed');
+            return false;
+        };
+        try {
+            return Promise.resolve(handler(node)).then(handled, failed);
+        }
+        catch (err) {
+            return Promise.resolve(failed(err));
+        }
+    };
     const fetchMessageHistory = async (count, oldestMsgKey, oldestMsgTimestamp) => {
         if (!authState.creds.me?.id) {
             throw new Boom('Not authenticated');
@@ -1487,6 +1509,8 @@ export const makeMessagesRecvSocket = (config) => {
         }
     };
     const handleCall = async (node) => {
+        const handlerAck = callHandlerAcks.has(node) ? callHandlerAcks.get(node) : runCallStanzaHandler(node);
+        callHandlerAcks.delete(node);
         try {
             const { attrs } = node;
             const [infoChild] = getAllBinaryNodeChildren(node);
@@ -1535,7 +1559,9 @@ export const makeMessagesRecvSocket = (config) => {
             logger.error({ error, node: binaryNodeToString(node) }, 'error in handling call');
         }
         finally {
-            await sendMessageAck(node).catch(ackErr => logger.error({ ackErr }, 'failed to ack call'));
+            if (!handlerAck || !(await handlerAck)) {
+                await sendMessageAck(node).catch(ackErr => logger.error({ ackErr }, 'failed to ack call'));
+            }
         }
     };
     const ackRetryCounts = new TTLCache({ stdTTL: DEFAULT_CACHE_TTLS.MSG_RETRY });
@@ -1667,6 +1693,9 @@ export const makeMessagesRecvSocket = (config) => {
         if (ignoreJid && ignoreJid !== S_WHATSAPP_NET && shouldIgnoreJid(ignoreJid)) {
             await sendMessageAck(node, type === 'message' ? NACK_REASONS.UnhandledError : undefined);
             return;
+        }
+        if (type === 'call') {
+            callHandlerAcks.set(node, runCallStanzaHandler(node));
         }
         const isOffline = !!node.attrs.offline;
         if (isOffline) {
@@ -1829,6 +1858,7 @@ export const makeMessagesRecvSocket = (config) => {
         sendMessageAck,
         sendRetryRequest,
         rejectCall,
+        setCallStanzaHandler,
         fetchMessageHistory,
         requestPlaceholderResend,
         messageRetryManager
