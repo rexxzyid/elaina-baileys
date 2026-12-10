@@ -1117,6 +1117,21 @@ test('member-label', async () => {
     const long = buildMemberLabelMessage('12345-67890@g.us', 'x'.repeat(80));
     assert.equal(long.label.length, MEMBER_LABEL_MAX_LENGTH);
 
+    const badged = buildMemberLabelMessage('12345-67890@g.us', 'Bendahara', { showAdminBadge: true });
+    assert.equal(badged.showAdminBadge, true);
+    assert.equal(badged.content.protocolMessage.memberLabel.showAdminBadge, true);
+
+    const unbadged = buildMemberLabelMessage('12345-67890@g.us', 'Bendahara', { showAdminBadge: false });
+    assert.equal(unbadged.showAdminBadge, false);
+    assert.equal(unbadged.content.protocolMessage.memberLabel.showAdminBadge, false);
+
+    const withoutBadge = buildMemberLabelMessage('12345-67890@g.us', 'Bendahara');
+    assert.equal(withoutBadge.showAdminBadge, undefined);
+    assert.equal(withoutBadge.content.protocolMessage.memberLabel.showAdminBadge, undefined);
+
+    const ignoredBadge = buildMemberLabelMessage('12345-67890@g.us', 'Bendahara', { showAdminBadge: 'true' });
+    assert.equal(ignoredBadge.showAdminBadge, undefined);
+
     for (const bad of ['62811111111@s.whatsapp.net', '12345@newsletter', 'bukan-jid', undefined]) {
         assert.throws(() => buildMemberLabelMessage(bad, 'Bendahara'), err => {
             assert.equal(err.output.statusCode, 400);
