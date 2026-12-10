@@ -1,7 +1,59 @@
 /* Elaina Baileys maintained distribution. Upstream notices and license are preserved in LICENSE and NOTICE.md. */
+import { encodeNode } from '@rexxhayanasi/wangcap-id-bridge';
 import * as constants from './constants.js';
 import { jidDecode } from './jid-utils.js';
+const BRIDGE_MIN_BYTES = 128;
+const inspectNode = (node) => {
+    let safe = true;
+    let size = 0;
+    const visit = (item) => {
+        if (!item || typeof item !== 'object') {
+            return;
+        }
+        if (item instanceof Uint8Array || ArrayBuffer.isView(item)) {
+            size += item.byteLength;
+            return;
+        }
+        if (item.attrs) {
+            for (const value of Object.values(item.attrs)) {
+                if (value === undefined || value === null) {
+                    continue;
+                }
+                if (typeof value !== 'string') {
+                    safe = false;
+                    continue;
+                }
+                size += Buffer.byteLength(value);
+            }
+        }
+        if (typeof item.tag === 'string') {
+            size += Buffer.byteLength(item.tag);
+        }
+        if (typeof item.content === 'string') {
+            size += Buffer.byteLength(item.content);
+        }
+        else if (item.content instanceof Uint8Array || ArrayBuffer.isView(item.content)) {
+            size += item.content.byteLength;
+        }
+        else if (Array.isArray(item.content)) {
+            for (const child of item.content) {
+                visit(child);
+            }
+        }
+    };
+    visit(node);
+    return { safe, size };
+};
 export const encodeBinaryNode = (node, opts = constants, buffer = [0]) => {
+    const inspect = opts === constants && buffer.length === 1 && buffer[0] === 0 ? inspectNode(node) : null;
+    const canUseBridge = inspect?.safe && inspect.size >= BRIDGE_MIN_BYTES;
+    if (canUseBridge) {
+        try {
+            return Buffer.from(encodeNode(node));
+        }
+        catch {
+        }
+    }
     const encoded = encodeBinaryNodeInner(node, opts, buffer);
     return Buffer.from(encoded);
 };
