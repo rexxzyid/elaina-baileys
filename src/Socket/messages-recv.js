@@ -943,6 +943,10 @@ export const makeMessagesRecvSocket = (config) => {
                 break;
             case 'link_code_companion_reg':
                 const linkCodeCompanionReg = getBinaryNodeChild(node, 'link_code_companion_reg');
+                logger.info({
+                    stage: linkCodeCompanionReg?.attrs?.stage,
+                    from: node.attrs.from
+                }, 'link code pairing notification received');
                 const ref = toRequiredBuffer(getBinaryNodeChildBuffer(linkCodeCompanionReg, 'link_code_pairing_ref'));
                 const primaryIdentityPublicKey = toRequiredBuffer(getBinaryNodeChildBuffer(linkCodeCompanionReg, 'primary_identity_pub'));
                 const primaryEphemeralPublicKeyWrapped = toRequiredBuffer(getBinaryNodeChildBuffer(linkCodeCompanionReg, 'link_code_pairing_wrapped_primary_ephemeral_pub'));
@@ -1002,6 +1006,7 @@ export const makeMessagesRecvSocket = (config) => {
                 });
                 authState.creds.registered = true;
                 ev.emit('creds.update', authState.creds);
+                logger.info({ jid: authState.creds.me.id }, 'companion_finish accepted, device registered');
                 break;
             case 'privacy_token':
                 await handlePrivacyTokenNotification(node);

@@ -709,6 +709,14 @@ export const makeSocket = (config) => {
         if (customPairingCode && customPairingCode?.length !== 8) {
             throw new Error('Custom pairing code must be exactly 8 chars');
         }
+        const previous = {
+            me: authState.creds.me,
+            pairingCode: authState.creds.pairingCode
+        };
+        const me = {
+            id: jidEncode(normalizedNumber, 's.whatsapp.net'),
+            name: '~'
+        };
         const guardMs = pairingCodeTimeoutMs + PAIRING_RESPONSE_GRACE_MS;
         const timer = setTimeout(() => {
             logger.info({ phoneNumber: normalizedNumber }, 'pairing code expired without being used');
@@ -717,10 +725,7 @@ export const makeSocket = (config) => {
         timer.unref?.();
         pendingPairing = { phoneNumber: normalizedNumber, expiresAt: Date.now() + pairingCodeTimeoutMs, timer };
         authState.creds.pairingCode = pairingCode;
-        authState.creds.me = {
-            id: jidEncode(normalizedNumber, 's.whatsapp.net'),
-            name: '~'
-        };
+        authState.creds.me = me;
         ev.emit('creds.update', authState.creds);
         let response;
         try {
@@ -736,7 +741,7 @@ export const makeSocket = (config) => {
                     {
                         tag: 'link_code_companion_reg',
                         attrs: {
-                            jid: authState.creds.me.id,
+                            jid: me.id,
                             stage: 'companion_hello',
                             should_show_push_notification: 'true'
                         },
@@ -744,7 +749,7 @@ export const makeSocket = (config) => {
                             {
                                 tag: 'link_code_pairing_wrapped_companion_ephemeral_pub',
                                 attrs: {},
-                                content: await generatePairingKey()
+                                content: await generatePairingKey(pairingCode)
                             },
                             {
                                 tag: 'companion_server_auth_key_pub',
@@ -773,6 +778,11 @@ export const makeSocket = (config) => {
         }
         catch (error) {
             clearPendingPairing();
+            if (authState.creds.pairingCode === pairingCode && authState.creds.me === me) {
+                authState.creds.pairingCode = previous.pairingCode;
+                authState.creds.me = previous.me;
+                ev.emit('creds.update', authState.creds);
+            }
             throw error;
         }
 
@@ -797,12 +807,12 @@ export const makeSocket = (config) => {
             refLength: pairingRef.content.length,
             stage: registration.attrs?.stage
         }, 'pairing code registered with the server');
-        return authState.creds.pairingCode;
+        return pairingCode;
     };
-    async function generatePairingKey() {
+    async function generatePairingKey(pairingCode) {
         const salt = randomBytes(32);
         const randomIv = randomBytes(16);
-        const key = await derivePairingCodeKey(authState.creds.pairingCode, salt);
+        const key = await derivePairingCodeKey(pairingCode, salt);
         const ciphered = aesEncryptCTR(authState.creds.pairingEphemeralKeyPair.public, key, randomIv);
         return Buffer.concat([salt, randomIv, ciphered]);
     }
