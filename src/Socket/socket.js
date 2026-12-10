@@ -320,6 +320,7 @@ export const makeSocket = (config) => {
     let epoch = 1;
     let keepAliveReq;
     let qrTimer;
+    let refreshPairingQR;
     let closed = false;
     const socketEndHandlers = [];
     let connectionReady = false;
@@ -557,6 +558,7 @@ export const makeSocket = (config) => {
         logger.info({ trace: error?.stack }, error ? 'connection errored' : 'connection closed');
         clearInterval(keepAliveReq);
         clearTimeout(qrTimer);
+        refreshPairingQR = undefined;
         ws.removeAllListeners('close');
         ws.removeAllListeners('open');
         ws.removeAllListeners('message');
@@ -851,7 +853,16 @@ export const makeSocket = (config) => {
         const refNodes = getBinaryNodeChildren(pairDeviceNode, 'ref');
         const noiseKeyB64 = Buffer.from(creds.noiseKey.public).toString('base64');
         const identityKeyB64 = Buffer.from(creds.signedIdentityKey.public).toString('base64');
-        const advB64 = creds.advSecretKey;
+        let currentRef;
+        const renderQR = (ref) => {
+            const qr = buildPairingQRData(ref, noiseKeyB64, identityKeyB64, creds.advSecretKey, browser);
+            ev.emit('connection.update', { qr });
+        };
+        refreshPairingQR = () => {
+            if (currentRef && ws.isOpen) {
+                renderQR(currentRef);
+            }
+        };
         let qrMs = qrTimeout || 60000;
         const genPairQR = () => {
             if (!ws.isOpen) {
@@ -862,13 +873,27 @@ export const makeSocket = (config) => {
                 void end(new Boom('QR refs attempts ended', { statusCode: DisconnectReason.timedOut }));
                 return;
             }
-            const ref = refNode.content.toString('utf-8');
-            const qr = buildPairingQRData(ref, noiseKeyB64, identityKeyB64, advB64, browser);
-            ev.emit('connection.update', { qr });
+            currentRef = refNode.content.toString('utf-8');
+            renderQR(currentRef);
             qrTimer = setTimeout(genPairQR, qrMs);
             qrMs = qrTimeout || 20000;
         };
         genPairQR();
+    });
+
+    ws.on('CB:notification,type:companion_reg_refresh', (node) => {
+        if (!getBinaryNodeChild(node, 'companion_reg_refresh') && !getBinaryNodeChild(node, 'pair-device-rotate-qr')) {
+            logger.warn({ attrs: node.attrs }, 'companion_reg_refresh without an expected child, ignoring');
+            return;
+        }
+        if (creds.me) {
+            logger.debug('ignoring companion_reg_refresh: pairing already completed or in progress');
+            return;
+        }
+        creds.advSecretKey = randomBytes(32).toString('base64');
+        ev.emit('creds.update', { advSecretKey: creds.advSecretKey });
+        logger.info('rotated adv secret on companion_reg_refresh');
+        refreshPairingQR?.();
     });
 
     ws.on('CB:iq,,pair-success', async (stanza) => {
