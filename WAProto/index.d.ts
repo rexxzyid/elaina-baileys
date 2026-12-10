@@ -3510,12 +3510,14 @@ export namespace proto {
     }
 
     interface ICompanionEphemeralIdentity {
+        offeredSuite?: (number|null);
         publicKey?: (Uint8Array|null);
         deviceType?: (proto.DeviceProps.PlatformType|null);
         ref?: (string|null);
     }
 
     class CompanionEphemeralIdentity implements ICompanionEphemeralIdentity {
+        public offeredSuite?: (number|null);
         constructor(p?: proto.ICompanionEphemeralIdentity);
         public publicKey?: (Uint8Array|null);
         public deviceType?: (proto.DeviceProps.PlatformType|null);
@@ -10779,12 +10781,14 @@ export namespace proto {
         }
 
         interface IRequestWelcomeMessageMetadata {
+            activationVariant?: (number|null);
             localChatState?: (proto.Message.RequestWelcomeMessageMetadata.LocalChatState|null);
             welcomeTrigger?: (proto.Message.RequestWelcomeMessageMetadata.WelcomeTrigger|null);
             botAgentMetadata?: (proto.IBotAgentMetadata|null);
         }
 
         class RequestWelcomeMessageMetadata implements IRequestWelcomeMessageMetadata {
+            public activationVariant?: (number|null);
             constructor(p?: proto.Message.IRequestWelcomeMessageMetadata);
             public localChatState?: (proto.Message.RequestWelcomeMessageMetadata.LocalChatState|null);
             public welcomeTrigger?: (proto.Message.RequestWelcomeMessageMetadata.WelcomeTrigger|null);
@@ -13176,11 +13180,15 @@ export namespace proto {
     }
 
     interface IPrimaryEphemeralIdentity {
+        selectedSuite?: (number|null);
+        handoffSkip?: (boolean|null);
         publicKey?: (Uint8Array|null);
         nonce?: (Uint8Array|null);
     }
 
     class PrimaryEphemeralIdentity implements IPrimaryEphemeralIdentity {
+        public selectedSuite?: (number|null);
+        public handoffSkip?: (boolean|null);
         constructor(p?: proto.IPrimaryEphemeralIdentity);
         public publicKey?: (Uint8Array|null);
         public nonce?: (Uint8Array|null);
@@ -13240,11 +13248,13 @@ export namespace proto {
     }
 
     interface IProloguePayload {
+        shortcakeMessage1?: (Uint8Array|null);
         companionEphemeralIdentity?: (Uint8Array|null);
         commitment?: (proto.ICompanionCommitment|null);
     }
 
     class ProloguePayload implements IProloguePayload {
+        public shortcakeMessage1?: (Uint8Array|null);
         constructor(p?: proto.IProloguePayload);
         public companionEphemeralIdentity?: (Uint8Array|null);
         public commitment?: (proto.ICompanionCommitment|null);
