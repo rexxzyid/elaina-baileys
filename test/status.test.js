@@ -762,6 +762,24 @@ test('video status fills dimensions and seconds from the file', async () => {
         assert.equal(supplied.videoMessage.height, 1920);
         assert.equal(supplied.videoMessage.seconds, 10);
         assert.equal(Buffer.from(supplied.videoMessage.jpegThumbnail).length, 3, 'the supplied poster is not replaced');
+
+        const grouped = await generateWAMessageContent({
+            video: Buffer.alloc(4096, 3),
+            groupStatus: true
+        }, options);
+        const groupedVideo = grouped.groupStatusMessageV2.message.videoMessage;
+        assert.equal(groupedVideo.width, 1080, 'group status keeps the full video width');
+        assert.equal(groupedVideo.height, 1920);
+        assert.equal(groupedVideo.seconds, 10);
+        assert.equal(groupedVideo.contextInfo.isGroupStatus, true);
+        assert.equal(Buffer.from(groupedVideo.jpegThumbnail).length, 4);
+
+        const wire = proto.Message.decode(proto.Message.encode(proto.Message.fromObject(grouped)).finish());
+        const wireVideo = wire.groupStatusMessageV2.message.videoMessage;
+        assert.equal(wireVideo.width, 1080, 'metadata survives the wire');
+        assert.equal(wireVideo.height, 1920);
+        assert.equal(wireVideo.seconds, 10);
+        assert.equal(wireVideo.contextInfo.isGroupStatus, true);
     } finally {
         process.env.PATH = originalPath;
         rmSync(tools, { recursive: true, force: true });
