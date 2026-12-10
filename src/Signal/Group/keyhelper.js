@@ -1,6 +1,6 @@
 /* Elaina Baileys maintained distribution. Upstream notices and license are preserved in LICENSE and NOTICE.md. */
 import * as nodeCrypto from 'crypto';
-import { generateKeyPair } from 'libsignal/src/curve.js';
+import { generateKeyPair } from '../../crypto/curve.js';
 export function generateSenderKey() {
     return nodeCrypto.randomBytes(32);
 }

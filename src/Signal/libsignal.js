@@ -1,7 +1,6 @@
 /* Elaina Baileys maintained distribution. Upstream notices and license are preserved in LICENSE and NOTICE.md. */
 
-import * as libsignal from 'libsignal';
-
+import { createRequire } from 'node:module';
 import { PreKeyWhisperMessage } from 'libsignal/src/protobufs.js';
 import { LRUCache } from 'lru-cache';
 import { generateSignalPubKey } from '../public-api.js';
@@ -10,6 +9,23 @@ import { SenderKeyName } from './Group/sender-key-name.js';
 import { SenderKeyRecord } from './Group/sender-key-record.js';
 import { GroupCipher, GroupSessionBuilder, SenderKeyDistributionMessage } from './Group/index.js';
 import { LIDMappingStore } from './lid-mapping.js';
+import * as rustCurve from '../crypto/curve.js';
+
+const require = createRequire(import.meta.url);
+const curvePath = require.resolve('libsignal/src/curve.js');
+const cachedCurve = require.cache[curvePath];
+if (cachedCurve) {
+    Object.assign(cachedCurve.exports, rustCurve);
+}
+else {
+    require.cache[curvePath] = {
+        id: curvePath,
+        filename: curvePath,
+        loaded: true,
+        exports: rustCurve
+    };
+}
+const libsignal = require('libsignal');
 
 function extractIdentityFromPkmsg(ciphertext) {
     try {

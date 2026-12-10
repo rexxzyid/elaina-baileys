@@ -1,6 +1,6 @@
 /* Elaina Baileys maintained distribution. Upstream notices and license are preserved in LICENSE and NOTICE.md. */
 import { createCipheriv, createDecipheriv, createHash, createHmac, randomBytes } from 'crypto';
-import * as curve from 'libsignal/src/curve.js';
+import * as curve from './curve.js';
 import { KEY_BUNDLE_TYPE } from '../Defaults/index.js';
 export { md5, hkdf } from '@rexxhayanasi/wangcap-id-bridge';
 
