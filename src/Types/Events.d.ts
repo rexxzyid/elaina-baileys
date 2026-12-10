@@ -113,6 +113,7 @@ export type BaileysEventMap = {
         participant: string;
         participantAlt?: string;
         label: string;
+        showAdminBadge?: boolean | null;
         messageTimestamp?: number;
     };
     'blocklist.set': {

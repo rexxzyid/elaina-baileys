@@ -81,9 +81,11 @@ export function makeMessagesSocket(config: any): {
     resetGroupSenderKey: (jid: string) => Promise<{ jid: string; cleared: number; devices: string[] }>;
     updateMemberLabel: (jid: string, memberLabel?: string | null, options?: {
         additionalNodes?: any[];
+        showAdminBadge?: boolean;
     }) => Promise<{
         jid: string;
         label: string;
+        showAdminBadge: boolean | null;
         messageId: string;
     }>;
     removeMemberLabel: (jid: string, options?: {
@@ -91,6 +93,7 @@ export function makeMessagesSocket(config: any): {
     }) => Promise<{
         jid: string;
         label: string;
+        showAdminBadge: boolean | null;
         messageId: string;
     }>;
     updateMediaMessage: (message: any) => Promise<any>;

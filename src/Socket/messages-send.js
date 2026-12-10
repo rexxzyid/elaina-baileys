@@ -18,20 +18,26 @@ import { prepareAudioStickerMessage } from '../messages/features/audio-sticker.j
 import { getChatThemeExamples, isChatThemeExample, prepareChatThemeMessages } from '../chat/theme.js';
 import { USyncQuery, USyncUser } from '../WAUSync/index.js';
 import { makeNewsletterSocket } from './newsletter.js';
-export const buildMemberLabelMessage = (jid, memberLabel) => {
+export const buildMemberLabelMessage = (jid, memberLabel, options = {}) => {
     if (!isJidGroup(jid)) {
         throw new Boom('a member label belongs to a group, so jid must be a group jid', { statusCode: 400, data: { jid } });
     }
     const label = memberLabel === undefined || memberLabel === null ? '' : String(memberLabel).slice(0, MEMBER_LABEL_MAX_LENGTH);
+    const showAdminBadge = typeof options.showAdminBadge === 'boolean' ? options.showAdminBadge : undefined;
+    const memberLabelPayload = {
+        label,
+        labelTimestamp: unixTimestampSeconds()
+    };
+    if (showAdminBadge !== undefined) {
+        memberLabelPayload.showAdminBadge = showAdminBadge;
+    }
     return {
         label,
+        showAdminBadge,
         content: {
             protocolMessage: {
                 type: proto.Message.ProtocolMessage.Type.GROUP_MEMBER_LABEL_CHANGE,
-                memberLabel: {
-                    label,
-                    labelTimestamp: unixTimestampSeconds()
-                }
+                memberLabel: memberLabelPayload
             }
         },
         node: {
@@ -325,12 +331,13 @@ export const makeMessagesSocket = (config) => {
     };
 
     const updateMemberLabel = async (jid, memberLabel, options = {}) => {
-        const { label, content, node } = buildMemberLabelMessage(jid, memberLabel);
+        const { showAdminBadge, additionalNodes, ...sendOptions } = options;
+        const { label, showAdminBadge: appliedShowAdminBadge, content, node } = buildMemberLabelMessage(jid, memberLabel, { showAdminBadge });
         const messageId = await relayMessage(jid, content, {
-            ...options,
-            additionalNodes: [node, ...(options.additionalNodes ?? [])]
+            ...sendOptions,
+            additionalNodes: [node, ...(additionalNodes ?? [])]
         });
-        return { jid, label, messageId };
+        return { jid, label, showAdminBadge: appliedShowAdminBadge ?? null, messageId };
     };
 
     const removeMemberLabel = (jid, options = {}) => updateMemberLabel(jid, '', options);

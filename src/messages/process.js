@@ -410,6 +410,7 @@ const processMessage = async (message, { shouldProcessHistoryMsg, placeholderRes
                     ev.emit('group.member-tag.update', {
                         groupId: chat.id,
                         label: labelAssociationMsg.label,
+                        showAdminBadge: labelAssociationMsg.showAdminBadge ?? null,
                         participant: message.key.participant,
                         participantAlt: message.key.participantAlt,
                         messageTimestamp: Number(message.messageTimestamp)

@@ -250,9 +250,11 @@ declare function makeWASocket(config: UserFacingSocketConfig): {
     getUSyncDevices: (jids: any, useCache: any, ignoreZeroDevices: any) => Promise<any[]>;
     updateMemberLabel: (jid: string, memberLabel?: string | null, options?: {
         additionalNodes?: any[];
+        showAdminBadge?: boolean;
     }) => Promise<{
         jid: string;
         label: string;
+        showAdminBadge: boolean | null;
         messageId: string;
     }>;
     removeMemberLabel: (jid: string, options?: {
@@ -260,6 +262,7 @@ declare function makeWASocket(config: UserFacingSocketConfig): {
     }) => Promise<{
         jid: string;
         label: string;
+        showAdminBadge: boolean | null;
         messageId: string;
     }>;
     updateMediaMessage: (message: any) => Promise<any>;
