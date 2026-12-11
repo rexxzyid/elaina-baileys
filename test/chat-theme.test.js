@@ -108,8 +108,8 @@ test('stock wallpaper IDs are available through theme without media upload', asy
     const catalog = getChatThemeExamples();
     const wallpapers = Object.entries(catalog.themes).filter(([, id]) => /^wallpaper(?:-|_)/.test(id));
     const ids = wallpapers.map(([, id]) => id);
-    assert.equal(ids.length, 86);
-    assert.equal(new Set(ids).size, 86);
+    assert.equal(ids.length, 88);
+    assert.equal(new Set(ids).size, 88);
     for (const [alias, id] of wallpapers) {
         assert.equal(alias, id.endsWith('_001') ? id.slice(0, -4) : id);
         const message = await prepareChatThemeMessage({
@@ -146,10 +146,12 @@ test('chat theme rejects ambiguous or invalid input', async () => {
 test('theme and bubble catalogs contain every WA Web scheme', () => {
     const catalog = getChatThemeExamples();
     assert.equal(Object.keys(CHAT_THEME_PRESETS).length, 49);
-    assert.equal(Object.keys(catalog.themes).length, 135);
+    assert.equal(Object.keys(catalog.themes).length, 137);
     assert.equal(CHAT_BUBBLE_PRESETS, CHAT_THEME_PRESETS);
     assert.equal(catalog.themes.pink, 'Pink');
     assert.equal(catalog.themes.wallpaper_bloom, 'wallpaper_bloom_001');
+    assert.equal(catalog.themes.wallpaper_happy_new_year_2027, 'wallpaper_happy_new_year_2027_001');
+    assert.equal(catalog.themes.wallpaper_midnight_2027, 'wallpaper_midnight_2027_001');
     assert.equal(catalog.themes.wallpaper_lion_HP, 'wallpaper_lion_HP_001');
     assert.equal(catalog.themes['wallpaper-00001'], 'wallpaper-00001');
     assert.equal(catalog.themes.wallpaper_bloom_001, undefined);

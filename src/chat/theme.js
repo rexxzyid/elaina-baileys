@@ -149,7 +149,9 @@ const CHAT_STOCK_WALLPAPER_IDS = Object.freeze([
     'wallpaper_lion_HP_001',
     'wallpaper_badger_HP_001',
     'wallpaper_bird_HP_001',
-    'wallpaper_snake_HP_001'
+    'wallpaper_snake_HP_001',
+    'wallpaper_happy_new_year_2027_001',
+    'wallpaper_midnight_2027_001'
 ]);
 const CHAT_SCHEME_IDS = new Set(Object.values(CHAT_THEME_PRESETS));
 const CHAT_ANIMATED_WALLPAPER_IDS = new Set(Object.values(CHAT_ANIMATED_WALLPAPER_PRESETS));
