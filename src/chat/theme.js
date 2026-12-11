@@ -162,7 +162,6 @@ const CHAT_STOCK_WALLPAPER_PRESETS = Object.freeze(Object.fromEntries(
 
 const RESET_WORDS = new Set(['reset', 'clear', 'hapus', 'default']);
 const EXAMPLE_WORDS = new Set(['example', 'examples', 'contoh', 'list']);
-const WALLPAPER_HKDF_INFO = 'Chat Wallpaper';
 const ARGB_ALPHA = 0xff000000;
 
 export const isChatThemeExample = content => typeof content === 'string' && EXAMPLE_WORDS.has(content.trim().toLowerCase());
@@ -344,7 +343,7 @@ const uploadWallpaper = async (wallpaper, options) => {
     const encrypted = await encryptedStream(media, 'chat-wallpaper', {
         logger: options.logger,
         opts: options.options
-    }, WALLPAPER_HKDF_INFO);
+    });
     try {
         const { directPath } = await options.upload(encrypted.encFilePath, {
             fileEncSha256B64: encrypted.fileEncSha256.toString('base64'),

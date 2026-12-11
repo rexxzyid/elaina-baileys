@@ -63,7 +63,7 @@ test('chat theme wallpaper encrypts with Chat Wallpaper info and uploads via cha
     assert.equal(custom.dimLevel, 0.25);
     assert.ok(captured);
     assert.equal(captured.encrypted.length, source.length + 16 - (source.length % 16) + 10);
-    const expanded = hkdf(Buffer.from(custom.mediaKey), 112, { info: 'Chat Wallpaper' });
+    const expanded = hkdf(Buffer.from(custom.mediaKey), 112, { info: 'WhatsApp Chat Wallpaper Keys' });
     const decipher = createDecipheriv('aes-256-cbc', expanded.subarray(16, 48), expanded.subarray(0, 16));
     const plain = Buffer.concat([
         decipher.update(captured.encrypted.subarray(0, -10)),

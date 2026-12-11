@@ -146,6 +146,7 @@ export const MEDIA_HKDF_KEY_MAPPING = {
     'md-app-state': 'App State',
     'product-catalog-image': 'Product Catalog Image',
     'payment-bg-image': 'Payment Background',
+    'chat-wallpaper': 'Chat Wallpaper',
     ptv: 'Video',
     'biz-cover-photo': 'Image',
     location: 'Location',
