@@ -42,6 +42,10 @@ export function makeNewsletterSocket(config: any): {
         mute_state: any;
     }>;
     newsletterUpdate: (jid: any, updates: any) => Promise<any>;
+    newsletterUpdateAdminProfileSetting: (jid: string, enabled: boolean) => Promise<{
+        id: string;
+        state: any;
+    }>;
     newsletterSubscribers: (jid: string, options?: {
         count?: number;
     }) => Promise<{

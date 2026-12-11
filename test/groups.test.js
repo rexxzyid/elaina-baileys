@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { extractGroupMetadata } from '../src/Socket/groups.js';
 import { describeUnusableGroupMetadata, isUsableGroupMetadata } from '../src/groups/cache.js';
-import { toNewsletterMetadataInput, toNewsletterUserSettingInput, toNewsletterServerIds } from '../src/Socket/newsletter.js';
+import { toNewsletterAdminProfileSettingInput, toNewsletterMetadataInput, toNewsletterUserSettingInput, toNewsletterServerIds } from '../src/Socket/newsletter.js';
 import { QueryIds, XWAPaths } from '../src/Types/index.js';
 import { EventEmitter } from 'node:events';
 import { parseNewsletterStatusAck, waitForNewsletterStatusServerId } from '../src/newsletter/status.js';
@@ -177,6 +177,26 @@ test('newsletter-mute', async () => {
     /** The id the mutation does ride on is the one the bundle ships. */
     assert.equal(QueryIds.UPDATE_USER_SETTING, '31938993655691868');
     assert.equal(XWAPaths.xwa2_newsletter_update_user_setting, 'xwa2_newsletter_update_user_setting');
+});
+
+test('newsletter-admin-profile-setting', async () => {
+    assert.deepEqual(toNewsletterAdminProfileSettingInput('120363000000000000@newsletter', true), {
+        newsletter_id: '120363000000000000@newsletter',
+        updates: {
+            settings: {
+                admin_profiles_enabled: true
+            }
+        }
+    });
+    assert.equal(toNewsletterAdminProfileSettingInput('120363000000000000@newsletter', false).updates.settings.admin_profiles_enabled, false);
+    assert.equal(QueryIds.UPDATE_ADMIN_PROFILE_SETTING, '28226671310350649');
+    assert.equal(XWAPaths.xwa2_newsletter_update, 'xwa2_newsletter_update');
+    for (const bad of ['12345-67890@g.us', '62811111111@s.whatsapp.net', '', null, undefined, 120363]) {
+        assert.throws(() => toNewsletterAdminProfileSettingInput(bad, true), TypeError, 'rejects ' + JSON.stringify(bad));
+    }
+    for (const bad of [1, 0, 'true', null, undefined]) {
+        assert.throws(() => toNewsletterAdminProfileSettingInput('120363000000000000@newsletter', bad), TypeError, 'rejects ' + JSON.stringify(bad));
+    }
 });
 
 test('newsletter-metadata-input', async () => {

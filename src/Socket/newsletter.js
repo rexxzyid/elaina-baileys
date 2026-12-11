@@ -50,6 +50,22 @@ export const toNewsletterUserSettingInput = (jid, type, muted) => {
         }
     };
 };
+export const toNewsletterAdminProfileSettingInput = (jid, enabled) => {
+    if (typeof jid !== 'string' || !jid.endsWith('@newsletter')) {
+        throw new TypeError(`${JSON.stringify(jid)} is not a newsletter jid`);
+    }
+    if (typeof enabled !== 'boolean') {
+        throw new TypeError('newsletter admin profile setting must be a boolean');
+    }
+    return {
+        newsletter_id: jid,
+        updates: {
+            settings: {
+                admin_profiles_enabled: enabled
+            }
+        }
+    };
+};
 const parseNewsletterCreateResponse = (response) => {
     const { id, thread_metadata: thread, viewer_metadata: viewer } = response;
     return {
@@ -175,7 +191,7 @@ export const makeNewsletterSocket = (config) => {
                 ...updates
             }
         };
-        return executeWMexQuery(variables, QueryIds.UPDATE_METADATA, 'xwa2_newsletter_update');
+        return executeWMexQuery(variables, QueryIds.UPDATE_METADATA, XWAPaths.xwa2_newsletter_update);
     };
     const newsletterUserSetting = async (jid, type, muted) => {
         const response = await executeWMexQuery(toNewsletterUserSettingInput(jid, type, muted), QueryIds.UPDATE_USER_SETTING, XWAPaths.xwa2_newsletter_update_user_setting);
@@ -246,6 +262,13 @@ export const makeNewsletterSocket = (config) => {
         newsletterUnmute: (jid) => newsletterUserSetting(jid, 'ADMIN_NOTIFICATIONS', false),
         newsletterUpdateName: async (jid, name) => {
             return await newsletterUpdate(jid, { name });
+        },
+        newsletterUpdateAdminProfileSetting: async (jid, enabled) => {
+            const response = await executeWMexQuery(toNewsletterAdminProfileSettingInput(jid, enabled), QueryIds.UPDATE_ADMIN_PROFILE_SETTING, XWAPaths.xwa2_newsletter_update);
+            return {
+                id: response?.id ?? jid,
+                state: response?.state?.type
+            };
         },
         newsletterUpdateReactions: async (jid, setting) => {
             const value = String(setting ?? '').toUpperCase();

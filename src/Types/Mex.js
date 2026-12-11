@@ -8,6 +8,7 @@ export var XWAPaths;
     XWAPaths["xwa2_channel_enforcements"] = "xwa2_channel_enforcements";
     XWAPaths["xwa2_channels_reports"] = "xwa2_channels_reports";
     XWAPaths["xwa2_create_channel_report_appeal_v2"] = "xwa2_create_channel_report_appeal_v2";
+    XWAPaths["xwa2_newsletter_update"] = "xwa2_newsletter_update";
     XWAPaths["xwa2_newsletter_update_user_setting"] = "xwa2_newsletter_update_user_setting";
     XWAPaths["xwa2_newsletter_join_v2"] = "xwa2_newsletter_join_v2";
     XWAPaths["xwa2_newsletter_leave_v2"] = "xwa2_newsletter_leave_v2";
@@ -56,6 +57,7 @@ export var QueryIds;
 (function (QueryIds) {
     QueryIds["CREATE"] = "25149874324715067";
     QueryIds["UPDATE_METADATA"] = "24250201037901610";
+    QueryIds["UPDATE_ADMIN_PROFILE_SETTING"] = "28226671310350649";
     QueryIds["METADATA"] = "27456920720571478";
     QueryIds["SUBSCRIBERS"] = "27472091235714801";
     QueryIds["SUBSCRIBED"] = "25399611239711790";
