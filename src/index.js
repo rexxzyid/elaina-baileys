@@ -18,7 +18,6 @@ export * from './MessageBuilder/index.js';
 export * from './MessageBuilder/extras.js';
 export * from './MessageBuilder/metaai.js';
 export * from './MessageBuilder/bot-signature.js';
-export * from './Voip/index.js';
 
 const builderMembers = [
     ...Object.entries(messageBuilderExtras),

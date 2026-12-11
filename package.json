@@ -30,7 +30,6 @@
     "verify:proto": "node ./script/verifyproto.js",
     "verify:mex": "node ./script/verifymex.js",
     "verify:argo": "node ./script/verifyargo.js",
-    "verify:assets": "node ./script/verifyassets.js",
     "fetch:bundle": "node ./script/fetchbundle.js",
     "test:pairing": "node ./script/testpairing.js",
     "proto:update": "npm run sync:proto && npm run verify:proto && npm run verify:mex && npm run wa:update -- --apply --keep 2 && npm run update:version"
