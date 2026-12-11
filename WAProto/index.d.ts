@@ -1724,6 +1724,7 @@ export namespace proto {
     }
 
     interface IBotMetadata {
+        responsePartMetadata?: (proto.IBotResponsePartMetadata|null);
         interjectionMetadata?: (proto.IBotInterjectionMetadata|null);
         responseStoppedByUser?: (boolean|null);
         botHistoryShareMetadata?: (proto.IBotHistoryShareMetadata|null);
@@ -1772,6 +1773,7 @@ export namespace proto {
     }
 
     class BotMetadata implements IBotMetadata {
+        public responsePartMetadata?: (proto.IBotResponsePartMetadata|null);
         public interjectionMetadata?: (proto.IBotInterjectionMetadata|null);
         public responseStoppedByUser?: (boolean|null);
         public botHistoryShareMetadata?: (proto.IBotHistoryShareMetadata|null);
@@ -14247,6 +14249,23 @@ export namespace proto {
         public static decode(r: ($protobuf.Reader|Uint8Array), l?: number): proto.OfferClaim;
         public static fromObject(d: { [k: string]: any }): proto.OfferClaim;
         public static toObject(m: proto.OfferClaim, o?: $protobuf.IConversionOptions): { [k: string]: any };
+        public toJSON(): { [k: string]: any };
+        public static getTypeUrl(typeUrlPrefix?: string): string;
+    }
+
+    interface IBotResponsePartMetadata {
+        morePartsExpected?: (boolean|null);
+    }
+
+    class BotResponsePartMetadata implements IBotResponsePartMetadata {
+        constructor(p?: proto.IBotResponsePartMetadata);
+        public morePartsExpected?: (boolean|null);
+        public _morePartsExpected?: "morePartsExpected";
+        public static create(properties?: proto.IBotResponsePartMetadata): proto.BotResponsePartMetadata;
+        public static encode(m: proto.IBotResponsePartMetadata, w?: $protobuf.Writer): $protobuf.Writer;
+        public static decode(r: ($protobuf.Reader|Uint8Array), l?: number): proto.BotResponsePartMetadata;
+        public static fromObject(d: { [k: string]: any }): proto.BotResponsePartMetadata;
+        public static toObject(m: proto.BotResponsePartMetadata, o?: $protobuf.IConversionOptions): { [k: string]: any };
         public toJSON(): { [k: string]: any };
         public static getTypeUrl(typeUrlPrefix?: string): string;
     }
