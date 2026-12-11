@@ -794,7 +794,7 @@ test('html-section', async () => {
     assert.equal(AI_RICH_PRIMITIVES_WEB_RENDERED.includes(AI_RICH_HTML_PRIMITIVE), false);
 
     const calls = [];
-    const sock = { user: { id: '1@s.whatsapp.net' }, relayMessage: async (jid, message) => { calls.push({ jid, message }); } };
+    const sock = { user: { id: '1@s.whatsapp.net' }, relayMessage: async (jid, message, options) => { calls.push({ jid, message, options }); } };
 
     const html = '<body><canvas id="game"></canvas><script>let a=1</script></body>';
     const sent = await sendHtmlApp(sock, '2@s.whatsapp.net', html, {
@@ -834,6 +834,9 @@ test('html-section', async () => {
     await sendHtmlApp(sock, '2@s.whatsapp.net', '<b>x</b>', { bypassDownload: true });
     assert.equal(calls.length, 2);
     assert.equal(protocolOf(calls[1].message).type, 14);
+    assert.equal(calls[1].message.protocolMessage, protocolOf(calls[1].message), 'an edit is a top-level protocolMessage, not a forwarded wrapper');
+    assert.equal(calls[1].options.additionalAttributes.edit, '1', 'the edit stanza must carry edit="1" or clients drop it');
+    assert.ok(calls[1].message.protocolMessage.editedMessage.botForwardedMessage, 'the edited content keeps the forwarded wrapper');
 
     calls.length = 0;
     await sendHtmlApp(sock, '2@s.whatsapp.net', '<b>x</b>', { bypassDownload: false });
@@ -1556,12 +1559,14 @@ test('airich-wrapper', async () => {
     const built = await rich.build('628@s.whatsapp.net');
 
     const edit = await rich.buildEdit('628@s.whatsapp.net', built.key.id, { msg: built.message });
-    assert.equal(edit.message.botForwardedMessage.message.protocolMessage.type, 14, 'the edit follows the same shape');
-    assert.equal(edit.message.protocolMessage, null);
+    assert.equal(edit.message.protocolMessage.type, 14, 'the edit is a top-level protocolMessage');
+    assert.equal(edit.message.botForwardedMessage, null, 'a protocolMessage inside botForwardedMessage is not an edit');
+    assert.ok(edit.message.protocolMessage.editedMessage.botForwardedMessage, 'the edited content keeps the forwarded wrapper');
 
     const editPlain = await rich.buildEdit('628@s.whatsapp.net', built.key.id, { msg: built.message, forwardWrapper: false });
     assert.equal(editPlain.message.protocolMessage.type, 14);
-    assert.equal(editPlain.message.botForwardedMessage, null);
+    assert.ok(editPlain.message.protocolMessage.editedMessage.botForwardedMessage, 'an explicit msg is edited as-is');
+    assert.equal(editPlain.message.protocolMessage.timestampMs > 0, true);
 });
 
 test('new-airich-sections-2.26.37.6', async () => {

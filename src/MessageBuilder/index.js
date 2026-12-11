@@ -2304,7 +2304,7 @@ class AIRich extends BaseBuilder {
 			msg = (await this.build(targetJid, { forwardWrapper, ...options })).message;
 		}
 
-		const editedMessage = msg;
+		const editedMessage = msg?.message ?? msg;
 
 		if (!editedMessage) {
 			throw new Error('buildEdit: msg does not contain a rich response');
@@ -2317,12 +2317,13 @@ class AIRich extends BaseBuilder {
 				id: targetId,
 			},
 			type: 14,
+			timestampMs: Date.now(),
 			editedMessage,
 		};
 
 		return generateWAMessageFromContent(
 			targetJid,
-			forwardWrapper ? { botForwardedMessage: { message: { protocolMessage } } } : { protocolMessage },
+			{ protocolMessage },
 			{ messageId: messageId || generateMessageIDV2(), ...options }
 		);
 	}
@@ -2339,15 +2340,21 @@ class AIRich extends BaseBuilder {
 			throw new Error('Message id is required');
 		}
 
+		const { additionalAttributes, ...buildOptions } = options;
+
 		const msgEdit = await this.buildEdit(jid, id, {
 			msg,
 			messageId: messageId || generateMessageIDV2(),
-			...options,
+			...buildOptions,
 		});
 
 		await this.#client.relayMessage(jid, msgEdit.message, {
 			messageId: msgEdit.key.id,
 			additionalNodes,
+			additionalAttributes: {
+				...additionalAttributes,
+				edit: '1',
+			},
 		});
 
 		return msgEdit;
