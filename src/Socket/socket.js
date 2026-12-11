@@ -7,8 +7,8 @@ import { proto } from '../../WAProto/index.js';
 import { DEF_CALLBACK_PREFIX, DEF_TAG_PREFIX, INITIAL_PREKEY_COUNT, MIN_PREKEY_COUNT, NOISE_WA_HEADER, PROCESSABLE_HISTORY_TYPES, TimeMs, UPLOAD_TIMEOUT, PAIRING_RESPONSE_GRACE_MS } from '../Defaults/index.js';
 import { NewChatMessageCappingStatusType, QueryIds, ReachoutTimelockEnforcementType } from '../Types/index.js';
 import { DisconnectReason, XWAPaths } from '../Types/index.js';
-import { addTransactionCapability, aesEncryptCTR, bindWaitForConnectionUpdate, buildPairingQRData, bytesToCrockford, configureSuccessfulPairing, Curve, derivePairingCodeKey, generateLoginNode, generateMdTagPrefix, generateRegistrationNode, getCodeFromWSError, getCompanionPlatformId, getErrorCodeFromStreamError, getNextPreKeysNode, makeEventBuffer, makeNoiseHandler, promiseTimeout, sanitizeBrowser, signedKeyPair, USERNAME_MAX_LENGTH, USERNAME_MIN_LENGTH, xmppSignedPreKey } from '../public-api.js';
-import { assertNodeErrorFree, binaryNodeToString, encodeBinaryNode, getAllBinaryNodeChildren, getBinaryNodeChild, getBinaryNodeChildren, isLidUser, jidDecode, jidEncode, jidNormalizedUser, S_WHATSAPP_NET } from '../WABinary/index.js';
+import { addTransactionCapability, aesEncryptCTR, bindWaitForConnectionUpdate, buildPairingQRData, bytesToCrockford, configureSuccessfulPairing, Curve, derivePairingCodeKey, generateLoginNode, generateMdTagPrefix, generateRegistrationNode, getCodeFromWSError, getCompanionPlatformId, getErrorCodeFromStreamError, getNextPreKeysNode, makeEventBuffer, makeNoiseHandler, promiseTimeout, sanitizeBrowser, signedKeyPair, stripUsernamePrefix, USERNAME_MAX_LENGTH, USERNAME_MIN_LENGTH, xmppSignedPreKey } from '../public-api.js';
+import { assertNodeErrorFree, binaryNodeToString, encodeBinaryNode, getAllBinaryNodeChildren, getBinaryNodeChild, getBinaryNodeChildren, isHostedLidUser, isLidUser, jidDecode, jidEncode, jidNormalizedUser, S_WHATSAPP_NET } from '../WABinary/index.js';
 import { BinaryInfo } from '../WAM/BinaryInfo.js';
 import { USyncQuery, USyncUser } from '../WAUSync/index.js';
 import { WebSocketClient } from './Client/index.js';
@@ -243,6 +243,7 @@ export const makeSocket = (config) => {
     const onWhatsAppUsername = async (...usernames) => {
         let usyncQuery = new USyncQuery().withContactProtocol('lid');
         let added = 0;
+        const requestedUsernames = [];
         for (const entry of usernames) {
             const raw = typeof entry === 'string' ? entry : entry?.username;
             const username = typeof raw === 'string' ? raw.replace(/^@/, '').trim() : '';
@@ -255,6 +256,7 @@ export const makeSocket = (config) => {
                 user.withUsernameKey(pin);
             }
             usyncQuery.withUser(user);
+            requestedUsernames.push(username);
             added++;
         }
         if (added === 0) {
@@ -262,9 +264,25 @@ export const makeSocket = (config) => {
         }
         const results = await executeUSyncQuery(usyncQuery);
         if (results) {
-            return results.list
+            const found = results.list
                 .filter(a => a.id && a.contact && a.contact.type !== 'out')
-                .map(({ id }) => ({ jid: id, exists: true }));
+                .map(({ id, contact }) => ({ jid: id, exists: true, username: contact?.username }));
+            const mappings = [];
+            for (const entry of found) {
+                const username = entry.username || (added === 1 ? requestedUsernames[0] : undefined);
+                if (username) {
+                    mappings.push({ lid: entry.jid, username });
+                }
+            }
+            if (mappings.length > 0) {
+                try {
+                    await signalRepository.usernameMapping.storeUsernameMappings(mappings);
+                }
+                catch (error) {
+                    logger?.warn?.({ error }, 'failed to store username mapping');
+                }
+            }
+            return found.map(({ jid, exists }) => ({ jid, exists }));
         }
         return [];
     };
@@ -285,11 +303,43 @@ export const makeSocket = (config) => {
         }
         const results = await executeUSyncQuery(usyncQuery);
         if (results) {
-            return results.list
+            const found = results.list
                 .filter(a => typeof a.username === 'string' && a.username.length > 0)
                 .map(({ username, id }) => ({ jid: id, username }));
+            if (found.length > 0) {
+                try {
+                    await signalRepository.usernameMapping.storeUsernameMappings(found.map(({ jid, username }) => ({ lid: jid, username })));
+                }
+                catch (error) {
+                    logger?.warn?.({ error }, 'failed to store username mapping');
+                }
+            }
+            return found;
         }
         return [];
+    };
+    const getLIDForUsername = async (username) => {
+        const value = typeof username === 'string' ? stripUsernamePrefix(username).trim() : '';
+        if (!value) {
+            return null;
+        }
+        const cached = await signalRepository.usernameMapping.getLIDForUsername(value);
+        if (cached) {
+            return cached;
+        }
+        const results = await onWhatsAppUsername(value);
+        return results[0]?.jid || null;
+    };
+    const getUsernameForLID = async (lid) => {
+        if (typeof lid !== 'string' || (!isLidUser(lid) && !isHostedLidUser(lid))) {
+            return null;
+        }
+        const cached = await signalRepository.usernameMapping.getUsernameForLID(lid);
+        if (cached) {
+            return cached;
+        }
+        const results = await getUsernames(lid);
+        return results[0]?.username || null;
     };
     const pnFromLIDUSync = async (jids) => {
         const usyncQuery = new USyncQuery().withLIDProtocol().withContext('background');
@@ -1174,6 +1224,8 @@ export const makeSocket = (config) => {
         onWhatsApp,
         onWhatsAppUsername,
         getUsernames,
+        getLIDForUsername,
+        getUsernameForLID,
         fetchAccountReachoutTimelock,
         fetchNewChatMessageCap
     };

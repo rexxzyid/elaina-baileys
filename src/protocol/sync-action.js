@@ -31,12 +31,22 @@ export const processContactAction = (action, id, logger) => {
             data: { lid: lidJid, pn: id }
         });
     }
+    const usernameLid = isLidUser(id) ? id : isLidUser(lidJid) ? lidJid : null;
+    if (usernameLid && action.username) {
+        results.push({
+            event: 'username-mapping.update',
+            data: { lid: usernameLid, username: action.username }
+        });
+    }
     return results;
 };
 export const emitSyncActionResults = (ev, results) => {
     for (const result of results) {
         if (result.event === 'contacts.upsert') {
             ev.emit('contacts.upsert', result.data);
+        }
+        else if (result.event === 'username-mapping.update') {
+            ev.emit('username-mapping.update', result.data);
         }
         else {
             ev.emit('lid-mapping.update', result.data);

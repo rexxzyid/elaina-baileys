@@ -377,6 +377,8 @@ export function makeChatsSocket(config: any): {
     onWhatsApp: (...phoneNumber: any[]) => Promise<any>;
     onWhatsAppUsername: (...usernames: any[]) => Promise<any>;
     getUsernames: (...jids: any[]) => Promise<any>;
+    getLIDForUsername: (username: string) => Promise<string | null>;
+    getUsernameForLID: (lid: string) => Promise<string | null>;
     fetchAccountReachoutTimelock: () => Promise<{
         isActive: boolean;
         timeEnforcementEnds: Date | undefined;

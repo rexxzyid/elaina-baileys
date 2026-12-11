@@ -4,7 +4,7 @@ import { expandAppStateKeys } from '@rexxhayanasi/wangcap-id-bridge';
 import { proto } from '../../WAProto/index.js';
 import { GroupHistoryToggleMode } from '../Types/GroupMetadata.js';
 import { LabelAssociationType } from '../Types/LabelAssociation.js';
-import { getBinaryNodeChild, getBinaryNodeChildren, isJidGroup, jidNormalizedUser } from '../WABinary/index.js';
+import { getBinaryNodeChild, getBinaryNodeChildren, isJidGroup, isLidUser, jidNormalizedUser } from '../WABinary/index.js';
 import { aesDecrypt, aesEncrypt, hmacSign } from '../crypto/index.js';
 import { toNumber } from '../internal/generics.js';
 import { LT_HASH_ANTI_TAMPERING } from '../crypto/lt-hash.js';
@@ -811,6 +811,9 @@ export const processSyncAction = (syncAction, ev, me, initialSyncOpts, logger) =
                 phoneNumber: undefined
             }
         ]);
+        if (action.lidContactAction.username && isLidUser(id)) {
+            ev.emit('username-mapping.update', { lid: id, username: action.lidContactAction.username });
+        }
     }
     else if (action?.privacySettingChannelsPersonalisedRecommendationAction) {
         ev.emit('settings.update', {

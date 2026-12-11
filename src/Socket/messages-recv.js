@@ -108,6 +108,9 @@ export const makeMessagesRecvSocket = (config) => {
     const handleUsernameNotification = (notification) => {
         const id = notification.id ? jidNormalizedUser(notification.id) : null;
         if (id) {
+            if (notification.username || notification.hasInfo) {
+                ev.emit('username-mapping.update', { lid: id, username: notification.username });
+            }
             ev.emit('contacts.update', [{ id, username: notification.username }]);
         }
         ev.emit('username.update', { ...notification, id });

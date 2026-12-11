@@ -9,6 +9,7 @@ import { SenderKeyName } from './Group/sender-key-name.js';
 import { SenderKeyRecord } from './Group/sender-key-record.js';
 import { GroupCipher, GroupSessionBuilder, SenderKeyDistributionMessage } from './Group/index.js';
 import { LIDMappingStore } from './lid-mapping.js';
+import { UsernameMappingStore } from './username-mapping.js';
 import * as rustCurve from '../crypto/curve.js';
 
 const require = createRequire(import.meta.url);
@@ -50,6 +51,7 @@ function extractIdentityFromPkmsg(ciphertext) {
 }
 export function makeLibSignalRepository(auth, logger, pnToLIDFunc) {
     const lidMapping = new LIDMappingStore(auth.keys, logger, pnToLIDFunc);
+    const usernameMapping = new UsernameMappingStore(auth.keys, logger);
     const storage = signalStorage(auth, lidMapping);
     const parsedKeys = auth.keys;
     const migratedSessionCache = new LRUCache({
@@ -182,6 +184,7 @@ export function makeLibSignalRepository(auth, logger, pnToLIDFunc) {
         },
 
         lidMapping,
+        usernameMapping,
         async validateSession(jid) {
             try {
                 const addr = jidToSignalProtocolAddress(jid);
@@ -215,6 +218,7 @@ export function makeLibSignalRepository(auth, logger, pnToLIDFunc) {
         close() {
             migratedSessionCache.clear();
             lidMapping.close();
+            usernameMapping.close();
         },
         async migrateSession(fromJid, toJid) {
 

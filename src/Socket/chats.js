@@ -1232,6 +1232,19 @@ export const makeChatsSocket = (config) => {
         if (!!msg.pushName || !!learnedUsername) {
             let jid = msg.key.fromMe ? authState.creds.me.id : msg.key.participant || msg.key.remoteJid;
             jid = jidNormalizedUser(jid);
+            const usernameMappings = [];
+            if (msg.key.participantUsername) {
+                usernameMappings.push({ username: msg.key.participantUsername, jids: [msg.key.participant, msg.key.participantAlt] });
+            }
+            if (msg.key.remoteJidUsername) {
+                usernameMappings.push({ username: msg.key.remoteJidUsername, jids: [msg.key.remoteJid, msg.key.remoteJidAlt] });
+            }
+            for (const mapping of usernameMappings) {
+                const lid = mapping.jids.find(candidate => isLidUser(candidate));
+                if (lid) {
+                    ev.emit('username-mapping.update', { lid, username: mapping.username });
+                }
+            }
             if (!msg.key.fromMe) {
                 const contactUpdate = { id: jid, notify: msg.pushName, verifiedName: msg.verifiedBizName };
                 if (learnedUsername) {
@@ -1443,6 +1456,19 @@ export const makeChatsSocket = (config) => {
         }
         catch (error) {
             logger.warn({ lid, pn, error }, 'Failed to store LID-PN mapping');
+        }
+    });
+    ev.on('username-mapping.update', async ({ lid, username }) => {
+        try {
+            if (username) {
+                await signalRepository.usernameMapping.storeUsernameMappings([{ lid, username }]);
+            }
+            else {
+                await signalRepository.usernameMapping.removeUsernameMappings([lid]);
+            }
+        }
+        catch (error) {
+            logger.warn({ lid, username, error }, 'Failed to store username mapping');
         }
     });
     registerSocketEndHandler(() => {

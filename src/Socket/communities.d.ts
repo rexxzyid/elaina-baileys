@@ -583,6 +583,8 @@ export function makeCommunitiesSocket(config: any): {
         jid: string;
         username: string;
     }>>;
+    getLIDForUsername: (username: string) => Promise<string | null>;
+    getUsernameForLID: (lid: string) => Promise<string | null>;
     fetchAccountReachoutTimelock: () => Promise<{
         isActive: boolean;
         timeEnforcementEnds: Date | undefined;

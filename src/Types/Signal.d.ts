@@ -1,6 +1,7 @@
 /* Elaina Baileys maintained distribution. Upstream notices and license are preserved in LICENSE and NOTICE.md. */
 import { proto } from '../../WAProto/index.js';
 import type { LIDMappingStore } from '../Signal/lid-mapping.js';
+import type { UsernameMappingStore } from '../Signal/username-mapping.js';
 type DecryptGroupSignalOpts = {
     group: string;
     authorJid: string;
@@ -82,6 +83,7 @@ export type SignalRepository = {
 };
 export interface SignalRepositoryWithLIDStore extends SignalRepository {
     lidMapping: LIDMappingStore;
+    usernameMapping: UsernameMappingStore;
     close?: () => void;
 }
 export {};
