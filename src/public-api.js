@@ -41,6 +41,7 @@ export * from './messages/scheduled.js';
 export * from './messages/status-stickers.js';
 export * from './messages/link-preview-metadata.js';
 export * from './messages/payments.js';
+export * from './messages/media-variants.js';
 export * from './messages/native-flow.js';
 export * from './features/html-app.js';
 export * from './features/html-multiplayer.js';

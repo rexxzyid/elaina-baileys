@@ -6583,6 +6583,111 @@ export namespace proto {
     }
 
     namespace Message {
+        interface IPaymentDetailsMessage {
+            serviceType?: (number|null);
+            amount?: (proto.IMoney|null);
+            payeeName?: (string|null);
+            payerName?: (string|null);
+            transactionTimestampMs?: (number|Long|null);
+            transactionId?: (string|null);
+            status?: (number|null);
+            contextInfo?: (proto.IContextInfo|null);
+        }
+
+        class PaymentDetailsMessage implements IPaymentDetailsMessage {
+            constructor(p?: proto.Message.IPaymentDetailsMessage);
+            public serviceType?: (number|null);
+            public amount?: (proto.IMoney|null);
+            public payeeName?: (string|null);
+            public payerName?: (string|null);
+            public transactionTimestampMs?: (number|Long|null);
+            public transactionId?: (string|null);
+            public status?: (number|null);
+            public contextInfo?: (proto.IContextInfo|null);
+            public _serviceType?: "serviceType";
+            public _amount?: "amount";
+            public _payeeName?: "payeeName";
+            public _payerName?: "payerName";
+            public _transactionTimestampMs?: "transactionTimestampMs";
+            public _transactionId?: "transactionId";
+            public _status?: "status";
+            public _contextInfo?: "contextInfo";
+            public static create(properties?: proto.Message.IPaymentDetailsMessage): proto.Message.PaymentDetailsMessage;
+            public static encode(m: proto.Message.IPaymentDetailsMessage, w?: $protobuf.Writer): $protobuf.Writer;
+            public static decode(r: ($protobuf.Reader|Uint8Array), l?: number): proto.Message.PaymentDetailsMessage;
+            public static fromObject(d: { [k: string]: any }): proto.Message.PaymentDetailsMessage;
+            public static toObject(m: proto.Message.PaymentDetailsMessage, o?: $protobuf.IConversionOptions): { [k: string]: any };
+            public toJSON(): { [k: string]: any };
+            public static getTypeUrl(typeUrlPrefix?: string): string;
+        }
+
+
+        interface IVpcRequestMessage {
+            payloadSchemaVersion?: (number|null);
+            scopeHint?: (number|null);
+            token?: (Uint8Array|null);
+        }
+
+        class VpcRequestMessage implements IVpcRequestMessage {
+            constructor(p?: proto.Message.IVpcRequestMessage);
+            public payloadSchemaVersion?: (number|null);
+            public scopeHint?: (number|null);
+            public token?: (Uint8Array|null);
+            public _payloadSchemaVersion?: "payloadSchemaVersion";
+            public _scopeHint?: "scopeHint";
+            public _token?: "token";
+            public static create(properties?: proto.Message.IVpcRequestMessage): proto.Message.VpcRequestMessage;
+            public static encode(m: proto.Message.IVpcRequestMessage, w?: $protobuf.Writer): $protobuf.Writer;
+            public static decode(r: ($protobuf.Reader|Uint8Array), l?: number): proto.Message.VpcRequestMessage;
+            public static fromObject(d: { [k: string]: any }): proto.Message.VpcRequestMessage;
+            public static toObject(m: proto.Message.VpcRequestMessage, o?: $protobuf.IConversionOptions): { [k: string]: any };
+            public toJSON(): { [k: string]: any };
+            public static getTypeUrl(typeUrlPrefix?: string): string;
+        }
+
+
+        interface IRequestLocationUpdateMessage {
+            key?: (proto.IMessageKey|null);
+            updateType?: (number|null);
+            senderTimestampMs?: (number|Long|null);
+        }
+
+        class RequestLocationUpdateMessage implements IRequestLocationUpdateMessage {
+            constructor(p?: proto.Message.IRequestLocationUpdateMessage);
+            public key?: (proto.IMessageKey|null);
+            public updateType?: (number|null);
+            public senderTimestampMs?: (number|Long|null);
+            public _key?: "key";
+            public _updateType?: "updateType";
+            public _senderTimestampMs?: "senderTimestampMs";
+            public static create(properties?: proto.Message.IRequestLocationUpdateMessage): proto.Message.RequestLocationUpdateMessage;
+            public static encode(m: proto.Message.IRequestLocationUpdateMessage, w?: $protobuf.Writer): $protobuf.Writer;
+            public static decode(r: ($protobuf.Reader|Uint8Array), l?: number): proto.Message.RequestLocationUpdateMessage;
+            public static fromObject(d: { [k: string]: any }): proto.Message.RequestLocationUpdateMessage;
+            public static toObject(m: proto.Message.RequestLocationUpdateMessage, o?: $protobuf.IConversionOptions): { [k: string]: any };
+            public toJSON(): { [k: string]: any };
+            public static getTypeUrl(typeUrlPrefix?: string): string;
+        }
+
+
+        interface IRequestLocationMessage {
+            contextInfo?: (proto.IContextInfo|null);
+        }
+
+        class RequestLocationMessage implements IRequestLocationMessage {
+            constructor(p?: proto.Message.IRequestLocationMessage);
+            public contextInfo?: (proto.IContextInfo|null);
+            public _contextInfo?: "contextInfo";
+            public static create(properties?: proto.Message.IRequestLocationMessage): proto.Message.RequestLocationMessage;
+            public static encode(m: proto.Message.IRequestLocationMessage, w?: $protobuf.Writer): $protobuf.Writer;
+            public static decode(r: ($protobuf.Reader|Uint8Array), l?: number): proto.Message.RequestLocationMessage;
+            public static fromObject(d: { [k: string]: any }): proto.Message.RequestLocationMessage;
+            public static toObject(m: proto.Message.RequestLocationMessage, o?: $protobuf.IConversionOptions): { [k: string]: any };
+            public toJSON(): { [k: string]: any };
+            public static getTypeUrl(typeUrlPrefix?: string): string;
+        }
+
+
         interface IChatModeFutureProof {
             chatMode?: (number|null);
         }
@@ -14957,6 +15062,7 @@ export namespace proto {
     }
 
     interface ISyncActionValue {
+        teeClusterAssignmentAction?: (proto.SyncActionValue.ITeeClusterAssignmentAction|null);
         businessFolderChatPreferenceAction?: (proto.SyncActionValue.IBusinessFolderChatPreferenceAction|null);
         hatchCvmSecretAction?: (proto.SyncActionValue.IHatchCVMSecretAction|null);
         communityNestingStateAction?: (proto.SyncActionValue.ICommunityNestingStateAction|null);
@@ -15053,6 +15159,7 @@ export namespace proto {
     }
 
     class SyncActionValue implements ISyncActionValue {
+        public teeClusterAssignmentAction?: (proto.SyncActionValue.ITeeClusterAssignmentAction|null);
         public businessFolderChatPreferenceAction?: (proto.SyncActionValue.IBusinessFolderChatPreferenceAction|null);
         public hatchCvmSecretAction?: (proto.SyncActionValue.IHatchCVMSecretAction|null);
         public communityNestingStateAction?: (proto.SyncActionValue.ICommunityNestingStateAction|null);
@@ -15157,6 +15264,30 @@ export namespace proto {
     }
 
     namespace SyncActionValue {
+        interface ITeeClusterAssignmentAction {
+            clusterId?: (Uint8Array|null);
+            membershipPublicKey?: (Uint8Array|null);
+            tier?: (string|null);
+        }
+
+        class TeeClusterAssignmentAction implements ITeeClusterAssignmentAction {
+            constructor(p?: proto.SyncActionValue.ITeeClusterAssignmentAction);
+            public clusterId?: (Uint8Array|null);
+            public membershipPublicKey?: (Uint8Array|null);
+            public tier?: (string|null);
+            public _clusterId?: "clusterId";
+            public _membershipPublicKey?: "membershipPublicKey";
+            public _tier?: "tier";
+            public static create(properties?: proto.SyncActionValue.ITeeClusterAssignmentAction): proto.SyncActionValue.TeeClusterAssignmentAction;
+            public static encode(m: proto.SyncActionValue.ITeeClusterAssignmentAction, w?: $protobuf.Writer): $protobuf.Writer;
+            public static decode(r: ($protobuf.Reader|Uint8Array), l?: number): proto.SyncActionValue.TeeClusterAssignmentAction;
+            public static fromObject(d: { [k: string]: any }): proto.SyncActionValue.TeeClusterAssignmentAction;
+            public static toObject(m: proto.SyncActionValue.TeeClusterAssignmentAction, o?: $protobuf.IConversionOptions): { [k: string]: any };
+            public toJSON(): { [k: string]: any };
+            public static getTypeUrl(typeUrlPrefix?: string): string;
+        }
+
+
         interface IBusinessFolderChatPreferenceAction {
             preference?: (number|null);
         }

@@ -402,7 +402,7 @@ if (missingMessage.length) {
     gaps.unshift({ type: 'Message', fields: resolved })
 }
 
-if (!gaps.length) {
+if (!gaps.length && !needed.length) {
     console.log(gapsFile
         ? `No fields to patch from ${gapsFile}.`
         : 'WAProto already declares every field the bundle does.')

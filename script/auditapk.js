@@ -197,9 +197,13 @@ if (!dexFiles.length) {
 const apk = dexFiles.flatMap(name => readDex(join(dir, name)))
 const ours = collectOurs()
 
-const overlap = (fields, other) => {
-    const set = new Set(other)
-    return fields.filter(field => set.has(field.toLowerCase())).length
+const jaccard = (fields, other) => {
+    const left = new Set(fields.map(field => field.toLowerCase()))
+    const right = new Set(other)
+    let shared = 0
+    for (const field of left) if (right.has(field)) shared++
+    const union = left.size + right.size - shared
+    return union ? shared / union : 0
 }
 
 /**
@@ -233,14 +237,14 @@ for (const entry of apk) {
     let best = null
     let bestScore = 0
     for (const candidate of ours) {
-        const score = overlap(entry.fields, candidate.fields)
+        const score = jaccard(entry.fields, candidate.fields)
         if (score > bestScore) {
             bestScore = score
             best = candidate
         }
     }
 
-    if (!best || bestScore < Math.max(2, entry.fields.length * 0.5)) {
+    if (!best || bestScore < 0.6) {
         missingTypes.push(entry.cls + '  ' + entry.fields.map(f => f + '=' + entry.numbers[f]).join(' '))
         continue
     }

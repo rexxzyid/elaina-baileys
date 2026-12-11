@@ -250,6 +250,12 @@ export const diffBundle = (bundle, fork) => {
     }
     for (const gap of gaps) for (const field of gap.fields) if (field.kind === 'MESSAGE') visit(field.ref)
 
+    const undeclaredSet = new Set(undeclared)
+    for (const [name, fields] of bundle.specs) {
+        if (!fork.has(name)) continue
+        for (const field of fields) if (field.kind === 'MESSAGE' && undeclaredSet.has(field.ref)) visit(field.ref)
+    }
+
     return { missingMessage, gaps, undeclared, needed: [...needed] }
 }
 
