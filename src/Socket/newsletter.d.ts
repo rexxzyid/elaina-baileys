@@ -63,6 +63,7 @@ export function makeNewsletterSocket(config: any): {
         fetchPinnedMessages?: boolean;
         fetchStatusMetadata?: boolean;
         fetchWamoSub?: boolean;
+        viewRole?: string;
     }) => Promise<any>;
     newsletterFollow: (jid: any) => Promise<any>;
     newsletterUnfollow: (jid: any) => Promise<any>;

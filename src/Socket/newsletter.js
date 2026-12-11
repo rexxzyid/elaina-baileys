@@ -10,6 +10,26 @@ import { getBinaryNodeChild, getBinaryNodeChildren, S_WHATSAPP_NET } from '../WA
 import { makeGroupsSocket } from './groups.js';
 import { executeWMexQuery as genericExecuteWMexQuery } from './mex.js';
 const NEWSLETTER_REACTION_SETTINGS = new Set(['ALL', 'BASIC', 'NONE', 'BLOCKLIST']);
+const NEWSLETTER_METADATA_TYPES = new Set(['JID', 'INVITE']);
+const NEWSLETTER_VIEW_ROLES = new Set(['GUEST', 'ADMIN', 'OWNER', 'SUBSCRIBER']);
+
+export const toNewsletterMetadataInput = (type, key, viewRole) => {
+    const inputType = String(type).toUpperCase();
+    if (!NEWSLETTER_METADATA_TYPES.has(inputType)) {
+        throw new Boom('newsletter metadata type must be jid or invite', {
+            statusCode: 400,
+            data: { type }
+        });
+    }
+    const role = String(viewRole ?? 'GUEST').toUpperCase();
+    if (!NEWSLETTER_VIEW_ROLES.has(role)) {
+        throw new Boom(`newsletter view role must be one of ${[...NEWSLETTER_VIEW_ROLES].join(', ')}`, {
+            statusCode: 400,
+            data: { viewRole }
+        });
+    }
+    return { key, type: inputType, view_role: role };
+};
 
 export const toNewsletterServerIds = (serverIds) => {
     const list = Array.isArray(serverIds) ? serverIds : [serverIds];
@@ -202,19 +222,15 @@ export const makeNewsletterSocket = (config) => {
             }, QueryIds.SUBSCRIBED, XWAPaths.xwa2_newsletter_subscribed);
         },
         newsletterMetadata: async (type, key, options = {}) => {
-            const inputType = String(type).toUpperCase();
+            const input = toNewsletterMetadataInput(type, key, options.viewRole);
             const variables = {
                 fetch_creation_time: options.fetchCreationTime ?? true,
-                fetch_full_image: options.fetchFullImage ?? inputType !== 'INVITE',
+                fetch_full_image: options.fetchFullImage ?? input.type !== 'INVITE',
                 fetch_viewer_metadata: options.fetchViewerMetadata ?? true,
                 fetch_pinned_messages: options.fetchPinnedMessages ?? false,
                 fetch_status_metadata: options.fetchStatusMetadata ?? false,
                 fetch_wamo_sub: options.fetchWamoSub ?? false,
-                input: {
-                    key,
-                    type: inputType,
-                    ...(options.viewRole ? { view_role: options.viewRole } : {})
-                }
+                input
             };
             const result = await executeWMexQuery(variables, QueryIds.METADATA, XWAPaths.xwa2_newsletter_metadata);
             return parseNewsletterMetadata(result);

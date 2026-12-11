@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { extractGroupMetadata } from '../src/Socket/groups.js';
 import { describeUnusableGroupMetadata, isUsableGroupMetadata } from '../src/groups/cache.js';
-import { toNewsletterUserSettingInput, toNewsletterServerIds } from '../src/Socket/newsletter.js';
+import { toNewsletterMetadataInput, toNewsletterUserSettingInput, toNewsletterServerIds } from '../src/Socket/newsletter.js';
 import { QueryIds, XWAPaths } from '../src/Types/index.js';
 import { EventEmitter } from 'node:events';
 import { parseNewsletterStatusAck, waitForNewsletterStatusServerId } from '../src/newsletter/status.js';
@@ -177,6 +177,23 @@ test('newsletter-mute', async () => {
     /** The id the mutation does ride on is the one the bundle ships. */
     assert.equal(QueryIds.UPDATE_USER_SETTING, '31938993655691868');
     assert.equal(XWAPaths.xwa2_newsletter_update_user_setting, 'xwa2_newsletter_update_user_setting');
+});
+
+test('newsletter-metadata-input', async () => {
+    assert.deepEqual(toNewsletterMetadataInput('jid', '120363000000000000@newsletter'), {
+        key: '120363000000000000@newsletter',
+        type: 'JID',
+        view_role: 'GUEST'
+    });
+    assert.deepEqual(toNewsletterMetadataInput('invite', 'abc'), {
+        key: 'abc',
+        type: 'INVITE',
+        view_role: 'GUEST'
+    });
+    assert.equal(toNewsletterMetadataInput('jid', 'x', 'admin').view_role, 'ADMIN');
+    assert.equal(toNewsletterMetadataInput('jid', 'x', 'Owner').view_role, 'OWNER');
+    assert.throws(() => toNewsletterMetadataInput('newsletter', 'x'), /jid or invite/);
+    assert.throws(() => toNewsletterMetadataInput('jid', 'x', 'superuser'), /view role/);
 });
 
 test('newsletter-pin', async () => {
