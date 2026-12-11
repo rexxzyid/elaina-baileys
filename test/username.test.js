@@ -6,6 +6,28 @@ import { USyncContactProtocol } from '../src/WAUSync/Protocols/USyncContactProto
 import { USyncUsernameProtocol } from '../src/WAUSync/Protocols/USyncUsernameProtocol.js';
 import { normalizeUsernameJid, parseUsernameNotification } from '../src/username/notification.js';
 import { validateUsername, isUsernamePin, displayUsername, stripUsernamePrefix } from '../src/username/index.js';
+import { decodeMessageNode } from '../src/messages/decode.js';
+
+const ME_ID = '628111@s.whatsapp.net';
+const ME_LID = '111@lid';
+const decodeKey = (attrs) => decodeMessageNode({ tag: 'message', attrs: { t: '1', ...attrs }, content: [] }, ME_ID, ME_LID).fullMessage.key;
+
+test('username-in-message-key-parity-with-pn-lid', () => {
+    const incoming = decodeKey({ id: 'U1', from: '999@lid', username: 'alice' });
+    assert.equal(incoming.remoteJid, '999@lid');
+    assert.equal(incoming.remoteJidUsername, 'alice');
+
+    const outgoing = decodeKey({ id: 'U2', from: ME_ID, recipient: '999@lid', username: 'me', peer_recipient_username: 'alice' });
+    assert.equal(outgoing.fromMe, true);
+    assert.equal(outgoing.remoteJidUsername, 'alice');
+
+    const outgoingOwnUsername = decodeKey({ id: 'U3', from: ME_ID, recipient: '999@lid', username: 'me' });
+    assert.equal(outgoingOwnUsername.remoteJidUsername, undefined);
+
+    const group = decodeKey({ id: 'U4', from: '123@g.us', participant: '999@lid', participant_username: 'alice', username: 'ignored' });
+    assert.equal(group.remoteJidUsername, undefined);
+    assert.equal(group.participantUsername, 'alice');
+});
 
 test('usync-username-query-nodes', () => {
     const q = new USyncQuery().withUsernameProtocol();

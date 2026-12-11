@@ -233,12 +233,12 @@ export function decodeMessageNode(stanza, meId, meLid) {
         throw new Boom('Unknown message type', { data: stanza });
     }
     const pushname = stanza?.attrs?.notify;
+    const peerRecipientUsername = stanza.attrs.peer_recipient_username || stanza.attrs.recipient_username;
+    const senderUsername = fromMe ? undefined : stanza.attrs.username;
     const key = {
         remoteJid: chatId,
         remoteJidAlt: !isJidGroup(chatId) ? addressingContext.senderAlt : undefined,
-        remoteJidUsername: !isJidGroup(chatId)
-            ? stanza.attrs.peer_recipient_username || stanza.attrs.recipient_username
-            : undefined,
+        remoteJidUsername: !isJidGroup(chatId) ? senderUsername || peerRecipientUsername : undefined,
         fromMe,
         id: msgId,
         participant,
