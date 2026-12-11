@@ -287,8 +287,14 @@ const normalizeContent = content => {
 };
 
 const normalizeWallpaper = wallpaper => {
-    if (typeof wallpaper === 'string' || wallpaper instanceof URL) {
-        return { url: wallpaper };
+    if (typeof wallpaper === 'string') {
+        return { url: wallpaper.trim() };
+    }
+    if (wallpaper instanceof URL) {
+        return { url: wallpaper.toString() };
+    }
+    if (wallpaper && typeof wallpaper === 'object' && 'url' in wallpaper && typeof wallpaper.url === 'string') {
+        return { ...wallpaper, url: wallpaper.url.trim() };
     }
     if (!Buffer.isBuffer(wallpaper) && wallpaper instanceof Uint8Array) {
         return Buffer.from(wallpaper);

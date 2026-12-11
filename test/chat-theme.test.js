@@ -206,7 +206,7 @@ test('wallpaper path string is normalized and can include a bubble', async () =>
     }
 });
 
-test('wallpaper URL string is fetched instead of passed as a raw string to getStream', async () => {
+test('wallpaper links work through theme, wallpaper, URL objects, and padded or uppercase URLs', async () => {
     const source = Buffer.from('wallpaper from a remote URL');
     const server = createServer((request, response) => {
         response.writeHead(200, { 'content-type': 'image/jpeg' });
@@ -219,17 +219,36 @@ test('wallpaper URL string is fetched instead of passed as a raw string to getSt
     try {
         const address = server.address();
         const url = `http://127.0.0.1:${address.port}/wallpaper.jpg`;
-        const messages = await prepareChatThemeMessages({ wallpaper: url, bubble: 'royal-blue' }, {
+        const forms = [
+            ['wallpaper string', { wallpaper: url }],
+            ['theme string', { theme: url }],
+            ['direct string', url],
+            ['URL object', { wallpaper: new URL(url) }],
+            ['url field', { wallpaper: { url } }],
+            ['uppercase scheme', { wallpaper: url.replace('http:', 'HTTP:') }],
+            ['padded string', { wallpaper: `  ${url}\n` }]
+        ];
+        for (const [label, content] of forms) {
+            const messages = await prepareChatThemeMessages(content, {
+                logger,
+                async upload(encryptedPath) {
+                    assert.equal((await readFile(encryptedPath)).length > source.length, true, label);
+                    return { directPath: `/v/t62.15575-24/${label.replace(/\s+/g, '-')}.enc` };
+                }
+            });
+            const setting = encodeAndDecode(messages[0]).protocolMessage.chatThemeSetting;
+            assert.equal(setting.customImage.directPath, `/v/t62.15575-24/${label.replace(/\s+/g, '-')}.enc`, label);
+        }
+        const withBubble = await prepareChatThemeMessages({ wallpaper: url, bubble: 'royal-blue' }, {
             logger,
-            async upload(encryptedPath) {
-                assert.equal((await readFile(encryptedPath)).length > source.length, true);
+            async upload() {
                 return { directPath: '/v/t62.15575-24/remote-wallpaper.enc' };
             }
         });
-        const setting = encodeAndDecode(messages[0]).protocolMessage.chatThemeSetting;
-        assert.equal(setting.colorSchemeId, 'Royal-Blue');
-        assert.equal(setting.customImage.directPath, '/v/t62.15575-24/remote-wallpaper.enc');
-        assert.equal(setting.customImage.fileSha256.length, 32);
+        const bubbleSetting = encodeAndDecode(withBubble[0]).protocolMessage.chatThemeSetting;
+        assert.equal(bubbleSetting.colorSchemeId, 'Royal-Blue');
+        assert.equal(bubbleSetting.customImage.directPath, '/v/t62.15575-24/remote-wallpaper.enc');
+        assert.equal(bubbleSetting.customImage.fileSha256.length, 32);
     }
     finally {
         await new Promise((resolve, reject) => server.close(error => error ? reject(error) : resolve()));

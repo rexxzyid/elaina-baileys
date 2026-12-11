@@ -356,15 +356,15 @@ export const getStream = async (item, opts) => {
     if ('stream' in item) {
         return { stream: item.stream, type: 'readable' };
     }
-    const urlStr = item.url.toString();
-    if (urlStr.startsWith('data:')) {
+    const urlStr = item.url.toString().trim();
+    if (urlStr.toLowerCase().startsWith('data:')) {
         const buffer = Buffer.from(urlStr.split(',')[1], 'base64');
         return { stream: toReadable(buffer), type: 'buffer' };
     }
-    if (urlStr.startsWith('http://') || urlStr.startsWith('https://')) {
-        return { stream: await getHttpStream(item.url, opts), type: 'remote' };
+    if (/^https?:\/\//i.test(urlStr)) {
+        return { stream: await getHttpStream(urlStr, opts), type: 'remote' };
     }
-    return { stream: createReadStream(item.url), type: 'file' };
+    return { stream: createReadStream(urlStr), type: 'file' };
 };
 
 export async function generateThumbnail(file, mediaType, options) {
