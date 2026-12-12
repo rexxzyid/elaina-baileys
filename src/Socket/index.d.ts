@@ -272,6 +272,8 @@ declare function makeWASocket(config: UserFacingSocketConfig): {
         video?: any;
         audio?: any;
         audioUrl?: any;
+        quoted?: any;
+        reply?: any;
         stickerOptions?: Record<string, any>;
         audioOptions?: Record<string, any>;
     }, options?: any) => Promise<import("../index.js").proto.WebMessageInfo>;

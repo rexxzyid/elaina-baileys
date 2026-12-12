@@ -1,5 +1,9 @@
 /* Elaina Baileys maintained distribution. Upstream notices and license are preserved in LICENSE and NOTICE.md. */
 export type AudioStickerMedia = string | URL | Buffer | Uint8Array | import('stream').Readable;
+export type AudioStickerMessage = import('../../../WAProto/index.js').proto.IMessage | {
+    message?: import('../../../WAProto/index.js').proto.IMessage;
+};
+export type AudioStickerSource = AudioStickerMedia | AudioStickerMessage;
 export type AudioStickerOptions = Record<string, unknown>;
 export type AudioStickerStickerOptions = Record<string, unknown> & {
     mimetype?: string;
@@ -7,21 +11,23 @@ export type AudioStickerStickerOptions = Record<string, unknown> & {
     height?: number;
 };
 export type AudioStickerVisual = {
-    sticker: AudioStickerMedia;
+    sticker: AudioStickerSource;
     image?: never;
     video?: never;
 } | {
-    image: AudioStickerMedia;
+    image: AudioStickerSource;
     sticker?: never;
     video?: never;
 } | {
-    video: AudioStickerMedia;
+    video: AudioStickerSource;
     sticker?: never;
     image?: never;
 };
 export type AudioStickerContent = AudioStickerVisual & {
-    audio?: AudioStickerMedia;
-    audioUrl?: AudioStickerMedia;
+    quoted?: AudioStickerSource;
+    reply?: AudioStickerSource;
+    audio?: AudioStickerSource;
+    audioUrl?: AudioStickerSource;
     stickerOptions?: AudioStickerStickerOptions;
     audioOptions?: AudioStickerOptions;
 };

@@ -45,6 +45,8 @@ export function makeMessagesSocket(config: any): {
         video?: any;
         audio?: any;
         audioUrl?: any;
+        quoted?: any;
+        reply?: any;
         stickerOptions?: Record<string, any>;
         audioOptions?: Record<string, any>;
     }, options?: any) => Promise<proto.WebMessageInfo>;

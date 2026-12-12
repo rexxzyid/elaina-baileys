@@ -9,7 +9,7 @@ import { join } from 'node:path';
 import { proto } from '../WAProto/index.js';
 import { getBizBinaryNode } from '../src/WABinary/generic-utils.js';
 import { shouldIncludeBizBinaryNode } from '../src/messages/build.js';
-import { buildAudioStickerMessage } from '../src/messages/features/audio-sticker.js';
+import { buildAudioStickerMessage, prepareAudioStickerMessage } from '../src/messages/features/audio-sticker.js';
 import { Button } from '../src/MessageBuilder/index.js';
 import { SocialMediaPostType, buildSocialPreview, readSocialPreview, videoEndCard } from '../src/messages/link-preview-metadata.js';
 import { MONEY_OFFSET, ReminderFrequency, ReminderStatus, SplitPaymentStatus, buildPaymentReminder, buildSplitPayment, buildSplitPaymentUpdate, money, readMoney, readPaymentReminder, readSplitPayment } from '../src/messages/payments.js';
@@ -1317,6 +1317,74 @@ test('audio-sticker-payload-complete', () => {
     const decoded = proto.Message.decode(bytes);
     assert.equal(decoded.audioStickerMessage.message.stickerMessage.audioMessage.seconds, 8);
     assert.equal(decoded.audioStickerMessage.message.stickerMessage.contextInfo.mediaDomainInfo.mediaKeyDomain, 1);
+});
+
+test('audio-sticker-quoted-reuse', async () => {
+    const sticker = proto.Message.StickerMessage.fromObject({
+        url: 'https://x/sticker.webp',
+        mediaKey: Buffer.alloc(32, 3),
+        mimetype: 'image/webp',
+        isAnimated: true,
+        audioMessage: {
+            url: 'https://x/audio.enc',
+            mediaKey: Buffer.alloc(32, 6),
+            mimetype: 'audio/ogg; codecs=opus',
+            seconds: 7,
+            ptt: true
+        }
+    });
+
+    const payload = await prepareAudioStickerMessage({
+        quoted: { key: { id: 'Q' }, message: { stickerMessage: sticker } }
+    }, {
+        upload: async () => {
+            throw new Error('an existing audio sticker must not be uploaded again');
+        }
+    });
+
+    const built = payload.audioStickerMessage.message.stickerMessage;
+    assert.deepEqual(Buffer.from(built.mediaKey), Buffer.alloc(32, 3));
+    assert.deepEqual(Buffer.from(built.audioMessage.mediaKey), Buffer.alloc(32, 6));
+    assert.equal(built.audioMessage.ptt, false);
+    assert.equal(built.emojis, '🔊');
+
+    const direct = await prepareAudioStickerMessage({
+        sticker: sticker
+    }, {
+        upload: async () => {
+            throw new Error('a direct audio sticker descriptor must not be uploaded again');
+        }
+    });
+    assert.deepEqual(Buffer.from(direct.audioStickerMessage.message.stickerMessage.mediaKey), Buffer.alloc(32, 3));
+
+    const silent = proto.Message.StickerMessage.fromObject({
+        url: 'https://x/silent.webp',
+        mediaKey: Buffer.alloc(32, 9),
+        mimetype: 'image/webp'
+    });
+    const withSound = await prepareAudioStickerMessage({
+        sticker: silent,
+        audio: {
+            message: {
+                audioMessage: {
+                    url: 'https://x/reply.enc',
+                    mediaKey: Buffer.alloc(32, 5),
+                    mimetype: 'audio/ogg; codecs=opus',
+                    seconds: 9
+                }
+            }
+        }
+    }, {
+        upload: async () => {
+            throw new Error('a quoted audio descriptor must not be uploaded again');
+        }
+    });
+    assert.deepEqual(Buffer.from(withSound.audioStickerMessage.message.stickerMessage.audioMessage.mediaKey), Buffer.alloc(32, 5));
+
+    await assert.rejects(
+        () => prepareAudioStickerMessage({ sticker: silent }, { upload: async () => ({}) }),
+        /needs \{ audio \}/
+    );
 });
 
 test('airich-namespace', async () => {
