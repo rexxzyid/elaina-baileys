@@ -25,8 +25,17 @@ export type AudioStickerContent = AudioStickerVisual & {
     stickerOptions?: AudioStickerStickerOptions;
     audioOptions?: AudioStickerOptions;
 };
-export declare function prepareAudioStickerMessage(content: AudioStickerContent, options?: AudioStickerOptions): Promise<{
-    audioStickerMessage: {
-        message: import('../../../WAProto/index.js').proto.Message;
+export type AudioStickerPayload = {
+    messageContextInfo: {
+        messageSecret: Uint8Array;
     };
-}>;
+    audioStickerMessage: {
+        message: {
+            stickerMessage: import('../../../WAProto/index.js').proto.Message.IStickerMessage;
+        };
+    };
+};
+export declare function buildAudioStickerMessage(stickerMessage: import('../../../WAProto/index.js').proto.Message.IStickerMessage, audioMessage: import('../../../WAProto/index.js').proto.Message.IAudioMessage, options?: {
+    messageSecret?: Uint8Array;
+}): AudioStickerPayload;
+export declare function prepareAudioStickerMessage(content: AudioStickerContent, options?: AudioStickerOptions): Promise<AudioStickerPayload>;

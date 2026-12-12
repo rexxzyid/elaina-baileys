@@ -9,6 +9,7 @@ import { join } from 'node:path';
 import { proto } from '../WAProto/index.js';
 import { getBizBinaryNode } from '../src/WABinary/generic-utils.js';
 import { shouldIncludeBizBinaryNode } from '../src/messages/build.js';
+import { buildAudioStickerMessage } from '../src/messages/features/audio-sticker.js';
 import { Button } from '../src/MessageBuilder/index.js';
 import { SocialMediaPostType, buildSocialPreview, readSocialPreview, videoEndCard } from '../src/messages/link-preview-metadata.js';
 import { MONEY_OFFSET, ReminderFrequency, ReminderStatus, SplitPaymentStatus, buildPaymentReminder, buildSplitPayment, buildSplitPaymentUpdate, money, readMoney, readPaymentReminder, readSplitPayment } from '../src/messages/payments.js';
@@ -1288,6 +1289,34 @@ test('future-proof-unwrap', async () => {
     });
     const back = proto.Message.StickerMessage.decode(proto.Message.StickerMessage.encode(sticker).finish());
     assert.equal(back.audioMessage.seconds, 3, 'StickerMessage.audioMessage is field 26, added in the same revision');
+});
+
+test('audio-sticker-payload-complete', () => {
+    const sticker = proto.Message.StickerMessage.fromObject({
+        url: 'https://x/sticker.webp',
+        mediaKey: Buffer.alloc(32, 3),
+        isAnimated: true
+    });
+    const audio = proto.Message.AudioMessage.fromObject({
+        url: 'https://x/audio.enc',
+        mediaKey: Buffer.alloc(32, 6),
+        seconds: 8
+    });
+
+    const payload = buildAudioStickerMessage(sticker, audio);
+    const built = payload.audioStickerMessage.message.stickerMessage;
+
+    assert.equal(built.emojis, '🔊');
+    assert.equal(built.audioMessage.seconds, 8);
+    assert.equal(built.audioMessage.contextInfo.mediaDomainInfo.mediaKeyDomain, proto.MediaKeyDomain.MEDIA_KEY_DOMAIN_E2EE);
+    assert.deepEqual(Buffer.from(built.contextInfo.mediaDomainInfo.e2EeMediaKey), Buffer.alloc(32, 3));
+    assert.deepEqual(Buffer.from(built.audioMessage.contextInfo.mediaDomainInfo.e2EeMediaKey), Buffer.alloc(32, 6));
+    assert.equal(payload.messageContextInfo.messageSecret.length, 32);
+
+    const bytes = proto.Message.encode(proto.Message.fromObject(payload)).finish();
+    const decoded = proto.Message.decode(bytes);
+    assert.equal(decoded.audioStickerMessage.message.stickerMessage.audioMessage.seconds, 8);
+    assert.equal(decoded.audioStickerMessage.message.stickerMessage.contextInfo.mediaDomainInfo.mediaKeyDomain, 1);
 });
 
 test('airich-namespace', async () => {

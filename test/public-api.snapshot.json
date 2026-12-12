@@ -311,6 +311,7 @@
   "botSourcesMetadata",
   "buildA2UISection",
   "buildAckStanza",
+  "buildAudioStickerMessage",
   "buildConditionalRevealMessage",
   "buildMusicMessage",
   "buildNewsletterAdminProfileStatusMessage",

@@ -1,5 +1,7 @@
 /* Elaina Baileys maintained distribution. Upstream notices and license are preserved in LICENSE and NOTICE.md. */
+import { randomBytes } from 'crypto';
 import { Boom } from '@hapi/boom';
+import { proto } from '../../../WAProto/index.js';
 import { prepareWAMessageMedia } from '../build.js';
 import { mediaInput } from '../../media/input.js';
 import { STICKER_MIMETYPES } from '../../media/sniff.js';
@@ -7,6 +9,40 @@ import { STICKER_SIZE } from '../../media/constants.js';
 import { imageToWebp } from '../../media/transcode/image.js';
 import { videoToWebp } from '../../media/transcode/video.js';
 import { prepareAudio } from '../../media/transcode/audio.js';
+
+const withMediaDomainInfo = message => {
+    if (!message?.mediaKey) {
+        return message;
+    }
+    message.contextInfo = {
+        ...(message.contextInfo || {}),
+        mediaDomainInfo: {
+            mediaKeyDomain: proto.MediaKeyDomain.MEDIA_KEY_DOMAIN_E2EE,
+            e2EeMediaKey: message.mediaKey
+        }
+    };
+    return message;
+};
+
+export const buildAudioStickerMessage = (stickerMessage, audioMessage, options = {}) => {
+    if (!stickerMessage || !audioMessage) {
+        throw new Boom('buildAudioStickerMessage needs stickerMessage and audioMessage', { statusCode: 400 });
+    }
+    const sticker = {
+        ...stickerMessage,
+        emojis: stickerMessage.emojis ?? '🔊',
+        audioMessage: withMediaDomainInfo(audioMessage)
+    };
+    withMediaDomainInfo(sticker);
+    return {
+        messageContextInfo: {
+            messageSecret: options.messageSecret || randomBytes(32)
+        },
+        audioStickerMessage: {
+            message: { stickerMessage: sticker }
+        }
+    };
+};
 
 export const prepareAudioStickerMessage = async (content, options = {}) => {
     const kinds = ['sticker', 'image', 'video'].filter(kind => content?.[kind] != null);
@@ -59,6 +95,5 @@ export const prepareAudioStickerMessage = async (content, options = {}) => {
         }, options)
     ]);
     sticker.stickerMessage.stickerSentTs ??= Date.now();
-    sticker.stickerMessage.audioMessage = sound.audioMessage;
-    return { audioStickerMessage: { message: sticker } };
+    return buildAudioStickerMessage(sticker.stickerMessage, sound.audioMessage);
 };
