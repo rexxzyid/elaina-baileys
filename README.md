@@ -1,6 +1,6 @@
 <div align="center">
 
-<h1>💫 @rexxhayanasi/elaina-baileys</h1>
+<h1>💫 @rexxhayanasidev/elaina-baileys</h1>
 
 <p><em>A custom WhatsApp Web API library built on top of Baileys — enhanced, modernized, and equipped with a built-in MessageBuilder.</em></p>
 
