@@ -1,7 +1,7 @@
 /* Elaina Baileys maintained distribution. Upstream notices and license are preserved in LICENSE and NOTICE.md. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { encodeNode } from '@rexxhayanasi/wangcap-id-bridge';
+import { encodeNode } from '@rexxhayanasidev/wangcap-id-bridge';
 import * as constants from '../src/WABinary/constants.js';
 import { encodeBinaryNode } from '../src/WABinary/encode.js';
 

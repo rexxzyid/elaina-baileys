@@ -1,5 +1,5 @@
 /* Elaina Baileys maintained distribution. Upstream notices and license are preserved in LICENSE and NOTICE.md. */
-import { encodeNode } from '@rexxhayanasi/wangcap-id-bridge';
+import { encodeNode } from '@rexxhayanasidev/wangcap-id-bridge';
 import * as constants from './constants.js';
 import { jidDecode } from './jid-utils.js';
 const BRIDGE_MIN_BYTES = 128;

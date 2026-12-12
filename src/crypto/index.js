@@ -2,7 +2,7 @@
 import { createCipheriv, createDecipheriv, createHash, createHmac, randomBytes } from 'crypto';
 import * as curve from './curve.js';
 import { KEY_BUNDLE_TYPE } from '../Defaults/index.js';
-export { md5, hkdf } from '@rexxhayanasi/wangcap-id-bridge';
+export { md5, hkdf } from '@rexxhayanasidev/wangcap-id-bridge';
 
 const { subtle } = globalThis.crypto;
 

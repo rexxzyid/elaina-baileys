@@ -1,6 +1,6 @@
 /* Elaina Baileys maintained distribution. Upstream notices and license are preserved in LICENSE and NOTICE.md. */
 import { createPrivateKey, createPublicKey } from 'node:crypto';
-import { calculateAgreement as rustCalculateAgreement, calculateSignature as rustCalculateSignature, generateKeyPair as generateRustKeyPair, verifySignature as verifyRustSignature } from '@rexxhayanasi/wangcap-id-bridge';
+import { calculateAgreement as rustCalculateAgreement, calculateSignature as rustCalculateSignature, generateKeyPair as generateRustKeyPair, verifySignature as verifyRustSignature } from '@rexxhayanasidev/wangcap-id-bridge';
 
 const PREFIX = Buffer.from([5]);
 const PRIVATE_KEY_DER_PREFIX = Buffer.from([48, 46, 2, 1, 0, 48, 5, 6, 3, 43, 101, 110, 4, 34, 4, 32]);
