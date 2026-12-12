@@ -13,11 +13,11 @@
 <br /><br />
 
 <p>
-  <a href="https://www.npmjs.com/package/@rexxhayanasi/elaina-baileys">
-    <img src="https://img.shields.io/npm/v/@rexxhayanasi/elaina-baileys?color=blueviolet&label=version&logo=npm" alt="npm version" />
+  <a href="https://www.npmjs.com/package/@rexxhayanasidev/elaina-baileys">
+    <img src="https://img.shields.io/npm/v/@rexxhayanasidev/elaina-baileys?color=blueviolet&label=version&logo=npm" alt="npm version" />
   </a>
-  <a href="https://www.npmjs.com/package/@rexxhayanasi/elaina-baileys">
-    <img src="https://img.shields.io/npm/dt/@rexxhayanasi/elaina-baileys?color=blueviolet&label=downloads&logo=npm" alt="npm downloads" />
+  <a href="https://www.npmjs.com/package/@rexxhayanasidev/elaina-baileys">
+    <img src="https://img.shields.io/npm/dt/@rexxhayanasidev/elaina-baileys?color=blueviolet&label=downloads&logo=npm" alt="npm downloads" />
   </a>
   <a href="LICENSE">
     <img src="https://img.shields.io/badge/license-MIT-success" alt="license" />
@@ -40,7 +40,7 @@
 </div>
 
 > [!IMPORTANT]
-> **`@rexxhayanasi/elaina-baileys`** is an unofficial WhatsApp Web API library. It is not affiliated with, authorized, maintained, sponsored, or endorsed by WhatsApp or Meta.
+> **`@rexxhayanasidev/elaina-baileys`** is an unofficial WhatsApp Web API library. It is not affiliated with, authorized, maintained, sponsored, or endorsed by WhatsApp or Meta.
 >
 > Please use this project responsibly and ensure compliance with WhatsApp's Terms of Service and all applicable laws.
 
