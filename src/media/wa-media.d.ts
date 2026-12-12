@@ -5,7 +5,12 @@ export function getMediaKeys(buffer: any, mediaType: any, info?: string): Promis
     cipherKey: any;
     macKey: any;
 }>;
-export function getAudioDuration(buffer: any): Promise<any>;
+export function getAudioDuration(buffer: any): Promise<number | undefined>;
+export function getVideoMetadata(filePath: string): Promise<{
+    seconds?: number;
+    width?: number;
+    height?: number;
+} | undefined>;
 /**
   referenced from and modifying https://github.com/wppconnect-team/wa-js/blob/main/src/chat/functions/prepareAudioWaveform.ts
  */

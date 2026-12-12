@@ -5,3 +5,4 @@ export declare function isWebp(buffer: Buffer | Uint8Array): boolean;
 export declare function isIsoBmff(buffer: Buffer | Uint8Array): boolean;
 export declare function isOggOpus(buffer: Buffer | Uint8Array): boolean;
 export declare function isAnimatedWebp(buffer: Buffer | Uint8Array): boolean;
+export declare function isAnimatedWebpFile(filePath: string): Promise<boolean>;

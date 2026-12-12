@@ -52,6 +52,8 @@ export var XWAPaths;
     XWAPaths["xwa2_newsletters_directory_list"] = "xwa2_newsletters_directory_list";
     XWAPaths["xwa2_newsletters_directory_search"] = "xwa2_newsletters_directory_search";
     XWAPaths["xwa2_newsletters_directory_category_preview"] = "xwa2_newsletters_directory_category_preview";
+    XWAPaths["xwa_product_catalog_get_product_catalog"] = "xwa_product_catalog_get_product_catalog";
+    XWAPaths["xwa_product_catalog_get_collections"] = "xwa_product_catalog_get_collections";
 })(XWAPaths || (XWAPaths = {}));
 export var QueryIds;
 (function (QueryIds) {
@@ -127,4 +129,6 @@ export var QueryIds;
     QueryIds["DIRECTORY_LIST"] = "26125047313831973";
     QueryIds["DIRECTORY_SEARCH"] = "26301059626252132";
     QueryIds["DIRECTORY_CATEGORIES"] = "35266481849605779";
+    QueryIds["CATALOG"] = "29516483177936279";
+    QueryIds["CATALOG_COLLECTIONS"] = "29398139243143451";
 })(QueryIds || (QueryIds = {}));

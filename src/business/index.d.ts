@@ -10,6 +10,31 @@ export function parseCatalogNode(node: any): {
 export function parseCollectionsNode(node: any): {
     collections: any;
 };
+export function parseProductGraphQL(product: any): {
+    id: any;
+    imageUrls: {
+        requested: any;
+        original: any;
+    };
+    reviewStatus: {
+        whatsapp: any;
+    };
+    availability: string;
+    name: any;
+    retailerId: any;
+    url: any;
+    description: any;
+    price: number;
+    currency: any;
+    isHidden: boolean;
+};
+export function parseCatalogGraphQL(response: any): {
+    products: any[];
+    nextPageCursor: any;
+};
+export function parseCollectionsGraphQL(response: any): {
+    collections: any[];
+};
 export function parseOrderDetailsNode(node: any): {
     price: {
         total: number;

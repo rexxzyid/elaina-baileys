@@ -483,6 +483,7 @@
   "getStream",
   "getUrlFromDirectPath",
   "getUrlInfo",
+  "getVideoMetadata",
   "getWAUploadToServer",
   "handleIdentityChange",
   "hasNonNullishProperty",

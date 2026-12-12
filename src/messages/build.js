@@ -9,7 +9,8 @@ import { ButtonHeaderType, ButtonType, CarouselCardType, ListType, WAMessageStat
 import { isLidUser, isPnUser, isJidGroup, isJidNewsletter, isJidStatusBroadcast, jidNormalizedUser } from '../WABinary/index.js';
 import { sha256 } from '../crypto/index.js';
 import { generateMessageIDV2, getKeyAuthor, unixTimestampSeconds } from '../internal/generics.js';
-import { downloadContentFromMessage, encryptedStream, extractImageThumb, generateThumbnail, getAudioDuration, getAudioWaveform, getImageProcessingLibrary, getRawMediaUploadData, getStream, toBuffer } from '../media/wa-media.js';
+import { isAnimatedWebp, isAnimatedWebpFile } from '../media/sniff.js';
+import { downloadContentFromMessage, encryptedStream, extractImageThumb, generateThumbnail, getAudioDuration, getAudioWaveform, getImageProcessingLibrary, getRawMediaUploadData, getStream, getVideoMetadata, toBuffer } from '../media/wa-media.js';
 import { shouldIncludeReportingToken } from '../telemetry/reporting.js';
 import { buildMusicMessage, normalizeStickers } from './status-stickers.js';
 import { buildSocialPreview } from './link-preview-metadata.js';
@@ -246,7 +247,12 @@ export const prepareWAMessageMedia = async (message, options) => {
         (uploadData.width == null || uploadData.height == null || uploadData.seconds == null);
     const requiresWaveformProcessing = mediaType === 'audio' && uploadData.ptt === true && typeof uploadData.waveform === 'undefined';
     const requiresAudioBackground = options.backgroundColor != null && mediaType === 'audio' && uploadData.ptt === true;
-    const requiresOriginalForSomeProcessing = requiresDurationComputation || requiresThumbnailComputation || requiresVideoMetadataComputation;
+    let requiresAnimationDetection = mediaType === 'sticker' && typeof uploadData.isAnimated === 'undefined';
+    if (requiresAnimationDetection && Buffer.isBuffer(uploadData.media)) {
+        uploadData.isAnimated = isAnimatedWebp(uploadData.media);
+        requiresAnimationDetection = false;
+    }
+    const requiresOriginalForSomeProcessing = requiresDurationComputation || requiresThumbnailComputation || requiresVideoMetadataComputation || requiresAnimationDetection;
     const { mediaKey, encFilePath, originalFilePath, fileEncSha256, fileSha256, fileLength } = await encryptedStream(uploadData.media, options.mediaTypeOverride || mediaType, {
         logger,
         saveOriginalFileIfRequired: requiresOriginalForSomeProcessing,
@@ -288,6 +294,23 @@ export const prepareWAMessageMedia = async (message, options) => {
                     }
                     logger?.debug('generated thumbnail');
                 }
+                if (requiresVideoMetadataComputation) {
+                    const metadata = await getVideoMetadata(originalFilePath);
+                    if (metadata) {
+                        if (uploadData.seconds == null && typeof metadata.seconds === 'number') {
+                            uploadData.seconds = metadata.seconds;
+                        }
+                        if (uploadData.width == null && uploadData.height == null) {
+                            if (typeof metadata.width === 'number') {
+                                uploadData.width = metadata.width;
+                            }
+                            if (typeof metadata.height === 'number') {
+                                uploadData.height = metadata.height;
+                            }
+                        }
+                        logger?.debug({ metadata }, 'read video metadata');
+                    }
+                }
                 if (requiresDurationComputation) {
                     uploadData.seconds = await getAudioDuration(originalFilePath);
                     logger?.debug('computed audio duration');
@@ -295,6 +318,10 @@ export const prepareWAMessageMedia = async (message, options) => {
                 if (requiresWaveformProcessing) {
                     uploadData.waveform = await getAudioWaveform(originalFilePath, logger);
                     logger?.debug('processed waveform');
+                }
+                if (requiresAnimationDetection) {
+                    uploadData.isAnimated = await isAnimatedWebpFile(originalFilePath);
+                    logger?.debug({ isAnimated: uploadData.isAnimated }, 'detected sticker animation');
                 }
             }
             catch (error) {
@@ -1786,8 +1813,10 @@ export const generateWAMessageFromContent = (jid, message, options) => {
         contextInfo.stanzaId = quoted.key.id;
         contextInfo.quotedMessage = quotedMsg;
 
-        if (!isNewsletter && jid !== quoted.key.remoteJid) {
-            contextInfo.remoteJid = quoted.key.remoteJid;
+        const quotedChat = quoted.key.remoteJid;
+        const isSameChat = [quotedChat, quoted.key.remoteJidAlt].some(chat => !!chat && jidNormalizedUser(chat) === jidNormalizedUser(jid));
+        if (!isNewsletter && quotedChat && !isSameChat) {
+            contextInfo.remoteJid = quotedChat;
         }
         innerMessage[key].contextInfo = contextInfo;
     }

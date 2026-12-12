@@ -13,6 +13,7 @@ import { DEFAULT_ORIGIN, MEDIA_HKDF_KEY_MAPPING, MEDIA_PATH_MAP, NEWSLETTER_MEDI
 import { getBinaryNodeChild, getBinaryNodeChildBuffer, jidNormalizedUser } from '../WABinary/index.js';
 import { aesDecryptGCM, aesEncryptGCM, hkdf } from '../crypto/index.js';
 import { generateMessageIDV2 } from '../internal/generics.js';
+import { bufferSource, fileSource, newMp4BoxBudget, readAudioDuration, readMp4BoxData, readMp4Boxes, readMp4TimedHeader } from './audio-duration.js';
 const getTmpFilesDirectory = () => tmpdir();
 let imageProcessingLibrary;
 export const getImageProcessingLibrary = async () => {
@@ -268,22 +269,94 @@ export const mediaMessageSHA256B64 = (message) => {
     const media = Object.values(message)[0];
     return media?.fileSha256 && Buffer.from(media.fileSha256).toString('base64');
 };
+const MAX_AUDIO_STREAM_BYTES = 64 * 1024 * 1024;
+const readAudioDurationSafely = async (source) => {
+    try {
+        return await readAudioDuration(source);
+    }
+    catch (error) {
+        if (error instanceof RangeError) {
+            return undefined;
+        }
+        throw error;
+    }
+};
 export async function getAudioDuration(buffer) {
-    const musicMetadata = await import('music-metadata');
-    let metadata;
-    const options = {
-        duration: true
-    };
     if (Buffer.isBuffer(buffer)) {
-        metadata = await musicMetadata.parseBuffer(buffer, undefined, options);
+        return readAudioDurationSafely(bufferSource(buffer));
     }
-    else if (typeof buffer === 'string') {
-        metadata = await musicMetadata.parseFile(buffer, options);
+    if (typeof buffer === 'string') {
+        const file = await fs.open(buffer, 'r');
+        try {
+            return await readAudioDurationSafely(await fileSource(file));
+        }
+        finally {
+            await file.close();
+        }
     }
-    else {
-        metadata = await musicMetadata.parseStream(buffer, undefined, options);
+    const chunks = [];
+    let length = 0;
+    for await (const chunk of buffer) {
+        const data = Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk);
+        length += data.length;
+        if (length > MAX_AUDIO_STREAM_BYTES) {
+            return undefined;
+        }
+        chunks.push(data);
     }
-    return metadata.format.duration;
+    return readAudioDurationSafely(bufferSource(Buffer.concat(chunks)));
+}
+export async function getVideoMetadata(filePath) {
+    const file = await fs.open(filePath, 'r');
+    try {
+        const source = await fileSource(file);
+        const budget = newMp4BoxBudget();
+        const moov = (await readMp4Boxes(source, 0, source.size, budget)).find(box => box.type === 'moov');
+        if (!moov) {
+            return undefined;
+        }
+        const moovChildren = await readMp4Boxes(source, moov.start, moov.end, budget);
+        const metadata = {};
+        const mvhd = await readMp4TimedHeader(source, moovChildren.find(box => box.type === 'mvhd'));
+        if (mvhd) {
+            const seconds = Math.ceil(mvhd.duration / mvhd.timescale);
+            if (seconds <= 0xffffffff) {
+                metadata.seconds = seconds;
+            }
+        }
+        for (const trak of moovChildren.filter(box => box.type === 'trak')) {
+            const trakChildren = await readMp4Boxes(source, trak.start, trak.end, budget);
+            const mdia = trakChildren.find(box => box.type === 'mdia');
+            const hdlr = mdia && (await readMp4Boxes(source, mdia.start, mdia.end, budget)).find(box => box.type === 'hdlr');
+            const tkhd = trakChildren.find(box => box.type === 'tkhd');
+            if (!hdlr || !tkhd) {
+                continue;
+            }
+            const handlerType = (await readMp4BoxData(source, hdlr, 12)).toString('latin1', 8, 12);
+            if (handlerType !== 'vide') {
+                continue;
+            }
+            const data = await readMp4BoxData(source, tkhd, 96);
+            const isV1 = data[0] === 1;
+            const matrixOffset = isV1 ? 52 : 40;
+            if ((data[0] !== 0 && !isV1) || data.length < matrixOffset + 44) {
+                continue;
+            }
+            const width = Math.round(data.readUInt32BE(matrixOffset + 36) / 0x10000);
+            const height = Math.round(data.readUInt32BE(matrixOffset + 40) / 0x10000);
+            if (!width || !height) {
+                continue;
+            }
+            const isRotated = data.readInt32BE(matrixOffset) === 0 && data.readInt32BE(matrixOffset + 16) === 0;
+            metadata.width = isRotated ? height : width;
+            metadata.height = isRotated ? width : height;
+            break;
+        }
+        return metadata.seconds || metadata.width ? metadata : undefined;
+    }
+    finally {
+        await file.close();
+    }
 }
 
 export async function getAudioWaveform(buffer, logger) {

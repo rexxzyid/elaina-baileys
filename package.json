@@ -66,7 +66,6 @@
     "fflate": "^0.8.2",
     "libsignal": "^6.0.0",
     "lru-cache": "^11.2.6",
-    "music-metadata": "^11.12.3",
     "p-queue": "^9.1.0",
     "pino": "^9.6.0",
     "protobufjs": "^7.5.6",

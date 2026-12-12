@@ -1,12 +1,14 @@
 /* Elaina Baileys maintained distribution. Upstream notices and license are preserved in LICENSE and NOTICE.md. */
 import { getRawMediaUploadData } from '../public-api.js';
-import { parseCatalogNode, parseCollectionsNode, parseOrderDetailsNode, parseProductNode, toProductNode, uploadingNecessaryImagesOfProduct } from '../business/index.js';
+import { parseCatalogGraphQL, parseCollectionsGraphQL, parseOrderDetailsNode, parseProductNode, toProductNode, uploadingNecessaryImagesOfProduct } from '../business/index.js';
+import { QueryIds, XWAPaths } from '../Types/Mex.js';
 import { jidNormalizedUser, S_WHATSAPP_NET } from '../WABinary/index.js';
 import { getBinaryNodeChild } from '../WABinary/generic-utils.js';
 import { makeMessagesRecvSocket } from './messages-recv.js';
+import { executeWMexQuery } from './mex.js';
 export const makeBusinessSocket = (config) => {
     const sock = makeMessagesRecvSocket(config);
-    const { authState, query, waUploadToServer } = sock;
+    const { authState, query, waUploadToServer, generateMessageTag } = sock;
     const updateBussinesProfile = async (args) => {
         const node = [];
         const simpleFields = ['address', 'email', 'description'];
@@ -127,96 +129,35 @@ export const makeBusinessSocket = (config) => {
             ]
         });
     };
+    const catalogJid = (jid) => jidNormalizedUser(jid || authState.creds.me?.lid || authState.creds.me?.id);
     const getCatalog = async ({ jid, limit, cursor }) => {
-        jid = jid || authState.creds.me?.id;
-        jid = jidNormalizedUser(jid);
-        const queryParamNodes = [
-            {
-                tag: 'limit',
-                attrs: {},
-                content: Buffer.from((limit || 10).toString())
-            },
-            {
-                tag: 'width',
-                attrs: {},
-                content: Buffer.from('100')
-            },
-            {
-                tag: 'height',
-                attrs: {},
-                content: Buffer.from('100')
-            }
-        ];
-        if (cursor) {
-            queryParamNodes.push({
-                tag: 'after',
-                attrs: {},
-                content: cursor
-            });
-        }
-        const result = await query({
-            tag: 'iq',
-            attrs: {
-                to: S_WHATSAPP_NET,
-                type: 'get',
-                xmlns: 'w:biz:catalog'
-            },
-            content: [
-                {
-                    tag: 'product_catalog',
-                    attrs: {
-                        jid,
-                        allow_shop_source: 'true'
-                    },
-                    content: queryParamNodes
+        const response = await executeWMexQuery({
+            request: {
+                product_catalog: {
+                    jid: catalogJid(jid),
+                    allow_shop_source: 'ALLOWSHOPSOURCE_TRUE',
+                    width: '100',
+                    height: '100',
+                    limit: String(limit || 10),
+                    ...(cursor ? { after: cursor } : {})
                 }
-            ]
-        });
-        return parseCatalogNode(result);
+            }
+        }, QueryIds.CATALOG, XWAPaths.xwa_product_catalog_get_product_catalog, query, generateMessageTag);
+        return parseCatalogGraphQL(response);
     };
     const getCollections = async (jid, limit = 51) => {
-        jid = jid || authState.creds.me?.id;
-        jid = jidNormalizedUser(jid);
-        const result = await query({
-            tag: 'iq',
-            attrs: {
-                to: S_WHATSAPP_NET,
-                type: 'get',
-                xmlns: 'w:biz:catalog',
-                smax_id: '35'
-            },
-            content: [
-                {
-                    tag: 'collections',
-                    attrs: {
-                        biz_jid: jid
-                    },
-                    content: [
-                        {
-                            tag: 'collection_limit',
-                            attrs: {},
-                            content: Buffer.from(limit.toString())
-                        },
-                        {
-                            tag: 'item_limit',
-                            attrs: {},
-                            content: Buffer.from(limit.toString())
-                        },
-                        {
-                            tag: 'width',
-                            attrs: {},
-                            content: Buffer.from('100')
-                        },
-                        {
-                            tag: 'height',
-                            attrs: {},
-                            content: Buffer.from('100')
-                        }
-                    ]
+        const response = await executeWMexQuery({
+            request: {
+                collections: {
+                    biz_jid: catalogJid(jid),
+                    collection_limit: String(limit),
+                    item_limit: String(limit),
+                    width: '100',
+                    height: '100'
                 }
-            ]
-        });
-        return parseCollectionsNode(result);
+            }
+        }, QueryIds.CATALOG_COLLECTIONS, XWAPaths.xwa_product_catalog_get_collections, query, generateMessageTag);
+        return parseCollectionsGraphQL(response);
     };
     const getOrderDetails = async (orderId, tokenBase64) => {
         const result = await query({

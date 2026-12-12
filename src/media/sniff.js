@@ -1,4 +1,6 @@
 /* Elaina Baileys maintained distribution. Upstream notices and license are preserved in LICENSE and NOTICE.md. */
+import { promises as fs } from 'fs';
+
 export const AUDIO_MIMETYPES = new Set(['audio/ogg; codecs=opus', 'audio/mp4', 'audio/m4a', 'audio/x-m4a']);
 export const STICKER_MIMETYPES = new Set(['image/webp', 'application/was']);
 
@@ -26,4 +28,16 @@ export const isAnimatedWebp = buffer => {
         offset += 8 + size + (size % 2);
     }
     return false;
+};
+
+export const isAnimatedWebpFile = async filePath => {
+    const file = await fs.open(filePath, 'r');
+    try {
+        const header = Buffer.alloc(64);
+        const { bytesRead } = await file.read(header, 0, header.length, 0);
+        return isAnimatedWebp(header.subarray(0, bytesRead));
+    }
+    finally {
+        await file.close();
+    }
 };
