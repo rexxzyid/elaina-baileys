@@ -688,7 +688,13 @@ test('file-section', async () => {
     rich.addSection(fileLinkSection('https://example.com/doc.pdf', { fileExtension: 'pdf' }));
     await rich.send('2@s.whatsapp.net');
 
-    const decoded = decodeAIRich({ message: calls[0].message });
+    assert.equal(calls.length, 2, 'a media card relays a text-only first stanza, then the full edit');
+    assert.equal('unifiedResponse' in richOf(calls[0].message), false, 'the first stanza must not carry unifiedResponse, or the client starts downloading the media');
+
+    const edited = protocolOf(calls[1].message).editedMessage;
+    assert.ok(richOf(edited).unifiedResponse.data, 'the edit carries the full response');
+
+    const decoded = decodeAIRich({ message: edited });
     assert.deepEqual(decoded.typenames, ['GenAIFilePrimitive', 'GenAIFileLinkPrimitive']);
     assert.equal(decoded.sections[0].view_model.primitive.url, 'https://example.com/app.html');
     assert.equal(decoded.sections[1].view_model.primitive.file_extension, 'pdf');

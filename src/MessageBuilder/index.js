@@ -260,6 +260,79 @@ async function waitAllPromises(input) {
 	return deep(await input);
 }
 
+const RICH_MEDIA_TYPENAMES = new Set([
+	'GenAIFilePrimitive',
+	'GenAIImaginePrimitive',
+	'GenAIImagePrimitive',
+	'GenAIReelPrimitive'
+]);
+
+const richResponseMessageOf = message => message?.botForwardedMessage?.message?.richResponseMessage
+	?? message?.botForwardedMessage?.richResponseMessage
+	?? message?.richResponseMessage;
+
+const hasRichMedia = richResponseMessage => {
+	const data = richResponseMessage?.unifiedResponse?.data;
+	if (!data) {
+		return false;
+	}
+	const raw = Buffer.isBuffer(data) || data instanceof Uint8Array ? Buffer.from(data) : Buffer.from(String(data), 'base64');
+	if (!raw.length) {
+		return false;
+	}
+	let unified;
+	try {
+		unified = JSON.parse(raw.toString('utf8'));
+	}
+	catch {
+		return false;
+	}
+	const stack = [unified];
+	while (stack.length) {
+		const node = stack.pop();
+		if (!node || typeof node !== 'object') {
+			continue;
+		}
+		if (RICH_MEDIA_TYPENAMES.has(node.__typename)) {
+			return true;
+		}
+		for (const value of Object.values(node)) {
+			if (value && typeof value === 'object') {
+				stack.push(value);
+			}
+		}
+	}
+	return false;
+};
+
+const withoutUnifiedResponse = message => {
+	const clone = { ...message };
+	if (clone.botForwardedMessage && typeof clone.botForwardedMessage === 'object') {
+		clone.botForwardedMessage = { ...clone.botForwardedMessage };
+		if (clone.botForwardedMessage.message && typeof clone.botForwardedMessage.message === 'object') {
+			clone.botForwardedMessage.message = { ...clone.botForwardedMessage.message };
+			const rich = clone.botForwardedMessage.message.richResponseMessage;
+			if (rich) {
+				const stripped = { ...rich };
+				delete stripped.unifiedResponse;
+				clone.botForwardedMessage.message.richResponseMessage = stripped;
+			}
+		}
+		const rich = clone.botForwardedMessage.richResponseMessage;
+		if (rich) {
+			const stripped = { ...rich };
+			delete stripped.unifiedResponse;
+			clone.botForwardedMessage.richResponseMessage = stripped;
+		}
+	}
+	if (clone.richResponseMessage) {
+		const stripped = { ...clone.richResponseMessage };
+		delete stripped.unifiedResponse;
+		clone.richResponseMessage = stripped;
+	}
+	return clone;
+};
+
 class AIRichError extends Error {
 	constructor(message, code, meta = {}) {
 		super(message);
@@ -2374,7 +2447,12 @@ class AIRich extends BaseBuilder {
 			AIRich._warnPlaceholderSignature(this.#client);
 		}
 
-		await this.#client.relayMessage(msg.key.remoteJid, msg.message, {
+		const stripMedia = includesUnifiedResponse
+			&& bypassDownload
+			&& !this._signedUnifiedResponse
+			&& hasRichMedia(richResponseMessageOf(msg.message));
+
+		await this.#client.relayMessage(msg.key.remoteJid, stripMedia ? withoutUnifiedResponse(msg.message) : msg.message, {
 			messageId: msg.key.id,
 			additionalNodes,
 			...options,
