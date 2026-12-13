@@ -1,6 +1,6 @@
 {
   "name": "@rexxhayanasidev/elaina-baileys",
-  "version": "1.5.1",
+  "version": "1.5.0",
   "description": "Elaina Baileys — an independently maintained Baileys distribution with integrated MessageBuilder, interactive messages, carousel/native-flow helpers, and Elaina-specific compatibility work.",
   "main": "src/index.js",
   "types": "src/index.d.ts",
@@ -56,7 +56,7 @@
     "whatsapp-bot",
     "whatsapp-web"
   ],
-  "author": "rexxhayanasi",
+  "author": "RexxHayanasi",
   "license": "MIT",
   "dependencies": {
     "@adiwajshing/keyed-db": "^0.2.4",
@@ -161,5 +161,10 @@
   },
   "devDependencies": {
     "dependency-cruiser": "^18.9.0"
+  },
+  "homepage": "https://github.com/rexxzyid/elaina-baileys",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/rexxzyid/elaina-baileys.git"
   }
 }

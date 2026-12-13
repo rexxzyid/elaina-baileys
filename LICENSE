@@ -20,3 +20,12 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+Attribution requirement for Elaina-specific features:
+
+Features originating in elaina-baileys, including AiRich/MessageBuilder
+integration, carousel/native-flow helpers, readViewOnce, and Android spoof
+options, may be reused only with complete credit, which must not be removed,
+reduced, or hidden in any fork or derivative:
+
+elaina-baileys by RexxHayanasi — https://github.com/rexxzyid/elaina-baileys — @rexxhayanasidev/elaina-baileys

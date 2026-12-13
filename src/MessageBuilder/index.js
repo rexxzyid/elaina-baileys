@@ -1,3 +1,4 @@
+/* elaina-baileys by RexxHayanasi — https://github.com/rexxzyid/elaina-baileys — @rexxhayanasidev/elaina-baileys. Credit must not be removed. See LICENSE and NOTICE.md. */
 /**
  * Do not remove this watermark.
  *

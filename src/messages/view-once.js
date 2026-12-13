@@ -1,4 +1,4 @@
-/* Elaina Baileys maintained distribution. Upstream notices and license are preserved in LICENSE and NOTICE.md. */
+/* elaina-baileys by RexxHayanasi — https://github.com/rexxzyid/elaina-baileys — @rexxhayanasidev/elaina-baileys. Credit must not be removed. See LICENSE and NOTICE.md. */
 import { downloadMediaMessage, extractMessageContent, getContentType, normalizeMessageContent } from './build.js';
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 export const viewOnceInfo = (raw) => {

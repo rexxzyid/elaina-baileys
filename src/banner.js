@@ -20,7 +20,7 @@ const readPackage = () => {
         return JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
     }
     catch {
-        return { name: '@rexxhayanasi/elaina-baileys', version: 'unknown', engines: {} };
+        return { name: '@rexxhayanasidev/elaina-baileys', version: 'unknown', engines: {} };
     }
 };
 
@@ -58,7 +58,7 @@ export const buildStartupBanner = (options = {}) => {
     const minimum = minimumNode(pkg.engines);
     const nodeMajor = Number(nodeVersion.replace(/^v/, '').split('.')[0]);
     const nodeOk = minimum === null || nodeMajor >= minimum;
-    const name = pkg.name || '@rexxhayanasi/elaina-baileys';
+    const name = pkg.name || '@rexxhayanasidev/elaina-baileys';
     const version = pkg.version || 'unknown';
     const nodeStatus = nodeOk
         ? paint('green', '✔')
@@ -71,6 +71,7 @@ export const buildStartupBanner = (options = {}) => {
         `   ${paint('yellow', '⭐')}  ${paint('dim', 'Node')}       ${paint('white', nodeVersion)} · ${process.platform} ${process.arch} ${nodeStatus}`,
         `   ${paint('yellow', '🔔')}  ${paint('dim', 'WA Web')}     ${paint('white', clientVersion.join('.'))}`,
         `   ${paint('yellow', '🎅')}  ${paint('dim', 'Lingkungan')} ${paint('white', environment)}`,
+        `   ${paint('yellow', '⭐')}  ${paint('dim', 'Maintainer')} ${paint('white', 'RexxHayanasi')} ${paint('dim', 'github.com/rexxzyid/elaina-baileys')}`,
         `${paint('red', '🎄')} ${paint('red', DECORATION)} ${paint('red', '🎄')}`
     ].join('\n');
 };
