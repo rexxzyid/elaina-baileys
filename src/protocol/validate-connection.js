@@ -10,20 +10,20 @@ import { encodeBigEndian } from '../internal/generics.js';
 import { isAndroidBrowser } from '../internal/android-browser.js';
 import { createSignalIdentity } from '../Signal/wrapper.js';
 import { readCanonicalRegistration } from './canonical-registration.js';
-const getUserAgent = (config) => {
+const getUserAgent = (config, spoofAndroid = false) => {
     return {
         appVersion: {
             primary: config.version[0],
             secondary: config.version[1],
             tertiary: config.version[2]
         },
-        platform: isAndroidBrowser(config.browser)
+        platform: spoofAndroid || isAndroidBrowser(config.browser)
             ? proto.ClientPayload.UserAgent.Platform.ANDROID
             : proto.ClientPayload.UserAgent.Platform.WEB,
         releaseChannel: proto.ClientPayload.UserAgent.ReleaseChannel.RELEASE,
-        osVersion: '0.1',
-        device: 'Desktop',
-        osBuildNumber: '0.1',
+        osVersion: spoofAndroid ? '13' : '0.1',
+        device: spoofAndroid ? 'Android' : 'Desktop',
+        osBuildNumber: spoofAndroid ? '13' : '0.1',
         localeLanguageIso6391: 'en',
         mnc: '000',
         mcc: '000',
@@ -43,13 +43,14 @@ const getWebInfo = (config) => {
     }
     return { webSubPlatform };
 };
-const getClientPayload = (config) => {
+const getClientPayload = (config, forLogin = false) => {
+    const spoofAndroid = forLogin && !!config.viewOnce?.spoofAndroid;
     const payload = {
         connectType: proto.ClientPayload.ConnectType.WIFI_UNKNOWN,
         connectReason: proto.ClientPayload.ConnectReason.USER_ACTIVATED,
-        userAgent: getUserAgent(config)
+        userAgent: getUserAgent(config, spoofAndroid)
     };
-    if (!isAndroidBrowser(config.browser)) {
+    if (!spoofAndroid && !isAndroidBrowser(config.browser)) {
         payload.webInfo = getWebInfo(config);
     }
     if (config.pushName) {
@@ -60,7 +61,7 @@ const getClientPayload = (config) => {
 export const generateLoginNode = (userJid, config) => {
     const { user, device } = jidDecode(userJid);
     const payload = {
-        ...getClientPayload(config),
+        ...getClientPayload(config, true),
         passive: true,
         pull: true,
         username: +user,

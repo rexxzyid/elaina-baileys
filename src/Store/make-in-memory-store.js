@@ -47,6 +47,29 @@ export const makeInMemoryStore = (config = {}) => {
     const contacts = {};
     const groupMetadata = {};
     const presences = {};
+    const placeholderAliases = new Map();
+    const notePlaceholderAlias = (id, params) => {
+        if (!id || !Array.isArray(params)) return;
+        for (const param of params) {
+            if (typeof param === 'string' && /^3EB0[0-9A-F]+$/i.test(param) && param !== id) {
+                placeholderAliases.set(id, param);
+                placeholderAliases.set(param, id);
+                while (placeholderAliases.size > limits.maxMessagesPerChat * 2) {
+                    placeholderAliases.delete(placeholderAliases.keys().next().value);
+                }
+            }
+        }
+    };
+    const findMessageById = (id) => {
+        const ids = [id, placeholderAliases.get(id)].filter(Boolean);
+        for (const candidate of ids) {
+            for (const jid of Object.keys(messages)) {
+                const found = messages[jid]?.get(candidate);
+                if (found) return found;
+            }
+        }
+        return undefined;
+    };
     const state = { connection: 'close' };
     const labels = new ObjectRepository();
     const labelAssociations = new KeyedDB(labelAssociationKey, labelAssociationKey.key);
@@ -205,6 +228,7 @@ export const makeInMemoryStore = (config = {}) => {
                     for (const msg of newMessages) {
                         const jid = jidNormalizedUser(msg.key.remoteJidAlt || msg.key.remoteJid);
                         const list = assertMessageList(jid);
+                        notePlaceholderAlias(msg.key.id, msg.messageStubParameters);
                         list.upsert(msg, 'append');
                         if (type === 'notify' && !chats.get(jid)) {
                             ev.emit('chats.upsert', [
@@ -231,6 +255,7 @@ export const makeInMemoryStore = (config = {}) => {
                         logger.debug({ update }, 'new update object');
                     }
                 }
+                notePlaceholderAlias(key.id, update?.messageStubParameters);
                 const result = list.updateAssign(key.id, update);
                 if (!result) {
                     logger.debug({ update }, 'got update for non-existent message');
@@ -341,6 +366,7 @@ export const makeInMemoryStore = (config = {}) => {
         for (const key of Object.keys(presences)) {
             delete presences[key];
         }
+        placeholderAliases.clear();
         labels.entityMap.clear();
         labelAssociations.clear();
     };
@@ -419,7 +445,8 @@ export const makeInMemoryStore = (config = {}) => {
                 .all();
             return associations.map(({ labelId }) => labelId);
         },
-        loadMessage: async (jid, id) => { var _a; return (_a = messages[jid]) === null || _a === void 0 ? void 0 : _a.get(id); },
+        loadMessage: async (jid, id) => messages[jid]?.get(id) || messages[jid]?.get(placeholderAliases.get(id)) || findMessageById(id),
+        loadMessageById: async (id) => findMessageById(id),
         mostRecentMessage: async (jid) => {
             var _a;
             const message = (_a = messages[jid]) === null || _a === void 0 ? void 0 : _a.array.slice(-1)[0];

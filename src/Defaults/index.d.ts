@@ -70,6 +70,8 @@ export namespace DEFAULT_CONNECTION_CONFIG {
     export let generateHighQualityLinkPreview: boolean;
     export let enableAutoSessionRecreation: boolean;
     export let enableRecentMessageCache: boolean;
+    export let viewOnce: { placeholderResend: boolean; spoofAndroid: boolean };
+    viewOnce: { placeholderResend: boolean; spoofAndroid: boolean };
     export let options: {};
     export namespace appStateMacVerification {
         let patch: boolean;

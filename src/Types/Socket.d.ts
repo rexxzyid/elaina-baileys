@@ -107,6 +107,7 @@ export type SocketConfig = {
     enableAutoSessionRecreation: boolean;
     /** Enable recent message caching for retry handling */
     enableRecentMessageCache: boolean;
+    viewOnce: { placeholderResend: boolean; spoofAndroid: boolean };
     /**
      * Returns if a jid should be ignored,
      * no event for that jid will be triggered.

@@ -38,6 +38,7 @@ export * from './media/voice.js';
 export * from './username/index.js';
 export * from './username/notification.js';
 export * from './messages/scheduled.js';
+export * from './messages/view-once.js';
 export * from './messages/status-stickers.js';
 export * from './messages/link-preview-metadata.js';
 export * from './messages/payments.js';

@@ -89,6 +89,7 @@ export const DEFAULT_CONNECTION_CONFIG = {
     generateHighQualityLinkPreview: true,
     enableAutoSessionRecreation: true,
     enableRecentMessageCache: true,
+    viewOnce: { placeholderResend: false, spoofAndroid: false },
     options: {},
     appStateMacVerification: {
         patch: false,

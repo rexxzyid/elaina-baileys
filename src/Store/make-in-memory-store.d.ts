@@ -59,6 +59,7 @@ export function makeInMemoryStore(config?: InMemoryStoreConfig): {
      **/
     getMessageLabels: (messageId: any) => any;
     loadMessage: (jid: any, id: any) => Promise<any>;
+    loadMessageById: (id: any) => Promise<any>;
     mostRecentMessage: (jid: any) => Promise<any>;
     fetchImageUrl: (jid: any, sock: any) => Promise<any>;
     fetchGroupMetadata: (jid: any, sock: any) => Promise<any>;

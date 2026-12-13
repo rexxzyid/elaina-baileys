@@ -1368,7 +1368,7 @@ export const makeMessagesRecvSocket = (config) => {
 
                         const unavailableNode = getBinaryNodeChild(node, 'unavailable');
                         const unavailableType = unavailableNode?.attrs?.type;
-                        if (unavailableType === 'view_once' && process.env.ELAINA_VIEW_ONCE_PDO !== '1') {
+                        if (unavailableType === 'view_once' && !config.viewOnce?.placeholderResend && process.env.ELAINA_VIEW_ONCE_PDO !== '1') {
                             logger.debug({ msgId: msg.key.id, unavailableType }, 'acking view-once placeholder without requesting a resend');
                             acked = true;
                             await sendMessageAck(node);
