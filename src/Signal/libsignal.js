@@ -11,6 +11,7 @@ import { GroupCipher, GroupSessionBuilder, SenderKeyDistributionMessage } from '
 import { LIDMappingStore } from './lid-mapping.js';
 import { UsernameMappingStore } from './username-mapping.js';
 import * as rustCurve from '../crypto/curve.js';
+import { GroupCipher as RustGroupCipher, GroupSessionBuilder as RustGroupSessionBuilder, ProtocolAddress as RustProtocolAddress, SenderKeyDistributionMessage as RustSenderKeyDistributionMessage, SenderKeyName as RustSenderKeyName } from '@rexxhayanasidev/wangcap-id-bridge';
 
 const require = createRequire(import.meta.url);
 const curvePath = require.resolve('libsignal/src/curve.js');
@@ -49,6 +50,107 @@ function extractIdentityFromPkmsg(ciphertext) {
         return undefined;
     }
 }
+
+const readProtoVarint = (buffer, offset) => {
+    let value = 0n;
+    let shift = 0n;
+    let position = offset;
+    while (position < buffer.length) {
+        const byte = buffer[position++];
+        value |= BigInt(byte & 0x7f) << shift;
+        if ((byte & 0x80) === 0) {
+            return { value: Number(value), next: position };
+        }
+        shift += 7n;
+        if (shift > 63n) {
+            throw new Error('invalid sender key record varint');
+        }
+    }
+    throw new Error('truncated sender key record varint');
+};
+const readProtoFields = (buffer) => {
+    const fields = [];
+    let offset = 0;
+    while (offset < buffer.length) {
+        const tag = readProtoVarint(buffer, offset);
+        offset = tag.next;
+        const field = Math.floor(tag.value / 8);
+        const wire = tag.value % 8;
+        if (wire === 0) {
+            const value = readProtoVarint(buffer, offset);
+            offset = value.next;
+            fields.push({ field, value: value.value });
+        }
+        else if (wire === 2) {
+            const length = readProtoVarint(buffer, offset);
+            offset = length.next;
+            const end = offset + length.value;
+            if (end > buffer.length) {
+                throw new Error('truncated sender key record field');
+            }
+            fields.push({ field, value: buffer.subarray(offset, end) });
+            offset = end;
+        }
+        else {
+            throw new Error('unsupported sender key record wire type ' + wire);
+        }
+    }
+    return fields;
+};
+const bufferJson = (bytes) => ({ type: 'Buffer', data: Array.from(bytes || []) });
+const senderKeyRecordProtoToJson = (bytes) => {
+    const states = [];
+    for (const recordField of readProtoFields(Buffer.from(bytes))) {
+        if (recordField.field !== 1) {
+            continue;
+        }
+        const state = {
+            senderKeyId: 0,
+            senderChainKey: { iteration: 0, seed: bufferJson([]) },
+            senderSigningKey: { public: bufferJson([]), private: bufferJson([]) },
+            senderMessageKeys: []
+        };
+        for (const stateField of readProtoFields(recordField.value)) {
+            if (stateField.field === 1) {
+                state.senderKeyId = stateField.value;
+            }
+            else if (stateField.field === 2) {
+                for (const chainField of readProtoFields(stateField.value)) {
+                    if (chainField.field === 1) {
+                        state.senderChainKey.iteration = chainField.value;
+                    }
+                    else if (chainField.field === 2) {
+                        state.senderChainKey.seed = bufferJson(chainField.value);
+                    }
+                }
+            }
+            else if (stateField.field === 3) {
+                for (const signingField of readProtoFields(stateField.value)) {
+                    if (signingField.field === 1) {
+                        state.senderSigningKey.public = bufferJson(signingField.value);
+                    }
+                    else if (signingField.field === 2) {
+                        state.senderSigningKey.private = bufferJson(signingField.value);
+                    }
+                }
+            }
+            else if (stateField.field === 4) {
+                const messageKey = { iteration: 0, seed: bufferJson([]) };
+                for (const messageField of readProtoFields(stateField.value)) {
+                    if (messageField.field === 1) {
+                        messageKey.iteration = messageField.value;
+                    }
+                    else if (messageField.field === 2) {
+                        messageKey.seed = bufferJson(messageField.value);
+                    }
+                }
+                state.senderMessageKeys.push(messageKey);
+            }
+        }
+        states.push(state);
+    }
+    return Buffer.from(JSON.stringify(states), 'utf-8');
+};
 export function makeLibSignalRepository(auth, logger, pnToLIDFunc) {
     const lidMapping = new LIDMappingStore(auth.keys, logger, pnToLIDFunc);
     const usernameMapping = new UsernameMappingStore(auth.keys, logger);
@@ -59,6 +161,34 @@ export function makeLibSignalRepository(auth, logger, pnToLIDFunc) {
         ttlAutopurge: true,
         updateAgeOnGet: true
     });
+    const rustStorage = {
+        loadSession: async () => undefined,
+        storeSession: async () => {},
+        loadSenderKey: async (keyId) => {
+            const { [keyId]: key } = await auth.keys.get('sender-key', [keyId]);
+            return key ? new Uint8Array(key) : undefined;
+        },
+        storeSenderKey: async (keyId, record) => {
+            await auth.keys.set({ 'sender-key': { [keyId]: senderKeyRecordProtoToJson(record) } });
+        },
+        getOurIdentity: () => storage.getOurIdentity(),
+        getOurRegistrationId: () => storage.getOurRegistrationId(),
+        isTrustedIdentity: async () => true,
+        loadPreKey: async () => undefined,
+        removePreKey: async () => {},
+        loadSignedPreKey: async () => undefined
+    };
+    const rustSenderKeyName = (senderName) => new RustSenderKeyName(senderName.getGroupId(), new RustProtocolAddress(senderName.getSender().id, senderName.getSender().deviceId));
+    const rustGroupCipher = (senderName) => new RustGroupCipher(rustStorage, senderName.getGroupId(), new RustProtocolAddress(senderName.getSender().id, senderName.getSender().deviceId));
+    const tryRustGroup = async (operation, fallback) => {
+        try {
+            return await operation();
+        }
+        catch (error) {
+            logger.warn({ error: error.message }, 'rust group cipher failed, falling back to js group cipher');
+            return fallback();
+        }
+    };
     const ensureSenderKeyAndCreateSkdm = async (group, meId) => {
         const senderName = jidToSignalSenderKeyName(group, meId);
         const senderNameStr = senderName.toString();
@@ -72,10 +202,8 @@ export function makeLibSignalRepository(auth, logger, pnToLIDFunc) {
     const repository = {
         decryptGroupMessage({ group, authorJid, msg }) {
             const senderName = jidToSignalSenderKeyName(group, authorJid);
-            const cipher = new GroupCipher(storage, senderName);
-
             return parsedKeys.transaction(async () => {
-                return cipher.decrypt(msg);
+                return tryRustGroup(async () => Buffer.from(await rustGroupCipher(senderName).decrypt(msg)), () => new GroupCipher(storage, senderName).decrypt(msg));
             }, group);
         },
         async processSenderKeyDistributionMessage({ item, authorJid }) {
@@ -91,11 +219,16 @@ export function makeLibSignalRepository(auth, logger, pnToLIDFunc) {
                 await storage.storeSenderKey(senderName, new SenderKeyRecord());
             }
             return parsedKeys.transaction(async () => {
-                const { [senderNameStr]: senderKey } = await auth.keys.get('sender-key', [senderNameStr]);
-                if (!senderKey) {
-                    await storage.storeSenderKey(senderName, new SenderKeyRecord());
-                }
-                await builder.process(senderName, senderMsg);
+                return tryRustGroup(async () => {
+                    const rustSkdm = RustSenderKeyDistributionMessage.deserialize(item.axolotlSenderKeyDistributionMessage);
+                    await new RustGroupSessionBuilder(rustStorage).process(rustSenderKeyName(senderName), rustSkdm);
+                }, async () => {
+                    const { [senderNameStr]: senderKey } = await auth.keys.get('sender-key', [senderNameStr]);
+                    if (!senderKey) {
+                        await storage.storeSenderKey(senderName, new SenderKeyRecord());
+                    }
+                    await builder.process(senderName, senderMsg);
+                });
             }, item.groupId);
         },
         async decryptMessage({ jid, type, ciphertext }) {
@@ -141,15 +274,28 @@ export function makeLibSignalRepository(auth, logger, pnToLIDFunc) {
         },
         async encryptGroupMessage({ group, meId, data }) {
             return parsedKeys.transaction(async () => {
-                const { senderName, skdm } = await ensureSenderKeyAndCreateSkdm(group, meId);
-                const ciphertext = await new GroupCipher(storage, senderName).encrypt(data);
-                return { ciphertext, senderKeyDistributionMessage: skdm.serialize() };
+                return tryRustGroup(async () => {
+                    const senderName = jidToSignalSenderKeyName(group, meId);
+                    const skdm = await new RustGroupSessionBuilder(rustStorage).create(rustSenderKeyName(senderName));
+                    const ciphertext = await rustGroupCipher(senderName).encrypt(data);
+                    return { ciphertext: Buffer.from(ciphertext), senderKeyDistributionMessage: Buffer.from(skdm.serialize()) };
+                }, async () => {
+                    const { senderName, skdm } = await ensureSenderKeyAndCreateSkdm(group, meId);
+                    const ciphertext = await new GroupCipher(storage, senderName).encrypt(data);
+                    return { ciphertext, senderKeyDistributionMessage: skdm.serialize() };
+                });
             }, group);
         },
         async getSenderKeyDistributionMessage({ group, meId }) {
             return parsedKeys.transaction(async () => {
-                const { skdm } = await ensureSenderKeyAndCreateSkdm(group, meId);
-                return skdm.serialize();
+                return tryRustGroup(async () => {
+                    const senderName = jidToSignalSenderKeyName(group, meId);
+                    const skdm = await new RustGroupSessionBuilder(rustStorage).create(rustSenderKeyName(senderName));
+                    return Buffer.from(skdm.serialize());
+                }, async () => {
+                    const { skdm } = await ensureSenderKeyAndCreateSkdm(group, meId);
+                    return skdm.serialize();
+                });
             }, group);
         },
         async hasSenderKey({ group, meId }) {
