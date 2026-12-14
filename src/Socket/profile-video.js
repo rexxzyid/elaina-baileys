@@ -18,19 +18,14 @@ const readPicture = (result, type) => {
   if (!child) {
     return { type, found: false, raw: result?.attrs };
   }
-  const meta = {};
-  for (const [k, v] of Object.entries(child.attrs || {})) {
-    if (k === 'url' || k === 'directpath' || k === 'directPath') {
-      continue;
-    }
-    meta[k] = v;
-  }
+  const children = Array.isArray(child.content)
+    ? child.content.map(c => ({ tag: c.tag, attrs: c.attrs }))
+    : child.content
   return {
     type,
     found: true,
-    url: child.attrs?.url || child.attrs?.directpath || child.attrs?.directPath,
-    attrs: meta,
-    hasChildren: Array.isArray(child.content) ? child.content.map(c => c.tag) : typeof child.content
+    attrs: child.attrs,
+    children
   };
 }
 
@@ -46,7 +41,7 @@ export const queryProfilePicture = async (sock, jid, type = 'image', timeoutMs =
 export const probeProfileVideo = async (sock, jid, timeoutMs = 8000) => {
   const target = jidNormalizedUser(jid)
   const attempts = []
-  for (const type of ['image', 'video', 'animated', 'avatar']) {
+  for (const type of ['image', 'preview', 'video', 'animated', 'avatar']) {
     for (const query of ['url', 'id']) {
       try {
         const result = await sock.query(pictureQuery(target, type, query), timeoutMs)
