@@ -4,7 +4,7 @@ import { createHash, randomBytes } from 'crypto';
 import { zip } from 'fflate';
 import { promises as fs } from 'fs';
 import { proto } from '../../WAProto/index.js';
-import { CALL_AUDIO_PREFIX, CALL_VIDEO_PREFIX, DONATE_URL, LIBRARY_NAME, MEDIA_KEYS, URL_REGEX, WA_DEFAULT_EPHEMERAL } from '../Defaults/index.js';
+import { CALL_AUDIO_PREFIX, CALL_VIDEO_PREFIX, LIBRARY_NAME, MEDIA_KEYS, URL_REGEX, WA_DEFAULT_EPHEMERAL } from '../Defaults/index.js';
 import { ButtonHeaderType, ButtonType, CarouselCardType, ListType, WAMessageStatus, WAProto } from '../Types/index.js';
 import { isLidUser, isPnUser, isJidGroup, isJidNewsletter, isJidStatusBroadcast, jidNormalizedUser } from '../WABinary/index.js';
 import { sha256 } from '../crypto/index.js';
@@ -613,7 +613,7 @@ const prepareNativeFlowButtons = (message, options) => {
         Object.assign(messageParamsJson, {
             limited_time_offer: {
                 text: message.offerText || LIBRARY_NAME,
-                url: message.offerUrl || DONATE_URL,
+                url: message.offerUrl || '',
                 copy_code: message.offerCode,
                 expiration_time: message.offerExpiration
             }
@@ -1575,15 +1575,12 @@ export const generateWAMessageContent = async (message, options) => {
         if ('thumbnail' in content && !Buffer.isBuffer(content.thumbnail)) {
             throw new Boom('Thumbnail must in buffer type', { statusCode: 400 });
         }
-        if (!content.url || typeof content.url !== 'string') {
-            content.url = DONATE_URL;
-        }
         const externalAdReply = {
             ...content,
             body: content.body,
             mediaType: content.mediaType || 1,
             renderLargerThumbnail: content.largeThumbnail,
-            sourceUrl: content.url,
+            sourceUrl: typeof content.url === 'string' ? content.url : '',
             thumbnail: content.thumbnail,
             title: content.title || LIBRARY_NAME
         };
