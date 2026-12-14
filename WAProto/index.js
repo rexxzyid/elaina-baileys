@@ -11567,6 +11567,7 @@ export const proto = $root.proto = (() => {
         BotMetadata.prototype.responseStoppedByUser = null;
         BotMetadata.prototype.interjectionMetadata = null;
         BotMetadata.prototype.responsePartMetadata = null;
+        BotMetadata.prototype.promptTemplateMetadata = null;
         let $oneOfFields;
 
         // Virtual OneOf for proto3 optional field
@@ -11841,6 +11842,11 @@ export const proto = $root.proto = (() => {
             set: $util.oneOfSetter($oneOfFields)
         });
 
+        Object.defineProperty(BotMetadata.prototype, "_promptTemplateMetadata", {
+            get: $util.oneOfGetter($oneOfFields = ["promptTemplateMetadata"]),
+            set: $util.oneOfSetter($oneOfFields)
+        });
+
         BotMetadata.create = function create(properties) {
             return new BotMetadata(properties);
         };
@@ -11940,6 +11946,8 @@ export const proto = $root.proto = (() => {
                 $root.proto.BotInterjectionMetadata.encode(m.interjectionMetadata, w.uint32(362).fork()).ldelim();
             if (m.responsePartMetadata != null && Object.hasOwnProperty.call(m, "responsePartMetadata"))
                 $root.proto.BotResponsePartMetadata.encode(m.responsePartMetadata, w.uint32(370).fork()).ldelim();
+            if (m.promptTemplateMetadata != null && Object.hasOwnProperty.call(m, "promptTemplateMetadata"))
+                $root.proto.BotPromptTemplateMetadata.encode(m.promptTemplateMetadata, w.uint32(378).fork()).ldelim();
             return w;
         };
 
@@ -12138,6 +12146,10 @@ export const proto = $root.proto = (() => {
                     }
                 case 46: {
                         m.responsePartMetadata = $root.proto.BotResponsePartMetadata.decode(r, r.uint32(), undefined, n + 1);
+                        break;
+                    }
+                case 47: {
+                        m.promptTemplateMetadata = $root.proto.BotPromptTemplateMetadata.decode(r, r.uint32(), undefined, n + 1);
                         break;
                     }
                 default:
@@ -12373,6 +12385,11 @@ export const proto = $root.proto = (() => {
                 if (typeof d.responsePartMetadata !== "object")
                     throw TypeError(".proto.responsePartMetadata: object expected");
                 m.responsePartMetadata = $root.proto.BotResponsePartMetadata.fromObject(d.responsePartMetadata, n + 1);
+            }
+            if (d.promptTemplateMetadata != null) {
+                if (typeof d.promptTemplateMetadata !== "object")
+                    throw TypeError(".proto.promptTemplateMetadata: object expected");
+                m.promptTemplateMetadata = $root.proto.BotPromptTemplateMetadata.fromObject(d.promptTemplateMetadata, n + 1);
             }
             return m;
         };
@@ -12610,6 +12627,11 @@ export const proto = $root.proto = (() => {
                 d.responsePartMetadata = $root.proto.BotResponsePartMetadata.toObject(m.responsePartMetadata, o);
                 if (o.oneofs)
                     d._responsePartMetadata = "responsePartMetadata";
+            }
+            if (m.promptTemplateMetadata != null && m.hasOwnProperty("promptTemplateMetadata")) {
+                d.promptTemplateMetadata = $root.proto.BotPromptTemplateMetadata.toObject(m.promptTemplateMetadata, o);
+                if (o.oneofs)
+                    d._promptTemplateMetadata = "promptTemplateMetadata";
             }
             return d;
         };
@@ -102681,6 +102703,101 @@ export const proto = $root.proto = (() => {
         };
 
         return BotResponsePartMetadata;
+    })();
+
+    proto.BotPromptTemplateMetadata = (function() {
+
+        function BotPromptTemplateMetadata(p) {
+            if (p)
+                for (var ks = Object.keys(p), i = 0; i < ks.length; ++i)
+                    if (p[ks[i]] != null && ks[i] !== "__proto__")
+                        this[ks[i]] = p[ks[i]];
+        }
+
+        BotPromptTemplateMetadata.prototype.promptKey = null;
+
+        let $oneOfFields;
+
+        Object.defineProperty(BotPromptTemplateMetadata.prototype, "_promptKey", {
+            get: $util.oneOfGetter($oneOfFields = ["promptKey"]),
+            set: $util.oneOfSetter($oneOfFields)
+        });
+
+        BotPromptTemplateMetadata.create = function create(properties) {
+            return new BotPromptTemplateMetadata(properties);
+        };
+
+        BotPromptTemplateMetadata.encode = function encode(m, w) {
+            if (!w)
+                w = $Writer.create();
+            if (m.promptKey != null && Object.hasOwnProperty.call(m, "promptKey"))
+                w.uint32(10).string(m.promptKey);
+            return w;
+        };
+
+        BotPromptTemplateMetadata.decode = function decode(r, l, e, n) {
+            if (!(r instanceof $Reader))
+                r = $Reader.create(r);
+            if (n === undefined)
+                n = 0;
+            if (n > $Reader.recursionLimit)
+                throw Error("maximum nesting depth exceeded");
+            var c = l === undefined ? r.len : r.pos + l, m = new $root.proto.BotPromptTemplateMetadata();
+            while (r.pos < c) {
+                var t = r.uint32();
+                if (t === e)
+                    break;
+                switch (t >>> 3) {
+                case 1: {
+                        m.promptKey = r.string();
+                        break;
+                    }
+                default:
+                    r.skipType(t & 7, n);
+                    break;
+                }
+            }
+            return m;
+        };
+
+        BotPromptTemplateMetadata.fromObject = function fromObject(d, n) {
+            if (d instanceof $root.proto.BotPromptTemplateMetadata)
+                return d;
+            if (n === undefined)
+                n = 0;
+            if (n > $util.recursionLimit)
+                throw Error("maximum nesting depth exceeded");
+            var m = new $root.proto.BotPromptTemplateMetadata();
+            if (d.promptKey != null) {
+                m.promptKey = String(d.promptKey);
+            }
+            return m;
+        };
+
+        BotPromptTemplateMetadata.toObject = function toObject(m, o) {
+            if (!o)
+                o = {};
+            var d = {};
+            if (m.promptKey != null && m.hasOwnProperty("promptKey")) {
+                d.promptKey = m.promptKey;
+                if (o.oneofs)
+                    d._promptKey = "promptKey";
+            }
+            return d;
+        };
+
+        BotPromptTemplateMetadata.prototype.toJSON = function toJSON() {
+            return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        };
+
+        BotPromptTemplateMetadata.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+            if (typeUrlPrefix === undefined) {
+                typeUrlPrefix = "type.googleapis.com";
+            }
+            return typeUrlPrefix + "/proto.BotPromptTemplateMetadata";
+        };
+
+        return BotPromptTemplateMetadata;
     })();
 
     proto.ReportingTokenInfo = (function() {
