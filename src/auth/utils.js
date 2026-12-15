@@ -85,6 +85,7 @@ export const addTransactionCapability = (state, logger, { maxCommitRetries, dela
     const txMutexes = new Map();
     const txMutexRefCounts = new Map();
     const txReadMutexes = new Map();
+    const txReadMutexRefCounts = new Map();
 
     const preKeyManager = new PreKeyManager(state, logger);
 
@@ -106,8 +107,26 @@ export const addTransactionCapability = (state, logger, { maxCommitRetries, dela
     function getTxReadMutex(key) {
         if (!txReadMutexes.has(key)) {
             txReadMutexes.set(key, new Mutex());
+            txReadMutexRefCounts.set(key, 0);
         }
+        txReadMutexRefCounts.set(key, (txReadMutexRefCounts.get(key) ?? 0) + 1);
         return txReadMutexes.get(key);
+    }
+
+    function releaseTxReadMutex(key) {
+        const count = (txReadMutexRefCounts.get(key) ?? 1) - 1;
+        if (count > 0) {
+            txReadMutexRefCounts.set(key, count);
+            return;
+        }
+        const mutex = txReadMutexes.get(key);
+        if (mutex && !mutex.isLocked()) {
+            txReadMutexes.delete(key);
+            txReadMutexRefCounts.delete(key);
+        }
+        else {
+            txReadMutexRefCounts.set(key, 0);
+        }
     }
 
     function acquireTxMutexRef(key) {
@@ -167,7 +186,13 @@ export const addTransactionCapability = (state, logger, { maxCommitRetries, dela
             if (missing.length > 0) {
                 ctx.dbQueries++;
                 logger.trace({ type, count: missing.length }, 'fetching missing keys in transaction');
-                const fetched = await getTxReadMutex(type).runExclusive(() => state.get(type, missing));
+                let fetched;
+                try {
+                    fetched = await getTxReadMutex(type).runExclusive(() => state.get(type, missing));
+                }
+                finally {
+                    releaseTxReadMutex(type);
+                }
 
                 ctx.cache[type] = ctx.cache[type] || {};
                 Object.assign(ctx.cache[type], fetched);
@@ -195,10 +220,17 @@ export const addTransactionCapability = (state, logger, { maxCommitRetries, dela
                     }
                 }
 
-                await Promise.all(types.map(type => getQueue(type).add(async () => {
-                    const typeData = { [type]: data[type] };
-                    await state.set(typeData);
-                })));
+                await Promise.all(types.map(type => {
+                    const queue = getQueue(type);
+                    return queue.add(async () => {
+                        const typeData = { [type]: data[type] };
+                        await state.set(typeData);
+                    }).finally(() => {
+                        if (queue.size === 0 && queue.pending === 0 && keyQueues.get(type) === queue) {
+                            keyQueues.delete(type);
+                        }
+                    });
+                }));
                 return;
             }
 
@@ -248,6 +280,10 @@ export const addTransactionCapability = (state, logger, { maxCommitRetries, dela
                     catch (error) {
                         logger.error({ error }, 'transaction failed, rolling back');
                         throw error;
+                    }
+                    finally {
+                        ctx.cache = {};
+                        ctx.mutations = {};
                     }
                 });
             }
