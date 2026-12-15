@@ -11,7 +11,7 @@ import { GroupCipher, GroupSessionBuilder, SenderKeyDistributionMessage } from '
 import { LIDMappingStore } from './lid-mapping.js';
 import { UsernameMappingStore } from './username-mapping.js';
 import * as rustCurve from '../crypto/curve.js';
-import { GroupCipher as RustGroupCipher, GroupSessionBuilder as RustGroupSessionBuilder, ProtocolAddress as RustProtocolAddress, SenderKeyDistributionMessage as RustSenderKeyDistributionMessage, SenderKeyName as RustSenderKeyName } from '@rexxhayanasidev/wangcap-id-bridge';
+import { decryptPreKeyWithSnapshot, decryptWhisperWithSnapshot, encryptWithSnapshot, GroupCipher as RustGroupCipher, GroupSessionBuilder as RustGroupSessionBuilder, processBundleWithSnapshot, ProtocolAddress as RustProtocolAddress, SenderKeyDistributionMessage as RustSenderKeyDistributionMessage, SenderKeyName as RustSenderKeyName } from '@rexxhayanasidev/wangcap-id-bridge';
 
 const require = createRequire(import.meta.url);
 const curvePath = require.resolve('libsignal/src/curve.js');
@@ -151,6 +151,117 @@ const senderKeyRecordProtoToJson = (bytes) => {
     }
     return Buffer.from(JSON.stringify(states), 'utf-8');
 };
+
+const b64ToBytes = (value) => new Uint8Array(Buffer.from(value, 'base64'));
+const bytesToB64 = (value) => Buffer.from(value).toString('base64');
+const sessionJsonToLegacy = (data) => ({
+    sessions: Object.entries(data?._sessions || {}).map(([indexKey, entry]) => ({
+        indexKey: b64ToBytes(indexKey),
+        session: {
+            registrationId: entry.registrationId,
+            ratchet: {
+                keyPair: {
+                    public: b64ToBytes(entry.currentRatchet.ephemeralKeyPair.pubKey),
+                    private: b64ToBytes(entry.currentRatchet.ephemeralKeyPair.privKey)
+                },
+                lastRemoteEphemeralKey: b64ToBytes(entry.currentRatchet.lastRemoteEphemeralKey),
+                previousCounter: entry.currentRatchet.previousCounter,
+                rootKey: b64ToBytes(entry.currentRatchet.rootKey)
+            },
+            index: {
+                baseKey: b64ToBytes(entry.indexInfo.baseKey),
+                baseKeyRole: entry.indexInfo.baseKeyType,
+                closedTimestamp: entry.indexInfo.closed,
+                usedAtMs: entry.indexInfo.used,
+                createdAtMs: entry.indexInfo.created,
+                remoteIdentityKey: b64ToBytes(entry.indexInfo.remoteIdentityKey)
+            },
+            chains: Object.entries(entry._chains || {}).map(([ratchetKey, chain]) => ({
+                ratchetKey: b64ToBytes(ratchetKey),
+                role: chain.chainType,
+                chainKey: {
+                    counter: chain.chainKey.counter,
+                    key: chain.chainKey.key ? b64ToBytes(chain.chainKey.key) : undefined
+                },
+                messageKeys: Object.entries(chain.messageKeys || {}).map(([index, seed]) => ({
+                    index: Number(index),
+                    seed: b64ToBytes(seed)
+                }))
+            })),
+            pendingPreKey: entry.pendingPreKey ? {
+                preKeyId: entry.pendingPreKey.preKeyId,
+                signedPreKeyId: entry.pendingPreKey.signedKeyId,
+                baseKey: b64ToBytes(entry.pendingPreKey.baseKey)
+            } : undefined
+        }
+    }))
+});
+const legacyToSessionJson = (record) => ({
+    _sessions: Object.fromEntries((record?.sessions || []).map(({ indexKey, session }) => [bytesToB64(indexKey), {
+        registrationId: session.registrationId,
+        currentRatchet: {
+            ephemeralKeyPair: {
+                pubKey: bytesToB64(session.ratchet.keyPair.public),
+                privKey: bytesToB64(session.ratchet.keyPair.private)
+            },
+            lastRemoteEphemeralKey: bytesToB64(session.ratchet.lastRemoteEphemeralKey),
+            previousCounter: session.ratchet.previousCounter,
+            rootKey: bytesToB64(session.ratchet.rootKey)
+        },
+        indexInfo: {
+            baseKey: bytesToB64(session.index.baseKey),
+            baseKeyType: session.index.baseKeyRole,
+            closed: session.index.closedTimestamp,
+            used: session.index.usedAtMs,
+            created: session.index.createdAtMs,
+            remoteIdentityKey: bytesToB64(session.index.remoteIdentityKey)
+        },
+        _chains: Object.fromEntries((session.chains || []).map((chain) => [bytesToB64(chain.ratchetKey), {
+            chainKey: {
+                counter: chain.chainKey.counter,
+                key: chain.chainKey.key ? bytesToB64(chain.chainKey.key) : undefined
+            },
+            chainType: chain.role,
+            messageKeys: Object.fromEntries((chain.messageKeys || []).map((messageKey) => [messageKey.index, bytesToB64(messageKey.seed)]))
+        }])),
+        ...(session.pendingPreKey ? {
+            pendingPreKey: {
+                ...(session.pendingPreKey.preKeyId !== undefined ? { preKeyId: session.pendingPreKey.preKeyId } : {}),
+                signedKeyId: session.pendingPreKey.signedPreKeyId,
+                baseKey: bytesToB64(session.pendingPreKey.baseKey)
+            }
+        } : {})
+    }])),
+    version: 'v1'
+});
+const isBytes = (value, length) => value instanceof Uint8Array && (length === undefined || value.length === length);
+const validateSnapshot = (snapshot) => {
+    if (!snapshot || !isBytes(snapshot.identity?.public, 33) || !isBytes(snapshot.identity?.private, 32)) {
+        throw new Error('invalid snapshot identity');
+    }
+    if (!Number.isInteger(snapshot.registrationId)) {
+        throw new Error('invalid snapshot registrationId');
+    }
+    if (snapshot.peerIdentity !== undefined && !isBytes(snapshot.peerIdentity, 33)) {
+        throw new Error('invalid snapshot peerIdentity');
+    }
+    for (const preKey of snapshot.preKeys || []) {
+        if (!Number.isInteger(preKey.id) || !isBytes(preKey.keyPair?.public, 33) || !isBytes(preKey.keyPair?.private, 32)) {
+            throw new Error('invalid snapshot preKey');
+        }
+    }
+    for (const signedPreKey of snapshot.signedPreKeys || []) {
+        if (!Number.isInteger(signedPreKey.id) || !isBytes(signedPreKey.keyPair?.public, 33) || !isBytes(signedPreKey.keyPair?.private, 32) || !isBytes(signedPreKey.signature, 64)) {
+            throw new Error('invalid snapshot signedPreKey');
+        }
+    }
+    for (const { indexKey, session } of snapshot.legacySession?.record?.sessions || []) {
+        if (!isBytes(indexKey) || !Number.isInteger(session?.registrationId) || !isBytes(session?.ratchet?.keyPair?.public, 33) || !isBytes(session?.ratchet?.keyPair?.private, 32) || !isBytes(session?.ratchet?.rootKey, 32) || !isBytes(session?.index?.baseKey, 33) || !isBytes(session?.index?.remoteIdentityKey, 33) || !Array.isArray(session?.chains)) {
+            throw new Error('invalid snapshot legacy session');
+        }
+    }
+    return snapshot;
+};
 export function makeLibSignalRepository(auth, logger, pnToLIDFunc) {
     const lidMapping = new LIDMappingStore(auth.keys, logger, pnToLIDFunc);
     const usernameMapping = new UsernameMappingStore(auth.keys, logger);
@@ -199,6 +310,75 @@ export function makeLibSignalRepository(auth, logger, pnToLIDFunc) {
         const skdm = await new GroupSessionBuilder(storage).create(senderName);
         return { senderName, skdm };
     };
+
+    const buildSnapshot = async (addr, preKeyId) => {
+        const wireJid = await storage.resolveAddress(addr.toString());
+        const { [wireJid]: sessionData } = await auth.keys.get('session', [wireJid]);
+        const { [wireJid]: peerIdentity } = await auth.keys.get('identity-key', [wireJid]);
+        const preKeys = [];
+        if (preKeyId !== undefined && preKeyId !== null) {
+            const { [String(preKeyId)]: preKey } = await auth.keys.get('pre-key', [String(preKeyId)]);
+            if (preKey) {
+                preKeys.push({
+                    id: preKeyId,
+                    keyPair: {
+                        public: new Uint8Array(generateSignalPubKey(preKey.public)),
+                        private: new Uint8Array(preKey.private)
+                    }
+                });
+            }
+        }
+        const snapshot = {
+            identity: {
+                public: new Uint8Array(generateSignalPubKey(auth.creds.signedIdentityKey.public)),
+                private: new Uint8Array(auth.creds.signedIdentityKey.private)
+            },
+            registrationId: auth.creds.registrationId,
+            legacySession: sessionData ? { record: sessionJsonToLegacy(sessionData) } : undefined,
+            projectLegacySession: true,
+            peerIdentity: peerIdentity ? new Uint8Array(peerIdentity) : undefined,
+            preKeys,
+            signedPreKeys: [{
+                id: auth.creds.signedPreKey.keyId,
+                keyPair: {
+                    public: new Uint8Array(generateSignalPubKey(auth.creds.signedPreKey.keyPair.public)),
+                    private: new Uint8Array(auth.creds.signedPreKey.keyPair.private)
+                },
+                signature: new Uint8Array(auth.creds.signedPreKey.signature)
+            }]
+        };
+        return { wireJid, snapshot: validateSnapshot(snapshot) };
+    };
+    const applyChanges = async (wireJid, changes) => {
+        if (!changes) {
+            return;
+        }
+        const update = {};
+        if (changes.sessionCleared) {
+            update.session = { [wireJid]: null };
+        }
+        else if (changes.legacySession) {
+            update.session = { [wireJid]: legacyToSessionJson(changes.legacySession.record) };
+        }
+        if (changes.identity) {
+            update['identity-key'] = { [wireJid]: Buffer.from(changes.identity) };
+        }
+        if (changes.removedPreKeyId !== undefined && changes.removedPreKeyId !== null) {
+            update['pre-key'] = { [changes.removedPreKeyId]: null };
+        }
+        if (Object.keys(update).length) {
+            await auth.keys.set(update);
+        }
+    };
+    const trySnapshot = async (operation, fallback) => {
+        try {
+            return await operation();
+        }
+        catch (error) {
+            logger.warn({ error: error?.message || String(error) }, 'rust snapshot cipher failed, falling back to js signal cipher');
+            return fallback();
+        }
+    };
     const repository = {
         decryptGroupMessage({ group, authorJid, msg }) {
             const senderName = jidToSignalSenderKeyName(group, authorJid);
@@ -233,43 +413,53 @@ export function makeLibSignalRepository(auth, logger, pnToLIDFunc) {
         },
         async decryptMessage({ jid, type, ciphertext }) {
             const addr = jidToSignalProtocolAddress(jid);
-            const session = new libsignal.SessionCipher(storage, addr);
-
-            if (type === 'pkmsg') {
-                const identityKey = extractIdentityFromPkmsg(ciphertext);
-                if (identityKey) {
-                    const addrStr = addr.toString();
-                    const identityChanged = await storage.saveIdentity(addrStr, identityKey);
-                    if (identityChanged) {
-                        logger.info({ jid, addr: addrStr }, 'identity key changed or new contact, session will be re-established');
-                    }
-                }
-            }
-            async function doDecrypt() {
-                let result;
-                switch (type) {
-                    case 'pkmsg':
-                        result = await session.decryptPreKeyWhisperMessage(ciphertext);
-                        break;
-                    case 'msg':
-                        result = await session.decryptWhisperMessage(ciphertext);
-                        break;
-                }
-                return result;
-            }
-
             return parsedKeys.transaction(async () => {
-                return await doDecrypt();
+                return trySnapshot(async () => {
+                    let preKeyId;
+                    if (type === 'pkmsg') {
+                        preKeyId = PreKeyWhisperMessage.decode(ciphertext.slice(1)).preKeyId;
+                    }
+                    const { wireJid, snapshot } = await buildSnapshot(addr, preKeyId);
+                    const rustAddr = new RustProtocolAddress(addr.id, addr.deviceId);
+                    const result = type === 'pkmsg'
+                        ? await decryptPreKeyWithSnapshot(snapshot, rustAddr, new Uint8Array(ciphertext))
+                        : await decryptWhisperWithSnapshot(snapshot, rustAddr, new Uint8Array(ciphertext));
+                    await applyChanges(wireJid, result.changes);
+                    return Buffer.from(result.plaintext);
+                }, async () => {
+                    const session = new libsignal.SessionCipher(storage, addr);
+                    if (type === 'pkmsg') {
+                        const identityKey = extractIdentityFromPkmsg(ciphertext);
+                        if (identityKey) {
+                            const addrStr = addr.toString();
+                            const identityChanged = await storage.saveIdentity(addrStr, identityKey);
+                            if (identityChanged) {
+                                logger.info({ jid, addr: addrStr }, 'identity key changed or new contact, session will be re-established');
+                            }
+                        }
+                        return session.decryptPreKeyWhisperMessage(ciphertext);
+                    }
+                    return session.decryptWhisperMessage(ciphertext);
+                });
             }, jid);
         },
         async encryptMessage({ jid, data }) {
             const addr = jidToSignalProtocolAddress(jid);
-            const cipher = new libsignal.SessionCipher(storage, addr);
-
             return parsedKeys.transaction(async () => {
-                const { type: sigType, body } = await cipher.encrypt(data);
-                const type = sigType === 3 ? 'pkmsg' : 'msg';
-                return { type, ciphertext: Buffer.from(body, 'binary') };
+                return trySnapshot(async () => {
+                    const { wireJid, snapshot } = await buildSnapshot(addr);
+                    if (!snapshot.legacySession?.record?.sessions?.length) {
+                        throw new Error('no legacy session for snapshot encrypt');
+                    }
+                    const result = await encryptWithSnapshot(snapshot, new RustProtocolAddress(addr.id, addr.deviceId), new Uint8Array(data));
+                    await applyChanges(wireJid, result.changes);
+                    return { type: result.messageType === 3 ? 'pkmsg' : 'msg', ciphertext: Buffer.from(result.ciphertext) };
+                }, async () => {
+                    const cipher = new libsignal.SessionCipher(storage, addr);
+                    const { type: sigType, body } = await cipher.encrypt(data);
+                    const type = sigType === 3 ? 'pkmsg' : 'msg';
+                    return { type, ciphertext: Buffer.from(body, 'binary') };
+                });
             }, jid);
         },
         async encryptGroupMessage({ group, meId, data }) {
@@ -319,10 +509,35 @@ export function makeLibSignalRepository(auth, logger, pnToLIDFunc) {
         },
         async injectE2ESession({ jid, session }) {
             logger.trace({ jid }, 'injecting E2EE session');
-            const cipher = new libsignal.SessionBuilder(storage, jidToSignalProtocolAddress(jid));
+            const addr = jidToSignalProtocolAddress(jid);
             return parsedKeys.transaction(async () => {
-
-                await cipher.initOutgoing(session);
+                return trySnapshot(async () => {
+                    const { wireJid, snapshot } = await buildSnapshot(addr);
+                    const bundle = {
+                        registrationId: session.registrationId,
+                        identityKey: new Uint8Array(session.identityKey),
+                        preKey: session.preKey ? {
+                            keyId: session.preKey.keyId,
+                            publicKey: new Uint8Array(session.preKey.publicKey)
+                        } : undefined,
+                        signedPreKey: {
+                            keyId: session.signedPreKey.keyId,
+                            publicKey: new Uint8Array(session.signedPreKey.publicKey),
+                            signature: new Uint8Array(session.signedPreKey.signature)
+                        }
+                    };
+                    if (!Number.isInteger(bundle.registrationId) || !isBytes(bundle.identityKey, 33) || !isBytes(bundle.signedPreKey.publicKey, 33) || !isBytes(bundle.signedPreKey.signature, 64)) {
+                        throw new Error('invalid snapshot bundle');
+                    }
+                    const result = await processBundleWithSnapshot(snapshot, new RustProtocolAddress(addr.id, addr.deviceId), bundle);
+                    await applyChanges(wireJid, result.changes);
+                    if (!result.changes?.identity) {
+                        await storage.saveIdentity(addr.toString(), bundle.identityKey);
+                    }
+                }, async () => {
+                    const cipher = new libsignal.SessionBuilder(storage, addr);
+                    await cipher.initOutgoing(session);
+                });
             }, jid);
         },
         jidToSignalProtocolAddress(jid) {
@@ -508,6 +723,7 @@ function signalStorage({ creds, keys }, lidMapping) {
         return id;
     };
     return {
+        resolveAddress: resolveLIDSignalAddress,
         loadSession: async (id) => {
             try {
                 const wireJid = await resolveLIDSignalAddress(id);
