@@ -7,6 +7,7 @@ import { TTLCache } from '../src/internal/ttl-cache.js';
 import { setBoundedMapEntry, setBoundedObjectEntry } from '../src/internal/bounded.js';
 import { LIDMappingStore } from '../src/Signal/lid-mapping.js';
 import { MessageRetryManager } from '../src/messages/retry.js';
+import { addTransactionCapability } from '../src/auth/utils.js';
 
 const logger = {
     trace() { },
@@ -135,4 +136,162 @@ test('in-memory store caps messages, chats, contacts and presences', async () =>
     assert.equal(store.chats.length, 0);
     assert.equal(Object.keys(store.messages).length, 0);
     assert.equal(Object.keys(store.presences).length, 0);
+});
+
+test('transaction context closes and drops cached state for detached async timers', async () => {
+    const persisted = new Map();
+    const state = {
+        async get(type, ids) {
+            const out = {};
+            for (const id of ids) {
+                const raw = persisted.get(`${type}:${id}`);
+                if (raw !== undefined) {
+                    out[id] = JSON.parse(raw);
+                }
+            }
+            return out;
+        },
+        async set(data) {
+            for (const type in data) {
+                for (const id in data[type]) {
+                    const value = data[type][id];
+                    if (value === null || value === undefined) {
+                        persisted.delete(`${type}:${id}`);
+                    }
+                    else {
+                        persisted.set(`${type}:${id}`, JSON.stringify(value));
+                    }
+                }
+            }
+        }
+    };
+
+    const keys = addTransactionCapability(state, logger, {
+        maxCommitRetries: 1,
+        delayBetweenTriesMs: 1
+    });
+
+    let detachedTimer;
+    let payloadRef;
+    let detachedSnapshot;
+
+    try {
+        const detachedDone = new Promise((resolve, reject) => {
+            keys.transaction(async () => {
+                assert.equal(keys.isInTransaction(), true);
+                let sessionPayload = { blob: 'x'.repeat(1024) };
+                payloadRef = new WeakRef(sessionPayload);
+                await keys.set({ session: { s1: sessionPayload } });
+                sessionPayload = null;
+
+                detachedTimer = setTimeout(async () => {
+                    try {
+                        const inTxBefore = keys.isInTransaction();
+                        await keys.set({ session: { s2: { ok: true } } });
+                        await keys.transaction(async () => {
+                            await keys.set({ session: { s3: { nested: true } } });
+                        }, 'chat-detached');
+                        detachedSnapshot = { inTxBefore };
+                        resolve();
+                    }
+                    catch (err) {
+                        reject(err);
+                    }
+                }, 15);
+            }, 'chat-1').catch(reject);
+        });
+
+        await detachedDone;
+        assert.equal(detachedSnapshot.inTxBefore, false);
+        assert.deepEqual(await state.get('session', ['s2', 's3']), {
+            s2: { ok: true },
+            s3: { nested: true }
+        });
+
+        if (typeof globalThis.gc === 'function') {
+            let keepAliveTimer;
+            const spawnPinnedTimer = () => {
+                keepAliveTimer = setTimeout(() => { }, 60_000);
+            };
+            try {
+                await keys.transaction(async () => {
+                    let ephemeral = { huge: Buffer.alloc(64 * 1024, 1) };
+                    payloadRef = new WeakRef(ephemeral);
+                    await keys.set({ session: { s4: ephemeral } });
+                    ephemeral = null;
+                    spawnPinnedTimer();
+                }, 'chat-gc');
+
+                for (let i = 0; i < 4; i += 1) {
+                    await new Promise(r => setTimeout(r, 10));
+                    globalThis.gc();
+                }
+                assert.equal(payloadRef.deref() === undefined, true);
+            }
+            finally {
+                clearTimeout(keepAliveTimer);
+            }
+        }
+    }
+    finally {
+        clearTimeout(detachedTimer);
+    }
+});
+
+test('rolled-back transaction closes context so detached callbacks do not read stale cache', async () => {
+    const persisted = { session: { a: { version: 1 } } };
+    const state = {
+        async get(type, ids) {
+            const out = {};
+            for (const id of ids) {
+                if (persisted[type]?.[id] !== undefined) {
+                    out[id] = persisted[type][id];
+                }
+            }
+            return out;
+        },
+        async set(data) {
+            for (const type in data) {
+                persisted[type] = persisted[type] || {};
+                Object.assign(persisted[type], data[type]);
+            }
+        }
+    };
+
+    const keys = addTransactionCapability(state, logger, {
+        maxCommitRetries: 1,
+        delayBetweenTriesMs: 1
+    });
+
+    let timer;
+    try {
+        let observeDetached;
+        const detachedPromise = new Promise((resolve, reject) => {
+            observeDetached = () => {
+                timer = setTimeout(async () => {
+                    try {
+                        const inTx = keys.isInTransaction();
+                        const read = await keys.get('session', ['a']);
+                        resolve({ inTx, read });
+                    }
+                    catch (err) {
+                        reject(err);
+                    }
+                }, 10);
+            };
+        });
+
+        await assert.rejects(() => keys.transaction(async () => {
+            await keys.set({ session: { a: { version: 999 } } });
+            observeDetached();
+            throw new Error('simulated rollback');
+        }, 'chat-rollback'), /simulated rollback/);
+
+        const result = await detachedPromise;
+        assert.equal(result.inTx, false);
+        assert.deepEqual(result.read, { a: { version: 1 } });
+    }
+    finally {
+        clearTimeout(timer);
+    }
 });
