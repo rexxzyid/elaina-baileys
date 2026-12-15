@@ -129,7 +129,8 @@ export const addTransactionCapability = (state, logger, { maxCommitRetries, dela
     }
 
     function isInTransaction() {
-        return !!txStorage.getStore();
+        const ctx = txStorage.getStore();
+        return !!(ctx && !ctx.closed);
     }
 
     async function commitWithRetry(mutations) {
@@ -157,25 +158,30 @@ export const addTransactionCapability = (state, logger, { maxCommitRetries, dela
     return {
         get: async (type, ids) => {
             const ctx = txStorage.getStore();
-            if (!ctx) {
+            if (!ctx || ctx.closed) {
 
                 return state.get(type, ids);
             }
 
             const cached = ctx.cache[type] || {};
             const missing = ids.filter(id => !(id in cached));
+            let fetched;
             if (missing.length > 0) {
                 ctx.dbQueries++;
                 logger.trace({ type, count: missing.length }, 'fetching missing keys in transaction');
-                const fetched = await getTxReadMutex(type).runExclusive(() => state.get(type, missing));
+                fetched = await getTxReadMutex(type).runExclusive(() => state.get(type, missing));
 
-                ctx.cache[type] = ctx.cache[type] || {};
-                Object.assign(ctx.cache[type], fetched);
+                if (!ctx.closed) {
+                    ctx.cache[type] = ctx.cache[type] || {};
+                    Object.assign(ctx.cache[type], fetched);
+                }
             }
 
             const result = {};
             for (const id of ids) {
-                const value = ctx.cache[type]?.[id];
+                const value = ctx.closed
+                    ? (id in cached ? cached[id] : fetched?.[id])
+                    : ctx.cache[type]?.[id];
                 if (value !== undefined && value !== null) {
                     result[id] = value;
                 }
@@ -184,7 +190,7 @@ export const addTransactionCapability = (state, logger, { maxCommitRetries, dela
         },
         set: async (data) => {
             const ctx = txStorage.getStore();
-            if (!ctx) {
+            if (!ctx || ctx.closed) {
 
                 const types = Object.keys(data);
 
@@ -202,20 +208,21 @@ export const addTransactionCapability = (state, logger, { maxCommitRetries, dela
                 return;
             }
 
+            const { cache, mutations } = ctx;
             logger.trace({ types: Object.keys(data) }, 'caching in transaction');
             for (const key_ in data) {
                 const key = key_;
 
-                ctx.cache[key] = ctx.cache[key] || {};
-                ctx.mutations[key] = ctx.mutations[key] || {};
+                cache[key] = cache[key] || {};
+                mutations[key] = mutations[key] || {};
 
                 if (key === 'pre-key') {
-                    await preKeyManager.processOperations(data, key, ctx.cache, ctx.mutations, true);
+                    await preKeyManager.processOperations(data, key, cache, mutations, true);
                 }
                 else {
 
-                    Object.assign(ctx.cache[key], data[key]);
-                    Object.assign(ctx.mutations[key], data[key]);
+                    Object.assign(cache[key], data[key]);
+                    Object.assign(mutations[key], data[key]);
                 }
             }
         },
@@ -223,7 +230,7 @@ export const addTransactionCapability = (state, logger, { maxCommitRetries, dela
         transaction: async (work, key) => {
             const existing = txStorage.getStore();
 
-            if (existing) {
+            if (existing && !existing.closed) {
                 logger.trace('reusing existing transaction context');
                 return work();
             }
@@ -235,7 +242,8 @@ export const addTransactionCapability = (state, logger, { maxCommitRetries, dela
                     const ctx = {
                         cache: {},
                         mutations: {},
-                        dbQueries: 0
+                        dbQueries: 0,
+                        closed: false
                     };
                     logger.trace('entering transaction');
                     try {
@@ -248,6 +256,13 @@ export const addTransactionCapability = (state, logger, { maxCommitRetries, dela
                     catch (error) {
                         logger.error({ error }, 'transaction failed, rolling back');
                         throw error;
+                    }
+                    finally {
+                        // Release cached Signal sessions/mutations so detached timers or async resources
+                        // inheriting this AsyncContextFrame cannot pin SessionRecord graphs in memory.
+                        ctx.closed = true;
+                        ctx.cache = {};
+                        ctx.mutations = {};
                     }
                 });
             }
