@@ -1,6 +1,6 @@
 /* Elaina Baileys maintained distribution. Upstream notices and license are preserved in LICENSE and NOTICE.md. */
 import { Boom } from '@hapi/boom';
-import { expandAppStateKeys } from '@rexxhayanasidev/wangcap-id-bridge';
+import { expandAppStateKeys, generateContentMac, generateIndexMac, generatePatchMac as generatePatchMacBridge, generateSnapshotMac as generateSnapshotMacBridge } from '@rexxhayanasidev/wangcap-id-bridge';
 import { proto } from '../../WAProto/index.js';
 import { GroupHistoryToggleMode } from '../Types/GroupMetadata.js';
 import { LabelAssociationType } from '../Types/LabelAssociation.js';
@@ -20,7 +20,7 @@ const mutationKeys = (keydata) => {
         patchMacKey: keys.patchMacKey
     };
 };
-const generateMac = (operation, data, keyId, key) => {
+const generateMacJs = (operation, data, keyId, key) => {
     const opByte = operation === proto.SyncdMutation.SyncdOperation.SET ? 0x01 : 0x02;
     const keyIdBuffer = typeof keyId === 'string' ? Buffer.from(keyId, 'base64') : keyId;
     const keyData = new Uint8Array(1 + keyIdBuffer.length);
@@ -34,6 +34,32 @@ const generateMac = (operation, data, keyId, key) => {
     total.set(last, keyData.length + data.length);
     const hmac = hmacSign(total, key, 'sha512');
     return hmac.subarray(0, 32);
+};
+const generateMac = (operation, data, keyId, key) => {
+    try {
+        const opByte = operation === proto.SyncdMutation.SyncdOperation.SET ? 0x01 : 0x02;
+        const keyIdBuffer = typeof keyId === 'string' ? Buffer.from(keyId, 'base64') : keyId;
+        const mac = generateContentMac(opByte, new Uint8Array(data), new Uint8Array(keyIdBuffer), new Uint8Array(key));
+        if (mac?.length !== 32) {
+            throw new Error('invalid content mac length');
+        }
+        return Buffer.from(mac);
+    }
+    catch {
+        return generateMacJs(operation, data, keyId, key);
+    }
+};
+const generateIndexMacSafe = (indexBuffer, key) => {
+    try {
+        const mac = generateIndexMac(new Uint8Array(indexBuffer), new Uint8Array(key));
+        if (mac?.length !== 32) {
+            throw new Error('invalid index mac length');
+        }
+        return Buffer.from(mac);
+    }
+    catch {
+        return hmacSign(indexBuffer, key);
+    }
 };
 const to64BitNetworkOrder = (e) => {
     const buff = Buffer.alloc(8);
@@ -74,13 +100,37 @@ export const makeLtHashGenerator = ({ indexValueMap, hash }) => {
         }
     };
 };
-const generateSnapshotMac = (lthash, version, name, key) => {
+const generateSnapshotMacJs = (lthash, version, name, key) => {
     const total = Buffer.concat([lthash, to64BitNetworkOrder(version), Buffer.from(name, 'utf-8')]);
     return hmacSign(total, key, 'sha256');
 };
-const generatePatchMac = (snapshotMac, valueMacs, version, type, key) => {
+const generatePatchMacJs = (snapshotMac, valueMacs, version, type, key) => {
     const total = Buffer.concat([snapshotMac, ...valueMacs, to64BitNetworkOrder(version), Buffer.from(type, 'utf-8')]);
     return hmacSign(total, key);
+};
+const generateSnapshotMac = (lthash, version, name, key) => {
+    try {
+        const mac = generateSnapshotMacBridge(new Uint8Array(lthash), BigInt(version), name, new Uint8Array(key));
+        if (mac?.length !== 32) {
+            throw new Error('invalid snapshot mac length');
+        }
+        return Buffer.from(mac);
+    }
+    catch {
+        return generateSnapshotMacJs(lthash, version, name, key);
+    }
+};
+const generatePatchMac = (snapshotMac, valueMacs, version, type, key) => {
+    try {
+        const mac = generatePatchMacBridge(new Uint8Array(snapshotMac), valueMacs.map(valueMac => new Uint8Array(valueMac)), BigInt(version), type, new Uint8Array(key));
+        if (mac?.length !== 32) {
+            throw new Error('invalid patch mac length');
+        }
+        return Buffer.from(mac);
+    }
+    catch {
+        return generatePatchMacJs(snapshotMac, valueMacs, version, type, key);
+    }
 };
 export const newLTHashState = () => ({ version: 0, hash: Buffer.alloc(128), indexValueMap: {} });
 export const ensureLTHashStateVersion = (state) => {
@@ -116,7 +166,7 @@ export const encodeSyncdPatch = async ({ type, index, syncAction, apiVersion, op
     const keyValue = mutationKeys(key.keyData);
     const encValue = aesEncrypt(encoded, keyValue.valueEncryptionKey);
     const valueMac = generateMac(operation, encValue, encKeyId, keyValue.valueMacKey);
-    const indexMac = hmacSign(indexBuffer, keyValue.indexKey);
+    const indexMac = generateIndexMacSafe(indexBuffer, keyValue.indexKey);
 
     const generator = makeLtHashGenerator(state);
     generator.mix({ indexMac, valueMac, operation });
@@ -184,7 +234,7 @@ export const decodeSyncdMutations = async (msgMutations, initialState, getAppSta
         }
         const syncAction = proto.SyncActionData.decode(result);
         if (validateMacs) {
-            const hmac = hmacSign(syncAction.index, key.indexKey);
+            const hmac = generateIndexMacSafe(syncAction.index, key.indexKey);
             if (Buffer.compare(hmac, record.index.blob) !== 0) {
                 throw new Boom('HMAC index verification failed');
             }
