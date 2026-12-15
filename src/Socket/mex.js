@@ -19,11 +19,27 @@ const wMexQuery = (variables, queryId, query, generateMessageTag) => {
         ]
     });
 };
+const parseMexResult = (content, queryId, dataPath) => {
+    const raw = Buffer.isBuffer(content) ? content.toString('utf-8') : String(content);
+    const starts = [raw.indexOf('{'), raw.indexOf('[')].filter(index => index >= 0);
+    const start = starts.length ? Math.min(...starts) : -1;
+    if (start >= 0) {
+        try {
+            return JSON.parse(raw.slice(start));
+        }
+        catch {}
+    }
+    const preview = raw.slice(0, 80).replace(/[^\x20-\x7e]/g, '.');
+    throw new Boom(`Failed to parse MEX response (${dataPath || queryId}): ${preview}`, {
+        statusCode: 502,
+        data: { queryId, dataPath, preview }
+    });
+};
 export const executeWMexQuery = async (variables, queryId, dataPath, query, generateMessageTag) => {
     const result = await wMexQuery(variables, queryId, query, generateMessageTag);
     const child = getBinaryNodeChild(result, 'result');
     if (child?.content) {
-        const data = JSON.parse(child.content.toString());
+        const data = parseMexResult(child.content, queryId, dataPath);
         if (data.errors && data.errors.length > 0) {
             const errorMessages = data.errors.map((err) => err.message || 'Unknown error').join(', ');
             const firstError = data.errors[0];
