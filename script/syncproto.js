@@ -114,6 +114,8 @@ const tsTypeOf = field => {
     return field.repeated ? `${type}[]` : type
 }
 
+const resolvable = fields => fields.filter(field => field.kind !== 'MESSAGE' || field.ref)
+
 const patchRuntime = (source, gaps, needed, specs) => {
     let src = source
 
@@ -165,7 +167,7 @@ const patchRuntime = (source, gaps, needed, specs) => {
     }
 
     const addType = name => {
-        const fields = specs.get(name)
+        const fields = resolvable(specs.get(name))
         const parts = name.split('.')
         if (parts.length === 1) {
             const anchor = '\n    proto.ReportingTokenInfo = (function() {'
@@ -187,6 +189,8 @@ const patchRuntime = (source, gaps, needed, specs) => {
         const local = leaf(name)
         const indent = methodIndent(local)
         const p = ' '.repeat(indent)
+        fields = fields.filter(field => !src.includes(`${p}${local}.prototype.${field.name} = `))
+        if (!fields.length) return
 
         const start = src.indexOf(`\n${p}function ${local}(p) {`)
         const oneOfAt = src.indexOf(`\n${p}let $oneOfFields;`, start)
@@ -268,7 +272,7 @@ const patchTypings = (source, gaps, needed, specs) => {
 
     const buildTypings = (name, indent) => {
         const local = leaf(name)
-        const fields = specs.get(name)
+        const fields = resolvable(specs.get(name))
         const p = ' '.repeat(indent)
         const iface = interfaceOf(name)
         const declaration = `${p}interface I${local} {\n` + fields.map(field => `${p}    ${field.name}?: (${tsTypeOf(field)}|null);\n`).join('') + `${p}}\n\n`
@@ -342,6 +346,7 @@ const patchTypings = (source, gaps, needed, specs) => {
 
 const gapsFileAt = process.argv.indexOf('--gaps')
 const gapsFile = gapsFileAt !== -1 ? process.argv[gapsFileAt + 1] : null
+const allUndeclared = process.argv.includes('--undeclared-all')
 
 /**
  * WAProto is generated from the WhatsApp Web bundle. A second source — the
@@ -371,8 +376,10 @@ const load = async () => {
     }
 }
 
-const { specs, missingMessage, gaps, needed } = await load()
+const { specs, missingMessage, gaps, needed, undeclared = [] } = await load()
 const bundle = { specs }
+
+if (allUndeclared) needed.push(...undeclared.filter(name => !needed.includes(name)))
 
 /**
  * A Message field is reported as a bare name and id, without the kind or the

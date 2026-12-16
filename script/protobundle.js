@@ -108,8 +108,10 @@ const parseSpecs = source => {
             if (reference) {
                 const value = reference.trim()
                 const external = value.match(/^o\("[^"]+"\)\.([A-Za-z0-9$_]+)$/)
+                const assigned = value.match(/^\(?[A-Za-z$_][A-Za-z0-9$_]*=\s*o\("[^"]+"\)\)?\.([A-Za-z0-9$_]+)$/)
                 const member = value.match(/^[A-Za-z$_][A-Za-z0-9$_]{0,3}\.([A-Za-z0-9$_]+)$/)
                 if (external) target = external[1].replace(/Spec$/, '').replaceAll('$', '.')
+                else if (assigned) target = assigned[1].replace(/Spec$/, '').replaceAll('$', '.')
                 else if (/^[A-Za-z$_][A-Za-z0-9$_]{0,3}$/.test(value)) target = nearest(value, match.index)
                 else if (member) target = member[1].replace(/Spec$/, '').replaceAll('$', '.')
             }
