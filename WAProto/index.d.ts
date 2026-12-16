@@ -4580,12 +4580,14 @@ export namespace proto {
 
 
         interface INewsletterChatsMigration {
+            channelsFolder?: (boolean|null);
             effectiveMigrated?: (boolean|null);
             countdownEndsAt?: (number|Long|null);
             rolledBack?: (boolean|null);
         }
 
         class NewsletterChatsMigration implements INewsletterChatsMigration {
+            public channelsFolder?: (boolean|null);
             constructor(p?: proto.DeviceCapabilities.INewsletterChatsMigration);
             public effectiveMigrated?: (boolean|null);
             public countdownEndsAt?: (number|Long|null);
@@ -15100,6 +15102,7 @@ export namespace proto {
     }
 
     interface ISyncActionValue {
+        channelsFolderChatPreferenceAction?: (proto.SyncActionValue.IChannelsFolderChatPreferenceAction|null);
         teeClusterAssignmentAction?: (proto.SyncActionValue.ITeeClusterAssignmentAction|null);
         businessFolderChatPreferenceAction?: (proto.SyncActionValue.IBusinessFolderChatPreferenceAction|null);
         hatchCvmSecretAction?: (proto.SyncActionValue.IHatchCVMSecretAction|null);
@@ -15197,6 +15200,7 @@ export namespace proto {
     }
 
     class SyncActionValue implements ISyncActionValue {
+        public channelsFolderChatPreferenceAction?: (proto.SyncActionValue.IChannelsFolderChatPreferenceAction|null);
         public teeClusterAssignmentAction?: (proto.SyncActionValue.ITeeClusterAssignmentAction|null);
         public businessFolderChatPreferenceAction?: (proto.SyncActionValue.IBusinessFolderChatPreferenceAction|null);
         public hatchCvmSecretAction?: (proto.SyncActionValue.IHatchCVMSecretAction|null);
@@ -15302,6 +15306,24 @@ export namespace proto {
     }
 
     namespace SyncActionValue {
+        interface IChannelsFolderChatPreferenceAction {
+            preference?: (number|null);
+        }
+
+        class ChannelsFolderChatPreferenceAction implements IChannelsFolderChatPreferenceAction {
+            constructor(p?: proto.SyncActionValue.IChannelsFolderChatPreferenceAction);
+            public preference?: (number|null);
+            public _preference?: "preference";
+            public static create(properties?: proto.SyncActionValue.IChannelsFolderChatPreferenceAction): proto.SyncActionValue.ChannelsFolderChatPreferenceAction;
+            public static encode(m: proto.SyncActionValue.IChannelsFolderChatPreferenceAction, w?: $protobuf.Writer): $protobuf.Writer;
+            public static decode(r: ($protobuf.Reader|Uint8Array), l?: number): proto.SyncActionValue.ChannelsFolderChatPreferenceAction;
+            public static fromObject(d: { [k: string]: any }): proto.SyncActionValue.ChannelsFolderChatPreferenceAction;
+            public static toObject(m: proto.SyncActionValue.ChannelsFolderChatPreferenceAction, o?: $protobuf.IConversionOptions): { [k: string]: any };
+            public toJSON(): { [k: string]: any };
+            public static getTypeUrl(typeUrlPrefix?: string): string;
+        }
+
+
         interface ITeeClusterAssignmentAction {
             clusterId?: (Uint8Array|null);
             membershipPublicKey?: (Uint8Array|null);
