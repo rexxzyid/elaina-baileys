@@ -185,13 +185,27 @@ jobs:
         run: |
           node <<'NODE'
           const fs = require('fs')
+          const { execFileSync } = require('child_process')
           const pkgPath = './package.json'
           const pkg = JSON.parse(fs.readFileSync(pkgPath, 'utf8'))
+          const packageName = String(pkg.name ?? '').trim()
           const currentRaw = String(pkg.version ?? '').trim()
           const bump = (process.env.BUMP || 'patch').trim().toLowerCase()
 
+          if (!packageName) {
+            throw new Error('package.json name is empty')
+          }
+
           if (!currentRaw) {
             throw new Error('package.json version is empty')
+          }
+
+          function npmView(args) {
+            try {
+              return execFileSync('npm', ['view', ...args], { encoding: 'utf8' }).trim()
+            } catch {
+              return ''
+            }
           }
 
           function normalize(version) {
@@ -232,9 +246,21 @@ jobs:
             return `${v.major}.${v.minor}.${v.patch + 1}`
           }
 
-          const next = bumpVersion(currentRaw, bump)
+          const npmLatest = npmView([packageName, 'dist-tags.latest'])
+          if (!npmLatest) {
+            throw new Error(`Could not determine npm latest version for ${packageName}`)
+          }
+
+          let next = bumpVersion(npmLatest, bump)
+          while (npmView([`${packageName}@${next}`, 'version'])) {
+            next = bumpVersion(next, 'patch')
+          }
+
           pkg.version = next
           fs.writeFileSync(pkgPath, JSON.stringify(pkg, null, 2) + '\n')
+          console.log(`Package: ${packageName}`)
+          console.log(`npm latest: ${npmLatest}`)
+          console.log(`package.json: ${currentRaw}`)
           console.log(`Version: ${currentRaw} -> ${next}`)
           NODE
 
@@ -266,7 +292,7 @@ jobs:
         shell: bash
         run: |
           VERSION=$(node -p 'require("./package.json").version')
-          PACKAGE_NAME="@rexxhayanasi/elaina-baileys"
+          PACKAGE_NAME=$(node -p 'require("./package.json").name')
 
           echo "Preparing ${PACKAGE_NAME}@${VERSION}"
 
@@ -298,9 +324,10 @@ jobs:
         shell: bash
         run: |
           VERSION=$(node -p 'require("./package.json").version')
+          PACKAGE_NAME=$(node -p 'require("./package.json").name')
           echo "### Elaina Baileys Auto Update" >> "$GITHUB_STEP_SUMMARY"
           echo "" >> "$GITHUB_STEP_SUMMARY"
-          echo "- Package: \`@rexxhayanasi/elaina-baileys\`" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Package: \`${PACKAGE_NAME}\`" >> "$GITHUB_STEP_SUMMARY"
           echo "- Version: \`${VERSION}\`" >> "$GITHUB_STEP_SUMMARY"
           echo "- Node.js: \`24\`" >> "$GITHUB_STEP_SUMMARY"
           if [[ "$VERSION" == *"-"* ]]; then
