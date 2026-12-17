@@ -10,25 +10,39 @@ import { encodeBigEndian } from '../internal/generics.js';
 import { isAndroidBrowser } from '../internal/android-browser.js';
 import { createSignalIdentity } from '../Signal/wrapper.js';
 import { readCanonicalRegistration } from './canonical-registration.js';
+const ANDROID_VERSION = [2, 27, 1, 12];
 const getUserAgent = (config, spoofAndroid = false) => {
-    return {
+    const appVersion = spoofAndroid ? ANDROID_VERSION : config.version;
+    const payload = {
         appVersion: {
-            primary: config.version[0],
-            secondary: config.version[1],
-            tertiary: config.version[2]
+            primary: appVersion[0],
+            secondary: appVersion[1],
+            tertiary: appVersion[2]
         },
         platform: spoofAndroid || isAndroidBrowser(config.browser)
             ? proto.ClientPayload.UserAgent.Platform.ANDROID
             : proto.ClientPayload.UserAgent.Platform.WEB,
-        releaseChannel: proto.ClientPayload.UserAgent.ReleaseChannel.RELEASE,
+        releaseChannel: spoofAndroid
+            ? proto.ClientPayload.UserAgent.ReleaseChannel.BETA
+            : proto.ClientPayload.UserAgent.ReleaseChannel.RELEASE,
         osVersion: spoofAndroid ? '13' : '0.1',
-        device: spoofAndroid ? 'Android' : 'Desktop',
-        osBuildNumber: spoofAndroid ? '13' : '0.1',
+        device: spoofAndroid ? 'Pixel 6' : 'Desktop',
+        osBuildNumber: spoofAndroid ? 'TQ3A.230805.001' : '0.1',
         localeLanguageIso6391: 'en',
         mnc: '000',
         mcc: '000',
         localeCountryIso31661Alpha2: config.countryCode
     };
+    if (spoofAndroid) {
+        payload.appVersion.quaternary = ANDROID_VERSION[3];
+        payload.manufacturer = 'Google';
+        payload.deviceBoard = 'oriole';
+        payload.deviceModelType = 'Pixel 6';
+        payload.deviceType = proto.ClientPayload.UserAgent.DeviceType.PHONE;
+        payload.phoneId = '5f3c3b0e-6f4e-4c4a-9b8c-1d2e3f4a5b6c';
+        payload.deviceExpId = 'mntsXU4/SiuMHQ6fintsXQ==';
+    }
+    return payload;
 };
 const PLATFORM_MAP = Object.assign(Object.create(null), {
     Windows: proto.ClientPayload.WebInfo.WebSubPlatform.WIN32
@@ -72,12 +86,12 @@ export const generateLoginNode = (userJid, config) => {
 };
 export const generateRegistrationNode = ({ registrationId, signedPreKey, signedIdentityKey }, config) => {
 
-    const appVersionBuf = createHash('md5')
-        .update(config.version.join('.'))
-        .digest();
     const spoofAndroid = !!config.viewOnce?.spoofAndroid;
+    const appVersionBuf = createHash('md5')
+        .update((spoofAndroid ? ANDROID_VERSION : config.version).join('.'))
+        .digest();
     const companion = {
-        os: spoofAndroid ? 'Android' : config.browser[0],
+        os: spoofAndroid ? '13' : config.browser[0],
         platformType: getPlatformType(spoofAndroid || isAndroidBrowser(config.browser) ? 'ANDROID' : config.browser[1]),
         requireFullSync: config.syncFullHistory,
         historySyncConfig: {
@@ -97,11 +111,18 @@ export const generateRegistrationNode = ({ registrationId, signedPreKey, signedI
             onDemandReady: undefined,
             supportGuestChat: undefined
         },
-        version: {
-            primary: 10,
-            secondary: 15,
-            tertiary: 7
-        }
+        version: spoofAndroid
+            ? {
+                primary: ANDROID_VERSION[0],
+                secondary: ANDROID_VERSION[1],
+                tertiary: ANDROID_VERSION[2],
+                quaternary: ANDROID_VERSION[3]
+            }
+            : {
+                primary: 10,
+                secondary: 15,
+                tertiary: 7
+            }
     };
     const companionProto = proto.DeviceProps.encode(companion).finish();
     const registerPayload = {
