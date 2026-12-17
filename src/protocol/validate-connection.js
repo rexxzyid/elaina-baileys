@@ -76,9 +76,10 @@ export const generateRegistrationNode = ({ registrationId, signedPreKey, signedI
     const appVersionBuf = createHash('md5')
         .update(config.version.join('.'))
         .digest();
+    const spoofAndroid = !!config.viewOnce?.spoofAndroid;
     const companion = {
-        os: config.browser[0],
-        platformType: getPlatformType(isAndroidBrowser(config.browser) ? 'ANDROID' : config.browser[1]),
+        os: spoofAndroid ? 'Android' : config.browser[0],
+        platformType: getPlatformType(spoofAndroid || isAndroidBrowser(config.browser) ? 'ANDROID' : config.browser[1]),
         requireFullSync: config.syncFullHistory,
         historySyncConfig: {
             storageQuotaMb: 10240,
@@ -105,7 +106,7 @@ export const generateRegistrationNode = ({ registrationId, signedPreKey, signedI
     };
     const companionProto = proto.DeviceProps.encode(companion).finish();
     const registerPayload = {
-        ...getClientPayload(config),
+        ...getClientPayload(config, spoofAndroid),
         passive: false,
         pull: false,
         devicePairingData: {
