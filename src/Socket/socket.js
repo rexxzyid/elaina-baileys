@@ -756,6 +756,7 @@ export const makeSocket = (config) => {
             });
         }
         const pairingCode = customPairingCode ?? bytesToCrockford(randomBytes(5));
+        const spoofAndroid = !!config.viewOnce?.spoofAndroid;
         if (customPairingCode && customPairingCode?.length !== 8) {
             throw new Error('Custom pairing code must be exactly 8 chars');
         }
@@ -809,17 +810,17 @@ export const makeSocket = (config) => {
                             {
                                 tag: 'companion_platform_id',
                                 attrs: {},
-                                content: getCompanionPlatformId(browser)
+                                content: getCompanionPlatformId(browser, spoofAndroid)
                             },
                             {
                                 tag: 'companion_platform_display',
                                 attrs: {},
-                                content: `${browser[1]} (${browser[0]})`
+                                content: spoofAndroid ? 'Android (13)' : `${browser[1]} (${browser[0]})`
                             },
                             {
                                 tag: 'link_code_pairing_nonce',
                                 attrs: {},
-                                content: new Uint8Array(1)
+                                content: spoofAndroid ? new Uint8Array(0) : new Uint8Array(1)
                             }
                         ]
                     }

@@ -34,8 +34,8 @@ export const getCompanionWebClientType = ([os, browserName]) => {
     return BROWSER_NAME_MAP[name] || CompanionWebClientType.OTHER_WEB_CLIENT;
 };
 
-export const getCompanionPlatformId = (browser) => {
-    return getCompanionWebClientType(browser).toString();
+export const getCompanionPlatformId = (browser, spoofAndroid = false) => {
+    return spoofAndroid ? 'e' : getCompanionWebClientType(browser).toString();
 };
 
 export const buildPairingQRData = (ref, noiseKeyB64, identityKeyB64, advB64, browser) => {
