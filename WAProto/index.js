@@ -39126,6 +39126,7 @@ export const proto = $root.proto = (() => {
             ClientHello.prototype.pqMode = null;
             ClientHello.prototype.extendedEphemeral = null;
 
+            ClientHello.prototype.serverAuthProfile = null;
             let $oneOfFields;
 
             // Virtual OneOf for proto3 optional field
@@ -39188,6 +39189,11 @@ export const proto = $root.proto = (() => {
                 set: $util.oneOfSetter($oneOfFields)
             });
 
+            Object.defineProperty(ClientHello.prototype, "_serverAuthProfile", {
+                get: $util.oneOfGetter($oneOfFields = ["serverAuthProfile"]),
+                set: $util.oneOfSetter($oneOfFields)
+            });
+
             ClientHello.create = function create(properties) {
                 return new ClientHello(properties);
             };
@@ -39215,6 +39221,8 @@ export const proto = $root.proto = (() => {
                     w.uint32(72).int32(m.pqMode);
                 if (m.extendedEphemeral != null && Object.hasOwnProperty.call(m, "extendedEphemeral"))
                     w.uint32(82).bytes(m.extendedEphemeral);
+                if (m.serverAuthProfile != null && Object.hasOwnProperty.call(m, "serverAuthProfile"))
+                    w.uint32(96).int32(m.serverAuthProfile);
                 return w;
             };
 
@@ -39269,6 +39277,10 @@ export const proto = $root.proto = (() => {
                         }
                     case 10: {
                             m.extendedEphemeral = r.bytes();
+                            break;
+                        }
+                    case 12: {
+                            m.serverAuthProfile = r.int32();
                             break;
                         }
                     default:
@@ -39376,6 +39388,9 @@ export const proto = $root.proto = (() => {
                     else if (d.extendedEphemeral.length >= 0)
                         m.extendedEphemeral = d.extendedEphemeral;
                 }
+                if (d.serverAuthProfile != null) {
+                    m.serverAuthProfile = d.serverAuthProfile >>> 0;
+                }
                 return m;
             };
 
@@ -39432,6 +39447,11 @@ export const proto = $root.proto = (() => {
                     d.extendedEphemeral = o.bytes === String ? $util.base64.encode(m.extendedEphemeral, 0, m.extendedEphemeral.length) : o.bytes === Array ? Array.prototype.slice.call(m.extendedEphemeral) : m.extendedEphemeral;
                     if (o.oneofs)
                         d._extendedEphemeral = "extendedEphemeral";
+                }
+                if (m.serverAuthProfile != null && m.hasOwnProperty("serverAuthProfile")) {
+                    d.serverAuthProfile = m.serverAuthProfile;
+                    if (o.oneofs)
+                        d._serverAuthProfile = "serverAuthProfile";
                 }
                 return d;
             };
@@ -91363,6 +91383,7 @@ export const proto = $root.proto = (() => {
         NoiseCertificate.prototype.details = null;
         NoiseCertificate.prototype.signature = null;
 
+        NoiseCertificate.prototype.signatureExtra = null;
         let $oneOfFields;
 
         // Virtual OneOf for proto3 optional field
@@ -91377,6 +91398,11 @@ export const proto = $root.proto = (() => {
             set: $util.oneOfSetter($oneOfFields)
         });
 
+        Object.defineProperty(NoiseCertificate.prototype, "_signatureExtra", {
+            get: $util.oneOfGetter($oneOfFields = ["signatureExtra"]),
+            set: $util.oneOfSetter($oneOfFields)
+        });
+
         NoiseCertificate.create = function create(properties) {
             return new NoiseCertificate(properties);
         };
@@ -91388,6 +91414,8 @@ export const proto = $root.proto = (() => {
                 w.uint32(10).bytes(m.details);
             if (m.signature != null && Object.hasOwnProperty.call(m, "signature"))
                 w.uint32(18).bytes(m.signature);
+            if (m.signatureExtra != null && Object.hasOwnProperty.call(m, "signatureExtra"))
+                w.uint32(26).bytes(m.signatureExtra);
             return w;
         };
 
@@ -91410,6 +91438,10 @@ export const proto = $root.proto = (() => {
                     }
                 case 2: {
                         m.signature = r.bytes();
+                        break;
+                    }
+                case 3: {
+                        m.signatureExtra = r.bytes();
                         break;
                     }
                 default:
@@ -91440,6 +91472,12 @@ export const proto = $root.proto = (() => {
                 else if (d.signature.length >= 0)
                     m.signature = d.signature;
             }
+            if (d.signatureExtra != null) {
+                if (typeof d.signatureExtra === "string")
+                    $util.base64.decode(d.signatureExtra, m.signatureExtra = $util.newBuffer($util.base64.length(d.signatureExtra)), 0);
+                else if (d.signatureExtra.length >= 0)
+                    m.signatureExtra = d.signatureExtra;
+            }
             return m;
         };
 
@@ -91456,6 +91494,11 @@ export const proto = $root.proto = (() => {
                 d.signature = o.bytes === String ? $util.base64.encode(m.signature, 0, m.signature.length) : o.bytes === Array ? Array.prototype.slice.call(m.signature) : m.signature;
                 if (o.oneofs)
                     d._signature = "signature";
+            }
+            if (m.signatureExtra != null && m.hasOwnProperty("signatureExtra")) {
+                d.signatureExtra = o.bytes === String ? $util.base64.encode(m.signatureExtra, 0, m.signatureExtra.length) : o.bytes === Array ? Array.prototype.slice.call(m.signatureExtra) : m.signatureExtra;
+                if (o.oneofs)
+                    d._signatureExtra = "signatureExtra";
             }
             return d;
         };
@@ -91486,6 +91529,8 @@ export const proto = $root.proto = (() => {
             Details.prototype.subject = null;
             Details.prototype.key = null;
 
+            Details.prototype.keyExtra = null;
+            Details.prototype.certificateProfile = null;
             let $oneOfFields;
 
             // Virtual OneOf for proto3 optional field
@@ -91518,6 +91563,16 @@ export const proto = $root.proto = (() => {
                 set: $util.oneOfSetter($oneOfFields)
             });
 
+            Object.defineProperty(Details.prototype, "_keyExtra", {
+                get: $util.oneOfGetter($oneOfFields = ["keyExtra"]),
+                set: $util.oneOfSetter($oneOfFields)
+            });
+
+            Object.defineProperty(Details.prototype, "_certificateProfile", {
+                get: $util.oneOfGetter($oneOfFields = ["certificateProfile"]),
+                set: $util.oneOfSetter($oneOfFields)
+            });
+
             Details.create = function create(properties) {
                 return new Details(properties);
             };
@@ -91535,6 +91590,10 @@ export const proto = $root.proto = (() => {
                     w.uint32(34).string(m.subject);
                 if (m.key != null && Object.hasOwnProperty.call(m, "key"))
                     w.uint32(42).bytes(m.key);
+                if (m.keyExtra != null && Object.hasOwnProperty.call(m, "keyExtra"))
+                    w.uint32(50).bytes(m.keyExtra);
+                if (m.certificateProfile != null && Object.hasOwnProperty.call(m, "certificateProfile"))
+                    w.uint32(64).int32(m.certificateProfile);
                 return w;
             };
 
@@ -91569,6 +91628,14 @@ export const proto = $root.proto = (() => {
                         }
                     case 5: {
                             m.key = r.bytes();
+                            break;
+                        }
+                    case 6: {
+                            m.keyExtra = r.bytes();
+                            break;
+                        }
+                    case 8: {
+                            m.certificateProfile = r.int32();
                             break;
                         }
                     default:
@@ -91612,6 +91679,15 @@ export const proto = $root.proto = (() => {
                     else if (d.key.length >= 0)
                         m.key = d.key;
                 }
+                if (d.keyExtra != null) {
+                    if (typeof d.keyExtra === "string")
+                        $util.base64.decode(d.keyExtra, m.keyExtra = $util.newBuffer($util.base64.length(d.keyExtra)), 0);
+                    else if (d.keyExtra.length >= 0)
+                        m.keyExtra = d.keyExtra;
+                }
+                if (d.certificateProfile != null) {
+                    m.certificateProfile = d.certificateProfile >>> 0;
+                }
                 return m;
             };
 
@@ -91646,6 +91722,16 @@ export const proto = $root.proto = (() => {
                     d.key = o.bytes === String ? $util.base64.encode(m.key, 0, m.key.length) : o.bytes === Array ? Array.prototype.slice.call(m.key) : m.key;
                     if (o.oneofs)
                         d._key = "key";
+                }
+                if (m.keyExtra != null && m.hasOwnProperty("keyExtra")) {
+                    d.keyExtra = o.bytes === String ? $util.base64.encode(m.keyExtra, 0, m.keyExtra.length) : o.bytes === Array ? Array.prototype.slice.call(m.keyExtra) : m.keyExtra;
+                    if (o.oneofs)
+                        d._keyExtra = "keyExtra";
+                }
+                if (m.certificateProfile != null && m.hasOwnProperty("certificateProfile")) {
+                    d.certificateProfile = m.certificateProfile;
+                    if (o.oneofs)
+                        d._certificateProfile = "certificateProfile";
                 }
                 return d;
             };
@@ -132659,6 +132745,1311 @@ export const proto = $root.proto = (() => {
         };
 
         return WriteWithAIResponse;
+    })();
+
+    proto.CombinedFingerprint = (function() {
+
+        function CombinedFingerprint(p) {
+            if (p)
+                for (var ks = Object.keys(p), i = 0; i < ks.length; ++i)
+                    if (p[ks[i]] != null && ks[i] !== "__proto__")
+                        this[ks[i]] = p[ks[i]];
+        }
+
+        CombinedFingerprint.prototype.version = null;
+        CombinedFingerprint.prototype.localFingerprint = null;
+        CombinedFingerprint.prototype.remoteFingerprint = null;
+
+        let $oneOfFields;
+
+        Object.defineProperty(CombinedFingerprint.prototype, "_version", {
+            get: $util.oneOfGetter($oneOfFields = ["version"]),
+            set: $util.oneOfSetter($oneOfFields)
+        });
+
+        Object.defineProperty(CombinedFingerprint.prototype, "_localFingerprint", {
+            get: $util.oneOfGetter($oneOfFields = ["localFingerprint"]),
+            set: $util.oneOfSetter($oneOfFields)
+        });
+
+        Object.defineProperty(CombinedFingerprint.prototype, "_remoteFingerprint", {
+            get: $util.oneOfGetter($oneOfFields = ["remoteFingerprint"]),
+            set: $util.oneOfSetter($oneOfFields)
+        });
+
+        CombinedFingerprint.create = function create(properties) {
+            return new CombinedFingerprint(properties);
+        };
+
+        CombinedFingerprint.encode = function encode(m, w) {
+            if (!w)
+                w = $Writer.create();
+            if (m.version != null && Object.hasOwnProperty.call(m, "version"))
+                w.uint32(8).uint32(m.version);
+            if (m.localFingerprint != null && Object.hasOwnProperty.call(m, "localFingerprint"))
+                $root.proto.FingerprintData.encode(m.localFingerprint, w.uint32(18).fork()).ldelim();
+            if (m.remoteFingerprint != null && Object.hasOwnProperty.call(m, "remoteFingerprint"))
+                $root.proto.FingerprintData.encode(m.remoteFingerprint, w.uint32(26).fork()).ldelim();
+            return w;
+        };
+
+        CombinedFingerprint.decode = function decode(r, l, e, n) {
+            if (!(r instanceof $Reader))
+                r = $Reader.create(r);
+            if (n === undefined)
+                n = 0;
+            if (n > $Reader.recursionLimit)
+                throw Error("maximum nesting depth exceeded");
+            var c = l === undefined ? r.len : r.pos + l, m = new $root.proto.CombinedFingerprint();
+            while (r.pos < c) {
+                var t = r.uint32();
+                if (t === e)
+                    break;
+                switch (t >>> 3) {
+                case 1: {
+                        m.version = r.uint32();
+                        break;
+                    }
+                case 2: {
+                        m.localFingerprint = $root.proto.FingerprintData.decode(r, r.uint32(), undefined, n + 1);
+                        break;
+                    }
+                case 3: {
+                        m.remoteFingerprint = $root.proto.FingerprintData.decode(r, r.uint32(), undefined, n + 1);
+                        break;
+                    }
+                default:
+                    r.skipType(t & 7, n);
+                    break;
+                }
+            }
+            return m;
+        };
+
+        CombinedFingerprint.fromObject = function fromObject(d, n) {
+            if (d instanceof $root.proto.CombinedFingerprint)
+                return d;
+            if (n === undefined)
+                n = 0;
+            if (n > $util.recursionLimit)
+                throw Error("maximum nesting depth exceeded");
+            var m = new $root.proto.CombinedFingerprint();
+            if (d.version != null) {
+                m.version = d.version >>> 0;
+            }
+            if (d.localFingerprint != null) {
+                if (typeof d.localFingerprint !== "object")
+                    throw TypeError(".proto.localFingerprint: object expected");
+                m.localFingerprint = $root.proto.FingerprintData.fromObject(d.localFingerprint, n + 1);
+            }
+            if (d.remoteFingerprint != null) {
+                if (typeof d.remoteFingerprint !== "object")
+                    throw TypeError(".proto.remoteFingerprint: object expected");
+                m.remoteFingerprint = $root.proto.FingerprintData.fromObject(d.remoteFingerprint, n + 1);
+            }
+            return m;
+        };
+
+        CombinedFingerprint.toObject = function toObject(m, o) {
+            if (!o)
+                o = {};
+            var d = {};
+            if (m.version != null && m.hasOwnProperty("version")) {
+                d.version = m.version;
+                if (o.oneofs)
+                    d._version = "version";
+            }
+            if (m.localFingerprint != null && m.hasOwnProperty("localFingerprint")) {
+                d.localFingerprint = $root.proto.FingerprintData.toObject(m.localFingerprint, o);
+                if (o.oneofs)
+                    d._localFingerprint = "localFingerprint";
+            }
+            if (m.remoteFingerprint != null && m.hasOwnProperty("remoteFingerprint")) {
+                d.remoteFingerprint = $root.proto.FingerprintData.toObject(m.remoteFingerprint, o);
+                if (o.oneofs)
+                    d._remoteFingerprint = "remoteFingerprint";
+            }
+            return d;
+        };
+
+        CombinedFingerprint.prototype.toJSON = function toJSON() {
+            return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        };
+
+        CombinedFingerprint.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+            if (typeUrlPrefix === undefined) {
+                typeUrlPrefix = "type.googleapis.com";
+            }
+            return typeUrlPrefix + "/proto.CombinedFingerprint";
+        };
+
+        return CombinedFingerprint;
+    })();
+
+    proto.FingerprintData = (function() {
+
+        function FingerprintData(p) {
+            if (p)
+                for (var ks = Object.keys(p), i = 0; i < ks.length; ++i)
+                    if (p[ks[i]] != null && ks[i] !== "__proto__")
+                        this[ks[i]] = p[ks[i]];
+        }
+
+        FingerprintData.prototype.publicKey = null;
+        FingerprintData.prototype.pnIdentifier = null;
+        FingerprintData.prototype.lidIdentifier = null;
+        FingerprintData.prototype.usernameIdentifier = null;
+        FingerprintData.prototype.hostedState = null;
+        FingerprintData.prototype.hashedPublicKey = null;
+
+        let $oneOfFields;
+
+        Object.defineProperty(FingerprintData.prototype, "_publicKey", {
+            get: $util.oneOfGetter($oneOfFields = ["publicKey"]),
+            set: $util.oneOfSetter($oneOfFields)
+        });
+
+        Object.defineProperty(FingerprintData.prototype, "_pnIdentifier", {
+            get: $util.oneOfGetter($oneOfFields = ["pnIdentifier"]),
+            set: $util.oneOfSetter($oneOfFields)
+        });
+
+        Object.defineProperty(FingerprintData.prototype, "_lidIdentifier", {
+            get: $util.oneOfGetter($oneOfFields = ["lidIdentifier"]),
+            set: $util.oneOfSetter($oneOfFields)
+        });
+
+        Object.defineProperty(FingerprintData.prototype, "_usernameIdentifier", {
+            get: $util.oneOfGetter($oneOfFields = ["usernameIdentifier"]),
+            set: $util.oneOfSetter($oneOfFields)
+        });
+
+        Object.defineProperty(FingerprintData.prototype, "_hostedState", {
+            get: $util.oneOfGetter($oneOfFields = ["hostedState"]),
+            set: $util.oneOfSetter($oneOfFields)
+        });
+
+        Object.defineProperty(FingerprintData.prototype, "_hashedPublicKey", {
+            get: $util.oneOfGetter($oneOfFields = ["hashedPublicKey"]),
+            set: $util.oneOfSetter($oneOfFields)
+        });
+
+        FingerprintData.create = function create(properties) {
+            return new FingerprintData(properties);
+        };
+
+        FingerprintData.encode = function encode(m, w) {
+            if (!w)
+                w = $Writer.create();
+            if (m.publicKey != null && Object.hasOwnProperty.call(m, "publicKey"))
+                w.uint32(10).bytes(m.publicKey);
+            if (m.pnIdentifier != null && Object.hasOwnProperty.call(m, "pnIdentifier"))
+                w.uint32(18).bytes(m.pnIdentifier);
+            if (m.lidIdentifier != null && Object.hasOwnProperty.call(m, "lidIdentifier"))
+                w.uint32(26).bytes(m.lidIdentifier);
+            if (m.usernameIdentifier != null && Object.hasOwnProperty.call(m, "usernameIdentifier"))
+                w.uint32(34).bytes(m.usernameIdentifier);
+            if (m.hostedState != null && Object.hasOwnProperty.call(m, "hostedState"))
+                w.uint32(40).int32(m.hostedState);
+            if (m.hashedPublicKey != null && Object.hasOwnProperty.call(m, "hashedPublicKey"))
+                w.uint32(50).bytes(m.hashedPublicKey);
+            return w;
+        };
+
+        FingerprintData.decode = function decode(r, l, e, n) {
+            if (!(r instanceof $Reader))
+                r = $Reader.create(r);
+            if (n === undefined)
+                n = 0;
+            if (n > $Reader.recursionLimit)
+                throw Error("maximum nesting depth exceeded");
+            var c = l === undefined ? r.len : r.pos + l, m = new $root.proto.FingerprintData();
+            while (r.pos < c) {
+                var t = r.uint32();
+                if (t === e)
+                    break;
+                switch (t >>> 3) {
+                case 1: {
+                        m.publicKey = r.bytes();
+                        break;
+                    }
+                case 2: {
+                        m.pnIdentifier = r.bytes();
+                        break;
+                    }
+                case 3: {
+                        m.lidIdentifier = r.bytes();
+                        break;
+                    }
+                case 4: {
+                        m.usernameIdentifier = r.bytes();
+                        break;
+                    }
+                case 5: {
+                        m.hostedState = r.int32();
+                        break;
+                    }
+                case 6: {
+                        m.hashedPublicKey = r.bytes();
+                        break;
+                    }
+                default:
+                    r.skipType(t & 7, n);
+                    break;
+                }
+            }
+            return m;
+        };
+
+        FingerprintData.fromObject = function fromObject(d, n) {
+            if (d instanceof $root.proto.FingerprintData)
+                return d;
+            if (n === undefined)
+                n = 0;
+            if (n > $util.recursionLimit)
+                throw Error("maximum nesting depth exceeded");
+            var m = new $root.proto.FingerprintData();
+            if (d.publicKey != null) {
+                if (typeof d.publicKey === "string")
+                    $util.base64.decode(d.publicKey, m.publicKey = $util.newBuffer($util.base64.length(d.publicKey)), 0);
+                else if (d.publicKey.length >= 0)
+                    m.publicKey = d.publicKey;
+            }
+            if (d.pnIdentifier != null) {
+                if (typeof d.pnIdentifier === "string")
+                    $util.base64.decode(d.pnIdentifier, m.pnIdentifier = $util.newBuffer($util.base64.length(d.pnIdentifier)), 0);
+                else if (d.pnIdentifier.length >= 0)
+                    m.pnIdentifier = d.pnIdentifier;
+            }
+            if (d.lidIdentifier != null) {
+                if (typeof d.lidIdentifier === "string")
+                    $util.base64.decode(d.lidIdentifier, m.lidIdentifier = $util.newBuffer($util.base64.length(d.lidIdentifier)), 0);
+                else if (d.lidIdentifier.length >= 0)
+                    m.lidIdentifier = d.lidIdentifier;
+            }
+            if (d.usernameIdentifier != null) {
+                if (typeof d.usernameIdentifier === "string")
+                    $util.base64.decode(d.usernameIdentifier, m.usernameIdentifier = $util.newBuffer($util.base64.length(d.usernameIdentifier)), 0);
+                else if (d.usernameIdentifier.length >= 0)
+                    m.usernameIdentifier = d.usernameIdentifier;
+            }
+            if (d.hostedState != null) {
+                m.hostedState = d.hostedState >>> 0;
+            }
+            if (d.hashedPublicKey != null) {
+                if (typeof d.hashedPublicKey === "string")
+                    $util.base64.decode(d.hashedPublicKey, m.hashedPublicKey = $util.newBuffer($util.base64.length(d.hashedPublicKey)), 0);
+                else if (d.hashedPublicKey.length >= 0)
+                    m.hashedPublicKey = d.hashedPublicKey;
+            }
+            return m;
+        };
+
+        FingerprintData.toObject = function toObject(m, o) {
+            if (!o)
+                o = {};
+            var d = {};
+            if (m.publicKey != null && m.hasOwnProperty("publicKey")) {
+                d.publicKey = o.bytes === String ? $util.base64.encode(m.publicKey, 0, m.publicKey.length) : o.bytes === Array ? Array.prototype.slice.call(m.publicKey) : m.publicKey;
+                if (o.oneofs)
+                    d._publicKey = "publicKey";
+            }
+            if (m.pnIdentifier != null && m.hasOwnProperty("pnIdentifier")) {
+                d.pnIdentifier = o.bytes === String ? $util.base64.encode(m.pnIdentifier, 0, m.pnIdentifier.length) : o.bytes === Array ? Array.prototype.slice.call(m.pnIdentifier) : m.pnIdentifier;
+                if (o.oneofs)
+                    d._pnIdentifier = "pnIdentifier";
+            }
+            if (m.lidIdentifier != null && m.hasOwnProperty("lidIdentifier")) {
+                d.lidIdentifier = o.bytes === String ? $util.base64.encode(m.lidIdentifier, 0, m.lidIdentifier.length) : o.bytes === Array ? Array.prototype.slice.call(m.lidIdentifier) : m.lidIdentifier;
+                if (o.oneofs)
+                    d._lidIdentifier = "lidIdentifier";
+            }
+            if (m.usernameIdentifier != null && m.hasOwnProperty("usernameIdentifier")) {
+                d.usernameIdentifier = o.bytes === String ? $util.base64.encode(m.usernameIdentifier, 0, m.usernameIdentifier.length) : o.bytes === Array ? Array.prototype.slice.call(m.usernameIdentifier) : m.usernameIdentifier;
+                if (o.oneofs)
+                    d._usernameIdentifier = "usernameIdentifier";
+            }
+            if (m.hostedState != null && m.hasOwnProperty("hostedState")) {
+                d.hostedState = m.hostedState;
+                if (o.oneofs)
+                    d._hostedState = "hostedState";
+            }
+            if (m.hashedPublicKey != null && m.hasOwnProperty("hashedPublicKey")) {
+                d.hashedPublicKey = o.bytes === String ? $util.base64.encode(m.hashedPublicKey, 0, m.hashedPublicKey.length) : o.bytes === Array ? Array.prototype.slice.call(m.hashedPublicKey) : m.hashedPublicKey;
+                if (o.oneofs)
+                    d._hashedPublicKey = "hashedPublicKey";
+            }
+            return d;
+        };
+
+        FingerprintData.prototype.toJSON = function toJSON() {
+            return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        };
+
+        FingerprintData.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+            if (typeUrlPrefix === undefined) {
+                typeUrlPrefix = "type.googleapis.com";
+            }
+            return typeUrlPrefix + "/proto.FingerprintData";
+        };
+
+        return FingerprintData;
+    })();
+
+    proto.RoutingInfo = (function() {
+
+        function RoutingInfo(p) {
+            if (p)
+                for (var ks = Object.keys(p), i = 0; i < ks.length; ++i)
+                    if (p[ks[i]] != null && ks[i] !== "__proto__")
+                        this[ks[i]] = p[ks[i]];
+        }
+
+        RoutingInfo.prototype.regionId = $util.emptyArray;
+        RoutingInfo.prototype.clusterId = $util.emptyArray;
+        RoutingInfo.prototype.taskId = null;
+        RoutingInfo.prototype.debug = null;
+        RoutingInfo.prototype.tcpBbr = null;
+        RoutingInfo.prototype.tcpKeepalive = null;
+
+        let $oneOfFields;
+
+        Object.defineProperty(RoutingInfo.prototype, "_taskId", {
+            get: $util.oneOfGetter($oneOfFields = ["taskId"]),
+            set: $util.oneOfSetter($oneOfFields)
+        });
+
+        Object.defineProperty(RoutingInfo.prototype, "_debug", {
+            get: $util.oneOfGetter($oneOfFields = ["debug"]),
+            set: $util.oneOfSetter($oneOfFields)
+        });
+
+        Object.defineProperty(RoutingInfo.prototype, "_tcpBbr", {
+            get: $util.oneOfGetter($oneOfFields = ["tcpBbr"]),
+            set: $util.oneOfSetter($oneOfFields)
+        });
+
+        Object.defineProperty(RoutingInfo.prototype, "_tcpKeepalive", {
+            get: $util.oneOfGetter($oneOfFields = ["tcpKeepalive"]),
+            set: $util.oneOfSetter($oneOfFields)
+        });
+
+        RoutingInfo.create = function create(properties) {
+            return new RoutingInfo(properties);
+        };
+
+        RoutingInfo.encode = function encode(m, w) {
+            if (!w)
+                w = $Writer.create();
+            if (m.regionId != null && m.regionId.length) {
+                for (var i = 0; i < m.regionId.length; ++i)
+                    w.uint32(8).int32(m.regionId[i]);
+            }
+            if (m.clusterId != null && m.clusterId.length) {
+                for (var i = 0; i < m.clusterId.length; ++i)
+                    w.uint32(16).int32(m.clusterId[i]);
+            }
+            if (m.taskId != null && Object.hasOwnProperty.call(m, "taskId"))
+                w.uint32(24).int32(m.taskId);
+            if (m.debug != null && Object.hasOwnProperty.call(m, "debug"))
+                w.uint32(32).bool(m.debug);
+            if (m.tcpBbr != null && Object.hasOwnProperty.call(m, "tcpBbr"))
+                w.uint32(40).bool(m.tcpBbr);
+            if (m.tcpKeepalive != null && Object.hasOwnProperty.call(m, "tcpKeepalive"))
+                w.uint32(48).bool(m.tcpKeepalive);
+            return w;
+        };
+
+        RoutingInfo.decode = function decode(r, l, e, n) {
+            if (!(r instanceof $Reader))
+                r = $Reader.create(r);
+            if (n === undefined)
+                n = 0;
+            if (n > $Reader.recursionLimit)
+                throw Error("maximum nesting depth exceeded");
+            var c = l === undefined ? r.len : r.pos + l, m = new $root.proto.RoutingInfo();
+            while (r.pos < c) {
+                var t = r.uint32();
+                if (t === e)
+                    break;
+                switch (t >>> 3) {
+                case 1: {
+                        if (!(m.regionId && m.regionId.length))
+                            m.regionId = [];
+                        m.regionId.push(r.int32());
+                        break;
+                    }
+                case 2: {
+                        if (!(m.clusterId && m.clusterId.length))
+                            m.clusterId = [];
+                        m.clusterId.push(r.int32());
+                        break;
+                    }
+                case 3: {
+                        m.taskId = r.int32();
+                        break;
+                    }
+                case 4: {
+                        m.debug = r.bool();
+                        break;
+                    }
+                case 5: {
+                        m.tcpBbr = r.bool();
+                        break;
+                    }
+                case 6: {
+                        m.tcpKeepalive = r.bool();
+                        break;
+                    }
+                default:
+                    r.skipType(t & 7, n);
+                    break;
+                }
+            }
+            return m;
+        };
+
+        RoutingInfo.fromObject = function fromObject(d, n) {
+            if (d instanceof $root.proto.RoutingInfo)
+                return d;
+            if (n === undefined)
+                n = 0;
+            if (n > $util.recursionLimit)
+                throw Error("maximum nesting depth exceeded");
+            var m = new $root.proto.RoutingInfo();
+            if (d.regionId) {
+                if (!Array.isArray(d.regionId))
+                    throw TypeError(".proto.regionId: array expected");
+                m.regionId = [];
+                for (var i = 0; i < d.regionId.length; ++i) {
+                    m.regionId[i] = d.regionId[i] | 0;
+                }
+            }
+            if (d.clusterId) {
+                if (!Array.isArray(d.clusterId))
+                    throw TypeError(".proto.clusterId: array expected");
+                m.clusterId = [];
+                for (var i = 0; i < d.clusterId.length; ++i) {
+                    m.clusterId[i] = d.clusterId[i] | 0;
+                }
+            }
+            if (d.taskId != null) {
+                m.taskId = d.taskId | 0;
+            }
+            if (d.debug != null) {
+                m.debug = Boolean(d.debug);
+            }
+            if (d.tcpBbr != null) {
+                m.tcpBbr = Boolean(d.tcpBbr);
+            }
+            if (d.tcpKeepalive != null) {
+                m.tcpKeepalive = Boolean(d.tcpKeepalive);
+            }
+            return m;
+        };
+
+        RoutingInfo.toObject = function toObject(m, o) {
+            if (!o)
+                o = {};
+            var d = {};
+            if (o.arrays || o.defaults) {
+                d.regionId = [];
+                d.clusterId = [];
+            }
+            if (m.regionId && m.regionId.length) {
+                d.regionId = [];
+                for (var j = 0; j < m.regionId.length; ++j) {
+                    d.regionId[j] = m.regionId[j];
+                }
+            }
+            if (m.clusterId && m.clusterId.length) {
+                d.clusterId = [];
+                for (var j = 0; j < m.clusterId.length; ++j) {
+                    d.clusterId[j] = m.clusterId[j];
+                }
+            }
+            if (m.taskId != null && m.hasOwnProperty("taskId")) {
+                d.taskId = m.taskId;
+                if (o.oneofs)
+                    d._taskId = "taskId";
+            }
+            if (m.debug != null && m.hasOwnProperty("debug")) {
+                d.debug = m.debug;
+                if (o.oneofs)
+                    d._debug = "debug";
+            }
+            if (m.tcpBbr != null && m.hasOwnProperty("tcpBbr")) {
+                d.tcpBbr = m.tcpBbr;
+                if (o.oneofs)
+                    d._tcpBbr = "tcpBbr";
+            }
+            if (m.tcpKeepalive != null && m.hasOwnProperty("tcpKeepalive")) {
+                d.tcpKeepalive = m.tcpKeepalive;
+                if (o.oneofs)
+                    d._tcpKeepalive = "tcpKeepalive";
+            }
+            return d;
+        };
+
+        RoutingInfo.prototype.toJSON = function toJSON() {
+            return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        };
+
+        RoutingInfo.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+            if (typeUrlPrefix === undefined) {
+                typeUrlPrefix = "type.googleapis.com";
+            }
+            return typeUrlPrefix + "/proto.RoutingInfo";
+        };
+
+        return RoutingInfo;
+    })();
+
+    proto.SyncdPlainTextRecord = (function() {
+
+        function SyncdPlainTextRecord(p) {
+            if (p)
+                for (var ks = Object.keys(p), i = 0; i < ks.length; ++i)
+                    if (p[ks[i]] != null && ks[i] !== "__proto__")
+                        this[ks[i]] = p[ks[i]];
+        }
+
+        SyncdPlainTextRecord.prototype.value = null;
+        SyncdPlainTextRecord.prototype.keyId = null;
+        SyncdPlainTextRecord.prototype.mac = null;
+
+        let $oneOfFields;
+
+        Object.defineProperty(SyncdPlainTextRecord.prototype, "_value", {
+            get: $util.oneOfGetter($oneOfFields = ["value"]),
+            set: $util.oneOfSetter($oneOfFields)
+        });
+
+        Object.defineProperty(SyncdPlainTextRecord.prototype, "_keyId", {
+            get: $util.oneOfGetter($oneOfFields = ["keyId"]),
+            set: $util.oneOfSetter($oneOfFields)
+        });
+
+        Object.defineProperty(SyncdPlainTextRecord.prototype, "_mac", {
+            get: $util.oneOfGetter($oneOfFields = ["mac"]),
+            set: $util.oneOfSetter($oneOfFields)
+        });
+
+        SyncdPlainTextRecord.create = function create(properties) {
+            return new SyncdPlainTextRecord(properties);
+        };
+
+        SyncdPlainTextRecord.encode = function encode(m, w) {
+            if (!w)
+                w = $Writer.create();
+            if (m.value != null && Object.hasOwnProperty.call(m, "value"))
+                $root.proto.SyncActionData.encode(m.value, w.uint32(10).fork()).ldelim();
+            if (m.keyId != null && Object.hasOwnProperty.call(m, "keyId"))
+                w.uint32(18).bytes(m.keyId);
+            if (m.mac != null && Object.hasOwnProperty.call(m, "mac"))
+                w.uint32(26).bytes(m.mac);
+            return w;
+        };
+
+        SyncdPlainTextRecord.decode = function decode(r, l, e, n) {
+            if (!(r instanceof $Reader))
+                r = $Reader.create(r);
+            if (n === undefined)
+                n = 0;
+            if (n > $Reader.recursionLimit)
+                throw Error("maximum nesting depth exceeded");
+            var c = l === undefined ? r.len : r.pos + l, m = new $root.proto.SyncdPlainTextRecord();
+            while (r.pos < c) {
+                var t = r.uint32();
+                if (t === e)
+                    break;
+                switch (t >>> 3) {
+                case 1: {
+                        m.value = $root.proto.SyncActionData.decode(r, r.uint32(), undefined, n + 1);
+                        break;
+                    }
+                case 2: {
+                        m.keyId = r.bytes();
+                        break;
+                    }
+                case 3: {
+                        m.mac = r.bytes();
+                        break;
+                    }
+                default:
+                    r.skipType(t & 7, n);
+                    break;
+                }
+            }
+            return m;
+        };
+
+        SyncdPlainTextRecord.fromObject = function fromObject(d, n) {
+            if (d instanceof $root.proto.SyncdPlainTextRecord)
+                return d;
+            if (n === undefined)
+                n = 0;
+            if (n > $util.recursionLimit)
+                throw Error("maximum nesting depth exceeded");
+            var m = new $root.proto.SyncdPlainTextRecord();
+            if (d.value != null) {
+                if (typeof d.value !== "object")
+                    throw TypeError(".proto.value: object expected");
+                m.value = $root.proto.SyncActionData.fromObject(d.value, n + 1);
+            }
+            if (d.keyId != null) {
+                if (typeof d.keyId === "string")
+                    $util.base64.decode(d.keyId, m.keyId = $util.newBuffer($util.base64.length(d.keyId)), 0);
+                else if (d.keyId.length >= 0)
+                    m.keyId = d.keyId;
+            }
+            if (d.mac != null) {
+                if (typeof d.mac === "string")
+                    $util.base64.decode(d.mac, m.mac = $util.newBuffer($util.base64.length(d.mac)), 0);
+                else if (d.mac.length >= 0)
+                    m.mac = d.mac;
+            }
+            return m;
+        };
+
+        SyncdPlainTextRecord.toObject = function toObject(m, o) {
+            if (!o)
+                o = {};
+            var d = {};
+            if (m.value != null && m.hasOwnProperty("value")) {
+                d.value = $root.proto.SyncActionData.toObject(m.value, o);
+                if (o.oneofs)
+                    d._value = "value";
+            }
+            if (m.keyId != null && m.hasOwnProperty("keyId")) {
+                d.keyId = o.bytes === String ? $util.base64.encode(m.keyId, 0, m.keyId.length) : o.bytes === Array ? Array.prototype.slice.call(m.keyId) : m.keyId;
+                if (o.oneofs)
+                    d._keyId = "keyId";
+            }
+            if (m.mac != null && m.hasOwnProperty("mac")) {
+                d.mac = o.bytes === String ? $util.base64.encode(m.mac, 0, m.mac.length) : o.bytes === Array ? Array.prototype.slice.call(m.mac) : m.mac;
+                if (o.oneofs)
+                    d._mac = "mac";
+            }
+            return d;
+        };
+
+        SyncdPlainTextRecord.prototype.toJSON = function toJSON() {
+            return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        };
+
+        SyncdPlainTextRecord.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+            if (typeUrlPrefix === undefined) {
+                typeUrlPrefix = "type.googleapis.com";
+            }
+            return typeUrlPrefix + "/proto.SyncdPlainTextRecord";
+        };
+
+        return SyncdPlainTextRecord;
+    })();
+
+    proto.SyncdSnapshotRecovery = (function() {
+
+        function SyncdSnapshotRecovery(p) {
+            if (p)
+                for (var ks = Object.keys(p), i = 0; i < ks.length; ++i)
+                    if (p[ks[i]] != null && ks[i] !== "__proto__")
+                        this[ks[i]] = p[ks[i]];
+        }
+
+        SyncdSnapshotRecovery.prototype.version = null;
+        SyncdSnapshotRecovery.prototype.collectionName = null;
+        SyncdSnapshotRecovery.prototype.mutationRecords = $util.emptyArray;
+        SyncdSnapshotRecovery.prototype.collectionLthash = null;
+
+        let $oneOfFields;
+
+        Object.defineProperty(SyncdSnapshotRecovery.prototype, "_version", {
+            get: $util.oneOfGetter($oneOfFields = ["version"]),
+            set: $util.oneOfSetter($oneOfFields)
+        });
+
+        Object.defineProperty(SyncdSnapshotRecovery.prototype, "_collectionName", {
+            get: $util.oneOfGetter($oneOfFields = ["collectionName"]),
+            set: $util.oneOfSetter($oneOfFields)
+        });
+
+        Object.defineProperty(SyncdSnapshotRecovery.prototype, "_collectionLthash", {
+            get: $util.oneOfGetter($oneOfFields = ["collectionLthash"]),
+            set: $util.oneOfSetter($oneOfFields)
+        });
+
+        SyncdSnapshotRecovery.create = function create(properties) {
+            return new SyncdSnapshotRecovery(properties);
+        };
+
+        SyncdSnapshotRecovery.encode = function encode(m, w) {
+            if (!w)
+                w = $Writer.create();
+            if (m.version != null && Object.hasOwnProperty.call(m, "version"))
+                $root.proto.SyncdVersion.encode(m.version, w.uint32(10).fork()).ldelim();
+            if (m.collectionName != null && Object.hasOwnProperty.call(m, "collectionName"))
+                w.uint32(18).string(m.collectionName);
+            if (m.mutationRecords != null && m.mutationRecords.length) {
+                for (var i = 0; i < m.mutationRecords.length; ++i)
+                    $root.proto.SyncdPlainTextRecord.encode(m.mutationRecords[i], w.uint32(26).fork()).ldelim();
+            }
+            if (m.collectionLthash != null && Object.hasOwnProperty.call(m, "collectionLthash"))
+                w.uint32(34).bytes(m.collectionLthash);
+            return w;
+        };
+
+        SyncdSnapshotRecovery.decode = function decode(r, l, e, n) {
+            if (!(r instanceof $Reader))
+                r = $Reader.create(r);
+            if (n === undefined)
+                n = 0;
+            if (n > $Reader.recursionLimit)
+                throw Error("maximum nesting depth exceeded");
+            var c = l === undefined ? r.len : r.pos + l, m = new $root.proto.SyncdSnapshotRecovery();
+            while (r.pos < c) {
+                var t = r.uint32();
+                if (t === e)
+                    break;
+                switch (t >>> 3) {
+                case 1: {
+                        m.version = $root.proto.SyncdVersion.decode(r, r.uint32(), undefined, n + 1);
+                        break;
+                    }
+                case 2: {
+                        m.collectionName = r.string();
+                        break;
+                    }
+                case 3: {
+                        if (!(m.mutationRecords && m.mutationRecords.length))
+                            m.mutationRecords = [];
+                        m.mutationRecords.push($root.proto.SyncdPlainTextRecord.decode(r, r.uint32(), undefined, n + 1));
+                        break;
+                    }
+                case 4: {
+                        m.collectionLthash = r.bytes();
+                        break;
+                    }
+                default:
+                    r.skipType(t & 7, n);
+                    break;
+                }
+            }
+            return m;
+        };
+
+        SyncdSnapshotRecovery.fromObject = function fromObject(d, n) {
+            if (d instanceof $root.proto.SyncdSnapshotRecovery)
+                return d;
+            if (n === undefined)
+                n = 0;
+            if (n > $util.recursionLimit)
+                throw Error("maximum nesting depth exceeded");
+            var m = new $root.proto.SyncdSnapshotRecovery();
+            if (d.version != null) {
+                if (typeof d.version !== "object")
+                    throw TypeError(".proto.version: object expected");
+                m.version = $root.proto.SyncdVersion.fromObject(d.version, n + 1);
+            }
+            if (d.collectionName != null) {
+                m.collectionName = String(d.collectionName);
+            }
+            if (d.mutationRecords) {
+                if (!Array.isArray(d.mutationRecords))
+                    throw TypeError(".proto.mutationRecords: array expected");
+                m.mutationRecords = [];
+                for (var i = 0; i < d.mutationRecords.length; ++i) {
+                    if (typeof d.mutationRecords[i] !== "object")
+                        throw TypeError(".proto.mutationRecords: object expected");
+                    m.mutationRecords[i] = $root.proto.SyncdPlainTextRecord.fromObject(d.mutationRecords[i], n + 1);
+                }
+            }
+            if (d.collectionLthash != null) {
+                if (typeof d.collectionLthash === "string")
+                    $util.base64.decode(d.collectionLthash, m.collectionLthash = $util.newBuffer($util.base64.length(d.collectionLthash)), 0);
+                else if (d.collectionLthash.length >= 0)
+                    m.collectionLthash = d.collectionLthash;
+            }
+            return m;
+        };
+
+        SyncdSnapshotRecovery.toObject = function toObject(m, o) {
+            if (!o)
+                o = {};
+            var d = {};
+            if (o.arrays || o.defaults) {
+                d.mutationRecords = [];
+            }
+            if (m.version != null && m.hasOwnProperty("version")) {
+                d.version = $root.proto.SyncdVersion.toObject(m.version, o);
+                if (o.oneofs)
+                    d._version = "version";
+            }
+            if (m.collectionName != null && m.hasOwnProperty("collectionName")) {
+                d.collectionName = m.collectionName;
+                if (o.oneofs)
+                    d._collectionName = "collectionName";
+            }
+            if (m.mutationRecords && m.mutationRecords.length) {
+                d.mutationRecords = [];
+                for (var j = 0; j < m.mutationRecords.length; ++j) {
+                    d.mutationRecords[j] = $root.proto.SyncdPlainTextRecord.toObject(m.mutationRecords[j], o);
+                }
+            }
+            if (m.collectionLthash != null && m.hasOwnProperty("collectionLthash")) {
+                d.collectionLthash = o.bytes === String ? $util.base64.encode(m.collectionLthash, 0, m.collectionLthash.length) : o.bytes === Array ? Array.prototype.slice.call(m.collectionLthash) : m.collectionLthash;
+                if (o.oneofs)
+                    d._collectionLthash = "collectionLthash";
+            }
+            return d;
+        };
+
+        SyncdSnapshotRecovery.prototype.toJSON = function toJSON() {
+            return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        };
+
+        SyncdSnapshotRecovery.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+            if (typeUrlPrefix === undefined) {
+                typeUrlPrefix = "type.googleapis.com";
+            }
+            return typeUrlPrefix + "/proto.SyncdSnapshotRecovery";
+        };
+
+        return SyncdSnapshotRecovery;
+    })();
+
+    proto.QP = {};
+    proto.QP.Filter = (function() {
+
+        function Filter(p) {
+            if (p)
+                for (var ks = Object.keys(p), i = 0; i < ks.length; ++i)
+                    if (p[ks[i]] != null && ks[i] !== "__proto__")
+                        this[ks[i]] = p[ks[i]];
+        }
+
+        Filter.prototype.filterName = null;
+        Filter.prototype.parameters = $util.emptyArray;
+        Filter.prototype.filterResult = null;
+        Filter.prototype.clientNotSupportedConfig = null;
+
+        let $oneOfFields;
+
+        Object.defineProperty(Filter.prototype, "_filterName", {
+            get: $util.oneOfGetter($oneOfFields = ["filterName"]),
+            set: $util.oneOfSetter($oneOfFields)
+        });
+
+        Object.defineProperty(Filter.prototype, "_filterResult", {
+            get: $util.oneOfGetter($oneOfFields = ["filterResult"]),
+            set: $util.oneOfSetter($oneOfFields)
+        });
+
+        Object.defineProperty(Filter.prototype, "_clientNotSupportedConfig", {
+            get: $util.oneOfGetter($oneOfFields = ["clientNotSupportedConfig"]),
+            set: $util.oneOfSetter($oneOfFields)
+        });
+
+        Filter.create = function create(properties) {
+            return new Filter(properties);
+        };
+
+        Filter.encode = function encode(m, w) {
+            if (!w)
+                w = $Writer.create();
+            if (m.filterName != null && Object.hasOwnProperty.call(m, "filterName"))
+                w.uint32(10).string(m.filterName);
+            if (m.parameters != null && m.parameters.length) {
+                for (var i = 0; i < m.parameters.length; ++i)
+                    $root.proto.QP.FilterParameters.encode(m.parameters[i], w.uint32(18).fork()).ldelim();
+            }
+            if (m.filterResult != null && Object.hasOwnProperty.call(m, "filterResult"))
+                w.uint32(24).int32(m.filterResult);
+            if (m.clientNotSupportedConfig != null && Object.hasOwnProperty.call(m, "clientNotSupportedConfig"))
+                w.uint32(32).int32(m.clientNotSupportedConfig);
+            return w;
+        };
+
+        Filter.decode = function decode(r, l, e, n) {
+            if (!(r instanceof $Reader))
+                r = $Reader.create(r);
+            if (n === undefined)
+                n = 0;
+            if (n > $Reader.recursionLimit)
+                throw Error("maximum nesting depth exceeded");
+            var c = l === undefined ? r.len : r.pos + l, m = new $root.proto.QP.Filter();
+            while (r.pos < c) {
+                var t = r.uint32();
+                if (t === e)
+                    break;
+                switch (t >>> 3) {
+                case 1: {
+                        m.filterName = r.string();
+                        break;
+                    }
+                case 2: {
+                        if (!(m.parameters && m.parameters.length))
+                            m.parameters = [];
+                        m.parameters.push($root.proto.QP.FilterParameters.decode(r, r.uint32(), undefined, n + 1));
+                        break;
+                    }
+                case 3: {
+                        m.filterResult = r.int32();
+                        break;
+                    }
+                case 4: {
+                        m.clientNotSupportedConfig = r.int32();
+                        break;
+                    }
+                default:
+                    r.skipType(t & 7, n);
+                    break;
+                }
+            }
+            return m;
+        };
+
+        Filter.fromObject = function fromObject(d, n) {
+            if (d instanceof $root.proto.QP.Filter)
+                return d;
+            if (n === undefined)
+                n = 0;
+            if (n > $util.recursionLimit)
+                throw Error("maximum nesting depth exceeded");
+            var m = new $root.proto.QP.Filter();
+            if (d.filterName != null) {
+                m.filterName = String(d.filterName);
+            }
+            if (d.parameters) {
+                if (!Array.isArray(d.parameters))
+                    throw TypeError(".proto.parameters: array expected");
+                m.parameters = [];
+                for (var i = 0; i < d.parameters.length; ++i) {
+                    if (typeof d.parameters[i] !== "object")
+                        throw TypeError(".proto.parameters: object expected");
+                    m.parameters[i] = $root.proto.QP.FilterParameters.fromObject(d.parameters[i], n + 1);
+                }
+            }
+            if (d.filterResult != null) {
+                m.filterResult = d.filterResult >>> 0;
+            }
+            if (d.clientNotSupportedConfig != null) {
+                m.clientNotSupportedConfig = d.clientNotSupportedConfig >>> 0;
+            }
+            return m;
+        };
+
+        Filter.toObject = function toObject(m, o) {
+            if (!o)
+                o = {};
+            var d = {};
+            if (o.arrays || o.defaults) {
+                d.parameters = [];
+            }
+            if (m.filterName != null && m.hasOwnProperty("filterName")) {
+                d.filterName = m.filterName;
+                if (o.oneofs)
+                    d._filterName = "filterName";
+            }
+            if (m.parameters && m.parameters.length) {
+                d.parameters = [];
+                for (var j = 0; j < m.parameters.length; ++j) {
+                    d.parameters[j] = $root.proto.QP.FilterParameters.toObject(m.parameters[j], o);
+                }
+            }
+            if (m.filterResult != null && m.hasOwnProperty("filterResult")) {
+                d.filterResult = m.filterResult;
+                if (o.oneofs)
+                    d._filterResult = "filterResult";
+            }
+            if (m.clientNotSupportedConfig != null && m.hasOwnProperty("clientNotSupportedConfig")) {
+                d.clientNotSupportedConfig = m.clientNotSupportedConfig;
+                if (o.oneofs)
+                    d._clientNotSupportedConfig = "clientNotSupportedConfig";
+            }
+            return d;
+        };
+
+        Filter.prototype.toJSON = function toJSON() {
+            return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        };
+
+        Filter.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+            if (typeUrlPrefix === undefined) {
+                typeUrlPrefix = "type.googleapis.com";
+            }
+            return typeUrlPrefix + "/proto.QP.Filter";
+        };
+
+        return Filter;
+    })();
+
+    proto.QP.FilterClause = (function() {
+
+        function FilterClause(p) {
+            if (p)
+                for (var ks = Object.keys(p), i = 0; i < ks.length; ++i)
+                    if (p[ks[i]] != null && ks[i] !== "__proto__")
+                        this[ks[i]] = p[ks[i]];
+        }
+
+        FilterClause.prototype.clauseType = null;
+        FilterClause.prototype.clauses = $util.emptyArray;
+        FilterClause.prototype.filters = $util.emptyArray;
+
+        let $oneOfFields;
+
+        Object.defineProperty(FilterClause.prototype, "_clauseType", {
+            get: $util.oneOfGetter($oneOfFields = ["clauseType"]),
+            set: $util.oneOfSetter($oneOfFields)
+        });
+
+        FilterClause.create = function create(properties) {
+            return new FilterClause(properties);
+        };
+
+        FilterClause.encode = function encode(m, w) {
+            if (!w)
+                w = $Writer.create();
+            if (m.clauseType != null && Object.hasOwnProperty.call(m, "clauseType"))
+                w.uint32(8).int32(m.clauseType);
+            if (m.clauses != null && m.clauses.length) {
+                for (var i = 0; i < m.clauses.length; ++i)
+                    $root.proto.QP.FilterClause.encode(m.clauses[i], w.uint32(18).fork()).ldelim();
+            }
+            if (m.filters != null && m.filters.length) {
+                for (var i = 0; i < m.filters.length; ++i)
+                    $root.proto.QP.Filter.encode(m.filters[i], w.uint32(26).fork()).ldelim();
+            }
+            return w;
+        };
+
+        FilterClause.decode = function decode(r, l, e, n) {
+            if (!(r instanceof $Reader))
+                r = $Reader.create(r);
+            if (n === undefined)
+                n = 0;
+            if (n > $Reader.recursionLimit)
+                throw Error("maximum nesting depth exceeded");
+            var c = l === undefined ? r.len : r.pos + l, m = new $root.proto.QP.FilterClause();
+            while (r.pos < c) {
+                var t = r.uint32();
+                if (t === e)
+                    break;
+                switch (t >>> 3) {
+                case 1: {
+                        m.clauseType = r.int32();
+                        break;
+                    }
+                case 2: {
+                        if (!(m.clauses && m.clauses.length))
+                            m.clauses = [];
+                        m.clauses.push($root.proto.QP.FilterClause.decode(r, r.uint32(), undefined, n + 1));
+                        break;
+                    }
+                case 3: {
+                        if (!(m.filters && m.filters.length))
+                            m.filters = [];
+                        m.filters.push($root.proto.QP.Filter.decode(r, r.uint32(), undefined, n + 1));
+                        break;
+                    }
+                default:
+                    r.skipType(t & 7, n);
+                    break;
+                }
+            }
+            return m;
+        };
+
+        FilterClause.fromObject = function fromObject(d, n) {
+            if (d instanceof $root.proto.QP.FilterClause)
+                return d;
+            if (n === undefined)
+                n = 0;
+            if (n > $util.recursionLimit)
+                throw Error("maximum nesting depth exceeded");
+            var m = new $root.proto.QP.FilterClause();
+            if (d.clauseType != null) {
+                m.clauseType = d.clauseType >>> 0;
+            }
+            if (d.clauses) {
+                if (!Array.isArray(d.clauses))
+                    throw TypeError(".proto.clauses: array expected");
+                m.clauses = [];
+                for (var i = 0; i < d.clauses.length; ++i) {
+                    if (typeof d.clauses[i] !== "object")
+                        throw TypeError(".proto.clauses: object expected");
+                    m.clauses[i] = $root.proto.QP.FilterClause.fromObject(d.clauses[i], n + 1);
+                }
+            }
+            if (d.filters) {
+                if (!Array.isArray(d.filters))
+                    throw TypeError(".proto.filters: array expected");
+                m.filters = [];
+                for (var i = 0; i < d.filters.length; ++i) {
+                    if (typeof d.filters[i] !== "object")
+                        throw TypeError(".proto.filters: object expected");
+                    m.filters[i] = $root.proto.QP.Filter.fromObject(d.filters[i], n + 1);
+                }
+            }
+            return m;
+        };
+
+        FilterClause.toObject = function toObject(m, o) {
+            if (!o)
+                o = {};
+            var d = {};
+            if (o.arrays || o.defaults) {
+                d.clauses = [];
+                d.filters = [];
+            }
+            if (m.clauseType != null && m.hasOwnProperty("clauseType")) {
+                d.clauseType = m.clauseType;
+                if (o.oneofs)
+                    d._clauseType = "clauseType";
+            }
+            if (m.clauses && m.clauses.length) {
+                d.clauses = [];
+                for (var j = 0; j < m.clauses.length; ++j) {
+                    d.clauses[j] = $root.proto.QP.FilterClause.toObject(m.clauses[j], o);
+                }
+            }
+            if (m.filters && m.filters.length) {
+                d.filters = [];
+                for (var j = 0; j < m.filters.length; ++j) {
+                    d.filters[j] = $root.proto.QP.Filter.toObject(m.filters[j], o);
+                }
+            }
+            return d;
+        };
+
+        FilterClause.prototype.toJSON = function toJSON() {
+            return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        };
+
+        FilterClause.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+            if (typeUrlPrefix === undefined) {
+                typeUrlPrefix = "type.googleapis.com";
+            }
+            return typeUrlPrefix + "/proto.QP.FilterClause";
+        };
+
+        return FilterClause;
+    })();
+
+    proto.QP.FilterParameters = (function() {
+
+        function FilterParameters(p) {
+            if (p)
+                for (var ks = Object.keys(p), i = 0; i < ks.length; ++i)
+                    if (p[ks[i]] != null && ks[i] !== "__proto__")
+                        this[ks[i]] = p[ks[i]];
+        }
+
+        FilterParameters.prototype.key = null;
+        FilterParameters.prototype.value = null;
+
+        let $oneOfFields;
+
+        Object.defineProperty(FilterParameters.prototype, "_key", {
+            get: $util.oneOfGetter($oneOfFields = ["key"]),
+            set: $util.oneOfSetter($oneOfFields)
+        });
+
+        Object.defineProperty(FilterParameters.prototype, "_value", {
+            get: $util.oneOfGetter($oneOfFields = ["value"]),
+            set: $util.oneOfSetter($oneOfFields)
+        });
+
+        FilterParameters.create = function create(properties) {
+            return new FilterParameters(properties);
+        };
+
+        FilterParameters.encode = function encode(m, w) {
+            if (!w)
+                w = $Writer.create();
+            if (m.key != null && Object.hasOwnProperty.call(m, "key"))
+                w.uint32(10).string(m.key);
+            if (m.value != null && Object.hasOwnProperty.call(m, "value"))
+                w.uint32(18).string(m.value);
+            return w;
+        };
+
+        FilterParameters.decode = function decode(r, l, e, n) {
+            if (!(r instanceof $Reader))
+                r = $Reader.create(r);
+            if (n === undefined)
+                n = 0;
+            if (n > $Reader.recursionLimit)
+                throw Error("maximum nesting depth exceeded");
+            var c = l === undefined ? r.len : r.pos + l, m = new $root.proto.QP.FilterParameters();
+            while (r.pos < c) {
+                var t = r.uint32();
+                if (t === e)
+                    break;
+                switch (t >>> 3) {
+                case 1: {
+                        m.key = r.string();
+                        break;
+                    }
+                case 2: {
+                        m.value = r.string();
+                        break;
+                    }
+                default:
+                    r.skipType(t & 7, n);
+                    break;
+                }
+            }
+            return m;
+        };
+
+        FilterParameters.fromObject = function fromObject(d, n) {
+            if (d instanceof $root.proto.QP.FilterParameters)
+                return d;
+            if (n === undefined)
+                n = 0;
+            if (n > $util.recursionLimit)
+                throw Error("maximum nesting depth exceeded");
+            var m = new $root.proto.QP.FilterParameters();
+            if (d.key != null) {
+                m.key = String(d.key);
+            }
+            if (d.value != null) {
+                m.value = String(d.value);
+            }
+            return m;
+        };
+
+        FilterParameters.toObject = function toObject(m, o) {
+            if (!o)
+                o = {};
+            var d = {};
+            if (m.key != null && m.hasOwnProperty("key")) {
+                d.key = m.key;
+                if (o.oneofs)
+                    d._key = "key";
+            }
+            if (m.value != null && m.hasOwnProperty("value")) {
+                d.value = m.value;
+                if (o.oneofs)
+                    d._value = "value";
+            }
+            return d;
+        };
+
+        FilterParameters.prototype.toJSON = function toJSON() {
+            return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        };
+
+        FilterParameters.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+            if (typeUrlPrefix === undefined) {
+                typeUrlPrefix = "type.googleapis.com";
+            }
+            return typeUrlPrefix + "/proto.QP.FilterParameters";
+        };
+
+        return FilterParameters;
     })();
 
     proto.ReportingTokenInfo = (function() {
