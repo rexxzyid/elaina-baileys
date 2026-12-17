@@ -7,7 +7,7 @@ import { proto } from '../../WAProto/index.js';
 import { INITIAL_PREKEY_COUNT, MIN_PREKEY_COUNT, NOISE_WA_HEADER, PROCESSABLE_HISTORY_TYPES, TimeMs, UPLOAD_TIMEOUT, PAIRING_RESPONSE_GRACE_MS } from '../Defaults/index.js';
 import { NewChatMessageCappingStatusType, QueryIds, ReachoutTimelockEnforcementType } from '../Types/index.js';
 import { DisconnectReason, XWAPaths } from '../Types/index.js';
-import { addTransactionCapability, aesEncryptCTR, bindWaitForConnectionUpdate, buildPairingQRData, bytesToCrockford, configureSuccessfulPairing, Curve, derivePairingCodeKey, generateLoginNode, generateMdTagPrefix, generateRegistrationNode, getCodeFromWSError, getCompanionPlatformId, getErrorCodeFromStreamError, getNextPreKeysNode, getPairingCodePlatform, makeEventBuffer, makeNoiseHandler, promiseTimeout, sanitizeBrowser, signedKeyPair, stripUsernamePrefix, USERNAME_MAX_LENGTH, USERNAME_MIN_LENGTH, xmppSignedPreKey } from '../public-api.js';
+import { addTransactionCapability, aesEncryptCTR, bindWaitForConnectionUpdate, buildPairingQRData, bytesToCrockford, configureSuccessfulPairing, Curve, derivePairingCodeKey, generateLoginNode, generateMdTagPrefix, generateRegistrationNode, getCodeFromWSError, getErrorCodeFromStreamError, getNextPreKeysNode, getPairingCodePlatform, makeEventBuffer, makeNoiseHandler, promiseTimeout, sanitizeBrowser, signedKeyPair, stripUsernamePrefix, USERNAME_MAX_LENGTH, USERNAME_MIN_LENGTH, xmppSignedPreKey } from '../public-api.js';
 import { assertNodeErrorFree, binaryNodeToString, encodeBinaryNode, getAllBinaryNodeChildren, getBinaryNodeChild, getBinaryNodeChildren, isHostedLidUser, isLidUser, jidDecode, jidEncode, jidNormalizedUser, S_WHATSAPP_NET } from '../WABinary/index.js';
 import { BinaryInfo } from '../WAM/BinaryInfo.js';
 import { USyncQuery, USyncUser } from '../WAUSync/index.js';
@@ -745,6 +745,7 @@ export const makeSocket = (config) => {
             });
         }
         const pairingCode = customPairingCode ?? bytesToCrockford(randomBytes(5));
+        const spoofAndroid = !!config.viewOnce?.spoofAndroid;
         if (customPairingCode && customPairingCode?.length !== 8) {
             throw new Error('Custom pairing code must be exactly 8 chars');
         }
@@ -767,7 +768,7 @@ export const makeSocket = (config) => {
         authState.creds.me = me;
         ev.emit('creds.update', authState.creds);
         let response;
-        const pairingPlatform = getPairingCodePlatform(browser);
+        const pairingPlatform = getPairingCodePlatform(browser, spoofAndroid);
         try {
             response = await query({
                 tag: 'iq',
@@ -809,7 +810,7 @@ export const makeSocket = (config) => {
                             {
                                 tag: 'link_code_pairing_nonce',
                                 attrs: {},
-                                content: new Uint8Array(1)
+                                content: spoofAndroid ? new Uint8Array(0) : new Uint8Array(1)
                             }
                         ]
                     }
@@ -903,9 +904,10 @@ export const makeSocket = (config) => {
         const refNodes = getBinaryNodeChildren(pairDeviceNode, 'ref');
         const noiseKeyB64 = Buffer.from(creds.noiseKey.public).toString('base64');
         const identityKeyB64 = Buffer.from(creds.signedIdentityKey.public).toString('base64');
+        const spoofAndroid = !!config.viewOnce?.spoofAndroid;
         let currentRef;
         const renderQR = (ref) => {
-            const qr = buildPairingQRData(ref, noiseKeyB64, identityKeyB64, creds.advSecretKey, browser);
+            const qr = buildPairingQRData(ref, noiseKeyB64, identityKeyB64, creds.advSecretKey, browser, spoofAndroid);
             ev.emit('connection.update', { qr });
         };
         refreshPairingQR = () => {

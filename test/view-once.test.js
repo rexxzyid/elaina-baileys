@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { viewOnceInfo } from '../src/messages/view-once.js';
 import { generateLoginNode, generateRegistrationNode } from '../src/protocol/validate-connection.js';
+import { getCompanionPlatformId } from '../src/auth/companion-reg.js';
 import { proto } from '../WAProto/index.js';
 const baseConfig = {
     version: [2, 3000, 1058698095],
@@ -45,6 +46,10 @@ test('tanpa spoofAndroid registration tetap web', () => {
     const props = proto.DeviceProps.decode(payload.devicePairingData.deviceProps);
     assert.equal(props.os, 'Ubuntu');
     assert.equal(props.platformType, proto.DeviceProps.PlatformType.CHROME);
+});
+test('spoofAndroid memakai companion platform Android', () => {
+    assert.equal(getCompanionPlatformId(['Ubuntu', 'Chrome', '22.04.4'], true), 'e');
+    assert.equal(getCompanionPlatformId(['Ubuntu', 'Chrome', '22.04.4'], false), '1');
 });
 test('tanpa spoofAndroid payload login tetap web', () => {
     const payload = generateLoginNode('6281234567890:1@s.whatsapp.net', { ...baseConfig, viewOnce: { spoofAndroid: false } });

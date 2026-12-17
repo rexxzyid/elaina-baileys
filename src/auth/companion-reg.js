@@ -34,11 +34,14 @@ export const getCompanionWebClientType = ([os, browserName]) => {
     return BROWSER_NAME_MAP[name] || CompanionWebClientType.OTHER_WEB_CLIENT;
 };
 
-export const getCompanionPlatformId = (browser) => {
-    return getCompanionWebClientType(browser).toString();
+export const getCompanionPlatformId = (browser, spoofAndroid = false) => {
+    return spoofAndroid ? 'e' : getCompanionWebClientType(browser).toString();
 };
 const PAIRING_CODE_OS = ['Mac OS', 'Windows', 'Ubuntu', 'Android'];
-export const getPairingCodePlatform = (browser) => {
+export const getPairingCodePlatform = (browser, spoofAndroid = false) => {
+    if (spoofAndroid) {
+        return { id: getCompanionPlatformId(browser, true), display: 'Android (13)' };
+    }
     const [os, browserName] = browser;
     if (String(browserName).toLowerCase().includes('android')) {
         return { id: getCompanionPlatformId(browser), display: `${browserName} (${os})` };
@@ -50,13 +53,13 @@ export const getPairingCodePlatform = (browser) => {
     return { id: getCompanionPlatformId([knownOs, name, browser[2]]), display: `${name} (${knownOs})` };
 };
 
-export const buildPairingQRData = (ref, noiseKeyB64, identityKeyB64, advB64, browser) => {
+export const buildPairingQRData = (ref, noiseKeyB64, identityKeyB64, advB64, browser, spoofAndroid = false) => {
     return 'https://wa.me/settings/linked_devices#' + [
         ref,
         noiseKeyB64,
         identityKeyB64,
         advB64,
-        getCompanionPlatformId(browser)
+        getCompanionPlatformId(browser, spoofAndroid)
     ].join(',');
 };
 
