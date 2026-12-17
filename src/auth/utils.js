@@ -79,6 +79,8 @@ export function makeCacheableSignalKeyStore(store, logger, _cache) {
 }
 
 export const addTransactionCapability = (state, logger, { maxCommitRetries, delayBetweenTriesMs }) => {
+    const owner = Symbol('transaction-owner');
+    const currentContext = () => txStorage.getStore()?.get(owner);
 
     const keyQueues = new Map();
 
@@ -148,7 +150,7 @@ export const addTransactionCapability = (state, logger, { maxCommitRetries, dela
     }
 
     function isInTransaction() {
-        const ctx = txStorage.getStore();
+        const ctx = currentContext();
         return !!(ctx && !ctx.closed);
     }
 
@@ -176,7 +178,7 @@ export const addTransactionCapability = (state, logger, { maxCommitRetries, dela
     }
     return {
         get: async (type, ids) => {
-            const ctx = txStorage.getStore();
+            const ctx = currentContext();
             if (!ctx || ctx.closed) {
 
                 return state.get(type, ids);
@@ -213,7 +215,7 @@ export const addTransactionCapability = (state, logger, { maxCommitRetries, dela
             return result;
         },
         set: async (data) => {
-            const ctx = txStorage.getStore();
+            const ctx = currentContext();
             if (!ctx || ctx.closed) {
 
                 const types = Object.keys(data);
@@ -262,7 +264,7 @@ export const addTransactionCapability = (state, logger, { maxCommitRetries, dela
         },
         isInTransaction,
         transaction: async (work, key) => {
-            const existing = txStorage.getStore();
+            const existing = currentContext();
 
             if (existing && !existing.closed) {
                 logger.trace('reusing existing transaction context');
@@ -282,7 +284,9 @@ export const addTransactionCapability = (state, logger, { maxCommitRetries, dela
                     };
                     logger.trace('entering transaction');
                     try {
-                        const result = await txStorage.run(ctx, work);
+                        const contexts = new Map(txStorage.getStore());
+                        contexts.set(owner, ctx);
+                        const result = await txStorage.run(contexts, work);
 
                         await commitWithRetry(ctx.mutations);
                         ctx.committed = true;

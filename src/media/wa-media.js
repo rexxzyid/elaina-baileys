@@ -586,32 +586,71 @@ export const encryptedStream = async (media, mediaType, { logger, saveOriginalFi
 };
 export const DEF_MEDIA_HOST = 'mmg.whatsapp.net';
 const AES_CHUNK_SIZE = 16;
+const MEDIA_MAC_SIZE = 10;
 const toSmallestChunkSize = (num) => {
     return Math.floor(num / AES_CHUNK_SIZE) * AES_CHUNK_SIZE;
 };
-export const getUrlFromDirectPath = (directPath, host = DEF_MEDIA_HOST) => `https://${host}${directPath}`;
+const isWhatsAppMediaHost = (hostname) => hostname === 'whatsapp.net' || hostname.endsWith('.whatsapp.net');
+const parseTrustedMediaUrl = (value, explicitHost) => {
+    let parsed;
+    try {
+        parsed = new URL(value);
+    }
+    catch {
+        throw new Boom('Invalid media URL', { statusCode: 400 });
+    }
+    const hostAllowed = explicitHost ? parsed.host === explicitHost : isWhatsAppMediaHost(parsed.hostname);
+    if (parsed.protocol !== 'https:' || parsed.username || parsed.password || (!explicitHost && parsed.port) || !hostAllowed) {
+        throw new Boom('Untrusted media URL', { statusCode: 400 });
+    }
+    return parsed;
+};
+export const getUrlFromDirectPath = (directPath, host = DEF_MEDIA_HOST) => {
+    if (typeof directPath !== 'string' || !directPath.startsWith('/') || directPath.startsWith('//') || directPath.includes('\\')) {
+        throw new Boom('Invalid media directPath', { statusCode: 400 });
+    }
+    return parseTrustedMediaUrl(`https://${host}${directPath}`, host === DEF_MEDIA_HOST || isWhatsAppMediaHost(host) ? undefined : host).toString();
+};
 const extractHost = (url) => {
     if (!url)
         return undefined;
     try {
-        return new URL(url).host;
+        const parsed = new URL(url);
+        return isWhatsAppMediaHost(parsed.hostname) && !parsed.port && !parsed.username && !parsed.password ? parsed.host : undefined;
     }
     catch {
         return undefined;
     }
 };
 export const downloadContentFromMessage = async ({ mediaKey, directPath, url }, type, opts = {}) => {
-
-    const fallbackHost = opts.host ?? extractHost(url);
-    const downloadUrl = directPath ? getUrlFromDirectPath(directPath, fallbackHost) : url;
-    if (!downloadUrl) {
-        throw new Boom('No valid media URL or directPath present in message', { statusCode: 400 });
-    }
+    const fallbackHost = opts.host ?? extractHost(url) ?? DEF_MEDIA_HOST;
+    const downloadUrl = directPath ? getUrlFromDirectPath(directPath, fallbackHost) : parseTrustedMediaUrl(url, opts.host).toString();
     const keys = await getMediaKeys(mediaKey, type);
     return downloadEncryptedContent(downloadUrl, keys, opts);
 };
+const fetchTrustedMediaStream = async (downloadUrl, options, explicitHost) => {
+    let currentUrl = parseTrustedMediaUrl(downloadUrl, explicitHost).toString();
+    for (let redirectCount = 0; redirectCount <= 5; redirectCount++) {
+        const response = await fetch(currentUrl, {
+            dispatcher: options?.dispatcher,
+            method: 'GET',
+            headers: options?.headers,
+            redirect: 'manual'
+        });
+        if (response.status >= 300 && response.status < 400 && response.headers.get('location')) {
+            await response.body?.cancel();
+            currentUrl = parseTrustedMediaUrl(new URL(response.headers.get('location'), currentUrl).toString(), explicitHost).toString();
+            continue;
+        }
+        if (!response.ok) {
+            throw new Boom(`Failed to fetch stream from ${currentUrl}`, { statusCode: response.status, data: { url: currentUrl } });
+        }
+        return response.body instanceof Readable ? response.body : Readable.fromWeb(response.body);
+    }
+    throw new Boom('Too many media redirects', { statusCode: 502 });
+};
 
-export const downloadEncryptedContent = async (downloadUrl, { cipherKey, iv }, { startByte, endByte, options } = {}) => {
+export const downloadEncryptedContent = async (downloadUrl, { cipherKey, iv, macKey }, { startByte, endByte, options, host } = {}) => {
     let bytesFetched = 0;
     let startChunk = 0;
     let firstBlockIsIV = false;
@@ -641,11 +680,14 @@ export const downloadEncryptedContent = async (downloadUrl, { cipherKey, iv }, {
         }
     }
 
-    const fetched = await getHttpStream(downloadUrl, {
+    const fetched = await fetchTrustedMediaStream(downloadUrl, {
         ...(options || {}),
         headers
-    });
+    }, host);
     let remainingBytes = Buffer.from([]);
+    let macHoldback = Buffer.from([]);
+    const verifyMac = Boolean(macKey && !startByte && !endByte);
+    const hmac = verifyMac ? Crypto.createHmac('sha256', macKey).update(iv) : undefined;
     let aes;
     const pushBytes = (bytes, push) => {
         if (startByte || endByte) {
@@ -660,6 +702,13 @@ export const downloadEncryptedContent = async (downloadUrl, { cipherKey, iv }, {
     };
     const output = new Transform({
         transform(chunk, _, callback) {
+            if (hmac) {
+                macHoldback = Buffer.concat([macHoldback, chunk]);
+                if (macHoldback.length > MEDIA_MAC_SIZE) {
+                    hmac.update(macHoldback.subarray(0, macHoldback.length - MEDIA_MAC_SIZE));
+                    macHoldback = macHoldback.subarray(macHoldback.length - MEDIA_MAC_SIZE);
+                }
+            }
             let data = remainingBytes.length ? Buffer.concat([remainingBytes, chunk]) : chunk;
             const decryptLength = toSmallestChunkSize(data.length);
             remainingBytes = data.slice(decryptLength);
@@ -686,6 +735,15 @@ export const downloadEncryptedContent = async (downloadUrl, { cipherKey, iv }, {
         },
         final(callback) {
             try {
+                if (!aes) {
+                    throw new Boom('Empty media download', { statusCode: 502 });
+                }
+                if (hmac) {
+                    const expectedMac = hmac.digest().subarray(0, MEDIA_MAC_SIZE);
+                    if (macHoldback.length !== MEDIA_MAC_SIZE || !Crypto.timingSafeEqual(macHoldback, expectedMac)) {
+                        throw new Boom('Media MAC mismatch', { statusCode: 422 });
+                    }
+                }
                 pushBytes(aes.final(), b => this.push(b));
                 callback();
             }
@@ -694,6 +752,7 @@ export const downloadEncryptedContent = async (downloadUrl, { cipherKey, iv }, {
             }
         }
     });
+    fetched.on('error', error => output.destroy(error));
     return fetched.pipe(output, { end: true });
 };
 export function extensionForMediaMessage(message) {

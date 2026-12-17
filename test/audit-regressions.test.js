@@ -1,11 +1,12 @@
 /* Elaina Baileys maintained distribution. Upstream notices and license are preserved in LICENSE and NOTICE.md. */
 import assert from 'node:assert/strict';
+import { createCipheriv, createHmac } from 'node:crypto';
 import { createServer } from 'node:http';
 import { unlink } from 'node:fs/promises';
 import { test } from 'node:test';
 import { addTransactionCapability } from '../src/auth/utils.js';
 import { fetchLatestBaileysVersion } from '../src/internal/generics.js';
-import { encryptedStream } from '../src/media/wa-media.js';
+import { downloadContentFromMessage, encryptedStream, getMediaKeys, toBuffer } from '../src/media/wa-media.js';
 import { LIDMappingStore } from '../src/Signal/lid-mapping.js';
 import { WebSocketClient } from '../src/Socket/Client/websocket.js';
 
@@ -161,4 +162,103 @@ test('WebSocketClient.close selesai saat socket sudah CLOSED', async () => {
     };
     await client.close();
     assert.equal(client.socket, null);
+});
+
+test('transaksi nested antar-store tidak mencampur mutasi', async () => {
+    const writtenA = [];
+    const writtenB = [];
+    const makeStore = written => ({
+        async get() { return {}; },
+        async set(data) { written.push(structuredClone(data)); }
+    });
+    const keysA = addTransactionCapability(makeStore(writtenA), logger, { maxCommitRetries: 1, delayBetweenTriesMs: 1 });
+    const keysB = addTransactionCapability(makeStore(writtenB), logger, { maxCommitRetries: 1, delayBetweenTriesMs: 1 });
+    await keysA.transaction(async () => {
+        await keysA.set({ session: { a: 1 } });
+        await keysB.transaction(async () => {
+            await keysB.set({ session: { b: 2 } });
+            assert.equal(keysA.isInTransaction(), true);
+            assert.equal(keysB.isInTransaction(), true);
+        }, 'b');
+        await keysA.set({ session: { a2: 3 } });
+    }, 'a');
+    assert.deepEqual(writtenB, [{ session: { b: 2 } }]);
+    assert.deepEqual(writtenA, [{ session: { a: 1, a2: 3 } }]);
+});
+
+test('set detached sesudah transaksi tutup lewat jalur non-transaksi', async () => {
+    const written = [];
+    const store = {
+        async get() { return {}; },
+        async set(data) { written.push(data); }
+    };
+    const keys = addTransactionCapability(store, logger, { maxCommitRetries: 1, delayBetweenTriesMs: 1 });
+    let detached;
+    await keys.transaction(async () => {
+        detached = (async () => {
+            await new Promise(resolve => setTimeout(resolve, 20));
+            await keys.set({ session: { late: 1 } });
+        })();
+    }, 'late');
+    await detached;
+    assert.deepEqual(written, [{ session: { late: 1 } }]);
+});
+
+test('download media menolak host tidak tepercaya dan directPath crafted', async () => {
+    const mediaKey = Buffer.alloc(32, 1);
+    await assert.rejects(
+        downloadContentFromMessage({ mediaKey, url: 'https://127.0.0.1/internal' }, 'image'),
+        /Untrusted media URL/
+    );
+    await assert.rejects(
+        downloadContentFromMessage({ mediaKey, directPath: '@127.0.0.1/internal', url: 'https://mmg.whatsapp.net/x' }, 'image'),
+        /Invalid media directPath/
+    );
+    await assert.rejects(
+        downloadContentFromMessage({ mediaKey, directPath: '//127.0.0.1/internal' }, 'image'),
+        /Invalid media directPath/
+    );
+});
+
+test('download media memverifikasi MAC', async () => {
+    const mediaKey = Buffer.alloc(32, 2);
+    const keys = await getMediaKeys(mediaKey, 'image');
+    const plain = Buffer.from('hello media mac');
+    const cipher = createCipheriv('aes-256-cbc', keys.cipherKey, keys.iv);
+    const encrypted = Buffer.concat([cipher.update(plain), cipher.final()]);
+    const mac = createHmac('sha256', keys.macKey).update(keys.iv).update(encrypted).digest().subarray(0, 10);
+    const payload = Buffer.concat([encrypted, mac]);
+    const originalFetch = globalThis.fetch;
+    try {
+        globalThis.fetch = async () => new Response(payload);
+        const stream = await downloadContentFromMessage({ mediaKey, directPath: '/v/test' }, 'image');
+        assert.deepEqual(await toBuffer(stream), plain);
+        const tampered = Buffer.from(payload);
+        tampered[0] ^= 1;
+        globalThis.fetch = async () => new Response(tampered);
+        const badStream = await downloadContentFromMessage({ mediaKey, directPath: '/v/test' }, 'image');
+        await assert.rejects(toBuffer(badStream), /Media MAC mismatch/);
+    }
+    finally {
+        globalThis.fetch = originalFetch;
+    }
+});
+
+test('WebSocket non-101 menghasilkan close bukan menggantung', async () => {
+    const server = createServer((req, res) => {
+        res.writeHead(403);
+        res.end();
+    });
+    await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+    const { port } = server.address();
+    try {
+        const client = new WebSocketClient(new URL(`ws://127.0.0.1:${port}`), { connectTimeoutMs: 2000, options: {} });
+        const closed = new Promise(resolve => client.once('close', resolve));
+        client.on('error', () => { });
+        client.connect();
+        await withDeadline(closed, 3000);
+    }
+    finally {
+        await new Promise(resolve => server.close(resolve));
+    }
 });
