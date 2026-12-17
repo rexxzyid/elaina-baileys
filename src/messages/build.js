@@ -2073,13 +2073,14 @@ export function getAggregateResponsesInEventMessage({ eventResponses }, meId) {
 
 export const aggregateMessageKeysNotFromMe = (keys) => {
     const keyMap = {};
-    for (const { remoteJid, id, participant, fromMe } of keys) {
+    for (const { remoteJid, id, participant, participantAlt, fromMe } of keys) {
         if (!fromMe) {
-            const uqKey = `${remoteJid}:${participant || ''}`;
+            const receiptParticipant = participant || participantAlt;
+            const uqKey = `${remoteJid}:${receiptParticipant || ''}`;
             if (!keyMap[uqKey]) {
                 keyMap[uqKey] = {
                     jid: remoteJid,
-                    participant: participant,
+                    participant: receiptParticipant,
                     messageIds: []
                 };
             }

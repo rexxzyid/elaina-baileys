@@ -485,6 +485,10 @@ export const makeMessagesSocket = (config) => {
         const isLid = server === 'lid';
         const isNewsletter = server === 'newsletter';
         const isGroupOrStatus = isGroup || isStatus;
+        if (isStatus && !statusJidList?.length) {
+            const reactionKey = normalizeMessageContent(message)?.reactionMessage?.key;
+            statusJidList = [reactionKey?.participant, reactionKey?.participantAlt].filter(Boolean);
+        }
         const finalJid = jid;
         msgId = msgId || generateMessageIDV2(meId);
         if (!isRetryResend) {
