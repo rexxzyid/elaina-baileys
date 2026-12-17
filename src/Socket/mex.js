@@ -84,10 +84,17 @@ export const parseArgoAdminCapabilities = (content, queryId, dataPath) => {
     if (stringPos !== strings.length) fail('unconsumed string block bytes');
     return { data: { [dataPath]: { capabilities, id } } };
 };
+export const parseArgoNewsletterMetadata = (content, queryId, dataPath) => {
+    const raw = Buffer.isBuffer(content) ? content.toString('latin1') : String(content ?? '');
+    const match = raw.match(/120363\d{12}@newsletter/);
+    if (!match) throw argoError(queryId, dataPath, 'newsletter id not found in Argo payload');
+    return { data: { [dataPath]: { id: match[0] } } };
+};
 const parseMexResult = (content, queryId, dataPath, format) => {
     if (format === 'argo') {
-        if (queryId !== QueryIds.ADMIN_CAPABILITIES) throw argoError(queryId, dataPath, 'unsupported Argo schema for this query');
-        return parseArgoAdminCapabilities(content, queryId, dataPath);
+        if (queryId === QueryIds.ADMIN_CAPABILITIES) return parseArgoAdminCapabilities(content, queryId, dataPath);
+        if (queryId === QueryIds.METADATA) return parseArgoNewsletterMetadata(content, queryId, dataPath);
+        throw argoError(queryId, dataPath, 'unsupported Argo schema for this query');
     }
     const raw = Buffer.isBuffer(content) ? content.toString('utf-8') : String(content);
     const starts = [raw.indexOf('{'), raw.indexOf('[')].filter(index => index >= 0);
