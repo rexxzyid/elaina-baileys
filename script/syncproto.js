@@ -132,9 +132,9 @@ const patchRuntime = (source, gaps, needed, specs) => {
         src = src.slice(0, at) + text + src.slice(at)
     }
 
-    const buildType = (name, fields, indent) => {
+    const buildType = (name, fields, indent, ownerOverride) => {
         const local = leaf(name)
-        const owner = name.includes('.') ? leaf(name.split('.').slice(0, -1).join('.')) : 'proto'
+        const owner = ownerOverride ?? (name.includes('.') ? leaf(name.split('.').slice(0, -1).join('.')) : 'proto')
         const p = ' '.repeat(indent)
         const out = []
         out.push(`${p}${owner}.${local} = (function() {\n\n`)
@@ -166,6 +166,8 @@ const patchRuntime = (source, gaps, needed, specs) => {
         return out.join('')
     }
 
+    const namespaces = new Set()
+
     const addType = name => {
         const fields = resolvable(specs.get(name))
         const parts = name.split('.')
@@ -177,7 +179,19 @@ const patchRuntime = (source, gaps, needed, specs) => {
             return
         }
         const parent = parts[parts.length - 2]
-        const indent = methodIndent(parent)
+        let indent
+        try {
+            indent = methodIndent(parent)
+        }
+        catch {
+            const anchor = '\n    proto.ReportingTokenInfo = (function() {'
+            const at = src.indexOf(anchor)
+            if (at === -1) throw new Error('top level anchor missing')
+            const declaration = namespaces.has(parent) ? '' : `    proto.${parent} = {};\n`
+            namespaces.add(parent)
+            src = src.slice(0, at + 1) + declaration + buildType(name, fields, 4, `proto.${parent}`) + src.slice(at + 1)
+            return
+        }
         const p = ' '.repeat(indent)
         const from = src.indexOf(`\n${p}function ${parent}(p) {`)
         const at = src.indexOf(`\n${p}return ${parent};\n`, from === -1 ? 0 : from)
@@ -308,6 +322,7 @@ const patchTypings = (source, gaps, needed, specs) => {
 
     const ordered = [...needed].sort((a, b) => a.split('.').length - b.split('.').length)
     const deferred = []
+    const typingNamespaces = new Set()
     for (const name of ordered) {
         if (!name.includes('.')) {
             const at = src.indexOf('    interface IReportingTokenInfo {')
@@ -315,7 +330,17 @@ const patchTypings = (source, gaps, needed, specs) => {
             continue
         }
         const parent = name.split('.').slice(0, -1).join('.')
-        const namespace = findNamespace(parent)
+        let namespace = findNamespace(parent)
+        if (!namespace && !findClass(parent)) {
+            const local = parent.split('.').pop()
+            if (!typingNamespaces.has(parent)) {
+                const at = src.indexOf('    interface IReportingTokenInfo {')
+                if (at === -1) throw new Error(`typing anchor missing: ${parent}`)
+                src = src.slice(0, at) + `    namespace ${local} {\n    }\n\n` + src.slice(at)
+                typingNamespaces.add(parent)
+            }
+            namespace = findNamespace(parent)
+        }
         if (!namespace) {
             deferred.push(name)
             continue
