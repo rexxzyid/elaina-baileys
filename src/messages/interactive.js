@@ -1,7 +1,6 @@
 /* Elaina Baileys maintained distribution. Upstream notices and license are preserved in LICENSE and NOTICE.md. */
 import { Boom } from '@hapi/boom';
 import { proto } from '../../WAProto/index.js';
-import { getNativeFlowNameByButtonName } from './native-flow.js';
 
 const MIXED_NATIVE_FLOW = 'mixed';
 const MAX_QUICK_REPLY_BUTTONS = 10;
@@ -192,25 +191,35 @@ const buildHeaderMedia = async (header, prepareMedia) => {
     return undefined;
 };
 
-export const buildButtonsMessage = async (options, prepareMedia) => {
-    const message = {
-        contentText: options.body,
-        footerText: options.footer,
-        buttons: buildReplyButtons(options.buttons),
-        headerType: proto.Message.ButtonsMessage.HeaderType.EMPTY
-    };
-    const header = options.header && (await buildHeaderMedia(options.header, prepareMedia));
-    if (header) {
-        Object.assign(message, header.media);
-        message.headerType = proto.Message.ButtonsMessage.HeaderType[header.type];
+const replyButtonToNativeFlow = button => {
+    if ('text' in button && 'id' in button) {
+        return { type: 'quick_reply', id: button.id, text: button.text };
     }
-    else if (options.header?.title) {
-        message.text = options.header.title;
-        message.headerType = proto.Message.ButtonsMessage.HeaderType.TEXT;
+    if (button.nativeFlowInfo?.name) {
+        return { name: button.nativeFlowInfo.name, buttonParamsJson: button.nativeFlowInfo.paramsJson ?? '{}' };
     }
-    return message;
+    return { type: 'quick_reply', id: button.buttonId ?? '', text: button.buttonText?.displayText ?? '' };
 };
 
+export const replyButtonsToInteractive = options => {
+    if (!options.buttons.length) {
+        throw new Boom('buttons must not be empty', { statusCode: 400 });
+    }
+    return {
+        header: options.header,
+        body: options.body,
+        footer: options.footer,
+        nativeFlow: { buttons: options.buttons.map(replyButtonToNativeFlow) }
+    };
+};
+
+const BUTTONS_MESSAGE_RETIRED = 'buttonsMessage is no longer sent; use replyButtons or interactive (native flow) instead';
+export const buildButtonsMessage = async () => {
+    throw new Boom(BUTTONS_MESSAGE_RETIRED, { statusCode: 400 });
+};
+export const buildReplyButtons = () => {
+    throw new Boom(BUTTONS_MESSAGE_RETIRED, { statusCode: 400 });
+};
 export const buildTemplateMessage = async (options, prepareMedia) => {
     const template = {
         hydratedContentText: options.body,
@@ -236,19 +245,6 @@ export const buildListMessage = options => ({
     listType: proto.Message.ListMessage.ListType.SINGLE_SELECT,
     sections: buildListSections(options.sections)
 });
-
-export const buildReplyButtons = buttons => {
-    if (!buttons.length) {
-        throw new Boom('buttons must not be empty', { statusCode: 400 });
-    }
-    return buttons.map(button => 'text' in button && 'id' in button
-        ? {
-            buttonId: button.id,
-            buttonText: { displayText: button.text },
-            type: proto.Message.ButtonsMessage.Button.Type.RESPONSE
-        }
-        : { type: proto.Message.ButtonsMessage.Button.Type.RESPONSE, ...button });
-};
 
 export const buildTemplateButtons = buttons => {
     if (!buttons.length) {
@@ -290,50 +286,8 @@ export const buildNativeFlowResponse = options => ({
     }
 });
 
-const KNOWN_FLOW_NAMES = new Set([
-    'review_and_pay',
-    'payment_info',
-    'review_order',
-    'order_status',
-    'payment_status',
-    'payment_method',
-    'open_webview',
-    'message_with_link_status',
-    'cta_url',
-    'cta_call',
-    'quick_reply',
-    'catalog_message',
-    'cta_catalog',
-    'cta_copy',
-    'galaxy_message',
-    'payment_reminder',
-    'booking_confirmation',
-    'booking_status',
-    'call_permission_request',
-    'payment_request',
-    'api_signup',
-    'inapp_signup',
-    'cta_app',
-    'form_message'
-]);
-
-const nativeFlowByButtonName = name => {
-    if (!name || !KNOWN_FLOW_NAMES.has(name)) {
-        return MIXED_NATIVE_FLOW;
-    }
-    return getNativeFlowNameByButtonName(name) ?? MIXED_NATIVE_FLOW;
-};
-
 export const getNativeFlowName = content => {
     const interactive = content?.interactiveMessage;
-    const buttons = interactive?.nativeFlowMessage?.buttons;
-    if (buttons?.length) {
-        return nativeFlowByButtonName(buttons[0].name);
-    }
-    const legacyButtons = content?.buttonsMessage?.buttons;
-    if (legacyButtons?.length === 1 && legacyButtons[0].nativeFlowInfo?.name) {
-        return nativeFlowByButtonName(legacyButtons[0].nativeFlowInfo.name);
-    }
     if (interactive && !interactive.shopStorefrontMessage) {
         return MIXED_NATIVE_FLOW;
     }
@@ -380,9 +334,6 @@ export const getBizNodeForMessage = message => {
                 }
             ]
         };
-    }
-    if (content.buttonsMessage) {
-        return { tag: 'biz', attrs: {}, content: [{ tag: 'buttons', attrs: {} }] };
     }
     return undefined;
 };

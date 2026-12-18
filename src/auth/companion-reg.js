@@ -37,6 +37,18 @@ export const getCompanionWebClientType = ([os, browserName]) => {
 export const getCompanionPlatformId = (browser) => {
     return getCompanionWebClientType(browser).toString();
 };
+const PAIRING_CODE_OS = ['Mac OS', 'Windows', 'Ubuntu'];
+export const getPairingCodePlatform = (browser) => {
+    const [os, browserName] = browser;
+    if (String(browserName).toLowerCase().includes('android')) {
+        return { id: getCompanionPlatformId(browser), display: `${browserName} (${os})` };
+    }
+    const name = browserName === 'Desktop' || Object.prototype.hasOwnProperty.call(BROWSER_NAME_MAP, String(browserName).toLowerCase())
+        ? browserName
+        : 'Chrome';
+    const knownOs = PAIRING_CODE_OS.includes(os) ? os : 'Mac OS';
+    return { id: getCompanionPlatformId([knownOs, name, browser[2]]), display: `${name} (${knownOs})` };
+};
 
 export const buildPairingQRData = (ref, noiseKeyB64, identityKeyB64, advB64, browser) => {
     return 'https://wa.me/settings/linked_devices#' + [

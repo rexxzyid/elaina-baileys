@@ -7,7 +7,7 @@ import { proto } from '../../WAProto/index.js';
 import { DEF_CALLBACK_PREFIX, DEF_TAG_PREFIX, INITIAL_PREKEY_COUNT, MIN_PREKEY_COUNT, NOISE_WA_HEADER, PROCESSABLE_HISTORY_TYPES, TimeMs, UPLOAD_TIMEOUT, PAIRING_RESPONSE_GRACE_MS } from '../Defaults/index.js';
 import { NewChatMessageCappingStatusType, QueryIds, ReachoutTimelockEnforcementType } from '../Types/index.js';
 import { DisconnectReason, XWAPaths } from '../Types/index.js';
-import { addTransactionCapability, aesEncryptCTR, bindWaitForConnectionUpdate, buildPairingQRData, bytesToCrockford, configureSuccessfulPairing, Curve, derivePairingCodeKey, generateLoginNode, generateMdTagPrefix, generateRegistrationNode, getCodeFromWSError, getCompanionPlatformId, getErrorCodeFromStreamError, getNextPreKeysNode, makeEventBuffer, makeNoiseHandler, promiseTimeout, sanitizeBrowser, signedKeyPair, stripUsernamePrefix, USERNAME_MAX_LENGTH, USERNAME_MIN_LENGTH, xmppSignedPreKey } from '../public-api.js';
+import { addTransactionCapability, aesEncryptCTR, bindWaitForConnectionUpdate, buildPairingQRData, bytesToCrockford, configureSuccessfulPairing, Curve, derivePairingCodeKey, generateLoginNode, generateMdTagPrefix, generateRegistrationNode, getCodeFromWSError, getCompanionPlatformId, getErrorCodeFromStreamError, getNextPreKeysNode, getPairingCodePlatform, makeEventBuffer, makeNoiseHandler, promiseTimeout, sanitizeBrowser, signedKeyPair, stripUsernamePrefix, USERNAME_MAX_LENGTH, USERNAME_MIN_LENGTH, xmppSignedPreKey } from '../public-api.js';
 import { assertNodeErrorFree, binaryNodeToString, encodeBinaryNode, getAllBinaryNodeChildren, getBinaryNodeChild, getBinaryNodeChildren, isHostedLidUser, isLidUser, jidDecode, jidEncode, jidNormalizedUser, S_WHATSAPP_NET } from '../WABinary/index.js';
 import { BinaryInfo } from '../WAM/BinaryInfo.js';
 import { USyncQuery, USyncUser } from '../WAUSync/index.js';
@@ -34,12 +34,13 @@ export const makeSocket = (config) => {
     if (syncDisabled) {
         logger.warn('⚠️ DANGER: DISABLING ALL SYNC BY shouldSyncHistoryMsg PREVENTS BAILEYS FROM ACCESSING INITIAL LID MAPPINGS, LEADING TO INSTABILIY AND SESSION ERRORS');
     }
-    const url = typeof waWebSocketUrl === 'string' ? new URL(waWebSocketUrl) : waWebSocketUrl;
+    const url = new URL(waWebSocketUrl);
     if (config.mobile || url.protocol === 'tcp:') {
         throw new Boom('Mobile API is not supported anymore', { statusCode: DisconnectReason.loggedOut });
     }
-    if (url.protocol === 'wss:' && authState?.creds?.routingInfo) {
-        url.searchParams.append('ED', authState.creds.routingInfo.toString('base64url'));
+    const route = authState?.creds?.routingInfo;
+    if (url.href === 'wss://web.whatsapp.com/ws/chat' && Buffer.isBuffer(route) && route.length) {
+        url.searchParams.set('ED', route.toString('base64url'));
     }
 
     const ephemeralKeyPair = Curve.generateKeyPair();
@@ -369,6 +370,7 @@ export const makeSocket = (config) => {
     let lastDateRecv;
     let epoch = 1;
     let keepAliveReq;
+    let keepAliveGeneration = 0;
     let qrTimer;
     let refreshPairingQR;
     let closed = false;
@@ -604,6 +606,7 @@ export const makeSocket = (config) => {
             return;
         }
         closed = true;
+        keepAliveGeneration += 1;
         failConnectionReady(error);
         logger.info({ trace: error?.stack }, error ? 'connection errored' : 'connection closed');
         clearInterval(keepAliveReq);
@@ -658,34 +661,37 @@ export const makeSocket = (config) => {
             ws.off('error', onClose);
         });
     };
-    const startKeepAliveRequest = () => (keepAliveReq = setInterval(() => {
-        if (!lastDateRecv) {
-            lastDateRecv = new Date();
-        }
-        const diff = Date.now() - lastDateRecv.getTime();
+    const startKeepAliveRequest = () => {
+        clearInterval(keepAliveReq);
+        const generation = ++keepAliveGeneration;
+        keepAliveReq = setInterval(() => {
+            if (!lastDateRecv) {
+                lastDateRecv = new Date();
+            }
+            const diff = Date.now() - lastDateRecv.getTime();
 
-        if (diff > keepAliveIntervalMs + 5000) {
-            void end(new Boom('Connection was lost', { statusCode: DisconnectReason.connectionLost }));
-        }
-        else if (ws.isOpen) {
-
-            query({
-                tag: 'iq',
-                attrs: {
-                    id: generateMessageTag(),
-                    to: S_WHATSAPP_NET,
-                    type: 'get',
-                    xmlns: 'w:p'
-                },
-                content: [{ tag: 'ping', attrs: {} }]
-            }).catch(err => {
-                logger.error({ trace: err.stack }, 'error in sending keep alive');
-            });
-        }
-        else {
-            logger.warn('keep alive called when WS not open');
-        }
-    }, keepAliveIntervalMs));
+            if (diff > keepAliveIntervalMs + 5000) {
+                void end(new Boom('Connection was lost', { statusCode: DisconnectReason.connectionLost }));
+            }
+            else if (ws.isOpen) {
+                const id = generateMessageTag();
+                const ping = {
+                    tag: 'iq',
+                    attrs: { id, to: S_WHATSAPP_NET, type: 'get', xmlns: 'w:p' },
+                    content: [{ tag: 'ping', attrs: {} }]
+                };
+                Promise.all([waitForMessage(id, keepAliveIntervalMs + 5000), sendNode(ping)]).catch(err => {
+                    logger.error({ trace: err.stack }, 'error in sending keep alive');
+                    if (generation === keepAliveGeneration && !closed) {
+                        void end(new Boom('Connection was lost', { statusCode: DisconnectReason.connectionLost }));
+                    }
+                });
+            }
+            else {
+                logger.warn('keep alive called when WS not open');
+            }
+        }, keepAliveIntervalMs);
+    };
 
     const sendPassiveIq = (tag) => query({
         tag: 'iq',
@@ -778,6 +784,7 @@ export const makeSocket = (config) => {
         authState.creds.me = me;
         ev.emit('creds.update', authState.creds);
         let response;
+        const pairingPlatform = getPairingCodePlatform(browser);
         try {
             response = await query({
                 tag: 'iq',
@@ -809,12 +816,12 @@ export const makeSocket = (config) => {
                             {
                                 tag: 'companion_platform_id',
                                 attrs: {},
-                                content: getCompanionPlatformId(browser)
+                                content: pairingPlatform.id
                             },
                             {
                                 tag: 'companion_platform_display',
                                 attrs: {},
-                                content: `${browser[1]} (${browser[0]})`
+                                content: pairingPlatform.display
                             },
                             {
                                 tag: 'link_code_pairing_nonce',

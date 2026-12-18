@@ -24,7 +24,7 @@ const extractPnFromMessages = (messages) => {
     return undefined;
 };
 export const downloadHistory = async (msg, options) => {
-    const stream = await downloadContentFromMessage(msg, 'md-msg-hist', { options });
+    const stream = await downloadContentFromMessage(msg, 'md-msg-hist', { options, ...(options?.agent ? { agent: options.agent } : {}) });
 
     const inflater = createInflate();
     const chunks = [];

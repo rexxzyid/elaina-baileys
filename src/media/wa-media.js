@@ -6,7 +6,7 @@ import { once } from 'events';
 import { createReadStream, createWriteStream, promises as fs } from 'fs';
 import { tmpdir } from 'os';
 import { join } from 'path';
-import { Readable, Transform } from 'stream';
+import { pipeline, Readable, Transform } from 'stream';
 import { URL } from 'url';
 import { proto } from '../../WAProto/index.js';
 import { DEFAULT_ORIGIN, MEDIA_HKDF_KEY_MAPPING, MEDIA_PATH_MAP, NEWSLETTER_MEDIA_PATH_MAP } from '../Defaults/index.js';
@@ -482,16 +482,126 @@ export async function generateThumbnail(file, mediaType, options) {
         duration
     };
 }
+const MAX_MEDIA_REDIRECTS = 5;
+const MAX_DEFAULT_REDIRECTS = 20;
+const isFetchDispatcher = (agent) => typeof agent?.dispatch === 'function';
+const getHttpStreamWithNodeHttp = async (url, options) => {
+    const { agent, isAllowedRedirect } = options;
+    let current = new URL(url.toString());
+    const initialOrigin = current.origin;
+    const maxRedirects = isAllowedRedirect ? MAX_MEDIA_REDIRECTS : MAX_DEFAULT_REDIRECTS;
+    for (let redirects = 0; ; redirects++) {
+        if (current.protocol !== 'https:' && current.protocol !== 'http:') {
+            throw new Boom(`Unsupported protocol in ${current.protocol}`, { statusCode: 400, data: { url } });
+        }
+        const headers = new Headers(options.headers);
+        if (current.origin !== initialOrigin) {
+            headers.delete('authorization');
+            headers.delete('cookie');
+            headers.delete('proxy-authorization');
+        }
+        const requestHeaders = {};
+        headers.forEach((value, key) => {
+            requestHeaders[key] = value;
+        });
+        const httpModule = current.protocol === 'https:' ? await import('https') : await import('http');
+        const res = await new Promise((resolve, reject) => {
+            let settled = false;
+            let responseRef;
+            const request = httpModule.request(current, {
+                method: 'GET',
+                headers: requestHeaders,
+                agent,
+                signal: options.signal ?? undefined
+            }, response => {
+                settled = true;
+                responseRef = response;
+                response.on('close', () => {
+                    if (!response.complete) {
+                        request.destroy();
+                    }
+                });
+                resolve(response);
+            });
+            request.on('error', err => {
+                if (!settled) {
+                    settled = true;
+                    reject(err);
+                }
+                else if (responseRef && !responseRef.destroyed) {
+                    responseRef.destroy(err);
+                }
+            });
+            request.on('close', () => {
+                if (!settled) {
+                    settled = true;
+                    reject(new Boom('Media request closed without a response', { statusCode: 502 }));
+                }
+            });
+            request.end();
+        });
+        const status = res.statusCode ?? 0;
+        const locationHeader = res.headers.location;
+        const location = Array.isArray(locationHeader) ? locationHeader[0] : locationHeader;
+        if ([301, 302, 303, 307, 308].includes(status) && location) {
+            res.resume();
+            const next = new URL(location, current);
+            if (redirects >= maxRedirects || (isAllowedRedirect && !isAllowedRedirect(next))) {
+                throw new Boom(isAllowedRedirect ? 'Media redirect is not allowed' : `Too many redirects fetching ${url}`, {
+                    statusCode: 400,
+                    data: { url: next.host }
+                });
+            }
+            current = next;
+            continue;
+        }
+        if (status < 200 || status >= 300) {
+            res.resume();
+            throw new Boom(`Failed to fetch stream from ${url}`, {
+                statusCode: status >= 400 ? status : 502,
+                data: { url, status }
+            });
+        }
+        return res;
+    }
+};
 export const getHttpStream = async (url, options = {}) => {
-    const response = await fetch(url.toString(), {
-        dispatcher: options.dispatcher,
-        method: 'GET',
-        headers: options.headers
-    });
+    const { isAllowedRedirect, agent } = options;
+    if (agent && !isFetchDispatcher(agent)) {
+        return getHttpStreamWithNodeHttp(url, { ...options, agent });
+    }
+    const dispatcher = options.dispatcher ?? (isFetchDispatcher(agent) ? agent : undefined);
+    let current = new URL(url.toString());
+    const initialOrigin = current.origin;
+    let response;
+    for (let redirects = 0; ; redirects++) {
+        const headers = new Headers(options.headers);
+        if (current.origin !== initialOrigin) {
+            headers.delete('authorization');
+            headers.delete('cookie');
+            headers.delete('proxy-authorization');
+        }
+        response = await fetch(current.toString(), {
+            dispatcher,
+            method: 'GET',
+            headers,
+            signal: options.signal,
+            redirect: isAllowedRedirect ? 'manual' : 'follow'
+        });
+        const location = response.headers.get('location');
+        if (!isAllowedRedirect || ![301, 302, 303, 307, 308].includes(response.status) || !location) {
+            break;
+        }
+        await response.body?.cancel();
+        const next = new URL(location, current);
+        if (redirects >= MAX_MEDIA_REDIRECTS || !isAllowedRedirect(next)) {
+            throw new Boom('Media redirect is not allowed', { statusCode: 400, data: { url: next.host } });
+        }
+        current = next;
+    }
     if (!response.ok) {
         throw new Boom(`Failed to fetch stream from ${url}`, { statusCode: response.status, data: { url } });
     }
-
     return response.body instanceof Readable ? response.body : Readable.fromWeb(response.body);
 };
 export const encryptedStream = async (media, mediaType, { logger, saveOriginalFileIfRequired, opts } = {}, hkdfInfo) => {
@@ -590,7 +700,13 @@ const MEDIA_MAC_SIZE = 10;
 const toSmallestChunkSize = (num) => {
     return Math.floor(num / AES_CHUNK_SIZE) * AES_CHUNK_SIZE;
 };
-const isWhatsAppMediaHost = (hostname) => hostname === 'whatsapp.net' || hostname.endsWith('.whatsapp.net');
+const PLACEHOLDER_MEDIA_HOST = 'a.whatsapp.net';
+const MEDIA_HOST_DOMAIN = 'whatsapp.net';
+export const isWhatsAppMediaHost = (host) => {
+    const hostname = host.toLowerCase();
+    return hostname !== PLACEHOLDER_MEDIA_HOST &&
+        (hostname === MEDIA_HOST_DOMAIN || hostname.endsWith(`.${MEDIA_HOST_DOMAIN}`));
+};
 const parseTrustedMediaUrl = (value, explicitHost) => {
     let parsed;
     try {
@@ -628,29 +744,7 @@ export const downloadContentFromMessage = async ({ mediaKey, directPath, url }, 
     const keys = await getMediaKeys(mediaKey, type);
     return downloadEncryptedContent(downloadUrl, keys, opts);
 };
-const fetchTrustedMediaStream = async (downloadUrl, options, explicitHost) => {
-    let currentUrl = parseTrustedMediaUrl(downloadUrl, explicitHost).toString();
-    for (let redirectCount = 0; redirectCount <= 5; redirectCount++) {
-        const response = await fetch(currentUrl, {
-            dispatcher: options?.dispatcher,
-            method: 'GET',
-            headers: options?.headers,
-            redirect: 'manual'
-        });
-        if (response.status >= 300 && response.status < 400 && response.headers.get('location')) {
-            await response.body?.cancel();
-            currentUrl = parseTrustedMediaUrl(new URL(response.headers.get('location'), currentUrl).toString(), explicitHost).toString();
-            continue;
-        }
-        if (!response.ok) {
-            throw new Boom(`Failed to fetch stream from ${currentUrl}`, { statusCode: response.status, data: { url: currentUrl } });
-        }
-        return response.body instanceof Readable ? response.body : Readable.fromWeb(response.body);
-    }
-    throw new Boom('Too many media redirects', { statusCode: 502 });
-};
-
-export const downloadEncryptedContent = async (downloadUrl, { cipherKey, iv, macKey }, { startByte, endByte, options, host } = {}) => {
+export const downloadEncryptedContent = async (downloadUrl, { cipherKey, iv, macKey }, { startByte, endByte, options, host, agent } = {}) => {
     let bytesFetched = 0;
     let startChunk = 0;
     let firstBlockIsIV = false;
@@ -680,19 +774,36 @@ export const downloadEncryptedContent = async (downloadUrl, { cipherKey, iv, mac
         }
     }
 
-    const fetched = await fetchTrustedMediaStream(downloadUrl, {
+    const initialHost = new URL(downloadUrl).host;
+    const fetched = await getHttpStream(downloadUrl, {
         ...(options || {}),
-        headers
-    }, host);
+        ...(agent ? { agent } : {}),
+        headers,
+        isAllowedRedirect: next => {
+            if (next.protocol !== 'https:' || next.username || next.password) {
+                return false;
+            }
+            if (next.host === initialHost) {
+                return true;
+            }
+            try {
+                return !parseTrustedMediaUrl(next.toString(), host).port;
+            }
+            catch {
+                return false;
+            }
+        }
+    });
     let remainingBytes = Buffer.from([]);
     let macHoldback = Buffer.from([]);
-    const verifyMac = Boolean(macKey && !startByte && !endByte);
+    const hasRangeHeader = Object.keys(headers).some(name => name.toLowerCase() === 'range');
+    const verifyMac = Boolean(macKey && !startByte && !endByte && !hasRangeHeader);
     const hmac = verifyMac ? Crypto.createHmac('sha256', macKey).update(iv) : undefined;
     let aes;
     const pushBytes = (bytes, push) => {
         if (startByte || endByte) {
             const start = bytesFetched >= startByte ? undefined : Math.max(startByte - bytesFetched, 0);
-            const end = bytesFetched + bytes.length < endByte ? undefined : Math.max(endByte - bytesFetched, 0);
+            const end = !endByte || bytesFetched + bytes.length < endByte ? undefined : Math.max(endByte - bytesFetched, 0);
             push(bytes.slice(start, end));
             bytesFetched += bytes.length;
         }
@@ -714,13 +825,16 @@ export const downloadEncryptedContent = async (downloadUrl, { cipherKey, iv, mac
             remainingBytes = data.slice(decryptLength);
             data = data.slice(0, decryptLength);
             if (!aes) {
+                if (firstBlockIsIV && data.length < AES_CHUNK_SIZE) {
+                    callback();
+                    return;
+                }
                 let ivValue = iv;
                 if (firstBlockIsIV) {
                     ivValue = data.slice(0, AES_CHUNK_SIZE);
                     data = data.slice(AES_CHUNK_SIZE);
                 }
                 aes = Crypto.createDecipheriv('aes-256-cbc', cipherKey, ivValue);
-
                 if (endByte) {
                     aes.setAutoPadding(false);
                 }
@@ -752,8 +866,8 @@ export const downloadEncryptedContent = async (downloadUrl, { cipherKey, iv, mac
             }
         }
     });
-    fetched.on('error', error => output.destroy(error));
-    return fetched.pipe(output, { end: true });
+    pipeline(fetched, output, () => { });
+    return output;
 };
 export function extensionForMediaMessage(message) {
     const getExtension = (mimetype) => mimetype.split(';')[0]?.split('/')[1];

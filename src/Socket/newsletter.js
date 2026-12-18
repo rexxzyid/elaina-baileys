@@ -5,6 +5,7 @@ import { proto } from '../../WAProto/index.js';
 import { QueryIds, XWAPaths } from '../Types/index.js';
 import { extractNewsletterMessageMeta } from '../messages/decode.js';
 import { generateProfilePicture } from '../media/wa-media.js';
+import { generateMessageIDV2 } from '../internal/generics.js';
 import { toNewsletterServerId } from '../newsletter/status.js';
 import { getBinaryNodeChild, getBinaryNodeChildren, S_WHATSAPP_NET } from '../WABinary/index.js';
 import { makeGroupsSocket } from './groups.js';
@@ -288,14 +289,14 @@ export const makeNewsletterSocket = (config) => {
             return await newsletterUpdate(jid, { picture: '' });
         },
         newsletterReactMessage: async (jid, serverId, reaction) => {
-            await query({
+            const result = await query({
                 tag: 'message',
                 attrs: {
                     to: jid,
                     ...(reaction ? {} : { edit: '7' }),
                     type: 'reaction',
                     server_id: serverId,
-                    id: generateMessageTag()
+                    id: generateMessageIDV2(sock.authState?.creds?.me?.id)
                 },
                 content: [
                     {
@@ -304,6 +305,12 @@ export const makeNewsletterSocket = (config) => {
                     }
                 ]
             });
+            if (result?.attrs?.error) {
+                throw new Boom('Server rejected the newsletter reaction', {
+                    statusCode: Number(result.attrs.error) || 502,
+                    data: result
+                });
+            }
         },
         newsletterFetchMessages: async (type, key, count = 20, after, before) => {
 

@@ -1,5 +1,6 @@
 /* Elaina Baileys maintained distribution. Upstream notices and license are preserved in LICENSE and NOTICE.md. */
 import { LRUCache } from 'lru-cache';
+import { isJidGroup } from '../WABinary/index.js';
 
 const RECENT_MESSAGES_SIZE = 1024;
 const MESSAGE_KEY_SEPARATOR = '\u0000';
@@ -168,6 +169,12 @@ export class MessageRetryManager {
         return this.retryCounters.get(messageId);
     }
 
+    restoreRetryCount(messageId, retryCount) {
+        if (retryCount > this.getRetryCount(messageId)) {
+            this.retryCounters.set(messageId, retryCount);
+        }
+    }
+
     getRetryCount(messageId) {
         return this.retryCounters.get(messageId) || 0;
     }
@@ -176,19 +183,50 @@ export class MessageRetryManager {
         return this.getRetryCount(messageId) >= this.maxMsgRetryCount;
     }
 
-    markRetrySuccess(messageId) {
+    tryIncrement(messageId) {
+        const current = this.getRetryCount(messageId);
+        if (current >= this.maxMsgRetryCount) {
+            return { proceed: false, count: current };
+        }
+        const next = current + 1;
+        this.retryCounters.set(messageId, next);
+        this.statistics.totalRetries++;
+        return { proceed: true, count: next };
+    }
+
+    markRetrySuccess(messageId, destination) {
         this.statistics.successfulRetries++;
 
         this.retryCounters.delete(messageId);
         this.cancelPendingPhoneRequest(messageId);
-        this.removeRecentMessage(messageId);
+        if (destination === undefined) {
+            this.removeRecentMessage(messageId);
+        }
+        else if (!isJidGroup(destination)) {
+            this.deleteRecentMessage(destination, messageId);
+        }
     }
 
     markRetryFailed(messageId) {
         this.statistics.failedRetries++;
-        this.retryCounters.delete(messageId);
         this.cancelPendingPhoneRequest(messageId);
         this.removeRecentMessage(messageId);
+    }
+
+    deleteRecentMessage(to, id) {
+        const keyStr = this.keyToString({ to, id });
+        if (!this.recentMessagesMap.get(keyStr)) {
+            return;
+        }
+        this.recentMessagesMap.delete(keyStr);
+        const keys = this.messageKeyIndex.get(id);
+        if (!keys) {
+            return;
+        }
+        keys.delete(keyStr);
+        if (!keys.size) {
+            this.messageKeyIndex.delete(id);
+        }
     }
 
     schedulePhoneRequest(messageId, callback, delay = PHONE_REQUEST_DELAY) {

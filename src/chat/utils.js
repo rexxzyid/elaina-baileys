@@ -319,7 +319,7 @@ export const extractSyncdPatches = async (result, options) => {
     return final;
 };
 export const downloadExternalBlob = async (blob, options) => {
-    const stream = await downloadContentFromMessage(blob, 'md-app-state', { options });
+    const stream = await downloadContentFromMessage(blob, 'md-app-state', { options, ...(options?.agent ? { agent: options.agent } : {}) });
     const bufferArray = [];
     for await (const chunk of stream) {
         bufferArray.push(chunk);

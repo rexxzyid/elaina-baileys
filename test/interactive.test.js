@@ -173,7 +173,7 @@ test('list message builds a single select list', async () => {
     await assert.rejects(build({ list: { sections: [{ title: 'x', rows: [] }] } }), /at least one row/);
 });
 
-test('reply buttons build a buttons message with a header type', async () => {
+test('reply buttons build an interactive native flow message with a header', async () => {
     const content = await build({
         replyButtons: {
             header: { title: 'Confirm' },
@@ -182,14 +182,15 @@ test('reply buttons build a buttons message with a header type', async () => {
             buttons: [{ id: 'yes', text: 'Yes' }, { id: 'no', text: 'No' }]
         }
     });
-    const bm = content.buttonsMessage;
-    assert.equal(bm.headerType, 2);
-    assert.equal(bm.text, 'Confirm');
-    assert.equal(bm.contentText, 'Continue with the order?');
-    assert.equal(bm.footerText, 'Shop');
-    assert.deepEqual(bm.buttons.map(b => b.buttonId), ['yes', 'no']);
+    const im = content.interactiveMessage;
+    assert.equal(im.header.title, 'Confirm');
+    assert.equal(im.body.text, 'Continue with the order?');
+    assert.equal(im.footer.text, 'Shop');
+    assert.deepEqual(im.nativeFlowMessage.buttons.map(b => b.name), ['quick_reply', 'quick_reply']);
+    assert.deepEqual(params(im.nativeFlowMessage.buttons[0]), { display_text: 'Yes', id: 'yes' });
     assert.equal(shouldIncludeBizBinaryNode(content), true);
     await assert.rejects(build({ replyButtons: { body: 'x', buttons: [] } }), /must not be empty/);
+    await assert.rejects(build({ buttonsMessage: { contentText: 'x', buttons: [] } }), /no longer sent/);
 });
 
 test('template message builds hydrated buttons', async () => {
@@ -236,10 +237,7 @@ test('list reply accepts the documented singleSelectReply shape', async () => {
 test('get biz node stays undefined for plain messages', () => {
     assert.equal(getBizNodeForMessage({ conversation: 'hi' }), undefined);
     assert.equal(getBizNodeForMessage(null), undefined);
-    assert.equal(
-        getBizNodeForMessage({ ephemeralMessage: { message: { buttonsMessage: { buttons: [] } } } }).content[0].tag,
-        'buttons'
-    );
+    assert.equal(getBizNodeForMessage({ ephemeralMessage: { message: { buttonsMessage: { buttons: [] } } } }), undefined);
 });
 
 test('get interactive response reads every reply type', () => {

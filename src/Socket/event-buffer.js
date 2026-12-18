@@ -1,7 +1,7 @@
 /* Elaina Baileys maintained distribution. Upstream notices and license are preserved in LICENSE and NOTICE.md. */
 import EventEmitter from 'events';
 import { WAMessageStatus } from '../Types/index.js';
-import { trimUndefined } from '../internal/generics.js';
+import { toNumber, trimUndefined } from '../internal/generics.js';
 import { updateMessageWithReaction, updateMessageWithReceipt } from '../messages/build.js';
 import { isRealMessage, shouldIncrementChatUnread } from '../messages/process.js';
 const BUFFERABLE_EVENT = [
@@ -27,6 +27,10 @@ export const makeEventBuffer = (logger, maxListeners = DEFAULT_MAX_EVENT_LISTENE
     ev.setMaxListeners(Number.isFinite(maxListeners) && maxListeners >= 0 ? maxListeners : DEFAULT_MAX_EVENT_LISTENERS);
     const historyCache = new Set();
     let data = makeBufferData();
+    const pendingChatUpdates = new Map();
+    let absorbedMessageChanges = new Map();
+    let recoveredMessages = new Map();
+    let assignmentEvents = [];
     let isBuffering = false;
     let bufferTimeout = null;
     let flushPendingTimeout = null;
@@ -79,20 +83,21 @@ export const makeEventBuffer = (logger, maxListeners = DEFAULT_MAX_EVENT_LISTENE
             historyCache.clear();
         }
         const newData = makeBufferData();
-        const chatUpdates = Object.values(data.chatUpdates);
         let conditionalChatUpdatesLeft = 0;
-        for (const update of chatUpdates) {
-            if (update.conditional) {
-                conditionalChatUpdatesLeft += 1;
-                newData.chatUpdates[update.id] = update;
-                delete data.chatUpdates[update.id];
-            }
+        for (const updates of pendingChatUpdates.values()) {
+            conditionalChatUpdatesLeft += updates.length;
         }
         const consolidatedData = consolidateEvents(data);
+        const pendingAssignments = assignmentEvents;
+        assignmentEvents = [];
+        data = newData;
+        absorbedMessageChanges = new Map();
+        recoveredMessages = new Map();
         if (Object.keys(consolidatedData).length) {
             ev.emit('event', consolidatedData);
         }
-        data = newData;
+        for (const update of pendingAssignments)
+            ev.emit('event', update);
         logger.trace({ conditionalChatUpdatesLeft }, 'released buffered events');
         return true;
     }
@@ -107,7 +112,31 @@ export const makeEventBuffer = (logger, maxListeners = DEFAULT_MAX_EVENT_LISTENE
             };
         },
         emit(event, evData) {
-
+            if (event === 'messages.upsert' && evData.requestId) {
+                for (const message of evData.messages) {
+                    const key = stringifyMessageKey(message.key);
+                    const absorbed = absorbedMessageChanges.get(key);
+                    if (absorbed) {
+                        Object.assign(message, absorbed.update);
+                        for (const reaction of absorbed.reactions)
+                            updateMessageWithReaction(message, reaction);
+                        for (const receipt of absorbed.receipts)
+                            updateMessageWithReceipt(message, receipt);
+                        absorbedMessageChanges.delete(key);
+                    }
+                    const pendingUpdate = data.messageUpdates[key];
+                    if (pendingUpdate) {
+                        Object.assign(message, pendingUpdate.update);
+                        delete data.messageUpdates[key];
+                    }
+                    if (data.messageUpserts[key]) {
+                        recoveredMessages.set(key, message);
+                        delete data.messageUpserts[key];
+                    }
+                    delete data.historySets.messages[key];
+                }
+                return ev.emit('event', { [event]: evData });
+            }
             if (event === 'messages.upsert') {
                 const { type } = evData;
                 const existingUpserts = Object.values(data.messageUpserts);
@@ -127,8 +156,12 @@ export const makeEventBuffer = (logger, maxListeners = DEFAULT_MAX_EVENT_LISTENE
                     }
                 }
             }
+            if (isBuffering && (event === 'agent.update' || event === 'chat-assignment.update')) {
+                assignmentEvents.push({ [event]: evData });
+                return true;
+            }
             if (isBuffering && BUFFERABLE_EVENT_SET.has(event)) {
-                append(data, historyCache, event, evData, logger);
+                append(data, historyCache, pendingChatUpdates, absorbedMessageChanges, recoveredMessages, event, evData, logger);
                 return true;
             }
             return ev.emit('event', { [event]: evData });
@@ -191,8 +224,11 @@ export const makeEventBuffer = (logger, maxListeners = DEFAULT_MAX_EVENT_LISTENE
             }
 
             historyCache.clear();
-
+            pendingChatUpdates.clear();
+            assignmentEvents = [];
             data = makeBufferData();
+            absorbedMessageChanges = new Map();
+            recoveredMessages = new Map();
             isBuffering = false;
             bufferCount = 0;
 
@@ -223,9 +259,7 @@ const makeBufferData = () => {
         groupUpdates: {}
     };
 };
-function append(data, historyCache, event,
-
-eventData, logger) {
+function append(data, historyCache, pendingChatUpdates, absorbedMessageChanges, recoveredMessages, event, eventData, logger) {
     switch (event) {
         case 'messaging-history.set':
             for (const chat of eventData.chats) {
@@ -263,7 +297,10 @@ eventData, logger) {
                 }
             }
             data.historySets.empty = false;
-            data.historySets.syncType = eventData.syncType;
+            const isSyncChunk = eventData.syncType !== undefined && eventData.syncType !== null;
+            if (isSyncChunk) {
+                data.historySets.syncType = eventData.syncType;
+            }
             if (eventData.pastParticipants?.length) {
                 const merged = new Map();
                 const sigOf = (p) => `${p.userJid || ''}:${p.leaveTs || ''}:${p.leaveReason || ''}`;
@@ -289,9 +326,11 @@ eventData, logger) {
                     ingest(entry);
                 data.historySets.pastParticipants = [...merged.values()];
             }
-            data.historySets.progress = eventData.progress;
-            data.historySets.chunkOrder = eventData.chunkOrder;
-            data.historySets.peerDataRequestSessionId = eventData.peerDataRequestSessionId;
+            if (isSyncChunk) {
+                data.historySets.progress = eventData.progress;
+                data.historySets.chunkOrder = eventData.chunkOrder;
+                data.historySets.peerDataRequestSessionId = eventData.peerDataRequestSessionId;
+            }
             data.historySets.isLatest = eventData.isLatest || data.historySets.isLatest;
             break;
         case 'chats.upsert':
@@ -323,20 +362,24 @@ eventData, logger) {
                 const conditionMatches = update.conditional ? update.conditional(data) : true;
                 if (conditionMatches) {
                     delete update.conditional;
-
+                    supersedePendingChatUpdates(chatId, update);
                     const upsert = data.historySets.chats[chatId] || data.chatUpserts[chatId];
                     if (upsert) {
                         concatChats(upsert, update);
                     }
                     else {
-
                         const chatUpdate = data.chatUpdates[chatId] || {};
                         data.chatUpdates[chatId] = concatChats(chatUpdate, update);
                     }
                 }
                 else if (conditionMatches === undefined) {
-
-                    data.chatUpdates[chatId] = update;
+                    const pending = pendingChatUpdates.get(chatId);
+                    if (pending) {
+                        pending.push(update);
+                    }
+                    else {
+                        pendingChatUpdates.set(chatId, [update]);
+                    }
                 }
 
                 if (data.chatDeletes.has(chatId)) {
@@ -353,6 +396,7 @@ eventData, logger) {
                 if (data.chatUpdates[chatId]) {
                     delete data.chatUpdates[chatId];
                 }
+                pendingChatUpdates.delete(chatId);
                 if (data.chatUpserts[chatId]) {
                     delete data.chatUpserts[chatId];
                 }
@@ -410,12 +454,21 @@ eventData, logger) {
                         logger.debug({ messageId: key }, 'absorbed message upsert in message set');
                     }
                 }
-                if (existing) {
+                const isScheduledReveal = !!existing?.message?.conditionalRevealMessage && !message.message?.conditionalRevealMessage;
+                if (existing && !isScheduledReveal) {
                     message.messageTimestamp = existing.messageTimestamp;
+                }
+                if (isScheduledReveal) {
+                    const changes = { ...absorbedMessageChanges.get(key)?.update };
+                    delete changes.message;
+                    delete changes.key;
+                    delete changes.messageTimestamp;
+                    Object.assign(message, changes);
                 }
                 if (data.messageUpdates[key]) {
                     logger.debug('absorbed prior message update in message upsert');
                     Object.assign(message, data.messageUpdates[key].update);
+                    Object.assign(absorbedChanges(key).update, data.messageUpdates[key].update);
                     delete data.messageUpdates[key];
                 }
                 if (data.historySets.messages[key]) {
@@ -436,12 +489,19 @@ eventData, logger) {
                 const existing = data.historySets.messages[keyStr] || data.messageUpserts[keyStr]?.message;
                 if (existing) {
                     Object.assign(existing, update);
-
+                    Object.assign(absorbedChanges(keyStr).update, update);
                     if (update.status === WAMessageStatus.READ && !key.fromMe) {
                         decrementChatReadCounterIfMsgDidUnread(existing);
                     }
                 }
                 else {
+                    const recovered = recoveredMessages.get(keyStr);
+                    if (recovered &&
+                        update.status === WAMessageStatus.READ &&
+                        !key.fromMe &&
+                        decrementChatReadCounterIfMsgDidUnread(recovered)) {
+                        recoveredMessages.delete(keyStr);
+                    }
                     const msgUpdate = data.messageUpdates[keyStr] || { key, update: {} };
                     Object.assign(msgUpdate.update, update);
                     data.messageUpdates[keyStr] = msgUpdate;
@@ -463,6 +523,7 @@ eventData, logger) {
                     if (data.messageUpdates[keyStr]) {
                         delete data.messageUpdates[keyStr];
                     }
+                    absorbedMessageChanges.delete(keyStr);
                 }
             }
             else {
@@ -476,6 +537,7 @@ eventData, logger) {
                 const existing = data.messageUpserts[keyStr];
                 if (existing) {
                     updateMessageWithReaction(existing.message, reaction);
+                    absorbedChanges(keyStr).reactions.push(reaction);
                 }
                 else {
                     data.messageReactions[keyStr] = data.messageReactions[keyStr] || { key, reactions: [] };
@@ -490,6 +552,7 @@ eventData, logger) {
                 const existing = data.messageUpserts[keyStr];
                 if (existing) {
                     updateMessageWithReceipt(existing.message, receipt);
+                    absorbedChanges(keyStr).receipts.push(receipt);
                 }
                 else {
                     data.messageReceipts[keyStr] = data.messageReceipts[keyStr] || { key, userReceipt: [] };
@@ -510,25 +573,74 @@ eventData, logger) {
         default:
             throw new Error(`"${event}" cannot be buffered`);
     }
+    function absorbedChanges(key) {
+        let changes = absorbedMessageChanges.get(key);
+        if (!changes) {
+            changes = { update: {}, reactions: [], receipts: [] };
+            absorbedMessageChanges.set(key, changes);
+        }
+        return changes;
+    }
     function absorbingChatUpdate(existing) {
         const chatId = existing.id || '';
+        const pending = pendingChatUpdates.get(chatId);
+        if (pending) {
+            const remaining = [];
+            for (const update of pending) {
+                const conditionMatches = update.conditional ? update.conditional(data) : true;
+                if (conditionMatches) {
+                    delete update.conditional;
+                    logger.debug({ chatId }, 'absorbed chat update in existing chat');
+                    concatChats(existing, update);
+                }
+                else if (conditionMatches === false) {
+                    logger.debug({ chatId }, 'chat update condition fail, removing');
+                }
+                else {
+                    remaining.push(update);
+                }
+            }
+            if (remaining.length) {
+                pendingChatUpdates.set(chatId, remaining);
+            }
+            else {
+                pendingChatUpdates.delete(chatId);
+            }
+        }
         const update = data.chatUpdates[chatId];
         if (update) {
-            const conditionMatches = update.conditional ? update.conditional(data) : true;
-            if (conditionMatches) {
-                delete update.conditional;
-                logger.debug({ chatId }, 'absorbed chat update in existing chat');
-                Object.assign(existing, concatChats(update, existing));
-                delete data.chatUpdates[chatId];
+            logger.debug({ chatId }, 'absorbed chat update in existing chat');
+            const olderMessage = !!update.conversationTimestamp &&
+                !!existing.conversationTimestamp &&
+                toNumber(update.conversationTimestamp) < toNumber(existing.conversationTimestamp);
+            if (olderMessage) {
+                const rest = { ...update };
+                delete rest.messages;
+                delete rest.conversationTimestamp;
+                concatChats(existing, rest);
             }
-            else if (conditionMatches === false) {
-                logger.debug({ chatId }, 'chat update condition fail, removing');
-                delete data.chatUpdates[chatId];
+            else {
+                concatChats(existing, update);
             }
+            delete data.chatUpdates[chatId];
+        }
+    }
+    function supersedePendingChatUpdates(chatId, update) {
+        const pending = pendingChatUpdates.get(chatId);
+        if (!pending?.length)
+            return;
+        const latest = pending[pending.length - 1];
+        for (const [field, value] of Object.entries(update)) {
+            if (['id', 'unreadCount', 'messages', 'conversationTimestamp', 'conditional'].includes(field))
+                continue;
+            for (const queued of pending) {
+                if (field in queued)
+                    queued[field] = value;
+            }
+            latest[field] = value;
         }
     }
     function decrementChatReadCounterIfMsgDidUnread(message) {
-
         const chatId = message.key.remoteJid;
         const chat = data.chatUpdates[chatId] || data.chatUpserts[chatId];
         if (isRealMessage(message) &&
@@ -540,7 +652,9 @@ eventData, logger) {
             if (chat.unreadCount === 0) {
                 delete chat.unreadCount;
             }
+            return true;
         }
+        return false;
     }
 }
 function consolidateEvents(data) {

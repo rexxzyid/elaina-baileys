@@ -16,7 +16,7 @@ import { buildMusicMessage, normalizeStickers } from './status-stickers.js';
 import { buildSocialPreview } from './link-preview-metadata.js';
 import { buildPaymentReminder, buildSplitPayment, buildSplitPaymentUpdate } from './payments.js';
 import { NATIVE_FLOW_BUTTON_LIMIT, WEB_SUPPORTED_INTERACTIVE_FLOWS, getNativeFlowNameByButtonName } from './native-flow.js';
-import { buildButtonsMessage, buildInteractiveMessage, buildListMessage, buildNativeFlowResponse, buildTemplateMessage } from './interactive.js';
+import { buildInteractiveMessage, buildListMessage, buildNativeFlowResponse, buildTemplateMessage, replyButtonsToInteractive } from './interactive.js';
 
 const trimEmptyValues = (object) => {
     for (const key of Object.keys(object)) {
@@ -381,6 +381,33 @@ const prepareProductMessage = async (message, options) => {
     return content;
 };
 
+const readStickerPackMedia = async (label, media, options, maxBytes, maxWebpBytes = maxBytes) => {
+    const { stream } = await getStream(media, options.options);
+    const chunks = [];
+    let length = 0;
+    let limit = maxBytes;
+    let sniffed = false;
+    try {
+        for await (const chunk of stream) {
+            const buffer = Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk);
+            chunks.push(buffer);
+            length += buffer.length;
+            if (!sniffed && length >= 12) {
+                sniffed = true;
+                if (isWebPBuffer(Buffer.concat(chunks).subarray(0, 12))) {
+                    limit = Math.min(limit, maxWebpBytes);
+                }
+            }
+            if (length > limit) {
+                throw new Boom(`${label} is over ${limit} bytes; at most ${limit / (1024 * 1024)} MB is read`, { statusCode: 400 });
+            }
+        }
+    }
+    finally {
+        stream.destroy?.();
+    }
+    return Buffer.concat(chunks, length);
+};
 const prepareStickerPackMessage = async (message, options) => {
     const { cover, stickers = [], name = '📦 Sticker Pack', publisher = 'GitHub: rexxhayanasi', description = '🏷️ rexxhayanasi/elaina' } = message;
     if (stickers.length > 60) {
@@ -430,8 +457,7 @@ const prepareStickerPackMessage = async (message, options) => {
         for (let j = i; j < chunkEnd; j++) {
             promises.push((async (index) => {
                 const sticker = stickers[index];
-                const { stream } = await getStream(sticker.data);
-                const buffer = await toBuffer(stream);
+                const buffer = await readStickerPackMedia(`sticker ${index}`, sticker.data, options, 16 * 1024 * 1024, 1024 * 1024);
                 let webpBuffer;
                 let isAnimated = false;
                 if (isWebPBuffer(buffer)) {
@@ -467,8 +493,7 @@ const prepareStickerPackMessage = async (message, options) => {
         await Promise.all(promises);
     }
     const trayIconFileName = `${stickerPackIdValue}.webp`;
-    const { stream: coverStream } = await getStream(cover);
-    const coverBuffer = await toBuffer(coverStream);
+    const coverBuffer = await readStickerPackMedia('the sticker pack cover', cover, options, 16 * 1024 * 1024);
     let coverWebpBuffer;
     if (isWebPBuffer(coverBuffer)) {
         coverWebpBuffer = coverBuffer;
@@ -502,6 +527,9 @@ const prepareStickerPackMessage = async (message, options) => {
     }
     finally {
         fs.unlink(stickerPackUpload.encFilePath).catch(() => logger?.warn('failed to remove tmp file'));
+    }
+    if (!stickerPackUploadResult.directPath) {
+        throw new Boom('the sticker pack upload returned no directPath', { statusCode: 500 });
     }
     const obj = {
         name,
@@ -553,14 +581,19 @@ const prepareStickerPackMessage = async (message, options) => {
         finally {
             fs.unlink(thumbUpload.encFilePath).catch(() => logger?.warn('failed to remove tmp file'));
         }
-        Object.assign(obj, {
-            thumbnailDirectPath: thumbUploadResult.directPath,
-            thumbnailSha256: thumbUpload.fileSha256,
-            thumbnailEncSha256: thumbUpload.fileEncSha256,
-            thumbnailHeight: 252,
-            thumbnailWidth: 252,
-            imageDataHash: sha256(thumbnailBuffer).toString('base64')
-        });
+        if (thumbUploadResult.directPath) {
+            Object.assign(obj, {
+                thumbnailDirectPath: thumbUploadResult.directPath,
+                thumbnailSha256: thumbUpload.fileSha256,
+                thumbnailEncSha256: thumbUpload.fileEncSha256,
+                thumbnailHeight: 252,
+                thumbnailWidth: 252,
+                imageDataHash: sha256(thumbnailBuffer).toString('base64')
+            });
+        }
+        else {
+            logger?.warn('sticker pack preview upload returned no directPath, sending without it');
+        }
     }
     catch (error) {
         logger?.warn(`Thumbnail generation failed: ${error}`);
@@ -775,11 +808,16 @@ export const generateWAMessageContent = async (message, options) => {
     let m = {};
     const prepareInteractiveMedia = media => prepareWAMessageMedia(media, options);
 
+    if (message.buttonsMessage) {
+        throw new Boom('buttonsMessage is no longer sent; use replyButtons or interactive (native flow) instead', {
+            statusCode: 400
+        });
+    }
     if (hasNonNullishProperty(message, 'interactive')) {
         m.interactiveMessage = await buildInteractiveMessage(message.interactive, prepareInteractiveMedia, options.logger);
     }
     else if (hasNonNullishProperty(message, 'replyButtons')) {
-        m.buttonsMessage = await buildButtonsMessage(message.replyButtons, prepareInteractiveMedia);
+        m.interactiveMessage = await buildInteractiveMessage(replyButtonsToInteractive(message.replyButtons), prepareInteractiveMedia, options.logger);
     }
     else if (hasNonNullishProperty(message, 'template')) {
         m.templateMessage = await buildTemplateMessage(message.template, prepareInteractiveMedia);
@@ -914,7 +952,19 @@ export const generateWAMessageContent = async (message, options) => {
         if (!message.react.senderTimestampMs) {
             message.react.senderTimestampMs = Date.now();
         }
-        m.reactionMessage = WAProto.Message.ReactionMessage.create(message.react);
+        const react = options.jid && isJidStatusBroadcast(options.jid) && message.react.key
+            ? {
+                ...message.react,
+                key: {
+                    ...message.react.key,
+                    remoteJid: message.react.key.remoteJid || options.jid,
+                    ...(message.react.key.participant
+                        ? { participant: jidNormalizedUser(message.react.key.participant) }
+                        : {})
+                }
+            }
+            : message.react;
+        m.reactionMessage = WAProto.Message.ReactionMessage.create(react);
     }
     else if (hasNonNullishProperty(message, 'delete')) {
         m.protocolMessage = {
@@ -1781,12 +1831,18 @@ export const generateWAMessageFromContent = (jid, message, options) => {
     }
     const innerMessage = normalizeMessageContent(message);
     const messageContextInfo = message.messageContextInfo;
-    const key = getContentType(innerMessage);
     const timestamp = unixTimestampSeconds(options.timestamp);
     const isNewsletter = isJidNewsletter(jid);
     const { quoted, userJid } = options;
     const quotedContentType = quoted ? getContentType(normalizeMessageContent(quoted.message)) : undefined;
-    if (quoted && (!quotedContentType || !key || !innerMessage[key])) {
+    const quotedChat = quoted?.key.remoteJid;
+    const canQuote = !isNewsletter || !quotedChat || jidNormalizedUser(quotedChat) === jidNormalizedUser(jid);
+    if (quoted && canQuote && typeof innerMessage.conversation === 'string') {
+        innerMessage.extendedTextMessage = { text: innerMessage.conversation };
+        delete innerMessage.conversation;
+    }
+    const key = getContentType(innerMessage);
+    if (quoted && (!canQuote || !quotedContentType || !key || !innerMessage[key])) {
         options.logger?.warn?.({
             jid,
             quotedId: quoted.key?.id,
@@ -1795,22 +1851,27 @@ export const generateWAMessageFromContent = (jid, message, options) => {
         }, 'nothing quotable here, sending without the quote');
     }
     else if (quoted) {
-        const participant = quoted.key.fromMe
-            ? userJid
-            : quoted.participant || quoted.key.participant || quoted.key.remoteJid;
+        const participant = isNewsletter
+            ? jid
+            : isJidNewsletter(quotedChat ?? undefined)
+                ? quotedChat
+                : quoted.key.fromMe
+                    ? userJid
+                    : quoted.participant || quoted.key.participant || quoted.key.remoteJid;
         const normalizedQuoted = normalizeMessageContent(quoted.message);
         const msgType = quotedContentType;
-        const quotedMsg = proto.Message.create({ [msgType]: normalizedQuoted[msgType] });
+        let quotedMsg = proto.Message.create({ [msgType]: normalizedQuoted[msgType] });
         const quotedContent = quotedMsg[msgType];
         if (typeof quotedContent === 'object' && quotedContent && 'contextInfo' in quotedContent) {
-            delete quotedContent.contextInfo;
+            const copy = { ...quotedContent };
+            delete copy.contextInfo;
+            quotedMsg = proto.Message.create({ [msgType]: copy });
         }
         const contextInfo = ('contextInfo' in innerMessage[key] && innerMessage[key]?.contextInfo) || {};
         contextInfo.participant = jidNormalizedUser(participant);
         contextInfo.stanzaId = quoted.key.id;
         contextInfo.quotedMessage = quotedMsg;
 
-        const quotedChat = quoted.key.remoteJid;
         const isSameChat = [quotedChat, quoted.key.remoteJidAlt].some(chat => !!chat && jidNormalizedUser(chat) === jidNormalizedUser(jid));
         if (!isNewsletter && quotedChat && !isSameChat) {
             contextInfo.remoteJid = quotedChat;
@@ -1971,6 +2032,16 @@ export const extractMessageContent = (content) => {
     if (content?.templateMessage?.fourRowTemplate) {
         return extractFromTemplateMessage(content?.templateMessage?.fourRowTemplate);
     }
+    const header = content?.interactiveMessage?.header;
+    if (header?.imageMessage) {
+        return { imageMessage: header.imageMessage };
+    }
+    else if (header?.videoMessage) {
+        return { videoMessage: header.videoMessage };
+    }
+    else if (header?.documentMessage) {
+        return { documentMessage: header.documentMessage };
+    }
     return content;
 };
 
@@ -2054,18 +2125,25 @@ export function getAggregateVotesInPollMessage({ message, pollUpdates }, meId) {
 }
 
 export function getAggregateResponsesInEventMessage({ eventResponses }, meId) {
-    const responseTypes = ['GOING', 'NOT_GOING', 'MAYBE'];
+    const responseTypes = [proto.Message.EventResponseMessage.EventResponseType.GOING, proto.Message.EventResponseMessage.EventResponseType.NOT_GOING, proto.Message.EventResponseMessage.EventResponseType.MAYBE];
+    const responseNames = {
+        [proto.Message.EventResponseMessage.EventResponseType.GOING]: 'GOING',
+        [proto.Message.EventResponseMessage.EventResponseType.NOT_GOING]: 'NOT_GOING',
+        [proto.Message.EventResponseMessage.EventResponseType.MAYBE]: 'MAYBE'
+    };
     const responseMap = {};
-    for (const type of responseTypes) {
-        responseMap[type] = {
-            response: type,
+    for (const responseType of responseTypes) {
+        const name = responseNames[responseType];
+        responseMap[name] = {
+            response: name,
             responders: []
         };
     }
     for (const update of eventResponses || []) {
-        const responseType = update.eventResponse || 'UNKNOWN';
-        if (responseType !== 'UNKNOWN' && responseMap[responseType]) {
-            responseMap[responseType].responders.push(getKeyAuthor(update.eventResponseMessageKey, meId));
+        const responseType = (update.response ?? update.eventResponseMessage)?.response;
+        const name = responseType === null || responseType === undefined ? undefined : responseNames[responseType];
+        if (name) {
+            responseMap[name].responders.push(getKeyAuthor(update.eventResponseMessageKey, meId));
         }
     }
     return Object.values(responseMap);
@@ -2113,11 +2191,16 @@ export const downloadMediaMessage = async (message, type, options, ctx) => {
         const contentType = getContentType(mContent);
         let mediaType = contentType?.replace('Message', '');
         const media = mContent[contentType];
-        if (!media || typeof media !== 'object' || (!('url' in media) && !('thumbnailDirectPath' in media))) {
+        const stickerPack = contentType === 'stickerPackMessage' ? mContent.stickerPackMessage : undefined;
+        let download;
+        if (stickerPack) {
+            download = stickerPack;
+            mediaType = 'sticker-pack';
+        }
+        else if (!media || typeof media !== 'object' || (!('url' in media) && !('thumbnailDirectPath' in media))) {
             throw new Boom(`"${contentType}" message is not a media message`);
         }
-        let download;
-        if ('thumbnailDirectPath' in media && !('url' in media)) {
+        else if ('thumbnailDirectPath' in media && !('url' in media)) {
             download = {
                 directPath: media.thumbnailDirectPath,
                 mediaKey: media.mediaKey

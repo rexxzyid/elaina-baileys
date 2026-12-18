@@ -234,16 +234,23 @@ export function decodeMessageNode(stanza, meId, meLid) {
     }
     const pushname = stanza?.attrs?.notify;
     const peerRecipientUsername = stanza.attrs.peer_recipient_username || stanza.attrs.recipient_username;
-    const senderUsername = fromMe ? undefined : stanza.attrs.username;
     const key = {
         remoteJid: chatId,
         remoteJidAlt: !isJidGroup(chatId) ? addressingContext.senderAlt : undefined,
-        remoteJidUsername: !isJidGroup(chatId) ? senderUsername || peerRecipientUsername : undefined,
+        remoteJidUsername:
+            !isJidGroup(chatId) && !isJidBroadcast(chatId)
+                ? fromMe
+                    ? peerRecipientUsername
+                    : stanza.attrs.username || peerRecipientUsername
+                : undefined,
         fromMe,
         id: msgId,
         participant,
         participantAlt: isJidGroup(chatId) ? addressingContext.senderAlt : undefined,
-        participantUsername: stanza.attrs.participant ? stanza.attrs.participant_username : undefined,
+        participantUsername: stanza.attrs.participant
+            ? stanza.attrs.participant_username ||
+                (isJidStatusBroadcast(chatId) && !fromMe ? stanza.attrs.username : undefined)
+            : undefined,
         addressingMode: addressingContext.addressingMode,
         ...(msgType === 'newsletter' && stanza.attrs.server_id ? { server_id: stanza.attrs.server_id } : {})
     };

@@ -31,7 +31,6 @@ const getUserAgent = (config, spoofAndroid = false) => {
     };
 };
 const PLATFORM_MAP = {
-    'Mac OS': proto.ClientPayload.WebInfo.WebSubPlatform.DARWIN,
     Windows: proto.ClientPayload.WebInfo.WebSubPlatform.WIN32
 };
 const getWebInfo = (config) => {
