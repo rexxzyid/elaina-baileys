@@ -41,3 +41,29 @@ test('helperElaina menerima prompt code panjang untuk ditruncate server', async 
     assert.equal(result.answer, 'Audit ringkas.');
     assert.equal(sentPrompt.length, prompt.trim().length);
 });
+
+test('helperElaina membongkar payload quoted lengkap dan reply document', async () => {
+    const sent = [];
+    let requestBody;
+    const sock = { sendMessage: async (jid, content, options) => { sent.push({ jid, content, options }); return { key: { id: 'sent-2' } }; } };
+    attachHelperElaina(sock, { helperElaina: { fetchImpl: async (url, init) => { requestBody = JSON.parse(init.body); return { ok: true, status: 200, json: async () => ({ ok: true, answer: 'Payload interactive valid.' }) }; } } });
+    const quoted = { key: { id: 'ABC', remoteJid: '6281234567890@s.whatsapp.net', participant: '6281234567890@s.whatsapp.net' }, message: { ephemeralMessage: { message: { viewOnceMessageV2: { message: { imageMessage: { caption: 'halo 6281234567890', mimetype: 'image/jpeg', mediaKey: Buffer.from('secret'), url: 'https://mmg.whatsapp.net/path?token=abc', contextInfo: { quotedMessage: { conversation: 'anak pesan' }, mentionedJid: ['6281234567890@s.whatsapp.net'] } } } } } } } };
+    const result = await sock.helperElaina('123@g.us', 'Audit payload ini', { quoted, replyAs: 'document' });
+    assert.equal(requestBody.payload.rootType, 'imageMessage');
+    assert.deepEqual(requestBody.payload.wrappers, ['ephemeralMessage']);
+    assert.ok(requestBody.payload.types.includes('viewOnceMessageV2'));
+    assert.ok(requestBody.payload.types.includes('quotedMessage') || JSON.stringify(requestBody.payload).includes('anak pesan'));
+    assert.doesNotMatch(JSON.stringify(requestBody.payload), /6281234567890|secret|token=abc|mmg\.whatsapp/);
+    assert.equal(result.payload.sanitized, true);
+    assert.equal(sent[0].content.fileName, 'helper-elaina.txt');
+    assert.equal(sent[0].content.document.toString(), 'Payload interactive valid.');
+    assert.equal(sent[0].options.quoted, quoted);
+});
+
+test('helperElaina replyContent mendukung tipe pesan lain', async () => {
+    const sent = [];
+    const sock = { sendMessage: async (jid, content, options) => { sent.push({ jid, content, options }); return {}; } };
+    attachHelperElaina(sock, { helperElaina: { fetchImpl: async () => ({ ok: true, status: 200, json: async () => ({ ok: true, answer: 'Jawaban' }) }) } });
+    await sock.helperElaina('123@g.us', 'Audit button', { quoted: { message: { conversation: 'halo' } }, replyContent: (answer) => ({ image: { url: 'https://example.com/a.jpg' }, caption: answer }) });
+    assert.equal(sent[0].content.caption, 'Jawaban');
+});

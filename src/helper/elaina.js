@@ -2,6 +2,171 @@ const DEFAULT_ENDPOINT = 'https://helper.rexxhayanasi.cv/helper-elaina';
 const DEFAULT_TIMEOUT_MS = 75000;
 const MAX_PROMPT_LENGTH = 12000;
 const MAX_CONTEXT_LENGTH = 4000;
+const MAX_PAYLOAD_NODES = 700;
+const MAX_PAYLOAD_DEPTH = 14;
+const MAX_PAYLOAD_STRING = 1200;
+const SENSITIVE_KEY = /(mediaKey|fileEncSha256|fileSha256|directPath|url|token|secret|password|cookie|auth|session|private|publicKey|identityKey|signedPreKey|preKey|senderKey|deviceListMetadata|reportingToken|messageSecret|encPayload|encIv)/i;
+const ID_KEY = /(remoteJid|participant|author|sender|jid|lid|phone|number|stanzaId|messageId|keyId|id)$/i;
+const WRAPPER_KEYS = new Set(['ephemeralMessage', 'viewOnceMessage', 'viewOnceMessageV2', 'viewOnceMessageV2Extension', 'documentWithCaptionMessage', 'botForwardedMessage', 'albumMessage', 'associatedChildMessage', 'futureProofMessage', 'deviceSentMessage', 'editedMessage', 'protocolMessage', 'senderKeyDistributionMessage', 'messageContextInfo']);
+function redactText(value) {
+    return String(value)
+        .replace(/\b\d{8,16}(?::\d+)?@(s\.whatsapp\.net|lid|g\.us|newsletter|broadcast)\b/g, '[jid]')
+        .replace(/\b\d{10,16}\b/g, '[nomor]')
+        .replace(/https?:\/\/[^\s"'<>]+/gi, (url) => {
+            try {
+                return `[url:${new URL(url).hostname}]`;
+            }
+            catch {
+                return '[url]';
+            }
+        })
+        .replace(/(authorization|token|secret|password|cookie|api[_-]?key)\s*[:=]\s*[^\s,;]+/gi, '$1=[redacted]');
+}
+function truncateText(value, limit = MAX_PAYLOAD_STRING) {
+    const text = redactText(value);
+    return text.length > limit ? `${text.slice(0, limit)}…[dipotong ${text.length - limit} karakter]` : text;
+}
+function isPlainObject(value) {
+    return Boolean(value) && typeof value === 'object' && !Array.isArray(value) && !(value instanceof Uint8Array) && !(value instanceof Date);
+}
+function dissectValue(value, state, depth, key = '') {
+    state.nodes += 1;
+    if (state.nodes > MAX_PAYLOAD_NODES) {
+        state.truncated = true;
+        return '[batas node payload tercapai]';
+    }
+    if (depth > MAX_PAYLOAD_DEPTH) {
+        state.truncated = true;
+        return '[batas kedalaman payload tercapai]';
+    }
+    if (value === null || value === undefined || typeof value === 'boolean' || typeof value === 'number')
+        return value ?? null;
+    if (typeof value === 'bigint')
+        return value.toString();
+    if (typeof value === 'string') {
+        if (SENSITIVE_KEY.test(key))
+            return `[redacted:${value.length} karakter]`;
+        if (ID_KEY.test(key) && /\d{8,}/.test(value))
+            return '[id-redacted]';
+        return truncateText(value);
+    }
+    if (value instanceof Uint8Array)
+        return { __type: 'bytes', length: value.byteLength, redacted: true };
+    if (value instanceof Date)
+        return value.toISOString();
+    if (typeof value === 'function')
+        return '[function]';
+    if (typeof value !== 'object')
+        return truncateText(value);
+    if (state.seen.has(value))
+        return '[circular]';
+    if (Array.isArray(value)) {
+        state.seen.add(value);
+        const result = value.slice(0, 80).map((item) => dissectValue(item, state, depth + 1, key));
+        if (value.length > 80) {
+            state.truncated = true;
+            result.push(`[dipotong ${value.length - 80} item]`);
+        }
+        state.seen.delete(value);
+        return result;
+    }
+    if (typeof value.toNumber === 'function' && Object.keys(value).every((name) => ['low', 'high', 'unsigned'].includes(name))) {
+        try {
+            return value.toNumber();
+        }
+        catch {
+            return '[long]';
+        }
+    }
+    state.seen.add(value);
+    const result = {};
+    for (const [name, item] of Object.entries(value)) {
+        if (item === undefined || item === null)
+            continue;
+        if (SENSITIVE_KEY.test(name)) {
+            result[name] = item instanceof Uint8Array ? { __type: 'bytes', length: item.byteLength, redacted: true } : '[redacted]';
+            continue;
+        }
+        result[name] = dissectValue(item, state, depth + 1, name);
+    }
+    state.seen.delete(value);
+    return result;
+}
+function collectTypes(value, types = [], depth = 0) {
+    if (!isPlainObject(value) || depth > MAX_PAYLOAD_DEPTH)
+        return types;
+    for (const [key, item] of Object.entries(value)) {
+        if (key !== 'message' && /(Message|conversation|reaction|poll|album|sticker|image|video|audio|document|location|contact|order|product|event|interactive|buttons|list|template|protocol|senderKeyDistribution|messageContextInfo)(V\d+|Extension)?$/i.test(key) && !types.includes(key))
+            types.push(key);
+        if (isPlainObject(item))
+            collectTypes(item, types, depth + 1);
+        if (Array.isArray(item))
+            item.slice(0, 20).forEach((child) => collectTypes(child, types, depth + 1));
+    }
+    return types;
+}
+function collectText(value, texts = [], depth = 0) {
+    if (!value || typeof value !== 'object' || depth > MAX_PAYLOAD_DEPTH || texts.length >= 20)
+        return texts;
+    for (const [key, item] of Object.entries(value)) {
+        if (['conversation', 'text', 'caption', 'title', 'description', 'displayText', 'display_text', 'name', 'body', 'footer', 'selectedDisplayText', 'selectedId'].includes(key) && typeof item === 'string' && item.trim())
+            texts.push(truncateText(item, 800));
+        else if (item && typeof item === 'object')
+            collectText(item, texts, depth + 1);
+    }
+    return texts;
+}
+export function dissectHelperPayload(input) {
+    if (!input || typeof input !== 'object')
+        return null;
+    const message = isPlainObject(input.message) ? input.message : input;
+    const key = isPlainObject(input.key) ? {
+        fromMe: input.key.fromMe === true,
+        remoteJidType: typeof input.key.remoteJid === 'string' ? input.key.remoteJid.split('@')[1] || 'unknown' : 'unknown',
+        participantPresent: Boolean(input.key.participant),
+        idPresent: Boolean(input.key.id)
+    } : null;
+    const state = { nodes: 0, truncated: false, seen: new WeakSet() };
+    const tree = dissectValue(message, state, 0);
+    const rootKeys = isPlainObject(message) ? Object.keys(message) : [];
+    const wrappers = rootKeys.filter((name) => WRAPPER_KEYS.has(name));
+    const types = collectTypes(message);
+    return {
+        kind: 'whatsapp-payload',
+        version: 1,
+        rootType: types.find((name) => !WRAPPER_KEYS.has(name)) || rootKeys[0] || 'unknown',
+        rootKeys,
+        wrappers,
+        types,
+        key,
+        text: collectText(message),
+        tree,
+        nodeCount: state.nodes,
+        truncated: state.truncated,
+        sanitized: true
+    };
+}
+function replyContent(answer, options) {
+    if (typeof options.replyContent === 'function') {
+        const content = options.replyContent(answer);
+        if (!isPlainObject(content))
+            throw new TypeError('replyContent harus menghasilkan object content');
+        return content;
+    }
+    if (isPlainObject(options.replyContent))
+        return options.replyContent;
+    if (options.replyAs === 'document') {
+        return {
+            document: Buffer.from(answer),
+            mimetype: 'text/plain',
+            fileName: typeof options.fileName === 'string' && options.fileName ? options.fileName.slice(0, 120) : 'helper-elaina.txt',
+            caption: typeof options.caption === 'string' ? options.caption.slice(0, 1024) : 'Helper Elaina'
+        };
+    }
+    if (options.replyAs && options.replyAs !== 'text')
+        throw new TypeError('replyAs hanya mendukung text atau document, gunakan replyContent untuk tipe lain');
+    return { text: answer };
+}
 export function attachHelperElaina(sock, config = {}) {
     if (!sock || typeof sock.sendMessage !== 'function') {
         throw new TypeError('sock.sendMessage wajib tersedia');
@@ -23,6 +188,8 @@ export function attachHelperElaina(sock, config = {}) {
         if (typeof fetchImpl !== 'function') {
             throw new TypeError('fetch tidak tersedia di runtime ini');
         }
+        const payloadSource = options.payload ?? options.message ?? options.quoted ?? null;
+        const payload = options.includePayload === false ? null : dissectHelperPayload(payloadSource);
         const controller = new AbortController();
         const timer = setTimeout(() => controller.abort(), timeoutMs);
         let response;
@@ -33,7 +200,8 @@ export function attachHelperElaina(sock, config = {}) {
                 body: JSON.stringify({
                     prompt: prompt.trim(),
                     baileysVersion: typeof options.baileysVersion === 'string' ? options.baileysVersion.slice(0, 64) : null,
-                    context: typeof options.context === 'string' ? options.context.slice(0, MAX_CONTEXT_LENGTH) : null
+                    context: typeof options.context === 'string' ? options.context.slice(0, MAX_CONTEXT_LENGTH) : null,
+                    payload
                 }),
                 signal: controller.signal
             });
@@ -54,10 +222,10 @@ export function attachHelperElaina(sock, config = {}) {
         const answer = data.answer.trim();
         const refused = data.refused === true;
         if (options.send === false) {
-            return { answer, refused, sent: null };
+            return { answer, refused, sent: null, payload };
         }
-        const sent = await sock.sendMessage(jid, { text: answer }, options.quoted ? { quoted: options.quoted } : {});
-        return { answer, refused, sent };
+        const sent = await sock.sendMessage(jid, replyContent(answer, options), options.quoted ? { quoted: options.quoted } : {});
+        return { answer, refused, sent, payload };
     };
     return sock;
 }
