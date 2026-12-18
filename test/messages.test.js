@@ -1217,6 +1217,7 @@ test('native-flow-button-constraints', async () => {
 
     assert.equal(NATIVE_FLOW_BUTTON_LIMIT.other, 3, 'one limit table, shared with checkNativeFlowButtons');
     assert.equal(getNativeFlowNameByButtonName('cta_copy'), 'cta_copy', 'the enum key is CTA_COPY_CODE but the flow name it carries is cta_copy');
+    assert.equal(getNativeFlowNameByButtonName('constructor'), undefined);
     assert.equal(nativeFlowButtonsViolateConstraints([name('cta_copy'), name('cta_copy')]), false, 'cta_copy is a flow WhatsApp Web renders');
     assert.equal(nativeFlowButtonsViolateConstraints([name('cta_url'), name('payment_info')]), true, 'payment_info maps to a flow Web does not render');
     assert.equal(checkNativeFlowButtons(quick(NATIVE_FLOW_BUTTON_LIMIT.quickReply + 1)).ok, false, 'both checkers read the same table');
@@ -1657,4 +1658,13 @@ test('carousel-biz-node', () => {
     const interactive = biz.content.find((node) => node.tag === 'interactive');
     assert.deepEqual(interactive.attrs, { type: 'native_flow', v: '1' });
     assert.deepEqual(interactive.content[0].attrs, { v: '9', name: 'mixed' });
+});
+
+test('button-builder-cta-copy-biz-flow', async () => {
+    const calls = [];
+    const sock = { user: { id: '1@s.whatsapp.net' }, relayMessage: async (jid, message, opts) => { calls.push({ jid, message, opts }); } };
+    await new Button(sock).setBody('Kode kamu').addCopy('Copy', 'SAVE10').send('2@s.whatsapp.net');
+    const node = calls[0].opts.additionalNodes[0];
+    assert.equal(node.tag, 'biz');
+    assert.equal(node.content[0].content[0].attrs.name, 'cta_copy');
 });

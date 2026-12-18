@@ -2,6 +2,7 @@
 import { Boom } from '@hapi/boom';
 import { randomBytes } from 'crypto';
 import { proto } from '../../WAProto/index.js';
+import { getNativeFlowName } from '../messages/interactive.js';
 
 const indexCache = new WeakMap();
 export const getBinaryNodeChildren = (node, childTag) => {
@@ -187,7 +188,26 @@ export const getBizBinaryNode = (message) => {
         };
     }
     const carouselFlow = message.interactiveMessage?.carouselMessage?.cards?.some(card => card?.nativeFlowMessage);
-    if (flowMsg || carouselFlow || message.buttonsMessage || message.templateMessage) {
+    if (flowMsg) {
+        return {
+            tag: 'biz',
+            attrs: bizAttributes,
+            content: [
+                {
+                    tag: 'interactive',
+                    attrs: NATIVE_FLOW_ATTRIBUTE,
+                    content: [
+                        {
+                            tag: 'native_flow',
+                            attrs: { v: '9', name: getNativeFlowName(message) ?? 'mixed' }
+                        }
+                    ]
+                },
+                qualityContent
+            ]
+        };
+    }
+    if (carouselFlow || message.buttonsMessage || message.templateMessage) {
         return {
             tag: 'biz',
             attrs: bizAttributes,

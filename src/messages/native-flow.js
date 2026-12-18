@@ -121,7 +121,7 @@ export const accountAuthenticationResponse = ({ businessScopedPasskeyHash, statu
     }
 }
 
-export const getNativeFlowNameByButtonName = (name) => BUTTON_NAME_TO_FLOW[name]
+export const getNativeFlowNameByButtonName = (name) => Object.hasOwn(BUTTON_NAME_TO_FLOW, name) ? BUTTON_NAME_TO_FLOW[name] : undefined
 
 export const isWebSupportedButtonName = (name) => {
     const flow = getNativeFlowNameByButtonName(name)

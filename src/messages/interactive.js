@@ -1,6 +1,7 @@
 /* Elaina Baileys maintained distribution. Upstream notices and license are preserved in LICENSE and NOTICE.md. */
 import { Boom } from '@hapi/boom';
 import { proto } from '../../WAProto/index.js';
+import { WEB_SUPPORTED_INTERACTIVE_FLOWS, getNativeFlowNameByButtonName } from './native-flow.js';
 
 const MIXED_NATIVE_FLOW = 'mixed';
 const MAX_QUICK_REPLY_BUTTONS = 10;
@@ -286,12 +287,31 @@ export const buildNativeFlowResponse = options => ({
     }
 });
 
-export const getNativeFlowName = content => {
-    const interactive = content?.interactiveMessage;
-    if (interactive && !interactive.shopStorefrontMessage) {
+const getNativeFlowNameForButtons = buttons => {
+    if (!buttons?.length) {
         return MIXED_NATIVE_FLOW;
     }
-    return undefined;
+    const first = buttons[0];
+    const firstIsQuickReply = first?.name === 'quick_reply';
+    const limit = firstIsQuickReply ? MAX_QUICK_REPLY_BUTTONS : MAX_CTA_BUTTONS;
+    const breaksGrouping = buttons.length > limit || buttons.slice(1).some(button => {
+        const mapped = getNativeFlowNameByButtonName(button?.name);
+        const nameAllowed = mapped == null || WEB_SUPPORTED_INTERACTIVE_FLOWS.includes(mapped);
+        return !nameAllowed || (button?.name === 'quick_reply') !== firstIsQuickReply;
+    });
+    if (breaksGrouping) {
+        return MIXED_NATIVE_FLOW;
+    }
+    return getNativeFlowNameByButtonName(first?.name) ?? MIXED_NATIVE_FLOW;
+};
+
+export const getNativeFlowName = content => {
+    const interactive = content?.interactiveMessage;
+    if (!interactive || interactive.shopStorefrontMessage) {
+        return undefined;
+    }
+    const buttons = interactive.nativeFlowMessage?.buttons;
+    return buttons?.length ? getNativeFlowNameForButtons(buttons) : MIXED_NATIVE_FLOW;
 };
 
 const unwrap = content => {
