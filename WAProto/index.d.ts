@@ -1724,6 +1724,7 @@ export namespace proto {
     }
 
     interface IBotMetadata {
+        streamPhase?: (number|null);
         promptTemplateMetadata?: (proto.IBotPromptTemplateMetadata|null);
         responsePartMetadata?: (proto.IBotResponsePartMetadata|null);
         interjectionMetadata?: (proto.IBotInterjectionMetadata|null);
@@ -1774,6 +1775,7 @@ export namespace proto {
     }
 
     class BotMetadata implements IBotMetadata {
+        public streamPhase?: (number|null);
         public promptTemplateMetadata?: (proto.IBotPromptTemplateMetadata|null);
         public responsePartMetadata?: (proto.IBotResponsePartMetadata|null);
         public interjectionMetadata?: (proto.IBotInterjectionMetadata|null);
@@ -2778,6 +2780,7 @@ export namespace proto {
     namespace CertChain {
 
         interface INoiseCertificate {
+            altSignature?: (Uint8Array|null);
             signatureExtra?: (Uint8Array|null);
             details?: (Uint8Array|null);
             signature?: (Uint8Array|null);
@@ -2799,6 +2802,7 @@ export namespace proto {
         namespace NoiseCertificate {
 
             interface IDetails {
+                altKey?: (Uint8Array|null);
                 keyExtra?: (Uint8Array|null);
                 certificateProfile?: (number|null);
                 serial?: (number|null);

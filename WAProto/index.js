@@ -11568,6 +11568,7 @@ export const proto = $root.proto = (() => {
         BotMetadata.prototype.interjectionMetadata = null;
         BotMetadata.prototype.responsePartMetadata = null;
         BotMetadata.prototype.promptTemplateMetadata = null;
+        BotMetadata.prototype.streamPhase = null;
         let $oneOfFields;
 
         // Virtual OneOf for proto3 optional field
@@ -11847,6 +11848,11 @@ export const proto = $root.proto = (() => {
             set: $util.oneOfSetter($oneOfFields)
         });
 
+        Object.defineProperty(BotMetadata.prototype, "_streamPhase", {
+            get: $util.oneOfGetter($oneOfFields = ["streamPhase"]),
+            set: $util.oneOfSetter($oneOfFields)
+        });
+
         BotMetadata.create = function create(properties) {
             return new BotMetadata(properties);
         };
@@ -11948,6 +11954,8 @@ export const proto = $root.proto = (() => {
                 $root.proto.BotResponsePartMetadata.encode(m.responsePartMetadata, w.uint32(370).fork()).ldelim();
             if (m.promptTemplateMetadata != null && Object.hasOwnProperty.call(m, "promptTemplateMetadata"))
                 $root.proto.BotPromptTemplateMetadata.encode(m.promptTemplateMetadata, w.uint32(378).fork()).ldelim();
+            if (m.streamPhase != null && Object.hasOwnProperty.call(m, "streamPhase"))
+                w.uint32(384).int32(m.streamPhase);
             return w;
         };
 
@@ -12150,6 +12158,10 @@ export const proto = $root.proto = (() => {
                     }
                 case 47: {
                         m.promptTemplateMetadata = $root.proto.BotPromptTemplateMetadata.decode(r, r.uint32(), undefined, n + 1);
+                        break;
+                    }
+                case 48: {
+                        m.streamPhase = r.int32();
                         break;
                     }
                 default:
@@ -12390,6 +12402,9 @@ export const proto = $root.proto = (() => {
                 if (typeof d.promptTemplateMetadata !== "object")
                     throw TypeError(".proto.promptTemplateMetadata: object expected");
                 m.promptTemplateMetadata = $root.proto.BotPromptTemplateMetadata.fromObject(d.promptTemplateMetadata, n + 1);
+            }
+            if (d.streamPhase != null) {
+                m.streamPhase = d.streamPhase >>> 0;
             }
             return m;
         };
@@ -12632,6 +12647,11 @@ export const proto = $root.proto = (() => {
                 d.promptTemplateMetadata = $root.proto.BotPromptTemplateMetadata.toObject(m.promptTemplateMetadata, o);
                 if (o.oneofs)
                     d._promptTemplateMetadata = "promptTemplateMetadata";
+            }
+            if (m.streamPhase != null && m.hasOwnProperty("streamPhase")) {
+                d.streamPhase = m.streamPhase;
+                if (o.oneofs)
+                    d._streamPhase = "streamPhase";
             }
             return d;
         };
@@ -91384,6 +91404,7 @@ export const proto = $root.proto = (() => {
         NoiseCertificate.prototype.signature = null;
 
         NoiseCertificate.prototype.signatureExtra = null;
+        NoiseCertificate.prototype.altSignature = null;
         let $oneOfFields;
 
         // Virtual OneOf for proto3 optional field
@@ -91403,6 +91424,11 @@ export const proto = $root.proto = (() => {
             set: $util.oneOfSetter($oneOfFields)
         });
 
+        Object.defineProperty(NoiseCertificate.prototype, "_altSignature", {
+            get: $util.oneOfGetter($oneOfFields = ["altSignature"]),
+            set: $util.oneOfSetter($oneOfFields)
+        });
+
         NoiseCertificate.create = function create(properties) {
             return new NoiseCertificate(properties);
         };
@@ -91416,6 +91442,8 @@ export const proto = $root.proto = (() => {
                 w.uint32(18).bytes(m.signature);
             if (m.signatureExtra != null && Object.hasOwnProperty.call(m, "signatureExtra"))
                 w.uint32(26).bytes(m.signatureExtra);
+            if (m.altSignature != null && Object.hasOwnProperty.call(m, "altSignature"))
+                w.uint32(26).bytes(m.altSignature);
             return w;
         };
 
@@ -91442,6 +91470,10 @@ export const proto = $root.proto = (() => {
                     }
                 case 3: {
                         m.signatureExtra = r.bytes();
+                        break;
+                    }
+                case 3: {
+                        m.altSignature = r.bytes();
                         break;
                     }
                 default:
@@ -91478,6 +91510,12 @@ export const proto = $root.proto = (() => {
                 else if (d.signatureExtra.length >= 0)
                     m.signatureExtra = d.signatureExtra;
             }
+            if (d.altSignature != null) {
+                if (typeof d.altSignature === "string")
+                    $util.base64.decode(d.altSignature, m.altSignature = $util.newBuffer($util.base64.length(d.altSignature)), 0);
+                else if (d.altSignature.length >= 0)
+                    m.altSignature = d.altSignature;
+            }
             return m;
         };
 
@@ -91499,6 +91537,11 @@ export const proto = $root.proto = (() => {
                 d.signatureExtra = o.bytes === String ? $util.base64.encode(m.signatureExtra, 0, m.signatureExtra.length) : o.bytes === Array ? Array.prototype.slice.call(m.signatureExtra) : m.signatureExtra;
                 if (o.oneofs)
                     d._signatureExtra = "signatureExtra";
+            }
+            if (m.altSignature != null && m.hasOwnProperty("altSignature")) {
+                d.altSignature = o.bytes === String ? $util.base64.encode(m.altSignature, 0, m.altSignature.length) : o.bytes === Array ? Array.prototype.slice.call(m.altSignature) : m.altSignature;
+                if (o.oneofs)
+                    d._altSignature = "altSignature";
             }
             return d;
         };
@@ -91531,6 +91574,7 @@ export const proto = $root.proto = (() => {
 
             Details.prototype.keyExtra = null;
             Details.prototype.certificateProfile = null;
+            Details.prototype.altKey = null;
             let $oneOfFields;
 
             // Virtual OneOf for proto3 optional field
@@ -91573,6 +91617,11 @@ export const proto = $root.proto = (() => {
                 set: $util.oneOfSetter($oneOfFields)
             });
 
+            Object.defineProperty(Details.prototype, "_altKey", {
+                get: $util.oneOfGetter($oneOfFields = ["altKey"]),
+                set: $util.oneOfSetter($oneOfFields)
+            });
+
             Details.create = function create(properties) {
                 return new Details(properties);
             };
@@ -91594,6 +91643,8 @@ export const proto = $root.proto = (() => {
                     w.uint32(50).bytes(m.keyExtra);
                 if (m.certificateProfile != null && Object.hasOwnProperty.call(m, "certificateProfile"))
                     w.uint32(64).int32(m.certificateProfile);
+                if (m.altKey != null && Object.hasOwnProperty.call(m, "altKey"))
+                    w.uint32(50).bytes(m.altKey);
                 return w;
             };
 
@@ -91636,6 +91687,10 @@ export const proto = $root.proto = (() => {
                         }
                     case 8: {
                             m.certificateProfile = r.int32();
+                            break;
+                        }
+                    case 6: {
+                            m.altKey = r.bytes();
                             break;
                         }
                     default:
@@ -91688,6 +91743,12 @@ export const proto = $root.proto = (() => {
                 if (d.certificateProfile != null) {
                     m.certificateProfile = d.certificateProfile >>> 0;
                 }
+                if (d.altKey != null) {
+                    if (typeof d.altKey === "string")
+                        $util.base64.decode(d.altKey, m.altKey = $util.newBuffer($util.base64.length(d.altKey)), 0);
+                    else if (d.altKey.length >= 0)
+                        m.altKey = d.altKey;
+                }
                 return m;
             };
 
@@ -91732,6 +91793,11 @@ export const proto = $root.proto = (() => {
                     d.certificateProfile = m.certificateProfile;
                     if (o.oneofs)
                         d._certificateProfile = "certificateProfile";
+                }
+                if (m.altKey != null && m.hasOwnProperty("altKey")) {
+                    d.altKey = o.bytes === String ? $util.base64.encode(m.altKey, 0, m.altKey.length) : o.bytes === Array ? Array.prototype.slice.call(m.altKey) : m.altKey;
+                    if (o.oneofs)
+                        d._altKey = "altKey";
                 }
                 return d;
             };
