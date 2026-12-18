@@ -14,7 +14,7 @@ export var CompanionWebClientType;
     CompanionWebClientType[CompanionWebClientType["OTHER_WEB_CLIENT"] = 9] = "OTHER_WEB_CLIENT";
 })(CompanionWebClientType || (CompanionWebClientType = {}));
 
-const BROWSER_NAME_MAP = {
+const BROWSER_NAME_MAP = Object.assign(Object.create(null), {
     chrome: CompanionWebClientType.CHROME,
     edge: CompanionWebClientType.EDGE,
     firefox: CompanionWebClientType.FIREFOX,
@@ -23,7 +23,7 @@ const BROWSER_NAME_MAP = {
     safari: CompanionWebClientType.SAFARI,
     electron: CompanionWebClientType.ELECTRON,
     desktop: CompanionWebClientType.ELECTRON
-};
+});
 
 export const getCompanionWebClientType = ([os, browserName]) => {
     const osLower = typeof os === 'string' ? os.toLowerCase() : '';

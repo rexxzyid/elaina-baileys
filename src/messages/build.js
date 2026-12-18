@@ -2212,11 +2212,19 @@ export const downloadMediaMessage = async (message, type, options, ctx) => {
         }
         const stream = await downloadContentFromMessage(download, mediaType, options);
         if (type === 'buffer') {
+            const declaredLength = Number(download.fileLength);
+            const maxBufferLength = Number(options?.maxBufferLength) || (Number.isFinite(declaredLength) && declaredLength > 0 ? declaredLength : 256 * 1024 * 1024);
             const bufferArray = [];
+            let totalLength = 0;
             for await (const chunk of stream) {
+                totalLength += chunk.length;
+                if (totalLength > maxBufferLength) {
+                    stream.destroy();
+                    throw new Boom('Media buffer length exceeded', { statusCode: 413, data: { maxBufferLength } });
+                }
                 bufferArray.push(chunk);
             }
-            return Buffer.concat(bufferArray);
+            return Buffer.concat(bufferArray, totalLength);
         }
         return stream;
     }

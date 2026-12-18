@@ -1,7 +1,7 @@
 /* Elaina Baileys maintained distribution. Upstream notices and license are preserved in LICENSE and NOTICE.md. */
 import { platform, release } from 'os';
 import { proto } from '../../WAProto/index.js';
-const PLATFORM_MAP = {
+const PLATFORM_MAP = Object.assign(Object.create(null), {
     aix: 'AIX',
     darwin: 'Mac OS',
     win32: 'Windows',
@@ -13,17 +13,17 @@ const PLATFORM_MAP = {
     haiku: undefined,
     cygwin: undefined,
     netbsd: undefined
-};
+});
 const DEFAULT_BROWSER = 'Chrome';
 const BROWSER_NAME_RE = /^[A-Za-z0-9][A-Za-z0-9 ._-]{0,31}$/;
 const BROWSER_VERSION_RE = /^[A-Za-z0-9][A-Za-z0-9 ._()+:-]{0,63}$/;
-const DEFAULT_VERSIONS = {
+const DEFAULT_VERSIONS = Object.assign(Object.create(null), {
     Ubuntu: '22.04.4',
     'Mac OS': '14.4.1',
     Baileys: '6.5.0',
     Windows: '10.0.22631',
     Android: '14.0.0'
-};
+});
 const FALLBACK_TUPLE = ['Ubuntu', DEFAULT_BROWSER, DEFAULT_VERSIONS.Ubuntu];
 const normalizeBrowser = browser => {
     const value = typeof browser === 'string' ? browser.trim() : '';

@@ -214,8 +214,10 @@ export const makeMessagesRecvSocket = (config) => {
             }
             ev.emit('contacts.update', [{ id, username: notification.username ?? undefined }]);
         }
-        ev.emit('username.update', { ...notification, id });
-        if (id && notification.self && notification.hasInfo) {
+        if (!id || !shouldIgnoreJid(id)) {
+            ev.emit('username.update', { ...notification, id });
+        }
+        if (id && notification.self && notification.hasInfo && !shouldIgnoreJid(id)) {
             ev.emit('creds.update', { me: { ...authState.creds.me, username: notification.username ?? undefined } });
         }
     };

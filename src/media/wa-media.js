@@ -562,6 +562,7 @@ const getHttpStreamWithNodeHttp = async (url, options) => {
                 data: { url, status }
             });
         }
+        res.statusCode = status;
         return res;
     }
 };
@@ -602,7 +603,10 @@ export const getHttpStream = async (url, options = {}) => {
     if (!response.ok) {
         throw new Boom(`Failed to fetch stream from ${url}`, { statusCode: response.status, data: { url } });
     }
-    return response.body instanceof Readable ? response.body : Readable.fromWeb(response.body);
+    const stream = response.body instanceof Readable ? response.body : Readable.fromWeb(response.body);
+    stream.statusCode = response.status;
+    stream.headers = Object.fromEntries(response.headers.entries());
+    return stream;
 };
 export const encryptedStream = async (media, mediaType, { logger, saveOriginalFileIfRequired, opts } = {}, hkdfInfo) => {
     const { stream, type } = await getStream(media, opts);
@@ -794,6 +798,14 @@ export const downloadEncryptedContent = async (downloadUrl, { cipherKey, iv, mac
             }
         }
     });
+    if (startChunk || endChunk) {
+        const contentRange = fetched.headers?.['content-range'];
+        const match = typeof contentRange === 'string' ? contentRange.match(/^bytes (\d+)-(\d+)\/(\d+|\*)$/) : null;
+        if (fetched.statusCode !== 206 || !match || Number(match[1]) !== startChunk) {
+            fetched.destroy?.();
+            throw new Boom('Media range response is invalid', { statusCode: 502 });
+        }
+    }
     let remainingBytes = Buffer.from([]);
     let macHoldback = Buffer.from([]);
     const hasRangeHeader = Object.keys(headers).some(name => name.toLowerCase() === 'range');
@@ -888,7 +900,31 @@ const isNodeRuntime = () => {
         typeof process.versions.bun === 'undefined' &&
         typeof globalThis.Deno === 'undefined');
 };
-export const uploadWithNodeHttp = async ({ url, filePath, headers, timeoutMs, agent }, redirectCount = 0) => {
+const isAllowedUploadUrl = (value, allowedHosts) => {
+    try {
+        const parsed = new URL(value);
+        return parsed.protocol === 'https:' && !parsed.username && !parsed.password &&
+            ((!parsed.port && isWhatsAppMediaHost(parsed.hostname)) || allowedHosts?.includes(parsed.host));
+    }
+    catch {
+        return false;
+    }
+};
+const sanitizeUploadRedirect = (value, current, allowedHosts) => {
+    const next = new URL(value, current);
+    if (!isAllowedUploadUrl(next.toString(), allowedHosts)) {
+        throw new Boom('Media upload redirect is not allowed', { statusCode: 400 });
+    }
+    if (next.origin !== new URL(current).origin) {
+        next.searchParams.delete('auth');
+        next.searchParams.delete('token');
+    }
+    return next.toString();
+};
+export const uploadWithNodeHttp = async ({ url, filePath, headers, timeoutMs, agent, allowedHosts }, redirectCount = 0) => {
+    if (!isAllowedUploadUrl(url, allowedHosts)) {
+        throw new Boom('Untrusted media upload URL', { statusCode: 400 });
+    }
     if (redirectCount > 5) {
         throw new Error('Too many redirects');
     }
@@ -913,13 +949,14 @@ export const uploadWithNodeHttp = async ({ url, filePath, headers, timeoutMs, ag
 
             if (res.statusCode && res.statusCode >= 300 && res.statusCode < 400 && res.headers.location) {
                 res.resume();
-                const newUrl = new URL(res.headers.location, url).toString();
+                const newUrl = sanitizeUploadRedirect(res.headers.location, url, allowedHosts);
                 resolve(uploadWithNodeHttp({
                     url: newUrl,
                     filePath,
                     headers,
                     timeoutMs,
-                    agent
+                    agent,
+                    allowedHosts
                 }, redirectCount + 1));
                 return;
             }
@@ -947,28 +984,44 @@ export const uploadWithNodeHttp = async ({ url, filePath, headers, timeoutMs, ag
         });
     });
 };
-const uploadWithFetch = async ({ url, filePath, headers, timeoutMs, agent }) => {
-
-    const nodeStream = createReadStream(filePath);
-    const webStream = Readable.toWeb(nodeStream);
-
-    const dispatcher = typeof agent?.dispatch === 'function' ? agent : undefined;
-    const response = await fetch(url, {
-        ...(dispatcher ? { dispatcher } : {}),
-        method: 'POST',
-        body: webStream,
-        headers,
-        duplex: 'half',
-        signal: timeoutMs ? AbortSignal.timeout(timeoutMs) : undefined
-    });
-    try {
-        return (await response.json());
+const uploadWithFetch = async ({ url, filePath, headers, timeoutMs, agent, allowedHosts }) => {
+    if (agent && !isFetchDispatcher(agent)) {
+        return uploadWithNodeHttp({ url, filePath, headers, timeoutMs, agent, allowedHosts });
     }
-    catch {
-        return undefined;
+    let current = url;
+    for (let redirects = 0; ; redirects++) {
+        if (!isAllowedUploadUrl(current, allowedHosts)) {
+            throw new Boom('Untrusted media upload URL', { statusCode: 400 });
+        }
+        const nodeStream = createReadStream(filePath);
+        const webStream = Readable.toWeb(nodeStream);
+        const dispatcher = typeof agent?.dispatch === 'function' ? agent : undefined;
+        const response = await fetch(current, {
+            ...(dispatcher ? { dispatcher } : {}),
+            method: 'POST',
+            body: webStream,
+            headers,
+            duplex: 'half',
+            redirect: 'manual',
+            signal: timeoutMs ? AbortSignal.timeout(timeoutMs) : undefined
+        });
+        const location = response.headers.get('location');
+        if ([301, 302, 303, 307, 308].includes(response.status) && location) {
+            await response.body?.cancel();
+            if (redirects >= 5) {
+                throw new Error('Too many redirects');
+            }
+            current = sanitizeUploadRedirect(location, current, allowedHosts);
+            continue;
+        }
+        try {
+            return (await response.json());
+        }
+        catch {
+            return undefined;
+        }
     }
 };
-
 const uploadMedia = async (params, logger) => {
     if (isNodeRuntime()) {
         logger?.debug('Using Node.js https module for upload (avoids undici buffering bug)');
@@ -984,7 +1037,10 @@ export const getWAUploadToServer = ({ customUploadHosts, fetchAgent, logger, opt
 
         let uploadInfo = await refreshMediaConn(false);
         let urls;
-        const hosts = [...customUploadHosts, ...uploadInfo.hosts];
+        const customHosts = customUploadHosts.map(host => typeof host === 'string' ? { hostname: host } : host);
+        const serverHosts = uploadInfo.hosts.filter(host => isWhatsAppMediaHost(String(host.hostname || '').toLowerCase()));
+        const hosts = [...customHosts, ...serverHosts];
+        const allowedHosts = customHosts.map(host => host.hostname);
         fileEncSha256B64 = encodeBase64EncodedStringForUpload(fileEncSha256B64);
 
         const customHeaders = (() => {
@@ -1013,7 +1069,8 @@ export const getWAUploadToServer = ({ customUploadHosts, fetchAgent, logger, opt
                     filePath,
                     headers,
                     timeoutMs,
-                    agent: fetchAgent
+                    agent: fetchAgent,
+                    allowedHosts
                 }, logger);
                 if (result?.url || result?.direct_path) {
                     urls = {

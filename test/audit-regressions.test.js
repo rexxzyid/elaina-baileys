@@ -262,3 +262,35 @@ test('WebSocket non-101 menghasilkan close bukan menggantung', async () => {
         await new Promise(resolve => server.close(resolve));
     }
 });
+
+test('range media menolak respons 200 tanpa content-range', async () => {
+    const mediaKey = Buffer.alloc(32, 3);
+    const originalFetch = globalThis.fetch;
+    globalThis.fetch = async () => new Response(Buffer.alloc(64));
+    try {
+        await assert.rejects(
+            downloadContentFromMessage({ mediaKey, directPath: '/v/range' }, 'image', { startByte: 32 }),
+            /Media range response is invalid/
+        );
+    }
+    finally {
+        globalThis.fetch = originalFetch;
+    }
+});
+
+test('biz list mengikuti tipe list dan lookup flow aman dari prototipe', async () => {
+    const { getBizBinaryNode } = await import('../src/WABinary/generic-utils.js');
+    const single = getBizBinaryNode({ listMessage: { listType: 1 } });
+    const product = getBizBinaryNode({ listMessage: { listType: 2 } });
+    const flow = getBizBinaryNode({ interactiveMessage: { nativeFlowMessage: { buttons: [{ name: 'constructor' }] } } });
+    assert.equal(single.content[0].attrs.type, 'single_select');
+    assert.equal(product.content[0].attrs.type, 'product_list');
+    assert.equal(flow.content[0].content[0].attrs.name, 'mixed');
+});
+
+test('lookup browser aman dari properti prototipe', async () => {
+    const { sanitizeBrowser } = await import('../src/Socket/browser.js');
+    const { getCompanionWebClientType, CompanionWebClientType } = await import('../src/auth/companion-reg.js');
+    assert.equal(sanitizeBrowser(['constructor', 'Chrome', undefined])[0], 'Ubuntu');
+    assert.equal(getCompanionWebClientType(['Ubuntu', 'constructor']), CompanionWebClientType.OTHER_WEB_CLIENT);
+});

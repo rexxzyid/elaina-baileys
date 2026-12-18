@@ -30,9 +30,9 @@ const getUserAgent = (config, spoofAndroid = false) => {
         localeCountryIso31661Alpha2: config.countryCode
     };
 };
-const PLATFORM_MAP = {
+const PLATFORM_MAP = Object.assign(Object.create(null), {
     Windows: proto.ClientPayload.WebInfo.WebSubPlatform.WIN32
-};
+});
 const getWebInfo = (config) => {
     let webSubPlatform = proto.ClientPayload.WebInfo.WebSubPlatform.WEB_BROWSER;
     if (config.syncFullHistory &&
