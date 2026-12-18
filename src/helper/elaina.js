@@ -1,6 +1,6 @@
 const DEFAULT_ENDPOINT = 'https://helper.rexxhayanasi.cv/helper-elaina';
-const DEFAULT_TIMEOUT_MS = 60000;
-const MAX_PROMPT_LENGTH = 8000;
+const DEFAULT_TIMEOUT_MS = 75000;
+const MAX_PROMPT_LENGTH = 12000;
 const MAX_CONTEXT_LENGTH = 4000;
 export function attachHelperElaina(sock, config = {}) {
     if (!sock || typeof sock.sendMessage !== 'function') {

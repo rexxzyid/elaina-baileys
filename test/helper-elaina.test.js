@@ -31,3 +31,13 @@ test('helperElaina error generik dan prompt kosong ditolak', async () => {
     await assert.rejects(() => sock.helperElaina('123@g.us', 'button error'), /belum bisa menjawab/);
     await assert.rejects(() => sock.helperElaina('123@g.us', '   '), /prompt wajib/);
 });
+
+test('helperElaina menerima prompt code panjang untuk ditruncate server', async () => {
+    const sock = { sendMessage: async () => ({}) };
+    let sentPrompt = '';
+    attachHelperElaina(sock, { helperElaina: { fetchImpl: async (url, init) => { sentPrompt = JSON.parse(init.body).prompt; return { ok: true, status: 200, json: async () => ({ ok: true, answer: 'Audit ringkas.' }) }; } } });
+    const prompt = `Audit elaina-baileys\n${'const value = 1;\n'.repeat(600)}`;
+    const result = await sock.helperElaina('123@g.us', prompt, { send: false });
+    assert.equal(result.answer, 'Audit ringkas.');
+    assert.equal(sentPrompt.length, prompt.trim().length);
+});
