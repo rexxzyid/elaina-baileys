@@ -5,6 +5,7 @@
  * - Yields to the event loop periodically to avoid blocking
  * - Catches handler errors to prevent the processing loop from crashing
  */
-export function makeOfflineNodeProcessor(nodeProcessorMap: any, deps: any, batchSize?: number): {
+export function makeOfflineNodeProcessor(nodeProcessorMap: any, deps: any, batchSize?: number, maxNodes?: number): {
     enqueue: (type: any, node: any) => void;
+    resume: () => Promise<void> | undefined;
 };

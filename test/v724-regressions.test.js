@@ -52,6 +52,13 @@ test('pairing code platform falls back for custom browser names and OS', () => {
     });
 });
 
+test('pairing code platform keeps the Android OS in the display', () => {
+    assert.deepEqual(getPairingCodePlatform(['Android', 'Chrome', '14.0.0']), {
+        id: getCompanionPlatformId(['Android', 'Chrome', '14.0.0']),
+        display: 'Chrome (Android)'
+    });
+});
+
 test('macOS Desktop login uses WEB_BROWSER while Windows Desktop keeps WIN32', () => {
     const base = {
         version: [2, 3000, 1],
@@ -95,6 +102,57 @@ test('decodeMessageNode keeps status participant username and omits broadcast re
     assert.equal(group.remoteJidUsername, undefined);
 });
 
+test('decodeMessageNode points outgoing direct alt jids at the recipient', () => {
+    const me = '628111@s.whatsapp.net';
+    const meLid = '111@lid';
+    const outgoing = decodeMessageNode({
+        tag: 'message',
+        attrs: {
+            t: '1',
+            id: 'OUT-ALT-1',
+            from: me,
+            recipient: '628222@s.whatsapp.net',
+            addressing_mode: 'pn',
+            sender_lid: meLid,
+            recipient_lid: '222@lid'
+        },
+        content: []
+    }, me, meLid).fullMessage.key;
+    assert.equal(outgoing.remoteJid, '628222@s.whatsapp.net');
+    assert.equal(outgoing.remoteJidAlt, '222@lid');
+    assert.equal(outgoing.participantAlt, undefined);
+    const incoming = decodeMessageNode({
+        tag: 'message',
+        attrs: {
+            t: '1',
+            id: 'IN-ALT-1',
+            from: '628222@s.whatsapp.net',
+            addressing_mode: 'pn',
+            sender_lid: '222@lid'
+        },
+        content: []
+    }, me, meLid).fullMessage.key;
+    assert.equal(incoming.remoteJidAlt, '222@lid');
+});
+
+test('decodeMessageNode keeps broadcast alt jids on the participant', () => {
+    const key = decodeMessageNode({
+        tag: 'message',
+        attrs: {
+            t: '1',
+            id: 'STATUS-ALT-1',
+            from: 'status@broadcast',
+            participant: '628222@s.whatsapp.net',
+            addressing_mode: 'pn',
+            participant_lid: '222@lid'
+        },
+        content: []
+    }, '628111@s.whatsapp.net', '111@lid').fullMessage.key;
+    assert.equal(key.remoteJid, 'status@broadcast');
+    assert.equal(key.remoteJidAlt, undefined);
+    assert.equal(key.participantAlt, '222@lid');
+});
+
 test('offline processor survives sync throws and resumes after failure', async () => {
     const errors = [];
     const processed = [];
@@ -120,6 +178,40 @@ test('offline processor survives sync throws and resumes after failure', async (
     processor.enqueue('ok', { attrs: { id: 'c' } });
     await waitFor(() => processed.length === 3);
     assert.deepEqual(processed, ['a', 'b', 'c']);
+});
+
+test('offline processor resumes queued nodes after the socket reopens', async () => {
+    const processed = [];
+    let open = false;
+    const processor = makeOfflineNodeProcessor(new Map([
+        ['ok', node => processed.push(node.attrs.id)]
+    ]), {
+        isWsOpen: () => open,
+        onUnexpectedError() { },
+        yieldToEventLoop: async () => { }
+    }, 1);
+    processor.enqueue('ok', { attrs: { id: 'a' } });
+    processor.enqueue('ok', { attrs: { id: 'b' } });
+    assert.deepEqual(processed, []);
+    open = true;
+    await processor.resume();
+    assert.deepEqual(processed, ['a', 'b']);
+});
+
+test('offline processor bounds the queued nodes', () => {
+    const dropped = [];
+    const processor = makeOfflineNodeProcessor(new Map([
+        ['ok', () => { }]
+    ]), {
+        isWsOpen: () => false,
+        onUnexpectedError: (error, context) => dropped.push(context),
+        yieldToEventLoop: async () => { }
+    }, 1, 2);
+    processor.enqueue('ok', { attrs: { id: 'a' } });
+    processor.enqueue('ok', { attrs: { id: 'b' } });
+    processor.enqueue('ok', { attrs: { id: 'c' } });
+    assert.equal(dropped.length, 1);
+    assert.match(dropped[0], /ok/);
 });
 
 test('retry manager deleteRecentMessage removes only one destination and tryIncrement caps', () => {

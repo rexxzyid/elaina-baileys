@@ -37,7 +37,7 @@ export const getCompanionWebClientType = ([os, browserName]) => {
 export const getCompanionPlatformId = (browser) => {
     return getCompanionWebClientType(browser).toString();
 };
-const PAIRING_CODE_OS = ['Mac OS', 'Windows', 'Ubuntu'];
+const PAIRING_CODE_OS = ['Mac OS', 'Windows', 'Ubuntu', 'Android'];
 export const getPairingCodePlatform = (browser) => {
     const [os, browserName] = browser;
     if (String(browserName).toLowerCase().includes('android')) {

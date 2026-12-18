@@ -236,7 +236,9 @@ export function decodeMessageNode(stanza, meId, meLid) {
     const peerRecipientUsername = stanza.attrs.peer_recipient_username || stanza.attrs.recipient_username;
     const key = {
         remoteJid: chatId,
-        remoteJidAlt: !isJidGroup(chatId) ? addressingContext.senderAlt : undefined,
+        remoteJidAlt: msgType === 'chat'
+            ? (fromMe ? addressingContext.recipientAlt : addressingContext.senderAlt)
+            : undefined,
         remoteJidUsername:
             !isJidGroup(chatId) && !isJidBroadcast(chatId)
                 ? fromMe
@@ -246,7 +248,7 @@ export function decodeMessageNode(stanza, meId, meLid) {
         fromMe,
         id: msgId,
         participant,
-        participantAlt: isJidGroup(chatId) ? addressingContext.senderAlt : undefined,
+        participantAlt: msgType === 'group' || isJidBroadcast(chatId) ? addressingContext.senderAlt : undefined,
         participantUsername: stanza.attrs.participant
             ? stanza.attrs.participant_username ||
                 (isJidStatusBroadcast(chatId) && !fromMe ? stanza.attrs.username : undefined)

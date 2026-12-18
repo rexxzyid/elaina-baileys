@@ -1880,6 +1880,7 @@ export const makeMessagesRecvSocket = (config) => {
             offlineNodeProcessor.enqueue(type, node);
         }
         else {
+            offlineNodeProcessor.resume();
             await processNodeWithBuffer(node, identifier, exec);
         }
     };

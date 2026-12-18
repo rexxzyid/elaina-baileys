@@ -1,18 +1,24 @@
 /* Elaina Baileys maintained distribution. Upstream notices and license are preserved in LICENSE and NOTICE.md. */
 
-export function makeOfflineNodeProcessor(nodeProcessorMap, deps, batchSize = 10) {
+const DEFAULT_MAX_OFFLINE_NODES = 10000;
+
+export function makeOfflineNodeProcessor(nodeProcessorMap, deps, batchSize = 10, maxNodes = DEFAULT_MAX_OFFLINE_NODES) {
     const nodes = [];
+    const limit = Number.isFinite(maxNodes) && maxNodes > 0 ? Math.floor(maxNodes) : DEFAULT_MAX_OFFLINE_NODES;
     let isProcessing = false;
-    const enqueue = (type, node) => {
-        nodes.push({ type, node });
+    let active;
+    const start = () => {
         if (isProcessing) {
-            return;
+            return active;
         }
         isProcessing = true;
-        const promise = async () => {
+        active = (async () => {
             let processedInBatch = 0;
             try {
-                while (nodes.length && deps.isWsOpen()) {
+                while (nodes.length) {
+                    if (!deps.isWsOpen()) {
+                        break;
+                    }
                     const { type, node } = nodes.shift();
                     const nodeProcessor = nodeProcessorMap.get(type);
                     if (!nodeProcessor) {
@@ -34,9 +40,19 @@ export function makeOfflineNodeProcessor(nodeProcessorMap, deps, batchSize = 10)
             }
             finally {
                 isProcessing = false;
+                active = undefined;
             }
-        };
-        promise().catch(error => deps.onUnexpectedError(error, 'processing offline nodes'));
+        })().catch(error => deps.onUnexpectedError(error, 'processing offline nodes'));
+        return active;
     };
-    return { enqueue };
+    const enqueue = (type, node) => {
+        nodes.push({ type, node });
+        while (nodes.length > limit) {
+            const dropped = nodes.shift();
+            deps.onUnexpectedError(new Error('offline node queue is full'), `dropping offline ${dropped?.type}`);
+        }
+        start();
+    };
+    const resume = () => start();
+    return { enqueue, resume };
 }
