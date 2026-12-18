@@ -281,6 +281,7 @@ declare function makeWASocket(config: UserFacingSocketConfig): {
     setThemGroup: (jid: string, content: import("../chat/theme.js").ChatThemeContent, options?: any) => Promise<import("../index.js").proto.WebMessageInfo | import("../chat/theme.js").ChatThemeCatalog>;
     setTgemGroup: (jid: string, content: import("../chat/theme.js").ChatThemeContent, options?: any) => Promise<import("../index.js").proto.WebMessageInfo | import("../chat/theme.js").ChatThemeCatalog>;
     sendMessage: (jid: any, content: any, options?: {}) => Promise<import("../index.js").proto.WebMessageInfo | undefined>;
+    helperElaina: (jid: string, prompt: string, options?: { quoted?: any; context?: string; send?: boolean; baileysVersion?: string }) => Promise<{ answer: string; refused: boolean; sent: any }>;
     executeWMexQuery: (variables: any, queryId: any, dataPath: any) => Promise<any>;
     newsletterCreate: (name: any, description: any) => Promise<{
         id: any;

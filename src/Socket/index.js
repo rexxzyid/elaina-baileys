@@ -4,6 +4,7 @@ import { DEFAULT_CONNECTION_CONFIG } from '../Defaults/index.js';
 import { prepareModernMessageContent } from '../messages/modern.js';
 import { makeNewsletterStatusFetcher, makeNewsletterStatusUpdatesFetcher, makeNewsletterStatusReactionSender, makeNewsletterStatusRevokeSender, makeNewsletterStatusSender } from '../newsletter/status.js';
 import { bindVoiceRecognition } from '../media/voice.js';
+import { attachHelperElaina } from '../helper/elaina.js';
 import { makeCommunitiesSocket } from './communities.js';
 
 const makeWASocket = (config) => {
@@ -21,6 +22,7 @@ const makeWASocket = (config) => {
     sock.revokeNewsletterStatus = makeNewsletterStatusRevokeSender(sock);
     sock.getNewsletterStatuses = makeNewsletterStatusFetcher(sock);
     sock.getNewsletterStatusUpdates = makeNewsletterStatusUpdatesFetcher(sock);
+    attachHelperElaina(sock, newConfig);
     if (newConfig.AnchorGuard) {
         import('@rexxhayanasi/elaina-anchorguard')
             .then(({ createAntiBugGuard }) => {
