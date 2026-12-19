@@ -299,7 +299,7 @@ const getNativeFlowNameForButtons = buttons => {
         const nameAllowed = mapped == null || WEB_SUPPORTED_INTERACTIVE_FLOWS.includes(mapped);
         return !nameAllowed || (button?.name === 'quick_reply') !== firstIsQuickReply;
     });
-    if (breaksGrouping) {
+    if (breaksGrouping || firstIsQuickReply) {
         return MIXED_NATIVE_FLOW;
     }
     return getNativeFlowNameByButtonName(first?.name) ?? MIXED_NATIVE_FLOW;
@@ -350,7 +350,7 @@ export const getBizNodeForMessage = message => {
                 {
                     tag: 'interactive',
                     attrs: { type: 'native_flow', v: '1' },
-                    content: [{ tag: 'native_flow', attrs: { name: nativeFlowName } }]
+                    content: [{ tag: 'native_flow', attrs: { v: nativeFlowName === MIXED_NATIVE_FLOW ? '9' : '2', name: nativeFlowName } }]
                 }
             ]
         };

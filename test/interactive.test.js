@@ -63,7 +63,7 @@ test('interactive biz nodes name the flow of the first button', async () => {
             nativeFlow: { buttons: [{ type: 'cta_copy', text: 'Copy', code: 'SAVE10' }] }
         }
     });
-    assert.equal(getBizNodeForMessage(copy).content[0].content[0].attrs.name, 'cta_copy');
+    assert.deepEqual(getBizNodeForMessage(copy).content[0].content[0].attrs, { v: '2', name: 'cta_copy' });
     assert.equal(getBizBinaryNode(copy).content.find(node => node.tag === 'interactive').content[0].attrs.name, 'cta_copy');
 
     const mixed = await build({
@@ -77,7 +77,7 @@ test('interactive biz nodes name the flow of the first button', async () => {
             }
         }
     });
-    assert.equal(getBizNodeForMessage(mixed).content[0].content[0].attrs.name, 'mixed');
+    assert.deepEqual(getBizNodeForMessage(mixed).content[0].content[0].attrs, { v: '9', name: 'mixed' });
     assert.equal(getBizBinaryNode(mixed).content.find(node => node.tag === 'interactive').content[0].attrs.name, 'mixed');
 
     const mapped = await build({
@@ -100,7 +100,16 @@ test('interactive biz nodes name the flow of the first button', async () => {
             }
         }
     });
-    assert.equal(getBizNodeForMessage(unknown).content[0].content[0].attrs.name, 'mixed');
+    assert.deepEqual(getBizNodeForMessage(unknown).content[0].content[0].attrs, { v: '9', name: 'mixed' });
+
+    const quickReply = await build({
+        interactive: {
+            body: 'Pilih',
+            nativeFlow: { buttons: [{ type: 'quick_reply', id: 'yes', text: 'Yes' }] }
+        }
+    });
+    assert.deepEqual(getBizNodeForMessage(quickReply).content[0].content[0].attrs, { v: '9', name: 'mixed' });
+    assert.deepEqual(getBizBinaryNode(quickReply).content.find(node => node.tag === 'interactive').content[0].attrs, { v: '9', name: 'mixed' });
 });
 
 test('interactive single_select keeps sections and rejects empty ones', async () => {
