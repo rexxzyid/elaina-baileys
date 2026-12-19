@@ -45376,6 +45376,7 @@ export const proto = $root.proto = (() => {
         Message.prototype.instantVideoMessage = null;
         Message.prototype.paymentDetailsMessage = null;
         Message.prototype.audioStickerPackMessage = null;
+        Message.prototype.upiQrImageMessage = null;
         let $oneOfFields;
 
         // Virtual OneOf for proto3 optional field
@@ -46103,6 +46104,11 @@ export const proto = $root.proto = (() => {
             set: $util.oneOfSetter($oneOfFields)
         });
 
+        Object.defineProperty(Message.prototype, "_upiQrImageMessage", {
+            get: $util.oneOfGetter($oneOfFields = ["upiQrImageMessage"]),
+            set: $util.oneOfSetter($oneOfFields)
+        });
+
         Message.create = function create(properties) {
             return new Message(properties);
         };
@@ -46356,6 +46362,8 @@ export const proto = $root.proto = (() => {
                 $root.proto.Message.PaymentDetailsMessage.encode(m.paymentDetailsMessage, w.uint32(1130).fork()).ldelim();
             if (m.audioStickerPackMessage != null && Object.hasOwnProperty.call(m, "audioStickerPackMessage"))
                 $root.proto.Message.FutureProofMessage.encode(m.audioStickerPackMessage, w.uint32(1138).fork()).ldelim();
+            if (m.upiQrImageMessage != null && Object.hasOwnProperty.call(m, "upiQrImageMessage"))
+                $root.proto.Message.UpiQrImageMessage.encode(m.upiQrImageMessage, w.uint32(1146).fork()).ldelim();
             return w;
         };
 
@@ -46862,6 +46870,10 @@ export const proto = $root.proto = (() => {
                     }
                 case 142: {
                         m.audioStickerPackMessage = $root.proto.Message.FutureProofMessage.decode(r, r.uint32(), undefined, n + 1);
+                        break;
+                    }
+                case 143: {
+                        m.upiQrImageMessage = $root.proto.Message.UpiQrImageMessage.decode(r, r.uint32(), undefined, n + 1);
                         break;
                     }
                 default:
@@ -47493,6 +47505,11 @@ export const proto = $root.proto = (() => {
                     throw TypeError(".proto.audioStickerPackMessage: object expected");
                 m.audioStickerPackMessage = $root.proto.Message.FutureProofMessage.fromObject(d.audioStickerPackMessage, n + 1);
             }
+            if (d.upiQrImageMessage != null) {
+                if (typeof d.upiQrImageMessage !== "object")
+                    throw TypeError(".proto.upiQrImageMessage: object expected");
+                m.upiQrImageMessage = $root.proto.Message.UpiQrImageMessage.fromObject(d.upiQrImageMessage, n + 1);
+            }
             return m;
         };
 
@@ -48114,6 +48131,11 @@ export const proto = $root.proto = (() => {
                 d.audioStickerPackMessage = $root.proto.Message.FutureProofMessage.toObject(m.audioStickerPackMessage, o);
                 if (o.oneofs)
                     d._audioStickerPackMessage = "audioStickerPackMessage";
+            }
+            if (m.upiQrImageMessage != null && m.hasOwnProperty("upiQrImageMessage")) {
+                d.upiQrImageMessage = $root.proto.Message.UpiQrImageMessage.toObject(m.upiQrImageMessage, o);
+                if (o.oneofs)
+                    d._upiQrImageMessage = "upiQrImageMessage";
             }
             return d;
         };
@@ -85476,10 +85498,16 @@ export const proto = $root.proto = (() => {
 
             ChatModeFutureProof.prototype.chatMode = null;
 
+            ChatModeFutureProof.prototype.internalPilot = null;
             let $oneOfFields;
 
             Object.defineProperty(ChatModeFutureProof.prototype, "_chatMode", {
                 get: $util.oneOfGetter($oneOfFields = ["chatMode"]),
+                set: $util.oneOfSetter($oneOfFields)
+            });
+
+            Object.defineProperty(ChatModeFutureProof.prototype, "_internalPilot", {
+                get: $util.oneOfGetter($oneOfFields = ["internalPilot"]),
                 set: $util.oneOfSetter($oneOfFields)
             });
 
@@ -85492,6 +85520,8 @@ export const proto = $root.proto = (() => {
                     w = $Writer.create();
                 if (m.chatMode != null && Object.hasOwnProperty.call(m, "chatMode"))
                     w.uint32(8).int32(m.chatMode);
+                if (m.internalPilot != null && Object.hasOwnProperty.call(m, "internalPilot"))
+                    $root.proto.Message.ChatModeFutureProof.InternalPilotTrigger.encode(m.internalPilot, w.uint32(162).fork()).ldelim();
                 return w;
             };
 
@@ -85510,6 +85540,10 @@ export const proto = $root.proto = (() => {
                     switch (t >>> 3) {
                     case 1: {
                             m.chatMode = r.int32();
+                            break;
+                        }
+                    case 20: {
+                            m.internalPilot = $root.proto.Message.ChatModeFutureProof.InternalPilotTrigger.decode(r, r.uint32(), undefined, n + 1);
                             break;
                         }
                     default:
@@ -85531,6 +85565,11 @@ export const proto = $root.proto = (() => {
                 if (d.chatMode != null) {
                     m.chatMode = d.chatMode >>> 0;
                 }
+                if (d.internalPilot != null) {
+                    if (typeof d.internalPilot !== "object")
+                        throw TypeError(".proto.internalPilot: object expected");
+                    m.internalPilot = $root.proto.Message.ChatModeFutureProof.InternalPilotTrigger.fromObject(d.internalPilot, n + 1);
+                }
                 return m;
             };
 
@@ -85542,6 +85581,11 @@ export const proto = $root.proto = (() => {
                     d.chatMode = m.chatMode;
                     if (o.oneofs)
                         d._chatMode = "chatMode";
+                }
+                if (m.internalPilot != null && m.hasOwnProperty("internalPilot")) {
+                    d.internalPilot = $root.proto.Message.ChatModeFutureProof.InternalPilotTrigger.toObject(m.internalPilot, o);
+                    if (o.oneofs)
+                        d._internalPilot = "internalPilot";
                 }
                 return d;
             };
@@ -86189,6 +86233,123 @@ export const proto = $root.proto = (() => {
             };
 
             return PaymentDetailsMessage;
+        })();
+
+        Message.UpiQrImageMessage = (function() {
+
+            function UpiQrImageMessage(p) {
+                if (p)
+                    for (var ks = Object.keys(p), i = 0; i < ks.length; ++i)
+                        if (p[ks[i]] != null && ks[i] !== "__proto__")
+                            this[ks[i]] = p[ks[i]];
+            }
+
+            UpiQrImageMessage.prototype.imageMessage = null;
+            UpiQrImageMessage.prototype.isPaymentRequest = null;
+
+            let $oneOfFields;
+
+            Object.defineProperty(UpiQrImageMessage.prototype, "_imageMessage", {
+                get: $util.oneOfGetter($oneOfFields = ["imageMessage"]),
+                set: $util.oneOfSetter($oneOfFields)
+            });
+
+            Object.defineProperty(UpiQrImageMessage.prototype, "_isPaymentRequest", {
+                get: $util.oneOfGetter($oneOfFields = ["isPaymentRequest"]),
+                set: $util.oneOfSetter($oneOfFields)
+            });
+
+            UpiQrImageMessage.create = function create(properties) {
+                return new UpiQrImageMessage(properties);
+            };
+
+            UpiQrImageMessage.encode = function encode(m, w) {
+                if (!w)
+                    w = $Writer.create();
+                if (m.imageMessage != null && Object.hasOwnProperty.call(m, "imageMessage"))
+                    $root.proto.Message.ImageMessage.encode(m.imageMessage, w.uint32(10).fork()).ldelim();
+                if (m.isPaymentRequest != null && Object.hasOwnProperty.call(m, "isPaymentRequest"))
+                    w.uint32(16).bool(m.isPaymentRequest);
+                return w;
+            };
+
+            UpiQrImageMessage.decode = function decode(r, l, e, n) {
+                if (!(r instanceof $Reader))
+                    r = $Reader.create(r);
+                if (n === undefined)
+                    n = 0;
+                if (n > $Reader.recursionLimit)
+                    throw Error("maximum nesting depth exceeded");
+                var c = l === undefined ? r.len : r.pos + l, m = new $root.proto.Message.UpiQrImageMessage();
+                while (r.pos < c) {
+                    var t = r.uint32();
+                    if (t === e)
+                        break;
+                    switch (t >>> 3) {
+                    case 1: {
+                            m.imageMessage = $root.proto.Message.ImageMessage.decode(r, r.uint32(), undefined, n + 1);
+                            break;
+                        }
+                    case 2: {
+                            m.isPaymentRequest = r.bool();
+                            break;
+                        }
+                    default:
+                        r.skipType(t & 7, n);
+                        break;
+                    }
+                }
+                return m;
+            };
+
+            UpiQrImageMessage.fromObject = function fromObject(d, n) {
+                if (d instanceof $root.proto.Message.UpiQrImageMessage)
+                    return d;
+                if (n === undefined)
+                    n = 0;
+                if (n > $util.recursionLimit)
+                    throw Error("maximum nesting depth exceeded");
+                var m = new $root.proto.Message.UpiQrImageMessage();
+                if (d.imageMessage != null) {
+                    if (typeof d.imageMessage !== "object")
+                        throw TypeError(".proto.imageMessage: object expected");
+                    m.imageMessage = $root.proto.Message.ImageMessage.fromObject(d.imageMessage, n + 1);
+                }
+                if (d.isPaymentRequest != null) {
+                    m.isPaymentRequest = Boolean(d.isPaymentRequest);
+                }
+                return m;
+            };
+
+            UpiQrImageMessage.toObject = function toObject(m, o) {
+                if (!o)
+                    o = {};
+                var d = {};
+                if (m.imageMessage != null && m.hasOwnProperty("imageMessage")) {
+                    d.imageMessage = $root.proto.Message.ImageMessage.toObject(m.imageMessage, o);
+                    if (o.oneofs)
+                        d._imageMessage = "imageMessage";
+                }
+                if (m.isPaymentRequest != null && m.hasOwnProperty("isPaymentRequest")) {
+                    d.isPaymentRequest = m.isPaymentRequest;
+                    if (o.oneofs)
+                        d._isPaymentRequest = "isPaymentRequest";
+                }
+                return d;
+            };
+
+            UpiQrImageMessage.prototype.toJSON = function toJSON() {
+                return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+            };
+
+            UpiQrImageMessage.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+                if (typeUrlPrefix === undefined) {
+                    typeUrlPrefix = "type.googleapis.com";
+                }
+                return typeUrlPrefix + "/proto.Message.UpiQrImageMessage";
+            };
+
+            return UpiQrImageMessage;
         })();
 
         return Message;
@@ -130652,6 +130813,7 @@ export const proto = $root.proto = (() => {
         UserDataAccessProvisioningRequest.prototype.identityToken = null;
         UserDataAccessProvisioningRequest.prototype.agentStateRootEnrollment = null;
 
+        UserDataAccessProvisioningRequest.prototype.indexStatus = null;
         let $oneOfFields;
 
         Object.defineProperty(UserDataAccessProvisioningRequest.prototype, "_userJid", {
@@ -130679,6 +130841,11 @@ export const proto = $root.proto = (() => {
             set: $util.oneOfSetter($oneOfFields)
         });
 
+        Object.defineProperty(UserDataAccessProvisioningRequest.prototype, "_indexStatus", {
+            get: $util.oneOfGetter($oneOfFields = ["indexStatus"]),
+            set: $util.oneOfSetter($oneOfFields)
+        });
+
         UserDataAccessProvisioningRequest.create = function create(properties) {
             return new UserDataAccessProvisioningRequest(properties);
         };
@@ -130696,6 +130863,8 @@ export const proto = $root.proto = (() => {
                 $root.proto.IdentityToken.encode(m.identityToken, w.uint32(34).fork()).ldelim();
             if (m.agentStateRootEnrollment != null && Object.hasOwnProperty.call(m, "agentStateRootEnrollment"))
                 $root.proto.AgentStateRootProvisioningRequest.encode(m.agentStateRootEnrollment, w.uint32(42).fork()).ldelim();
+            if (m.indexStatus != null && Object.hasOwnProperty.call(m, "indexStatus"))
+                $root.proto.UserDataIndexStatusRequest.encode(m.indexStatus, w.uint32(58).fork()).ldelim();
             return w;
         };
 
@@ -130730,6 +130899,10 @@ export const proto = $root.proto = (() => {
                     }
                 case 5: {
                         m.agentStateRootEnrollment = $root.proto.AgentStateRootProvisioningRequest.decode(r, r.uint32(), undefined, n + 1);
+                        break;
+                    }
+                case 7: {
+                        m.indexStatus = $root.proto.UserDataIndexStatusRequest.decode(r, r.uint32(), undefined, n + 1);
                         break;
                     }
                 default:
@@ -130772,6 +130945,11 @@ export const proto = $root.proto = (() => {
                     throw TypeError(".proto.agentStateRootEnrollment: object expected");
                 m.agentStateRootEnrollment = $root.proto.AgentStateRootProvisioningRequest.fromObject(d.agentStateRootEnrollment, n + 1);
             }
+            if (d.indexStatus != null) {
+                if (typeof d.indexStatus !== "object")
+                    throw TypeError(".proto.indexStatus: object expected");
+                m.indexStatus = $root.proto.UserDataIndexStatusRequest.fromObject(d.indexStatus, n + 1);
+            }
             return m;
         };
 
@@ -130804,6 +130982,11 @@ export const proto = $root.proto = (() => {
                 if (o.oneofs)
                     d._agentStateRootEnrollment = "agentStateRootEnrollment";
             }
+            if (m.indexStatus != null && m.hasOwnProperty("indexStatus")) {
+                d.indexStatus = $root.proto.UserDataIndexStatusRequest.toObject(m.indexStatus, o);
+                if (o.oneofs)
+                    d._indexStatus = "indexStatus";
+            }
             return d;
         };
 
@@ -130833,6 +131016,7 @@ export const proto = $root.proto = (() => {
         UserDataAccessProvisioningResponse.prototype.status = null;
         UserDataAccessProvisioningResponse.prototype.agentStateRootEnrollment = null;
 
+        UserDataAccessProvisioningResponse.prototype.indexStatus = null;
         let $oneOfFields;
 
         Object.defineProperty(UserDataAccessProvisioningResponse.prototype, "_status", {
@@ -130842,6 +131026,11 @@ export const proto = $root.proto = (() => {
 
         Object.defineProperty(UserDataAccessProvisioningResponse.prototype, "_agentStateRootEnrollment", {
             get: $util.oneOfGetter($oneOfFields = ["agentStateRootEnrollment"]),
+            set: $util.oneOfSetter($oneOfFields)
+        });
+
+        Object.defineProperty(UserDataAccessProvisioningResponse.prototype, "_indexStatus", {
+            get: $util.oneOfGetter($oneOfFields = ["indexStatus"]),
             set: $util.oneOfSetter($oneOfFields)
         });
 
@@ -130856,6 +131045,8 @@ export const proto = $root.proto = (() => {
                 w.uint32(8).int32(m.status);
             if (m.agentStateRootEnrollment != null && Object.hasOwnProperty.call(m, "agentStateRootEnrollment"))
                 $root.proto.AgentStateRootProvisioningResponse.encode(m.agentStateRootEnrollment, w.uint32(18).fork()).ldelim();
+            if (m.indexStatus != null && Object.hasOwnProperty.call(m, "indexStatus"))
+                $root.proto.UserDataIndexStatusResponse.encode(m.indexStatus, w.uint32(26).fork()).ldelim();
             return w;
         };
 
@@ -130878,6 +131069,10 @@ export const proto = $root.proto = (() => {
                     }
                 case 2: {
                         m.agentStateRootEnrollment = $root.proto.AgentStateRootProvisioningResponse.decode(r, r.uint32(), undefined, n + 1);
+                        break;
+                    }
+                case 3: {
+                        m.indexStatus = $root.proto.UserDataIndexStatusResponse.decode(r, r.uint32(), undefined, n + 1);
                         break;
                     }
                 default:
@@ -130904,6 +131099,11 @@ export const proto = $root.proto = (() => {
                     throw TypeError(".proto.agentStateRootEnrollment: object expected");
                 m.agentStateRootEnrollment = $root.proto.AgentStateRootProvisioningResponse.fromObject(d.agentStateRootEnrollment, n + 1);
             }
+            if (d.indexStatus != null) {
+                if (typeof d.indexStatus !== "object")
+                    throw TypeError(".proto.indexStatus: object expected");
+                m.indexStatus = $root.proto.UserDataIndexStatusResponse.fromObject(d.indexStatus, n + 1);
+            }
             return m;
         };
 
@@ -130920,6 +131120,11 @@ export const proto = $root.proto = (() => {
                 d.agentStateRootEnrollment = $root.proto.AgentStateRootProvisioningResponse.toObject(m.agentStateRootEnrollment, o);
                 if (o.oneofs)
                     d._agentStateRootEnrollment = "agentStateRootEnrollment";
+            }
+            if (m.indexStatus != null && m.hasOwnProperty("indexStatus")) {
+                d.indexStatus = $root.proto.UserDataIndexStatusResponse.toObject(m.indexStatus, o);
+                if (o.oneofs)
+                    d._indexStatus = "indexStatus";
             }
             return d;
         };
@@ -134116,6 +134321,699 @@ export const proto = $root.proto = (() => {
         };
 
         return FilterParameters;
+    })();
+
+    proto.UserDataIndexStatusRequest = (function() {
+
+        function UserDataIndexStatusRequest(p) {
+            if (p)
+                for (var ks = Object.keys(p), i = 0; i < ks.length; ++i)
+                    if (p[ks[i]] != null && ks[i] !== "__proto__")
+                        this[ks[i]] = p[ks[i]];
+        }
+
+        UserDataIndexStatusRequest.prototype.userJid = null;
+        UserDataIndexStatusRequest.prototype.graphqlAccessToken = null;
+        UserDataIndexStatusRequest.prototype.backupDeviceId = null;
+
+        let $oneOfFields;
+
+        Object.defineProperty(UserDataIndexStatusRequest.prototype, "_userJid", {
+            get: $util.oneOfGetter($oneOfFields = ["userJid"]),
+            set: $util.oneOfSetter($oneOfFields)
+        });
+
+        Object.defineProperty(UserDataIndexStatusRequest.prototype, "_graphqlAccessToken", {
+            get: $util.oneOfGetter($oneOfFields = ["graphqlAccessToken"]),
+            set: $util.oneOfSetter($oneOfFields)
+        });
+
+        Object.defineProperty(UserDataIndexStatusRequest.prototype, "_backupDeviceId", {
+            get: $util.oneOfGetter($oneOfFields = ["backupDeviceId"]),
+            set: $util.oneOfSetter($oneOfFields)
+        });
+
+        UserDataIndexStatusRequest.create = function create(properties) {
+            return new UserDataIndexStatusRequest(properties);
+        };
+
+        UserDataIndexStatusRequest.encode = function encode(m, w) {
+            if (!w)
+                w = $Writer.create();
+            if (m.userJid != null && Object.hasOwnProperty.call(m, "userJid"))
+                w.uint32(10).string(m.userJid);
+            if (m.graphqlAccessToken != null && Object.hasOwnProperty.call(m, "graphqlAccessToken"))
+                w.uint32(18).bytes(m.graphqlAccessToken);
+            if (m.backupDeviceId != null && Object.hasOwnProperty.call(m, "backupDeviceId"))
+                w.uint32(24).uint64(m.backupDeviceId);
+            return w;
+        };
+
+        UserDataIndexStatusRequest.decode = function decode(r, l, e, n) {
+            if (!(r instanceof $Reader))
+                r = $Reader.create(r);
+            if (n === undefined)
+                n = 0;
+            if (n > $Reader.recursionLimit)
+                throw Error("maximum nesting depth exceeded");
+            var c = l === undefined ? r.len : r.pos + l, m = new $root.proto.UserDataIndexStatusRequest();
+            while (r.pos < c) {
+                var t = r.uint32();
+                if (t === e)
+                    break;
+                switch (t >>> 3) {
+                case 1: {
+                        m.userJid = r.string();
+                        break;
+                    }
+                case 2: {
+                        m.graphqlAccessToken = r.bytes();
+                        break;
+                    }
+                case 3: {
+                        m.backupDeviceId = r.uint64();
+                        break;
+                    }
+                default:
+                    r.skipType(t & 7, n);
+                    break;
+                }
+            }
+            return m;
+        };
+
+        UserDataIndexStatusRequest.fromObject = function fromObject(d, n) {
+            if (d instanceof $root.proto.UserDataIndexStatusRequest)
+                return d;
+            if (n === undefined)
+                n = 0;
+            if (n > $util.recursionLimit)
+                throw Error("maximum nesting depth exceeded");
+            var m = new $root.proto.UserDataIndexStatusRequest();
+            if (d.userJid != null) {
+                m.userJid = String(d.userJid);
+            }
+            if (d.graphqlAccessToken != null) {
+                if (typeof d.graphqlAccessToken === "string")
+                    $util.base64.decode(d.graphqlAccessToken, m.graphqlAccessToken = $util.newBuffer($util.base64.length(d.graphqlAccessToken)), 0);
+                else if (d.graphqlAccessToken.length >= 0)
+                    m.graphqlAccessToken = d.graphqlAccessToken;
+            }
+            if (d.backupDeviceId != null) {
+                if ($util.Long)
+                    (m.backupDeviceId = $util.Long.fromValue(d.backupDeviceId)).unsigned = true;
+                else if (typeof d.backupDeviceId === "string")
+                    m.backupDeviceId = parseInt(d.backupDeviceId, 10);
+                else if (typeof d.backupDeviceId === "number")
+                    m.backupDeviceId = d.backupDeviceId;
+                else if (typeof d.backupDeviceId === "object")
+                    m.backupDeviceId = new $util.LongBits(d.backupDeviceId.low >>> 0, d.backupDeviceId.high >>> 0).toNumber(true);
+            }
+            return m;
+        };
+
+        UserDataIndexStatusRequest.toObject = function toObject(m, o) {
+            if (!o)
+                o = {};
+            var d = {};
+            if (m.userJid != null && m.hasOwnProperty("userJid")) {
+                d.userJid = m.userJid;
+                if (o.oneofs)
+                    d._userJid = "userJid";
+            }
+            if (m.graphqlAccessToken != null && m.hasOwnProperty("graphqlAccessToken")) {
+                d.graphqlAccessToken = o.bytes === String ? $util.base64.encode(m.graphqlAccessToken, 0, m.graphqlAccessToken.length) : o.bytes === Array ? Array.prototype.slice.call(m.graphqlAccessToken) : m.graphqlAccessToken;
+                if (o.oneofs)
+                    d._graphqlAccessToken = "graphqlAccessToken";
+            }
+            if (m.backupDeviceId != null && m.hasOwnProperty("backupDeviceId")) {
+                if (typeof m.backupDeviceId === "number")
+                    d.backupDeviceId = o.longs === String ? String(m.backupDeviceId) : m.backupDeviceId;
+                else
+                    d.backupDeviceId = o.longs === String ? longToString(m.backupDeviceId, true) : o.longs === Number ? longToNumber(m.backupDeviceId, true) : m.backupDeviceId;
+                if (o.oneofs)
+                    d._backupDeviceId = "backupDeviceId";
+            }
+            return d;
+        };
+
+        UserDataIndexStatusRequest.prototype.toJSON = function toJSON() {
+            return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        };
+
+        UserDataIndexStatusRequest.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+            if (typeUrlPrefix === undefined) {
+                typeUrlPrefix = "type.googleapis.com";
+            }
+            return typeUrlPrefix + "/proto.UserDataIndexStatusRequest";
+        };
+
+        return UserDataIndexStatusRequest;
+    })();
+
+    proto.UserDataIndexStatusResponse = (function() {
+
+        function UserDataIndexStatusResponse(p) {
+            if (p)
+                for (var ks = Object.keys(p), i = 0; i < ks.length; ++i)
+                    if (p[ks[i]] != null && ks[i] !== "__proto__")
+                        this[ks[i]] = p[ks[i]];
+        }
+
+        UserDataIndexStatusResponse.prototype.status = null;
+        UserDataIndexStatusResponse.prototype.nowMs = null;
+        UserDataIndexStatusResponse.prototype.indexExists = null;
+        UserDataIndexStatusResponse.prototype.indexStartedMs = null;
+        UserDataIndexStatusResponse.prototype.messagesIndexed = null;
+        UserDataIndexStatusResponse.prototype.newestMessageMs = null;
+        UserDataIndexStatusResponse.prototype.oldestMessageMs = null;
+        UserDataIndexStatusResponse.prototype.chatsTotal = null;
+        UserDataIndexStatusResponse.prototype.chatsComplete = null;
+        UserDataIndexStatusResponse.prototype.chatsAtOldest = null;
+        UserDataIndexStatusResponse.prototype.chatsBackfilling = null;
+        UserDataIndexStatusResponse.prototype.chatsNotStarted = null;
+        UserDataIndexStatusResponse.prototype.chatsStopped = null;
+        UserDataIndexStatusResponse.prototype.chatsWithGap = null;
+        UserDataIndexStatusResponse.prototype.chatsNewerUnread = null;
+        UserDataIndexStatusResponse.prototype.chatsOlderUnread = null;
+        UserDataIndexStatusResponse.prototype.backfillPausedAt = null;
+        UserDataIndexStatusResponse.prototype.inIndexingList = null;
+        UserDataIndexStatusResponse.prototype.nextPassAtMs = null;
+        UserDataIndexStatusResponse.prototype.labyrinthRead = null;
+
+        let $oneOfFields;
+
+        Object.defineProperty(UserDataIndexStatusResponse.prototype, "_status", {
+            get: $util.oneOfGetter($oneOfFields = ["status"]),
+            set: $util.oneOfSetter($oneOfFields)
+        });
+
+        Object.defineProperty(UserDataIndexStatusResponse.prototype, "_nowMs", {
+            get: $util.oneOfGetter($oneOfFields = ["nowMs"]),
+            set: $util.oneOfSetter($oneOfFields)
+        });
+
+        Object.defineProperty(UserDataIndexStatusResponse.prototype, "_indexExists", {
+            get: $util.oneOfGetter($oneOfFields = ["indexExists"]),
+            set: $util.oneOfSetter($oneOfFields)
+        });
+
+        Object.defineProperty(UserDataIndexStatusResponse.prototype, "_indexStartedMs", {
+            get: $util.oneOfGetter($oneOfFields = ["indexStartedMs"]),
+            set: $util.oneOfSetter($oneOfFields)
+        });
+
+        Object.defineProperty(UserDataIndexStatusResponse.prototype, "_messagesIndexed", {
+            get: $util.oneOfGetter($oneOfFields = ["messagesIndexed"]),
+            set: $util.oneOfSetter($oneOfFields)
+        });
+
+        Object.defineProperty(UserDataIndexStatusResponse.prototype, "_newestMessageMs", {
+            get: $util.oneOfGetter($oneOfFields = ["newestMessageMs"]),
+            set: $util.oneOfSetter($oneOfFields)
+        });
+
+        Object.defineProperty(UserDataIndexStatusResponse.prototype, "_oldestMessageMs", {
+            get: $util.oneOfGetter($oneOfFields = ["oldestMessageMs"]),
+            set: $util.oneOfSetter($oneOfFields)
+        });
+
+        Object.defineProperty(UserDataIndexStatusResponse.prototype, "_chatsTotal", {
+            get: $util.oneOfGetter($oneOfFields = ["chatsTotal"]),
+            set: $util.oneOfSetter($oneOfFields)
+        });
+
+        Object.defineProperty(UserDataIndexStatusResponse.prototype, "_chatsComplete", {
+            get: $util.oneOfGetter($oneOfFields = ["chatsComplete"]),
+            set: $util.oneOfSetter($oneOfFields)
+        });
+
+        Object.defineProperty(UserDataIndexStatusResponse.prototype, "_chatsAtOldest", {
+            get: $util.oneOfGetter($oneOfFields = ["chatsAtOldest"]),
+            set: $util.oneOfSetter($oneOfFields)
+        });
+
+        Object.defineProperty(UserDataIndexStatusResponse.prototype, "_chatsBackfilling", {
+            get: $util.oneOfGetter($oneOfFields = ["chatsBackfilling"]),
+            set: $util.oneOfSetter($oneOfFields)
+        });
+
+        Object.defineProperty(UserDataIndexStatusResponse.prototype, "_chatsNotStarted", {
+            get: $util.oneOfGetter($oneOfFields = ["chatsNotStarted"]),
+            set: $util.oneOfSetter($oneOfFields)
+        });
+
+        Object.defineProperty(UserDataIndexStatusResponse.prototype, "_chatsStopped", {
+            get: $util.oneOfGetter($oneOfFields = ["chatsStopped"]),
+            set: $util.oneOfSetter($oneOfFields)
+        });
+
+        Object.defineProperty(UserDataIndexStatusResponse.prototype, "_chatsWithGap", {
+            get: $util.oneOfGetter($oneOfFields = ["chatsWithGap"]),
+            set: $util.oneOfSetter($oneOfFields)
+        });
+
+        Object.defineProperty(UserDataIndexStatusResponse.prototype, "_chatsNewerUnread", {
+            get: $util.oneOfGetter($oneOfFields = ["chatsNewerUnread"]),
+            set: $util.oneOfSetter($oneOfFields)
+        });
+
+        Object.defineProperty(UserDataIndexStatusResponse.prototype, "_chatsOlderUnread", {
+            get: $util.oneOfGetter($oneOfFields = ["chatsOlderUnread"]),
+            set: $util.oneOfSetter($oneOfFields)
+        });
+
+        Object.defineProperty(UserDataIndexStatusResponse.prototype, "_backfillPausedAt", {
+            get: $util.oneOfGetter($oneOfFields = ["backfillPausedAt"]),
+            set: $util.oneOfSetter($oneOfFields)
+        });
+
+        Object.defineProperty(UserDataIndexStatusResponse.prototype, "_inIndexingList", {
+            get: $util.oneOfGetter($oneOfFields = ["inIndexingList"]),
+            set: $util.oneOfSetter($oneOfFields)
+        });
+
+        Object.defineProperty(UserDataIndexStatusResponse.prototype, "_nextPassAtMs", {
+            get: $util.oneOfGetter($oneOfFields = ["nextPassAtMs"]),
+            set: $util.oneOfSetter($oneOfFields)
+        });
+
+        Object.defineProperty(UserDataIndexStatusResponse.prototype, "_labyrinthRead", {
+            get: $util.oneOfGetter($oneOfFields = ["labyrinthRead"]),
+            set: $util.oneOfSetter($oneOfFields)
+        });
+
+        UserDataIndexStatusResponse.create = function create(properties) {
+            return new UserDataIndexStatusResponse(properties);
+        };
+
+        UserDataIndexStatusResponse.encode = function encode(m, w) {
+            if (!w)
+                w = $Writer.create();
+            if (m.status != null && Object.hasOwnProperty.call(m, "status"))
+                w.uint32(8).int32(m.status);
+            if (m.nowMs != null && Object.hasOwnProperty.call(m, "nowMs"))
+                w.uint32(16).int64(m.nowMs);
+            if (m.indexExists != null && Object.hasOwnProperty.call(m, "indexExists"))
+                w.uint32(24).bool(m.indexExists);
+            if (m.indexStartedMs != null && Object.hasOwnProperty.call(m, "indexStartedMs"))
+                w.uint32(40).int64(m.indexStartedMs);
+            if (m.messagesIndexed != null && Object.hasOwnProperty.call(m, "messagesIndexed"))
+                w.uint32(48).int64(m.messagesIndexed);
+            if (m.newestMessageMs != null && Object.hasOwnProperty.call(m, "newestMessageMs"))
+                w.uint32(56).int64(m.newestMessageMs);
+            if (m.oldestMessageMs != null && Object.hasOwnProperty.call(m, "oldestMessageMs"))
+                w.uint32(64).int64(m.oldestMessageMs);
+            if (m.chatsTotal != null && Object.hasOwnProperty.call(m, "chatsTotal"))
+                w.uint32(72).int32(m.chatsTotal);
+            if (m.chatsComplete != null && Object.hasOwnProperty.call(m, "chatsComplete"))
+                w.uint32(80).int32(m.chatsComplete);
+            if (m.chatsAtOldest != null && Object.hasOwnProperty.call(m, "chatsAtOldest"))
+                w.uint32(88).int32(m.chatsAtOldest);
+            if (m.chatsBackfilling != null && Object.hasOwnProperty.call(m, "chatsBackfilling"))
+                w.uint32(96).int32(m.chatsBackfilling);
+            if (m.chatsNotStarted != null && Object.hasOwnProperty.call(m, "chatsNotStarted"))
+                w.uint32(104).int32(m.chatsNotStarted);
+            if (m.chatsStopped != null && Object.hasOwnProperty.call(m, "chatsStopped"))
+                w.uint32(112).int32(m.chatsStopped);
+            if (m.chatsWithGap != null && Object.hasOwnProperty.call(m, "chatsWithGap"))
+                w.uint32(120).int32(m.chatsWithGap);
+            if (m.chatsNewerUnread != null && Object.hasOwnProperty.call(m, "chatsNewerUnread"))
+                w.uint32(128).int32(m.chatsNewerUnread);
+            if (m.chatsOlderUnread != null && Object.hasOwnProperty.call(m, "chatsOlderUnread"))
+                w.uint32(136).int32(m.chatsOlderUnread);
+            if (m.backfillPausedAt != null && Object.hasOwnProperty.call(m, "backfillPausedAt"))
+                w.uint32(152).int64(m.backfillPausedAt);
+            if (m.inIndexingList != null && Object.hasOwnProperty.call(m, "inIndexingList"))
+                w.uint32(192).bool(m.inIndexingList);
+            if (m.nextPassAtMs != null && Object.hasOwnProperty.call(m, "nextPassAtMs"))
+                w.uint32(200).int64(m.nextPassAtMs);
+            if (m.labyrinthRead != null && Object.hasOwnProperty.call(m, "labyrinthRead"))
+                w.uint32(216).int32(m.labyrinthRead);
+            return w;
+        };
+
+        UserDataIndexStatusResponse.decode = function decode(r, l, e, n) {
+            if (!(r instanceof $Reader))
+                r = $Reader.create(r);
+            if (n === undefined)
+                n = 0;
+            if (n > $Reader.recursionLimit)
+                throw Error("maximum nesting depth exceeded");
+            var c = l === undefined ? r.len : r.pos + l, m = new $root.proto.UserDataIndexStatusResponse();
+            while (r.pos < c) {
+                var t = r.uint32();
+                if (t === e)
+                    break;
+                switch (t >>> 3) {
+                case 1: {
+                        m.status = r.int32();
+                        break;
+                    }
+                case 2: {
+                        m.nowMs = r.int64();
+                        break;
+                    }
+                case 3: {
+                        m.indexExists = r.bool();
+                        break;
+                    }
+                case 5: {
+                        m.indexStartedMs = r.int64();
+                        break;
+                    }
+                case 6: {
+                        m.messagesIndexed = r.int64();
+                        break;
+                    }
+                case 7: {
+                        m.newestMessageMs = r.int64();
+                        break;
+                    }
+                case 8: {
+                        m.oldestMessageMs = r.int64();
+                        break;
+                    }
+                case 9: {
+                        m.chatsTotal = r.int32();
+                        break;
+                    }
+                case 10: {
+                        m.chatsComplete = r.int32();
+                        break;
+                    }
+                case 11: {
+                        m.chatsAtOldest = r.int32();
+                        break;
+                    }
+                case 12: {
+                        m.chatsBackfilling = r.int32();
+                        break;
+                    }
+                case 13: {
+                        m.chatsNotStarted = r.int32();
+                        break;
+                    }
+                case 14: {
+                        m.chatsStopped = r.int32();
+                        break;
+                    }
+                case 15: {
+                        m.chatsWithGap = r.int32();
+                        break;
+                    }
+                case 16: {
+                        m.chatsNewerUnread = r.int32();
+                        break;
+                    }
+                case 17: {
+                        m.chatsOlderUnread = r.int32();
+                        break;
+                    }
+                case 19: {
+                        m.backfillPausedAt = r.int64();
+                        break;
+                    }
+                case 24: {
+                        m.inIndexingList = r.bool();
+                        break;
+                    }
+                case 25: {
+                        m.nextPassAtMs = r.int64();
+                        break;
+                    }
+                case 27: {
+                        m.labyrinthRead = r.int32();
+                        break;
+                    }
+                default:
+                    r.skipType(t & 7, n);
+                    break;
+                }
+            }
+            return m;
+        };
+
+        UserDataIndexStatusResponse.fromObject = function fromObject(d, n) {
+            if (d instanceof $root.proto.UserDataIndexStatusResponse)
+                return d;
+            if (n === undefined)
+                n = 0;
+            if (n > $util.recursionLimit)
+                throw Error("maximum nesting depth exceeded");
+            var m = new $root.proto.UserDataIndexStatusResponse();
+            if (d.status != null) {
+                m.status = d.status >>> 0;
+            }
+            if (d.nowMs != null) {
+                if ($util.Long)
+                    (m.nowMs = $util.Long.fromValue(d.nowMs)).unsigned = false;
+                else if (typeof d.nowMs === "string")
+                    m.nowMs = parseInt(d.nowMs, 10);
+                else if (typeof d.nowMs === "number")
+                    m.nowMs = d.nowMs;
+                else if (typeof d.nowMs === "object")
+                    m.nowMs = new $util.LongBits(d.nowMs.low >>> 0, d.nowMs.high >>> 0).toNumber(false);
+            }
+            if (d.indexExists != null) {
+                m.indexExists = Boolean(d.indexExists);
+            }
+            if (d.indexStartedMs != null) {
+                if ($util.Long)
+                    (m.indexStartedMs = $util.Long.fromValue(d.indexStartedMs)).unsigned = false;
+                else if (typeof d.indexStartedMs === "string")
+                    m.indexStartedMs = parseInt(d.indexStartedMs, 10);
+                else if (typeof d.indexStartedMs === "number")
+                    m.indexStartedMs = d.indexStartedMs;
+                else if (typeof d.indexStartedMs === "object")
+                    m.indexStartedMs = new $util.LongBits(d.indexStartedMs.low >>> 0, d.indexStartedMs.high >>> 0).toNumber(false);
+            }
+            if (d.messagesIndexed != null) {
+                if ($util.Long)
+                    (m.messagesIndexed = $util.Long.fromValue(d.messagesIndexed)).unsigned = false;
+                else if (typeof d.messagesIndexed === "string")
+                    m.messagesIndexed = parseInt(d.messagesIndexed, 10);
+                else if (typeof d.messagesIndexed === "number")
+                    m.messagesIndexed = d.messagesIndexed;
+                else if (typeof d.messagesIndexed === "object")
+                    m.messagesIndexed = new $util.LongBits(d.messagesIndexed.low >>> 0, d.messagesIndexed.high >>> 0).toNumber(false);
+            }
+            if (d.newestMessageMs != null) {
+                if ($util.Long)
+                    (m.newestMessageMs = $util.Long.fromValue(d.newestMessageMs)).unsigned = false;
+                else if (typeof d.newestMessageMs === "string")
+                    m.newestMessageMs = parseInt(d.newestMessageMs, 10);
+                else if (typeof d.newestMessageMs === "number")
+                    m.newestMessageMs = d.newestMessageMs;
+                else if (typeof d.newestMessageMs === "object")
+                    m.newestMessageMs = new $util.LongBits(d.newestMessageMs.low >>> 0, d.newestMessageMs.high >>> 0).toNumber(false);
+            }
+            if (d.oldestMessageMs != null) {
+                if ($util.Long)
+                    (m.oldestMessageMs = $util.Long.fromValue(d.oldestMessageMs)).unsigned = false;
+                else if (typeof d.oldestMessageMs === "string")
+                    m.oldestMessageMs = parseInt(d.oldestMessageMs, 10);
+                else if (typeof d.oldestMessageMs === "number")
+                    m.oldestMessageMs = d.oldestMessageMs;
+                else if (typeof d.oldestMessageMs === "object")
+                    m.oldestMessageMs = new $util.LongBits(d.oldestMessageMs.low >>> 0, d.oldestMessageMs.high >>> 0).toNumber(false);
+            }
+            if (d.chatsTotal != null) {
+                m.chatsTotal = d.chatsTotal | 0;
+            }
+            if (d.chatsComplete != null) {
+                m.chatsComplete = d.chatsComplete | 0;
+            }
+            if (d.chatsAtOldest != null) {
+                m.chatsAtOldest = d.chatsAtOldest | 0;
+            }
+            if (d.chatsBackfilling != null) {
+                m.chatsBackfilling = d.chatsBackfilling | 0;
+            }
+            if (d.chatsNotStarted != null) {
+                m.chatsNotStarted = d.chatsNotStarted | 0;
+            }
+            if (d.chatsStopped != null) {
+                m.chatsStopped = d.chatsStopped | 0;
+            }
+            if (d.chatsWithGap != null) {
+                m.chatsWithGap = d.chatsWithGap | 0;
+            }
+            if (d.chatsNewerUnread != null) {
+                m.chatsNewerUnread = d.chatsNewerUnread | 0;
+            }
+            if (d.chatsOlderUnread != null) {
+                m.chatsOlderUnread = d.chatsOlderUnread | 0;
+            }
+            if (d.backfillPausedAt != null) {
+                if ($util.Long)
+                    (m.backfillPausedAt = $util.Long.fromValue(d.backfillPausedAt)).unsigned = false;
+                else if (typeof d.backfillPausedAt === "string")
+                    m.backfillPausedAt = parseInt(d.backfillPausedAt, 10);
+                else if (typeof d.backfillPausedAt === "number")
+                    m.backfillPausedAt = d.backfillPausedAt;
+                else if (typeof d.backfillPausedAt === "object")
+                    m.backfillPausedAt = new $util.LongBits(d.backfillPausedAt.low >>> 0, d.backfillPausedAt.high >>> 0).toNumber(false);
+            }
+            if (d.inIndexingList != null) {
+                m.inIndexingList = Boolean(d.inIndexingList);
+            }
+            if (d.nextPassAtMs != null) {
+                if ($util.Long)
+                    (m.nextPassAtMs = $util.Long.fromValue(d.nextPassAtMs)).unsigned = false;
+                else if (typeof d.nextPassAtMs === "string")
+                    m.nextPassAtMs = parseInt(d.nextPassAtMs, 10);
+                else if (typeof d.nextPassAtMs === "number")
+                    m.nextPassAtMs = d.nextPassAtMs;
+                else if (typeof d.nextPassAtMs === "object")
+                    m.nextPassAtMs = new $util.LongBits(d.nextPassAtMs.low >>> 0, d.nextPassAtMs.high >>> 0).toNumber(false);
+            }
+            if (d.labyrinthRead != null) {
+                m.labyrinthRead = d.labyrinthRead >>> 0;
+            }
+            return m;
+        };
+
+        UserDataIndexStatusResponse.toObject = function toObject(m, o) {
+            if (!o)
+                o = {};
+            var d = {};
+            if (m.status != null && m.hasOwnProperty("status")) {
+                d.status = m.status;
+                if (o.oneofs)
+                    d._status = "status";
+            }
+            if (m.nowMs != null && m.hasOwnProperty("nowMs")) {
+                if (typeof m.nowMs === "number")
+                    d.nowMs = o.longs === String ? String(m.nowMs) : m.nowMs;
+                else
+                    d.nowMs = o.longs === String ? longToString(m.nowMs, false) : o.longs === Number ? longToNumber(m.nowMs, false) : m.nowMs;
+                if (o.oneofs)
+                    d._nowMs = "nowMs";
+            }
+            if (m.indexExists != null && m.hasOwnProperty("indexExists")) {
+                d.indexExists = m.indexExists;
+                if (o.oneofs)
+                    d._indexExists = "indexExists";
+            }
+            if (m.indexStartedMs != null && m.hasOwnProperty("indexStartedMs")) {
+                if (typeof m.indexStartedMs === "number")
+                    d.indexStartedMs = o.longs === String ? String(m.indexStartedMs) : m.indexStartedMs;
+                else
+                    d.indexStartedMs = o.longs === String ? longToString(m.indexStartedMs, false) : o.longs === Number ? longToNumber(m.indexStartedMs, false) : m.indexStartedMs;
+                if (o.oneofs)
+                    d._indexStartedMs = "indexStartedMs";
+            }
+            if (m.messagesIndexed != null && m.hasOwnProperty("messagesIndexed")) {
+                if (typeof m.messagesIndexed === "number")
+                    d.messagesIndexed = o.longs === String ? String(m.messagesIndexed) : m.messagesIndexed;
+                else
+                    d.messagesIndexed = o.longs === String ? longToString(m.messagesIndexed, false) : o.longs === Number ? longToNumber(m.messagesIndexed, false) : m.messagesIndexed;
+                if (o.oneofs)
+                    d._messagesIndexed = "messagesIndexed";
+            }
+            if (m.newestMessageMs != null && m.hasOwnProperty("newestMessageMs")) {
+                if (typeof m.newestMessageMs === "number")
+                    d.newestMessageMs = o.longs === String ? String(m.newestMessageMs) : m.newestMessageMs;
+                else
+                    d.newestMessageMs = o.longs === String ? longToString(m.newestMessageMs, false) : o.longs === Number ? longToNumber(m.newestMessageMs, false) : m.newestMessageMs;
+                if (o.oneofs)
+                    d._newestMessageMs = "newestMessageMs";
+            }
+            if (m.oldestMessageMs != null && m.hasOwnProperty("oldestMessageMs")) {
+                if (typeof m.oldestMessageMs === "number")
+                    d.oldestMessageMs = o.longs === String ? String(m.oldestMessageMs) : m.oldestMessageMs;
+                else
+                    d.oldestMessageMs = o.longs === String ? longToString(m.oldestMessageMs, false) : o.longs === Number ? longToNumber(m.oldestMessageMs, false) : m.oldestMessageMs;
+                if (o.oneofs)
+                    d._oldestMessageMs = "oldestMessageMs";
+            }
+            if (m.chatsTotal != null && m.hasOwnProperty("chatsTotal")) {
+                d.chatsTotal = m.chatsTotal;
+                if (o.oneofs)
+                    d._chatsTotal = "chatsTotal";
+            }
+            if (m.chatsComplete != null && m.hasOwnProperty("chatsComplete")) {
+                d.chatsComplete = m.chatsComplete;
+                if (o.oneofs)
+                    d._chatsComplete = "chatsComplete";
+            }
+            if (m.chatsAtOldest != null && m.hasOwnProperty("chatsAtOldest")) {
+                d.chatsAtOldest = m.chatsAtOldest;
+                if (o.oneofs)
+                    d._chatsAtOldest = "chatsAtOldest";
+            }
+            if (m.chatsBackfilling != null && m.hasOwnProperty("chatsBackfilling")) {
+                d.chatsBackfilling = m.chatsBackfilling;
+                if (o.oneofs)
+                    d._chatsBackfilling = "chatsBackfilling";
+            }
+            if (m.chatsNotStarted != null && m.hasOwnProperty("chatsNotStarted")) {
+                d.chatsNotStarted = m.chatsNotStarted;
+                if (o.oneofs)
+                    d._chatsNotStarted = "chatsNotStarted";
+            }
+            if (m.chatsStopped != null && m.hasOwnProperty("chatsStopped")) {
+                d.chatsStopped = m.chatsStopped;
+                if (o.oneofs)
+                    d._chatsStopped = "chatsStopped";
+            }
+            if (m.chatsWithGap != null && m.hasOwnProperty("chatsWithGap")) {
+                d.chatsWithGap = m.chatsWithGap;
+                if (o.oneofs)
+                    d._chatsWithGap = "chatsWithGap";
+            }
+            if (m.chatsNewerUnread != null && m.hasOwnProperty("chatsNewerUnread")) {
+                d.chatsNewerUnread = m.chatsNewerUnread;
+                if (o.oneofs)
+                    d._chatsNewerUnread = "chatsNewerUnread";
+            }
+            if (m.chatsOlderUnread != null && m.hasOwnProperty("chatsOlderUnread")) {
+                d.chatsOlderUnread = m.chatsOlderUnread;
+                if (o.oneofs)
+                    d._chatsOlderUnread = "chatsOlderUnread";
+            }
+            if (m.backfillPausedAt != null && m.hasOwnProperty("backfillPausedAt")) {
+                if (typeof m.backfillPausedAt === "number")
+                    d.backfillPausedAt = o.longs === String ? String(m.backfillPausedAt) : m.backfillPausedAt;
+                else
+                    d.backfillPausedAt = o.longs === String ? longToString(m.backfillPausedAt, false) : o.longs === Number ? longToNumber(m.backfillPausedAt, false) : m.backfillPausedAt;
+                if (o.oneofs)
+                    d._backfillPausedAt = "backfillPausedAt";
+            }
+            if (m.inIndexingList != null && m.hasOwnProperty("inIndexingList")) {
+                d.inIndexingList = m.inIndexingList;
+                if (o.oneofs)
+                    d._inIndexingList = "inIndexingList";
+            }
+            if (m.nextPassAtMs != null && m.hasOwnProperty("nextPassAtMs")) {
+                if (typeof m.nextPassAtMs === "number")
+                    d.nextPassAtMs = o.longs === String ? String(m.nextPassAtMs) : m.nextPassAtMs;
+                else
+                    d.nextPassAtMs = o.longs === String ? longToString(m.nextPassAtMs, false) : o.longs === Number ? longToNumber(m.nextPassAtMs, false) : m.nextPassAtMs;
+                if (o.oneofs)
+                    d._nextPassAtMs = "nextPassAtMs";
+            }
+            if (m.labyrinthRead != null && m.hasOwnProperty("labyrinthRead")) {
+                d.labyrinthRead = m.labyrinthRead;
+                if (o.oneofs)
+                    d._labyrinthRead = "labyrinthRead";
+            }
+            return d;
+        };
+
+        UserDataIndexStatusResponse.prototype.toJSON = function toJSON() {
+            return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        };
+
+        UserDataIndexStatusResponse.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+            if (typeUrlPrefix === undefined) {
+                typeUrlPrefix = "type.googleapis.com";
+            }
+            return typeUrlPrefix + "/proto.UserDataIndexStatusResponse";
+        };
+
+        return UserDataIndexStatusResponse;
     })();
 
     proto.ReportingTokenInfo = (function() {
