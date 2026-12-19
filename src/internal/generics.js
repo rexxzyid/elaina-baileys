@@ -274,7 +274,10 @@ const CODE_MAP = {
 export const getErrorCodeFromStreamError = (node) => {
     const [reasonNode] = getAllBinaryNodeChildren(node);
     let reason = reasonNode?.tag || 'unknown';
-    const statusCode = +(node.attrs.code || CODE_MAP[reason] || DisconnectReason.badSession);
+    let statusCode = +(node.attrs.code || CODE_MAP[reason] || DisconnectReason.badSession);
+    if (reason === 'ack' && statusCode === DisconnectReason.badSession) {
+        statusCode = DisconnectReason.connectionClosed;
+    }
     if (statusCode === DisconnectReason.restartRequired) {
         reason = 'restart required';
     }

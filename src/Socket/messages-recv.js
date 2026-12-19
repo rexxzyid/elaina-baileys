@@ -532,10 +532,27 @@ export const makeMessagesRecvSocket = (config) => {
             }
         }
     };
+    const sentAckCache = new TTLCache({ stdTTL: 60 });
     const sendMessageAck = async (node, errorCode) => {
-        const stanza = buildAckStanza(node, errorCode, authState.creds.me.id);
-        logger.debug({ recv: { tag: node.tag, attrs: node.attrs }, sent: stanza.attrs }, 'sent ack');
-        await sendNode(stanza);
+        const ackKey = node.attrs.id && node.attrs.from ? `${node.tag}:${node.attrs.id}:${node.attrs.from}:${errorCode || ''}` : undefined;
+        if (ackKey && sentAckCache.has(ackKey)) {
+            logger.debug({ tag: node.tag, id: node.attrs.id }, 'skipping duplicate ack');
+            return;
+        }
+        if (ackKey) {
+            sentAckCache.set(ackKey, true);
+        }
+        try {
+            const stanza = buildAckStanza(node, errorCode, authState.creds.me?.id);
+            logger.debug({ recv: { tag: node.tag, attrs: node.attrs }, sent: stanza.attrs }, 'sent ack');
+            await sendNode(stanza);
+        }
+        catch (error) {
+            if (ackKey) {
+                sentAckCache.del(ackKey);
+            }
+            throw error;
+        }
     };
     const rejectCall = async (callId, callFrom) => {
         const stanza = {
