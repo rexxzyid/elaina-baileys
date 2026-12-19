@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict';
+import { EventEmitter } from 'node:events';
 import test from 'node:test';
 import { getErrorCodeFromStreamError } from '../src/internal/generics.js';
 import { buildAckStanza } from '../src/protocol/stanza-ack.js';
+import { attachStatusAckHandler } from '../src/Socket/status-ack.js';
 
 test('stream error ack 500 is transient connectionClosed, not badSession', () => {
     const node = { tag: 'stream:error', attrs: { code: '500' }, content: [{ tag: 'ack', attrs: {} }] };
@@ -13,6 +15,52 @@ test('other stream errors keep their status code', () => {
     assert.deepEqual(getErrorCodeFromStreamError(conflict), { reason: 'conflict', statusCode: 440 });
     const unknown = { tag: 'stream:error', attrs: { code: '500' }, content: [] };
     assert.deepEqual(getErrorCodeFromStreamError(unknown), { reason: 'unknown', statusCode: 500 });
+});
+
+test('CB:status stanza is acknowledged', async () => {
+    const ws = new EventEmitter();
+    const acked = [];
+    const logger = { debug() { }, error() { } };
+    attachStatusAckHandler(ws, node => {
+        acked.push(node);
+    }, logger);
+    const status = {
+        tag: 'status',
+        attrs: {
+            from: '120363410154606795@newsletter',
+            id: '3EB0695B21DA9E6D481DFB',
+            server_id: '175',
+            t: '1788496225',
+            is_sender: 'true'
+        }
+    };
+    ws.emit('CB:status', status);
+    await new Promise(resolve => setImmediate(resolve));
+    assert.equal(acked.length, 1);
+    assert.equal(acked[0], status);
+    const ack = buildAckStanza(status, undefined, '999@s.whatsapp.net');
+    assert.deepEqual(ack.attrs, {
+        id: '3EB0695B21DA9E6D481DFB',
+        to: '120363410154606795@newsletter',
+        class: 'status'
+    });
+    ws.emit('CB:status', { tag: 'status', attrs: { from: '120363410154606795@newsletter' } });
+    await new Promise(resolve => setImmediate(resolve));
+    assert.equal(acked.length, 1);
+});
+
+test('CB:status ack failure is logged without unhandled rejection', async () => {
+    const ws = new EventEmitter();
+    const errors = [];
+    attachStatusAckHandler(ws, () => {
+        throw new Error('send failed');
+    }, { debug() { }, error(...args) { errors.push(args); } });
+    ws.emit('CB:status', {
+        tag: 'status',
+        attrs: { from: '120363410154606795@newsletter', id: 'STATUS-ERR' }
+    });
+    await new Promise(resolve => setTimeout(resolve, 10));
+    assert.equal(errors.length, 1);
 });
 
 test('ack stanza shape for message and notification', () => {

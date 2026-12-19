@@ -9,6 +9,7 @@ import { ACCOUNT_RESTRICTED_TEXT, aesDecryptCTR, aesEncryptGCM, cleanMessage, Cu
 import { makeKeyedMutex, makeMutex } from '../internal/mutex.js';
 import { makeOfflineNodeProcessor } from './offline.js';
 import { buildAckStanza } from '../protocol/stanza-ack.js';
+import { attachStatusAckHandler } from './status-ack.js';
 import { buildMergedTcTokenIndexWrite, isTcTokenExpired, readTcTokenIndex, resolveIssuanceJid, resolveTcTokenJid, storeTcTokensFromIqResult, TC_TOKEN_INDEX_KEY } from '../protocol/tc-token.js';
 import { areJidsSameUser, binaryNodeToString, getAllBinaryNodeChildren, getBinaryNodeChild, getBinaryNodeChildBuffer, getBinaryNodeChildren, getBinaryNodeChildString, getBinaryNodeChildUInt, isHostedLidUser, isHostedPnUser, isJidGroup, isJidMetaAI, isJidNewsletter, isJidStatusBroadcast, isLidUser, isPnUser, jidDecode, jidNormalizedUser, S_WHATSAPP_NET } from '../WABinary/index.js';
 import { extractGroupMetadata } from './groups.js';
@@ -1914,6 +1915,7 @@ export const makeMessagesRecvSocket = (config) => {
     ws.on('CB:notification', async (node) => {
         await processNode('notification', node, 'handling notification', handleNotification);
     });
+    attachStatusAckHandler(ws, sendMessageAck, logger, binaryNodeToString);
     ws.on('CB:ack,class:message', (node) => {
         handleBadAck(node).catch(error => onUnexpectedError(error, 'handling bad ack'));
     });
