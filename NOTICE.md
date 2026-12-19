@@ -2,7 +2,7 @@
 
 Elaina Baileys is an independently maintained fork/distribution in the Baileys ecosystem.
 
-The upstream copyright and permission notice are preserved in `LICENSE`. Portions of the codebase derive from or were influenced by upstream Baileys work and subsequent forks, including the ItsLia lineage used as a development base.
+The upstream copyright and permission notice are preserved in `LICENSE`. Portions of the codebase derive from or were influenced by upstream Baileys work. The current structure and maintenance are Elaina Baileys' own.
 
 The integrated MessageBuilder retains its original author/watermark notice in `lib/MessageBuilder/index.js`.
 
