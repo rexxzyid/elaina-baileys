@@ -63,7 +63,16 @@ export const buildStartupBanner = (options = {}) => {
     const nodeStatus = nodeOk
         ? paint('green', '✔')
         : paint('red', `✖ butuh >=${minimum}`);
-    const environment = [`NODE_ENV=${env.NODE_ENV || 'development'}`, `TZ=${env.TZ || Intl.DateTimeFormat().resolvedOptions().timeZone || 'system'}`].join(' · ');
+    let timeZone = null;
+    try {
+        timeZone = typeof Intl !== 'undefined' && Intl.DateTimeFormat
+            ? Intl.DateTimeFormat().resolvedOptions().timeZone
+            : null;
+    }
+    catch {
+        timeZone = null;
+    }
+    const environment = [`NODE_ENV=${env.NODE_ENV || 'development'}`, `TZ=${env.TZ || timeZone || 'system'}`].join(' · ');
     return [
         `${paint('red', '🎄')} ${paint('red', DECORATION)} ${paint('red', '🎄')}`,
         `   ${paint('green', '❄')}  ${paint('white', 'Selamat Natal dari Elaina Baileys')}`,

@@ -19,13 +19,58 @@ const streamToBuffer = async (stream, maxBytes) => {
     return Buffer.concat(chunks);
 };
 
-export const normalizeVoiceText = value => String(value ?? '')
-    .normalize('NFKD')
-    .replace(/\p{M}/gu, '')
-    .toLowerCase()
-    .replace(/[^\p{L}\p{N}]+/gu, ' ')
-    .replace(/\s+/g, ' ')
-    .trim();
+const COMBINING_MARKS = /[\u0300-\u036f\u1ab0-\u1aff\u1dc0-\u1dff\u20d0-\u20ff\ufe20-\ufe2f]/g;
+const WORD_CHAR = /[0-9A-Za-z\u00c0-\u02af\u0370-\u03ff\u0400-\u052f\u0590-\u06ff\u0750-\u077f\u0900-\u0dff\u0e00-\u0eff\u0f00-\u0fff\u1000-\u109f\u10a0-\u10ff\u1100-\u11ff\u1200-\u137f\u1e00-\u1fff\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff\uac00-\ud7af]/;
+const LATIN_FOLD = {
+    à: 'a', á: 'a', â: 'a', ã: 'a', ä: 'a', å: 'a', ā: 'a', ă: 'a', ą: 'a',
+    ç: 'c', ć: 'c', ĉ: 'c', ċ: 'c', č: 'c', ď: 'd', đ: 'd',
+    è: 'e', é: 'e', ê: 'e', ë: 'e', ē: 'e', ĕ: 'e', ė: 'e', ę: 'e', ě: 'e',
+    ĝ: 'g', ğ: 'g', ġ: 'g', ģ: 'g', ĥ: 'h', ħ: 'h',
+    ì: 'i', í: 'i', î: 'i', ï: 'i', ĩ: 'i', ī: 'i', ĭ: 'i', į: 'i', ı: 'i',
+    ĵ: 'j', ķ: 'k', ĺ: 'l', ļ: 'l', ľ: 'l', ŀ: 'l', ł: 'l',
+    ñ: 'n', ń: 'n', ņ: 'n', ň: 'n',
+    ò: 'o', ó: 'o', ô: 'o', õ: 'o', ö: 'o', ø: 'o', ō: 'o', ŏ: 'o', ő: 'o',
+    ŕ: 'r', ŗ: 'r', ř: 'r', ś: 's', ŝ: 's', ş: 's', š: 's', ß: 'ss',
+    ţ: 't', ť: 't', ŧ: 't',
+    ù: 'u', ú: 'u', û: 'u', ü: 'u', ũ: 'u', ū: 'u', ŭ: 'u', ů: 'u', ű: 'u', ų: 'u',
+    ŵ: 'w', ý: 'y', ÿ: 'y', ŷ: 'y', ź: 'z', ż: 'z', ž: 'z'
+};
+const LATIN_CHARS = new RegExp(`[${Object.keys(LATIN_FOLD).join('')}]`, 'gi');
+
+const foldVoiceText = value => {
+    let folded = value;
+    if (typeof folded.normalize === 'function') {
+        try {
+            folded = folded.normalize('NFKD');
+        }
+        catch {
+            folded = value;
+        }
+    }
+    return folded
+        .replace(COMBINING_MARKS, '')
+        .replace(LATIN_CHARS, char => LATIN_FOLD[char] || LATIN_FOLD[char.toLowerCase()] || char)
+        .replace(/[ßẞ]/g, 'ss');
+};
+
+export const normalizeVoiceText = value => {
+    const folded = foldVoiceText(String(value ?? ''));
+    let result = '';
+    let pendingSpace = false;
+    for (const char of folded) {
+        if (WORD_CHAR.test(char)) {
+            if (pendingSpace && result) {
+                result += ' ';
+            }
+            pendingSpace = false;
+            result += char;
+        }
+        else {
+            pendingSpace = true;
+        }
+    }
+    return result.toLowerCase().replace(/\s+/g, ' ').trim();
+};
 
 export const matchVoiceWakePhrase = (transcript, phrases = []) => {
     const normalizedTranscript = normalizeVoiceText(transcript);
