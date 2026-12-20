@@ -533,7 +533,7 @@ export const makeMessagesRecvSocket = (config) => {
             }
         }
     };
-    const sentAckCache = new TTLCache({ stdTTL: 60 });
+    const sentAckCache = new TTLCache({ ttl: 1500 });
     const sendMessageAck = async (node, errorCode) => {
         const ackKey = node.attrs.id && node.attrs.from ? `${node.tag}:${node.attrs.id}:${node.attrs.from}:${errorCode || ''}` : undefined;
         if (ackKey && sentAckCache.has(ackKey)) {

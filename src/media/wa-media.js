@@ -771,6 +771,11 @@ export const downloadEncryptedContent = async (downloadUrl, { cipherKey, iv, mac
             : {}),
         Origin: DEFAULT_ORIGIN
     };
+    for (const name of Object.keys(headers)) {
+        if (name.toLowerCase() === 'range') {
+            delete headers[name];
+        }
+    }
     if (startChunk || endChunk) {
         headers.Range = `bytes=${startChunk}-`;
         if (endChunk) {
@@ -808,8 +813,7 @@ export const downloadEncryptedContent = async (downloadUrl, { cipherKey, iv, mac
     }
     let remainingBytes = Buffer.from([]);
     let macHoldback = Buffer.from([]);
-    const hasRangeHeader = Object.keys(headers).some(name => name.toLowerCase() === 'range');
-    const verifyMac = Boolean(macKey && !startByte && !endByte && !hasRangeHeader);
+    const verifyMac = Boolean(macKey && !startByte && !endByte);
     const hmac = verifyMac ? Crypto.createHmac('sha256', macKey).update(iv) : undefined;
     let aes;
     const pushBytes = (bytes, push) => {

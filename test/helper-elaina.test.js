@@ -60,6 +60,68 @@ test('helperElaina membongkar payload quoted lengkap dan reply document', async 
     assert.equal(sent[0].options.quoted, quoted);
 });
 
+test('helperElaina timeout juga membatasi pembacaan body', async () => {
+    const sock = { sendMessage: async () => ({}) };
+    attachHelperElaina(sock, { helperElaina: {
+        timeoutMs: 40,
+        fetchImpl: async (url, init) => ({
+            ok: true,
+            json: () => new Promise((resolve, reject) => {
+                const timer = setTimeout(() => resolve({ ok: true, answer: 'telat' }), 200);
+                init.signal.addEventListener('abort', () => {
+                    clearTimeout(timer);
+                    const error = new Error('aborted');
+                    error.name = 'AbortError';
+                    reject(error);
+                });
+            })
+        })
+    } });
+    await assert.rejects(
+        () => sock.helperElaina('123@g.us', 'hi', { send: false }),
+        /timeout setelah 40 ms/
+    );
+});
+
+test('helperElaina timeout tidak valid jatuh ke default', async () => {
+    const sock = { sendMessage: async () => ({}) };
+    attachHelperElaina(sock, { helperElaina: {
+        timeoutMs: Infinity,
+        fetchImpl: async (url, init) => new Promise((resolve, reject) => {
+            const timer = setTimeout(() => resolve({ ok: true, json: async () => ({ ok: true, answer: 'aman' }) }), 30);
+            init.signal.addEventListener('abort', () => {
+                clearTimeout(timer);
+                const error = new Error('aborted');
+                error.name = 'AbortError';
+                reject(error);
+            });
+        })
+    } });
+    const result = await sock.helperElaina('123@g.us', 'hi', { send: false });
+    assert.equal(result.answer, 'aman');
+});
+
+test('helperElaina membatasi payload lebar dan meredaksi nomor 8-9 digit', async () => {
+    const sock = { sendMessage: async () => ({}) };
+    let requestBody;
+    attachHelperElaina(sock, { helperElaina: { fetchImpl: async (url, init) => {
+        requestBody = JSON.parse(init.body);
+        return { ok: true, json: async () => ({ ok: true, answer: 'ok' }) };
+    } } });
+    const wide = { conversation: 'nomor 81234567 dan 812345678' };
+    for (let index = 0; index < 5000; index++) {
+        wide[`key${index}`] = { text: 'hello' };
+    }
+    const result = await sock.helperElaina('123@g.us', 'cek', { payload: wide, send: false });
+    assert.equal(result.payload.truncated, true);
+    assert.ok(result.payload.nodeCount <= 701);
+    assert.ok(Object.keys(result.payload.tree).length <= 700);
+    assert.ok(result.payload.rootKeys.length <= 100);
+    assert.ok(JSON.stringify(requestBody).length < 50000);
+    assert.match(result.payload.text.join(' '), /\[nomor\] dan \[nomor\]/);
+    assert.doesNotMatch(JSON.stringify(requestBody), /81234567|812345678/);
+});
+
 test('helperElaina replyContent mendukung tipe pesan lain', async () => {
     const sent = [];
     const sock = { sendMessage: async (jid, content, options) => { sent.push({ jid, content, options }); return {}; } };

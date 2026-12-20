@@ -244,6 +244,35 @@ test('download media memverifikasi MAC', async () => {
     }
 });
 
+test('download media mengabaikan Range dari caller agar MAC tetap diverifikasi', async () => {
+    const mediaKey = Buffer.alloc(32, 3);
+    const keys = await getMediaKeys(mediaKey, 'image');
+    const plain = Buffer.from('hello media mac range');
+    const cipher = createCipheriv('aes-256-cbc', keys.cipherKey, keys.iv);
+    const encrypted = Buffer.concat([cipher.update(plain), cipher.final()]);
+    const mac = createHmac('sha256', keys.macKey).update(keys.iv).update(encrypted).digest().subarray(0, 10);
+    const payload = Buffer.concat([encrypted, mac]);
+    const originalFetch = globalThis.fetch;
+    let sentHeaders;
+    try {
+        globalThis.fetch = async (_url, init) => {
+            sentHeaders = new Headers(init.headers);
+            return new Response(payload);
+        };
+        const stream = await downloadContentFromMessage(
+            { mediaKey, directPath: '/v/range-test' },
+            'image',
+            { options: { headers: { Range: 'bytes=0-9', 'X-Test': 'ok' } } }
+        );
+        assert.equal(sentHeaders.get('range'), null);
+        assert.equal(sentHeaders.get('x-test'), 'ok');
+        assert.deepEqual(await toBuffer(stream), plain);
+    }
+    finally {
+        globalThis.fetch = originalFetch;
+    }
+});
+
 test('WebSocket non-101 menghasilkan close bukan menggantung', async () => {
     const server = createServer((req, res) => {
         res.writeHead(403);
