@@ -535,7 +535,7 @@ export const makeMessagesRecvSocket = (config) => {
     };
     const sentAckCache = new TTLCache({ ttl: 1500 });
     const sendMessageAck = async (node, errorCode) => {
-        const ackKey = node.attrs.id && node.attrs.from ? `${node.tag}:${node.attrs.id}:${node.attrs.from}:${errorCode || ''}` : undefined;
+        const ackKey = node.tag !== 'status' && node.attrs.id && node.attrs.from ? `${node.tag}:${node.attrs.id}:${node.attrs.from}:${errorCode || ''}` : undefined;
         if (ackKey && sentAckCache.has(ackKey)) {
             logger.debug({ tag: node.tag, id: node.attrs.id }, 'skipping duplicate ack');
             return;
@@ -576,6 +576,7 @@ export const makeMessagesRecvSocket = (config) => {
         };
         await query(stanza);
     };
+    const isStatusReceipt = (node, jid) => node?.tag === 'status' || jid === 'status@broadcast' || node?.attrs?.from === 'status@broadcast' || getBinaryNodeChild(node, 'meta')?.attrs?.is_group_status === 'true';
     const sendRetryRequest = async (node, forceIncludeKeys = false, errorCode) => {
         const { fullMessage } = decodeMessageNode(node, authState.creds.me.id, authState.creds.me.lid || '');
         const { key: msgKey } = fullMessage;
@@ -665,7 +666,8 @@ export const makeMessagesRecvSocket = (config) => {
                 attrs: {
                     id: msgId,
                     type: 'retry',
-                    to: node.attrs.from
+                    to: node.attrs.from,
+                    ...(isStatusReceipt(node, node.attrs.from) ? { class: 'status' } : {})
                 },
                 content: [
                     {
@@ -1668,7 +1670,7 @@ export const makeMessagesRecvSocket = (config) => {
                             type = 'inactive';
                         }
                         acked = true;
-                        await answerDecrypted(node, () => sendReceipt(msg.key.remoteJid, participant, [msg.key.id], type));
+                        await answerDecrypted(node, () => sendReceipt(msg.key.remoteJid, participant, [msg.key.id], type, isStatusReceipt(node, msg.key.remoteJid) ? 'status' : undefined));
 
                         const isAnyHistoryMsg = getHistoryMsg(msg.message);
                         if (isAnyHistoryMsg) {

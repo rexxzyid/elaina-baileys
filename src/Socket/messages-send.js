@@ -133,7 +133,7 @@ export const makeMessagesSocket = (config) => {
         });
     };
 
-    const sendReceipt = async (jid, participant, messageIds, type) => {
+    const sendReceipt = async (jid, participant, messageIds, type, receiptClass) => {
         if (!messageIds || messageIds.length === 0) {
             throw new Boom('missing ids in receipt');
         }
@@ -143,6 +143,9 @@ export const makeMessagesSocket = (config) => {
                 id: messageIds[0]
             }
         };
+        if (receiptClass) {
+            node.attrs.class = receiptClass;
+        }
         const isReadReceipt = type === 'read' || type === 'read-self';
         if (isReadReceipt) {
             node.attrs.t = unixTimestampSeconds().toString();

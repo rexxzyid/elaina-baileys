@@ -231,7 +231,7 @@ export function makeCommunitiesSocket(config: any): {
         addBizAttributes: any;
         statusJidList: any;
     }) => Promise<any>;
-    sendReceipt: (jid: any, participant: any, messageIds: any, type: any) => Promise<void>;
+    sendReceipt: (jid: any, participant: any, messageIds: any, type: any, receiptClass?: any) => Promise<void>;
     sendReceipts: (keys: any, type: any) => Promise<void>;
     readMessages: (keys: any) => Promise<void>;
     refreshMediaConn: (forceGet?: boolean) => Promise<any>;

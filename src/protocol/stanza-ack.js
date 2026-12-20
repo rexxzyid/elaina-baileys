@@ -24,7 +24,7 @@ export function buildAckStanza(node, errorCode, meId) {
         stanza.attrs.type = attrs.type;
     }
 
-    if (tag === 'message' && meId) {
+    if ((tag === 'message' || tag === 'status') && meId) {
         stanza.attrs.from = meId;
     }
     return stanza;
