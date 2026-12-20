@@ -31,6 +31,7 @@ on:
 permissions:
   contents: write
   issues: write
+  id-token: write
 
 concurrency:
   group: elaina-baileys-auto-release
@@ -287,8 +288,6 @@ jobs:
           (steps.changes.outputs.changed == 'true' || github.event.inputs.force == 'true')
           && github.event_name == 'workflow_dispatch'
           && github.event.inputs.publish == 'true'
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
         shell: bash
         run: |
           VERSION=$(node -p 'require("./package.json").version')
@@ -296,17 +295,11 @@ jobs:
 
           echo "Preparing ${PACKAGE_NAME}@${VERSION}"
 
-          if [ -z "${NODE_AUTH_TOKEN}" ]; then
-            echo "NPM_TOKEN is missing. Skipping publish."
-            exit 0
-          fi
-
+          
           if npm view "${PACKAGE_NAME}@${VERSION}" version >/dev/null 2>&1; then
             echo "${PACKAGE_NAME}@${VERSION} sudah tersedia di NPM."
             exit 0
           fi
-
-          npm config set //registry.npmjs.org/:_authToken "${NODE_AUTH_TOKEN}"
 
           if [[ "$VERSION" == *"-"* ]]; then
             TAG=$(echo "$VERSION" | cut -d'-' -f2 | cut -d'.' -f1)
