@@ -1,4 +1,5 @@
 
+import './internal/no-icu.js';
 import makeWASocket from './Socket/index.js';
 import { AIRich, Button, ButtonV2, Carousel, MessageBuilder, Toolkit } from './MessageBuilder/index.js';
 import * as messageBuilderExtras from './MessageBuilder/extras.js';
