@@ -11569,6 +11569,12 @@ export const proto = $root.proto = (() => {
         BotMetadata.prototype.responsePartMetadata = null;
         BotMetadata.prototype.promptTemplateMetadata = null;
         BotMetadata.prototype.streamPhase = null;
+        Object.defineProperty(BotMetadata.prototype, "searchMetadata", {
+            get: function() { return this.sessionMetadata; },
+            set: function(value) { this.sessionMetadata = value; },
+            enumerable: true,
+            configurable: true
+        });
         let $oneOfFields;
 
         // Virtual OneOf for proto3 optional field
@@ -12201,6 +12207,11 @@ export const proto = $root.proto = (() => {
                     throw TypeError(".proto.BotMetadata.sessionMetadata: object expected");
                 m.sessionMetadata = $root.proto.BotSessionMetadata.fromObject(d.sessionMetadata, n + 1);
             }
+            if (d.searchMetadata != null) {
+                if (typeof d.searchMetadata !== "object")
+                    throw TypeError(".proto.BotMetadata.searchMetadata: object expected");
+                m.searchMetadata = $root.proto.BotSessionMetadata.fromObject(d.searchMetadata, n + 1);
+            }
             if (d.memuMetadata != null) {
                 if (typeof d.memuMetadata !== "object")
                     throw TypeError(".proto.BotMetadata.memuMetadata: object expected");
@@ -12437,6 +12448,9 @@ export const proto = $root.proto = (() => {
                 d.sessionMetadata = $root.proto.BotSessionMetadata.toObject(m.sessionMetadata, o);
                 if (o.oneofs)
                     d._sessionMetadata = "sessionMetadata";
+            }
+            if (d.sessionMetadata != null) {
+                d.searchMetadata = d.sessionMetadata;
             }
             if (m.memuMetadata != null && m.hasOwnProperty("memuMetadata")) {
                 d.memuMetadata = $root.proto.BotMemuMetadata.toObject(m.memuMetadata, o);
@@ -35797,6 +35811,12 @@ export const proto = $root.proto = (() => {
         EmbeddedMusic.prototype.derivedContentStartTimeInMs = null;
         EmbeddedMusic.prototype.overlapDurationInMs = null;
 
+        Object.defineProperty(EmbeddedMusic.prototype, "lastLicenseCheckTimestampMs", {
+            get: function() { return this.musicSongStartTimeInMs; },
+            set: function(value) { this.musicSongStartTimeInMs = value; },
+            enumerable: true,
+            configurable: true
+        });
         let $oneOfFields;
 
         // Virtual OneOf for proto3 optional field
@@ -36061,6 +36081,16 @@ export const proto = $root.proto = (() => {
                 else if (typeof d.musicSongStartTimeInMs === "object")
                     m.musicSongStartTimeInMs = new $util.LongBits(d.musicSongStartTimeInMs.low >>> 0, d.musicSongStartTimeInMs.high >>> 0).toNumber();
             }
+            if (d.lastLicenseCheckTimestampMs != null) {
+                if ($util.Long)
+                    (m.lastLicenseCheckTimestampMs = $util.Long.fromValue(d.lastLicenseCheckTimestampMs)).unsigned = false;
+                else if (typeof d.lastLicenseCheckTimestampMs === "string")
+                    m.lastLicenseCheckTimestampMs = parseInt(d.lastLicenseCheckTimestampMs, 10);
+                else if (typeof d.lastLicenseCheckTimestampMs === "number")
+                    m.lastLicenseCheckTimestampMs = d.lastLicenseCheckTimestampMs;
+                else if (typeof d.lastLicenseCheckTimestampMs === "object")
+                    m.lastLicenseCheckTimestampMs = new $util.LongBits(d.lastLicenseCheckTimestampMs.low >>> 0, d.lastLicenseCheckTimestampMs.high >>> 0).toNumber();
+            }
             if (d.derivedContentStartTimeInMs != null) {
                 if ($util.Long)
                     (m.derivedContentStartTimeInMs = $util.Long.fromValue(d.derivedContentStartTimeInMs)).unsigned = false;
@@ -36150,6 +36180,9 @@ export const proto = $root.proto = (() => {
                     d.musicSongStartTimeInMs = o.longs === String ? longToString(m.musicSongStartTimeInMs) : o.longs === Number ? longToNumber(m.musicSongStartTimeInMs) : m.musicSongStartTimeInMs;
                 if (o.oneofs)
                     d._musicSongStartTimeInMs = "musicSongStartTimeInMs";
+            }
+            if (d.musicSongStartTimeInMs != null) {
+                d.lastLicenseCheckTimestampMs = d.musicSongStartTimeInMs;
             }
             if (m.derivedContentStartTimeInMs != null && m.hasOwnProperty("derivedContentStartTimeInMs")) {
                 if (typeof m.derivedContentStartTimeInMs === "number")
@@ -87109,6 +87142,12 @@ export const proto = $root.proto = (() => {
         MessageContextInfo.prototype.acp2Setting = null;
         MessageContextInfo.prototype.lightE2Ee = null;
         MessageContextInfo.prototype.chatModeFutureProof = null;
+        Object.defineProperty(MessageContextInfo.prototype, "threadIds", {
+            get: function() { return this.threadId; },
+            set: function(value) { this.threadId = value; },
+            enumerable: true,
+            configurable: true
+        });
         let $oneOfFields;
 
         // Virtual OneOf for proto3 optional field
@@ -87492,14 +87531,15 @@ export const proto = $root.proto = (() => {
                     throw TypeError(".proto.MessageContextInfo.limitSharingV2: object expected");
                 m.limitSharingV2 = $root.proto.LimitSharing.fromObject(d.limitSharingV2, n + 1);
             }
-            if (d.threadId) {
-                if (!Array.isArray(d.threadId))
+            if (d.threadId || d.threadIds) {
+                var threads = d.threadId || d.threadIds;
+                if (!Array.isArray(threads))
                     throw TypeError(".proto.MessageContextInfo.threadId: array expected");
                 m.threadId = [];
-                for (var i = 0; i < d.threadId.length; ++i) {
-                    if (typeof d.threadId[i] !== "object")
+                for (var i = 0; i < threads.length; ++i) {
+                    if (typeof threads[i] !== "object")
                         throw TypeError(".proto.MessageContextInfo.threadId: object expected");
-                    m.threadId[i] = $root.proto.ThreadID.fromObject(d.threadId[i], n + 1);
+                    m.threadId[i] = $root.proto.ThreadID.fromObject(threads[i], n + 1);
                 }
             }
             switch (d.weblinkRenderConfig) {
@@ -87560,6 +87600,7 @@ export const proto = $root.proto = (() => {
             var d = {};
             if (o.arrays || o.defaults) {
                 d.threadId = [];
+                d.threadIds = [];
             }
             if (m.deviceListMetadata != null && m.hasOwnProperty("deviceListMetadata")) {
                 d.deviceListMetadata = $root.proto.DeviceListMetadata.toObject(m.deviceListMetadata, o);
@@ -87636,6 +87677,9 @@ export const proto = $root.proto = (() => {
                 for (var j = 0; j < m.threadId.length; ++j) {
                     d.threadId[j] = $root.proto.ThreadID.toObject(m.threadId[j], o);
                 }
+            }
+            if (d.threadId != null) {
+                d.threadIds = d.threadId;
             }
             if (m.weblinkRenderConfig != null && m.hasOwnProperty("weblinkRenderConfig")) {
                 d.weblinkRenderConfig = o.enums === String ? $root.proto.WebLinkRenderConfig[m.weblinkRenderConfig] === undefined ? m.weblinkRenderConfig : $root.proto.WebLinkRenderConfig[m.weblinkRenderConfig] : m.weblinkRenderConfig;
@@ -135309,6 +135353,7 @@ export const proto = $root.proto = (() => {
         SenderKeyDistributionMessage.prototype.iteration = null;
         SenderKeyDistributionMessage.prototype.chainKey = null;
         SenderKeyDistributionMessage.prototype.signingKey = null;
+        SenderKeyDistributionMessage.prototype.chainkeys = $util.emptyArray;
 
         let $oneOfFields;
 
@@ -135347,7 +135392,11 @@ export const proto = $root.proto = (() => {
                 w.uint32(8).uint32(m.id);
             if (m.iteration != null && Object.hasOwnProperty.call(m, "iteration"))
                 w.uint32(16).uint32(m.iteration);
-            if (m.chainKey != null && Object.hasOwnProperty.call(m, "chainKey"))
+            if (m.chainkeys != null && m.chainkeys.length) {
+                for (var i = 0; i < m.chainkeys.length; ++i)
+                    w.uint32(26).bytes(m.chainkeys[i]);
+            }
+            else if (m.chainKey != null && Object.hasOwnProperty.call(m, "chainKey"))
                 w.uint32(26).bytes(m.chainKey);
             if (m.signingKey != null && Object.hasOwnProperty.call(m, "signingKey"))
                 w.uint32(34).bytes(m.signingKey);
@@ -135376,7 +135425,11 @@ export const proto = $root.proto = (() => {
                         break;
                     }
                 case 3: {
-                        m.chainKey = r.bytes();
+                        var chain = r.bytes();
+                        m.chainKey = chain;
+                        if (!(m.chainkeys && m.chainkeys.length))
+                            m.chainkeys = [];
+                        m.chainkeys.push(chain);
                         break;
                     }
                 case 4: {
@@ -135411,6 +135464,19 @@ export const proto = $root.proto = (() => {
                 else if (d.chainKey.length >= 0)
                     m.chainKey = d.chainKey;
             }
+            if (d.chainkeys != null) {
+                if (!Array.isArray(d.chainkeys))
+                    throw TypeError(".proto.SenderKeyDistributionMessage.chainkeys: array expected");
+                m.chainkeys = [];
+                for (var i = 0; i < d.chainkeys.length; ++i) {
+                    if (typeof d.chainkeys[i] === "string")
+                        $util.base64.decode(d.chainkeys[i], m.chainkeys[i] = $util.newBuffer($util.base64.length(d.chainkeys[i])), 0);
+                    else if (d.chainkeys[i] != null && d.chainkeys[i].length >= 0)
+                        m.chainkeys[i] = d.chainkeys[i];
+                }
+                if (d.chainKey == null && m.chainkeys.length)
+                    m.chainKey = m.chainkeys[0];
+            }
             if (d.signingKey != null) {
                 if (typeof d.signingKey === "string")
                     $util.base64.decode(d.signingKey, m.signingKey = $util.newBuffer($util.base64.length(d.signingKey)), 0);
@@ -135438,6 +135504,12 @@ export const proto = $root.proto = (() => {
                 d.chainKey = o.bytes === String ? $util.base64.encode(m.chainKey, 0, m.chainKey.length) : o.bytes === Array ? Array.prototype.slice.call(m.chainKey) : m.chainKey;
                 if (o.oneofs)
                     d._chainKey = "chainKey";
+            }
+            if (m.chainkeys && m.chainkeys.length) {
+                d.chainkeys = [];
+                for (var j = 0; j < m.chainkeys.length; ++j) {
+                    d.chainkeys[j] = o.bytes === String ? $util.base64.encode(m.chainkeys[j], 0, m.chainkeys[j].length) : o.bytes === Array ? Array.prototype.slice.call(m.chainkeys[j]) : m.chainkeys[j];
+                }
             }
             if (m.signingKey != null && m.hasOwnProperty("signingKey")) {
                 d.signingKey = o.bytes === String ? $util.base64.encode(m.signingKey, 0, m.signingKey.length) : o.bytes === Array ? Array.prototype.slice.call(m.signingKey) : m.signingKey;

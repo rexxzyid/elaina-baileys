@@ -1735,6 +1735,7 @@ export namespace proto {
         suggestedPromptMetadata?: (proto.IBotSuggestedPromptMetadata|null);
         invokerJid?: (string|null);
         sessionMetadata?: (proto.IBotSessionMetadata|null);
+        searchMetadata?: (proto.IBotSessionMetadata|null);
         memuMetadata?: (proto.IBotMemuMetadata|null);
         timezone?: (string|null);
         reminderMetadata?: (proto.IBotReminderMetadata|null);
@@ -1787,6 +1788,7 @@ export namespace proto {
         public suggestedPromptMetadata?: (proto.IBotSuggestedPromptMetadata|null);
         public invokerJid?: (string|null);
         public sessionMetadata?: (proto.IBotSessionMetadata|null);
+        public searchMetadata?: (proto.IBotSessionMetadata|null);
         public memuMetadata?: (proto.IBotMemuMetadata|null);
         public timezone?: (string|null);
         public reminderMetadata?: (proto.IBotReminderMetadata|null);
@@ -5074,6 +5076,7 @@ export namespace proto {
         isExplicit?: (boolean|null);
         artworkMediaKey?: (Uint8Array|null);
         musicSongStartTimeInMs?: (number|Long|null);
+        lastLicenseCheckTimestampMs?: (number|Long|null);
         derivedContentStartTimeInMs?: (number|Long|null);
         overlapDurationInMs?: (number|Long|null);
     }
@@ -5092,6 +5095,7 @@ export namespace proto {
         public isExplicit?: (boolean|null);
         public artworkMediaKey?: (Uint8Array|null);
         public musicSongStartTimeInMs?: (number|Long|null);
+        public lastLicenseCheckTimestampMs?: (number|Long|null);
         public derivedContentStartTimeInMs?: (number|Long|null);
         public overlapDurationInMs?: (number|Long|null);
         public static create(properties?: proto.IEmbeddedMusic): proto.EmbeddedMusic;
@@ -12000,6 +12004,7 @@ export namespace proto {
         limitSharing?: (proto.ILimitSharing|null);
         limitSharingV2?: (proto.ILimitSharing|null);
         threadId?: (proto.IThreadID[]|null);
+        threadIds?: (proto.IThreadID[]|null);
         weblinkRenderConfig?: (proto.WebLinkRenderConfig|null);
         teeBotMetadata?: (Uint8Array|null);
     }
@@ -12027,6 +12032,7 @@ export namespace proto {
         public limitSharing?: (proto.ILimitSharing|null);
         public limitSharingV2?: (proto.ILimitSharing|null);
         public threadId: proto.IThreadID[];
+        public threadIds: proto.IThreadID[];
         public weblinkRenderConfig?: (proto.WebLinkRenderConfig|null);
         public teeBotMetadata?: (Uint8Array|null);
         public static create(properties?: proto.IMessageContextInfo): proto.MessageContextInfo;
@@ -19281,6 +19287,7 @@ export namespace proto {
         id?: (number|null);
         iteration?: (number|null);
         chainKey?: (Uint8Array|null);
+        chainkeys?: (Uint8Array[]|null);
         signingKey?: (Uint8Array|null);
     }
 
@@ -19289,6 +19296,7 @@ export namespace proto {
         public id?: (number|null);
         public iteration?: (number|null);
         public chainKey?: (Uint8Array|null);
+        public chainkeys?: (Uint8Array[]|null);
         public signingKey?: (Uint8Array|null);
         public static create(properties?: proto.ISenderKeyDistributionMessage): proto.SenderKeyDistributionMessage;
         public static encode(m: proto.ISenderKeyDistributionMessage, w?: $protobuf.Writer): $protobuf.Writer;
