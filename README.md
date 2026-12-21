@@ -68,3 +68,10 @@ For inquiries, collaborations, bug reports, or general support, feel free to rea
     <img src="https://img.shields.io/badge/Website-Maintainer-000000?style=for-the-badge&logo=vercel&logoColor=white" alt="Website Maintainer" />
   </a>
 </p>
+
+## Contributors
+
+Maintainer: [RexxHayanasi](https://github.com/rexxzyid)
+
+- [@ProScripter123](https://github.com/ProScripter123) - Contributor
+- [@ValdazGT](https://github.com/ValdazGT) - Contributor
