@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { viewOnceInfo } from '../src/messages/view-once.js';
 import { generateLoginNode, generateRegistrationNode } from '../src/protocol/validate-connection.js';
-import { getCompanionPlatformId } from '../src/auth/companion-reg.js';
+import { getCompanionPlatformId, getPairingCodePlatform, buildPairingQRData } from '../src/auth/companion-reg.js';
 import { proto } from '../WAProto/index.js';
 const baseConfig = {
     version: [2, 3000, 1058698095],
@@ -71,8 +71,13 @@ test('tanpa spoofAndroid registration tetap web', () => {
     assert.equal(props.platformType, proto.DeviceProps.PlatformType.CHROME);
 });
 test('spoofAndroid memakai companion platform Android', () => {
-    assert.equal(getCompanionPlatformId(['Ubuntu', 'Chrome', '22.04.4'], true), 'e');
-    assert.equal(getCompanionPlatformId(['Ubuntu', 'Chrome', '22.04.4'], false), '1');
+    const browser = ['Ubuntu', 'Chrome', '22.04.4'];
+    assert.equal(getCompanionPlatformId(browser, true), 'e');
+    assert.equal(getCompanionPlatformId(browser, false), '1');
+    assert.deepEqual(getPairingCodePlatform(browser, true), { id: 'e', display: 'Android (13)' });
+    assert.deepEqual(getPairingCodePlatform(browser, false), { id: '1', display: 'Chrome (Ubuntu)' });
+    assert.ok(buildPairingQRData('ref', 'noise', 'identity', 'adv', browser, true).endsWith(',e'));
+    assert.ok(buildPairingQRData('ref', 'noise', 'identity', 'adv', browser, false).endsWith(',1'));
 });
 test('tanpa spoofAndroid payload login tetap web', () => {
     const payload = generateLoginNode('6281234567890:1@s.whatsapp.net', { ...baseConfig, viewOnce: { spoofAndroid: false } });
