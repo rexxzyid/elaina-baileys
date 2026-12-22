@@ -63,8 +63,8 @@ test('interactive biz nodes name the flow of the first button', async () => {
             nativeFlow: { buttons: [{ type: 'cta_copy', text: 'Copy', code: 'SAVE10' }] }
         }
     });
-    assert.deepEqual(getBizNodeForMessage(copy).content[0].content[0].attrs, { v: '2', name: 'cta_copy' });
-    assert.equal(getBizBinaryNode(copy).content.find(node => node.tag === 'interactive').content[0].attrs.name, 'cta_copy');
+    assert.deepEqual(getBizNodeForMessage(copy).content[0].content[0].attrs, { name: 'mixed', v: '1' });
+    assert.equal(getBizBinaryNode(copy).content.find(node => node.tag === 'interactive').content[0].attrs.name, 'mixed');
 
     const mixed = await build({
         interactive: {
@@ -120,7 +120,11 @@ test('interactive native flow biz node memakai versi sesuai flow dan membuka wra
         }
     });
     const copyAttrs = getBizBinaryNode(copy).content.find(node => node.tag === 'interactive').content[0].attrs;
-    assert.deepEqual(copyAttrs, { v: '2', name: 'cta_copy' });
+    assert.deepEqual(copyAttrs, { name: 'mixed', v: '1' });
+    const copyInteractive = getBizBinaryNode(copy).content.find(node => node.tag === 'interactive');
+    assert.deepEqual(copyInteractive.attrs, { type: 'native_flow', v: '1' });
+    assert.equal(getBizBinaryNode(copy).content.some(node => node.tag === 'quality_control'), false);
+    assert.equal(getBizBinaryNode(copy).attrs.native_flow_name, undefined);
     const mapped = await build({
         interactive: {
             body: 'Bayar',
@@ -148,14 +152,14 @@ test('interactive native flow biz node memakai versi sesuai flow dan membuka wra
     );
     const wrapped = { viewOnceMessage: { message: copy } };
     assert.equal(shouldIncludeBizBinaryNode(wrapped), true);
-    assert.deepEqual(getBizNodeForMessage(wrapped).content[0].content[0].attrs, { v: '2', name: 'cta_copy' });
+    assert.deepEqual(getBizNodeForMessage(wrapped).content[0].content[0].attrs, { name: 'mixed', v: '1' });
     assert.deepEqual(
         getBizBinaryNode(wrapped).content.find(node => node.tag === 'interactive').content[0].attrs,
-        { v: '2', name: 'cta_copy' }
+        { name: 'mixed', v: '1' }
     );
 });
 
-test('biz node membawa atribut native_flow_name untuk kompatibilitas akun business', async () => {
+test('biz node cta_copy mengikuti envelope mixed dari WhatsApp Business Android', async () => {
     const copy = await build({
         interactive: {
             body: 'Kode kamu',
@@ -163,23 +167,33 @@ test('biz node membawa atribut native_flow_name untuk kompatibilitas akun busine
         }
     });
     const bizAttrs = getBizBinaryNode(copy).attrs;
-    assert.equal(bizAttrs.native_flow_name, 'cta_copy');
+    assert.equal(bizAttrs.native_flow_name, undefined);
     assert.equal(bizAttrs.actual_actors, '2');
     assert.equal(bizAttrs.host_storage, '2');
     assert.ok(bizAttrs.privacy_mode_ts);
+    assert.deepEqual(getBizNodeForMessage(copy).attrs, {});
+    const messageVersion = await build({
+        interactive: {
+            body: 'Kode kamu',
+            nativeFlow: { buttons: [{ type: 'cta_copy', text: 'Copy', code: 'SAVE10' }], messageVersion: 3 }
+        }
+    });
+    assert.deepEqual(
+        getBizBinaryNode(messageVersion).content.find(node => node.tag === 'interactive').content[0].attrs,
+        { name: 'mixed', v: '3' }
+    );
     const mixed = await build({
         interactive: {
             body: 'Pilih',
             nativeFlow: {
                 buttons: [
-                    { type: 'cta_copy', text: 'Copy', code: 'SAVE10' },
+                    { type: 'cta_url', text: 'Open', url: 'https://example.com' },
                     { type: 'quick_reply', id: 'yes', text: 'Yes' }
                 ]
             }
         }
     });
     assert.equal(getBizBinaryNode(mixed).attrs.native_flow_name, 'mixed');
-    assert.equal(getBizNodeForMessage(copy).attrs.native_flow_name, 'cta_copy');
     const template = getBizBinaryNode({ templateMessage: { hydratedTemplate: {} } });
     assert.equal(template.attrs.native_flow_name, 'mixed');
 });

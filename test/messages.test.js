@@ -1666,6 +1666,6 @@ test('button-builder-cta-copy-biz-flow', async () => {
     await new Button(sock).setBody('Kode kamu').addCopy('Copy', 'SAVE10').send('2@s.whatsapp.net');
     const node = calls[0].opts.additionalNodes[0];
     assert.equal(node.tag, 'biz');
-    assert.equal(node.content[0].content[0].attrs.name, 'cta_copy');
-    assert.equal(node.content[0].content[0].attrs.v, '2');
+    assert.equal(node.content[0].content[0].attrs.name, 'mixed');
+    assert.equal(node.content[0].content[0].attrs.v, '1');
 });

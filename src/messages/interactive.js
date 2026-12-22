@@ -371,6 +371,23 @@ export const unwrapMessageContent = content => {
     return content;
 };
 
+export const getNativeFlowEnvelope = content => {
+    const flowMessage = unwrapMessageContent(content)?.interactiveMessage?.nativeFlowMessage;
+    const flowName = getNativeFlowName(content);
+    if (flowMessage?.buttons?.[0]?.name === 'cta_copy') {
+        return {
+            name: MIXED_NATIVE_FLOW,
+            version: String(flowMessage.messageVersion ?? 1),
+            ctaCopy: true
+        };
+    }
+    return {
+        name: flowName,
+        version: flowName === MIXED_NATIVE_FLOW ? '9' : '2',
+        ctaCopy: false
+    };
+};
+
 export const getBizNodeForMessage = message => {
     const content = unwrapMessageContent(message);
     if (!content) {
@@ -382,21 +399,26 @@ export const getBizNodeForMessage = message => {
             : 'single_select';
         return { tag: 'biz', attrs: {}, content: [{ tag: 'list', attrs: { type, v: '2' } }] };
     }
-    const nativeFlowName = getNativeFlowName(content);
-    if (nativeFlowName) {
-        return {
-            tag: 'biz',
-            attrs: { native_flow_name: nativeFlowName },
-            content: [
-                {
-                    tag: 'interactive',
-                    attrs: { type: 'native_flow', v: '1' },
-                    content: [{ tag: 'native_flow', attrs: { v: nativeFlowName === MIXED_NATIVE_FLOW ? '9' : '2', name: nativeFlowName } }]
-                }
-            ]
-        };
+    if (!getNativeFlowName(content)) {
+        return undefined;
     }
-    return undefined;
+    const envelope = getNativeFlowEnvelope(content);
+    return {
+        tag: 'biz',
+        attrs: envelope.ctaCopy ? {} : { native_flow_name: envelope.name },
+        content: [
+            {
+                tag: 'interactive',
+                attrs: { type: 'native_flow', v: '1' },
+                content: [{
+                    tag: 'native_flow',
+                    attrs: envelope.ctaCopy
+                        ? { name: envelope.name, v: envelope.version }
+                        : { v: envelope.version, name: envelope.name }
+                }]
+            }
+        ]
+    };
 };
 
 const isWebMessageInfo = value => 'key' in value || 'message' in value;

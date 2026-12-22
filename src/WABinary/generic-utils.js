@@ -2,7 +2,7 @@
 import { Boom } from '@hapi/boom';
 import { randomBytes } from 'crypto';
 import { proto } from '../../WAProto/index.js';
-import { getNativeFlowName, unwrapMessageContent } from '../messages/interactive.js';
+import { getNativeFlowEnvelope, unwrapMessageContent } from '../messages/interactive.js';
 
 const indexCache = new WeakMap();
 export const getBinaryNodeChildren = (node, childTag) => {
@@ -154,21 +154,31 @@ export const getBizBinaryNode = (message) => {
         privacy_mode_ts: `${Date.now() / 1_000 | 0}`
     };
     if (flowMsg) {
-        const nativeFlowName = getNativeFlowName(content) ?? 'mixed';
-        return {
-            tag: 'biz',
-            attrs: { ...bizAttributes, native_flow_name: nativeFlowName },
+        const envelope = getNativeFlowEnvelope(content);
+        const interactiveNode = {
+            tag: 'interactive',
+            attrs: NATIVE_FLOW_ATTRIBUTE,
             content: [
                 {
-                    tag: 'interactive',
-                    attrs: NATIVE_FLOW_ATTRIBUTE,
-                    content: [
-                        {
-                            tag: 'native_flow',
-                            attrs: { v: nativeFlowName === 'mixed' ? '9' : '2', name: nativeFlowName }
-                        }
-                    ]
-                },
+                    tag: 'native_flow',
+                    attrs: envelope.ctaCopy
+                        ? { name: envelope.name, v: envelope.version }
+                        : { v: envelope.version, name: envelope.name }
+                }
+            ]
+        };
+        if (envelope.ctaCopy) {
+            return {
+                tag: 'biz',
+                attrs: bizAttributes,
+                content: [interactiveNode]
+            };
+        }
+        return {
+            tag: 'biz',
+            attrs: { ...bizAttributes, native_flow_name: envelope.name },
+            content: [
+                interactiveNode,
                 qualityContent
             ]
         };
