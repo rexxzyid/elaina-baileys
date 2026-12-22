@@ -1034,11 +1034,15 @@ export namespace proto {
     }
 
     interface IBotAgentDeepLinkMetadata {
+        pqPairingCiphertext?: (Uint8Array|null);
+        pairingSuite?: (number|null);
         clientPublicKey?: (Uint8Array|null);
         token?: (string|null);
     }
 
     class BotAgentDeepLinkMetadata implements IBotAgentDeepLinkMetadata {
+        public pqPairingCiphertext?: (Uint8Array|null);
+        public pairingSuite?: (number|null);
         public clientPublicKey?: (Uint8Array|null);
         constructor(p?: proto.IBotAgentDeepLinkMetadata);
         public token?: (string|null);
@@ -5598,6 +5602,7 @@ export namespace proto {
     }
 
     interface IHistorySync {
+        chatModeFutureProofStates?: (proto.IChatModeFutureProofState[]|null);
         spieKey?: (Uint8Array|null);
         omittedConversationMetadata?: (proto.IOmittedConversationMetadata|null);
         omittedConversationMetadataSnapshotId?: (string|null);
@@ -5627,6 +5632,7 @@ export namespace proto {
     }
 
     class HistorySync implements IHistorySync {
+        public chatModeFutureProofStates?: (proto.IChatModeFutureProofState[]|null);
         public spieKey?: (Uint8Array|null);
         public omittedConversationMetadata?: (proto.IOmittedConversationMetadata|null);
         public omittedConversationMetadataSnapshotId?: (string|null);
@@ -7333,6 +7339,7 @@ export namespace proto {
         }
 
         interface ICall {
+            serviceCallContext?: (proto.Message.Call.IServiceCallContext|null);
             reasonForCalling?: (proto.Message.Call.IReasonForCalling|null);
             callReason?: (string|null);
             callKey?: (Uint8Array|null);
@@ -7349,6 +7356,7 @@ export namespace proto {
         }
 
         class Call implements ICall {
+            public serviceCallContext?: (proto.Message.Call.IServiceCallContext|null);
             public reasonForCalling?: (proto.Message.Call.IReasonForCalling|null);
             public callReason?: (string|null);
             constructor(p?: proto.Message.ICall);
@@ -7373,6 +7381,33 @@ export namespace proto {
         }
 
         namespace Call {
+            interface IServiceCallContext {
+                version?: (number|null);
+                businessLid?: (string|null);
+                callerDeviceJid?: (string|null);
+                nativeCallId?: (string|null);
+            }
+
+            class ServiceCallContext implements IServiceCallContext {
+                constructor(p?: proto.Message.Call.IServiceCallContext);
+                public version?: (number|null);
+                public businessLid?: (string|null);
+                public callerDeviceJid?: (string|null);
+                public nativeCallId?: (string|null);
+                public _version?: "version";
+                public _businessLid?: "businessLid";
+                public _callerDeviceJid?: "callerDeviceJid";
+                public _nativeCallId?: "nativeCallId";
+                public static create(properties?: proto.Message.Call.IServiceCallContext): proto.Message.Call.ServiceCallContext;
+                public static encode(m: proto.Message.Call.IServiceCallContext, w?: $protobuf.Writer): $protobuf.Writer;
+                public static decode(r: ($protobuf.Reader|Uint8Array), l?: number): proto.Message.Call.ServiceCallContext;
+                public static fromObject(d: { [k: string]: any }): proto.Message.Call.ServiceCallContext;
+                public static toObject(m: proto.Message.Call.ServiceCallContext, o?: $protobuf.IConversionOptions): { [k: string]: any };
+                public toJSON(): { [k: string]: any };
+                public static getTypeUrl(typeUrlPrefix?: string): string;
+            }
+
+
             interface IReasonForCalling {
                 callId?: (string|null);
                 revision?: (number|null);
@@ -10710,6 +10745,7 @@ export namespace proto {
         }
 
         interface IProtocolMessage {
+            wasaPairingConfirm?: (proto.IWasaPairingConfirm|null);
             companionRecoveryKeyDistribution?: (proto.Message.ICompanionRecoveryKeyDistribution|null);
             syncRequestMutationRetry?: (proto.Message.ProtocolMessage.ISyncRequestMutationRetry|null);
             draftMessageSync?: (proto.IDraftMessageSync|null);
@@ -10754,6 +10790,7 @@ export namespace proto {
         }
 
         class ProtocolMessage implements IProtocolMessage {
+            public wasaPairingConfirm?: (proto.IWasaPairingConfirm|null);
             public companionRecoveryKeyDistribution?: (proto.Message.ICompanionRecoveryKeyDistribution|null);
             public syncRequestMutationRetry?: (proto.Message.ProtocolMessage.ISyncRequestMutationRetry|null);
             public draftMessageSync?: (proto.IDraftMessageSync|null);
@@ -17644,11 +17681,13 @@ export namespace proto {
     }
 
     interface ITEEFetchPrekeyBundleRequest {
+        pqSupport?: (boolean|null);
         identityToken?: (proto.IIdentityToken|null);
         identifier?: (string|null);
     }
 
     class TEEFetchPrekeyBundleRequest implements ITEEFetchPrekeyBundleRequest {
+        public pqSupport?: (boolean|null);
         constructor(p?: proto.ITEEFetchPrekeyBundleRequest);
         public identityToken?: (proto.IIdentityToken|null);
         public identifier?: (string|null);
@@ -17664,6 +17703,9 @@ export namespace proto {
     }
 
     interface ITEEFetchPrekeyBundleResponse {
+        kyberPrekeyPublic?: (Uint8Array|null);
+        kyberPrekeySignature?: (Uint8Array|null);
+        kyberPrekeyId?: (number|null);
         identityKey?: (Uint8Array|null);
         signedPrekeyPublic?: (Uint8Array|null);
         signedPrekeySignature?: (Uint8Array|null);
@@ -17675,6 +17717,9 @@ export namespace proto {
     }
 
     class TEEFetchPrekeyBundleResponse implements ITEEFetchPrekeyBundleResponse {
+        public kyberPrekeyPublic?: (Uint8Array|null);
+        public kyberPrekeySignature?: (Uint8Array|null);
+        public kyberPrekeyId?: (number|null);
         constructor(p?: proto.ITEEFetchPrekeyBundleResponse);
         public identityKey?: (Uint8Array|null);
         public signedPrekeyPublic?: (Uint8Array|null);
@@ -17721,6 +17766,7 @@ export namespace proto {
     }
 
     interface ITEELabyrinthReadBundle {
+        initialEpochRootKey?: (Uint8Array|null);
         graphqlAccessToken?: (Uint8Array|null);
         threadKeys?: (proto.ITEELabyrinthThreadKeys[]|null);
         backupDeviceId?: (number|Long|null);
@@ -17730,6 +17776,7 @@ export namespace proto {
     }
 
     class TEELabyrinthReadBundle implements ITEELabyrinthReadBundle {
+        public initialEpochRootKey?: (Uint8Array|null);
         constructor(p?: proto.ITEELabyrinthReadBundle);
         public graphqlAccessToken?: (Uint8Array|null);
         public threadKeys?: (proto.ITEELabyrinthThreadKeys[]|null);
@@ -18630,6 +18677,7 @@ export namespace proto {
     }
 
     interface IUserDataAccessProvisioningRequest {
+        deletion?: (proto.IUserDataDeletionRequest|null);
         indexStatus?: (proto.IUserDataIndexStatusRequest|null);
         userJid?: (string|null);
         labyrinthReadBundle?: (proto.ITEELabyrinthReadBundle|null);
@@ -18639,6 +18687,7 @@ export namespace proto {
     }
 
     class UserDataAccessProvisioningRequest implements IUserDataAccessProvisioningRequest {
+        public deletion?: (proto.IUserDataDeletionRequest|null);
         public indexStatus?: (proto.IUserDataIndexStatusRequest|null);
         constructor(p?: proto.IUserDataAccessProvisioningRequest);
         public userJid?: (string|null);
@@ -18661,12 +18710,14 @@ export namespace proto {
     }
 
     interface IUserDataAccessProvisioningResponse {
+        deletion?: (proto.IUserDataDeletionResponse|null);
         indexStatus?: (proto.IUserDataIndexStatusResponse|null);
         status?: (number|null);
         agentStateRootEnrollment?: (proto.IAgentStateRootProvisioningResponse|null);
     }
 
     class UserDataAccessProvisioningResponse implements IUserDataAccessProvisioningResponse {
+        public deletion?: (proto.IUserDataDeletionResponse|null);
         public indexStatus?: (proto.IUserDataIndexStatusResponse|null);
         constructor(p?: proto.IUserDataAccessProvisioningResponse);
         public status?: (number|null);
@@ -19274,6 +19325,118 @@ export namespace proto {
         public toJSON(): { [k: string]: any };
         public static getTypeUrl(typeUrlPrefix?: string): string;
     }
+
+    interface IChatModeFutureProofState {
+        chatId?: (string|null);
+        records?: (proto.IChatModeFutureProofRecord[]|null);
+    }
+
+    class ChatModeFutureProofState implements IChatModeFutureProofState {
+        constructor(p?: proto.IChatModeFutureProofState);
+        public chatId?: (string|null);
+        public records?: (proto.IChatModeFutureProofRecord[]|null);
+        public _chatId?: "chatId";
+        public static create(properties?: proto.IChatModeFutureProofState): proto.ChatModeFutureProofState;
+        public static encode(m: proto.IChatModeFutureProofState, w?: $protobuf.Writer): $protobuf.Writer;
+        public static decode(r: ($protobuf.Reader|Uint8Array), l?: number): proto.ChatModeFutureProofState;
+        public static fromObject(d: { [k: string]: any }): proto.ChatModeFutureProofState;
+        public static toObject(m: proto.ChatModeFutureProofState, o?: $protobuf.IConversionOptions): { [k: string]: any };
+        public toJSON(): { [k: string]: any };
+        public static getTypeUrl(typeUrlPrefix?: string): string;
+    }
+
+    interface IChatModeFutureProofRecord {
+        fpVersion?: (number|null);
+        fpType?: (number|null);
+        fpBlob?: (Uint8Array|null);
+    }
+
+    class ChatModeFutureProofRecord implements IChatModeFutureProofRecord {
+        constructor(p?: proto.IChatModeFutureProofRecord);
+        public fpVersion?: (number|null);
+        public fpType?: (number|null);
+        public fpBlob?: (Uint8Array|null);
+        public _fpVersion?: "fpVersion";
+        public _fpType?: "fpType";
+        public _fpBlob?: "fpBlob";
+        public static create(properties?: proto.IChatModeFutureProofRecord): proto.ChatModeFutureProofRecord;
+        public static encode(m: proto.IChatModeFutureProofRecord, w?: $protobuf.Writer): $protobuf.Writer;
+        public static decode(r: ($protobuf.Reader|Uint8Array), l?: number): proto.ChatModeFutureProofRecord;
+        public static fromObject(d: { [k: string]: any }): proto.ChatModeFutureProofRecord;
+        public static toObject(m: proto.ChatModeFutureProofRecord, o?: $protobuf.IConversionOptions): { [k: string]: any };
+        public toJSON(): { [k: string]: any };
+        public static getTypeUrl(typeUrlPrefix?: string): string;
+    }
+
+    interface IWasaPairingConfirm {
+        pairingSuite?: (number|null);
+        pairingRoutingToken?: (string|null);
+        offerDigest?: (Uint8Array|null);
+        confirmTag?: (Uint8Array|null);
+    }
+
+    class WasaPairingConfirm implements IWasaPairingConfirm {
+        constructor(p?: proto.IWasaPairingConfirm);
+        public pairingSuite?: (number|null);
+        public pairingRoutingToken?: (string|null);
+        public offerDigest?: (Uint8Array|null);
+        public confirmTag?: (Uint8Array|null);
+        public _pairingSuite?: "pairingSuite";
+        public _pairingRoutingToken?: "pairingRoutingToken";
+        public _offerDigest?: "offerDigest";
+        public _confirmTag?: "confirmTag";
+        public static create(properties?: proto.IWasaPairingConfirm): proto.WasaPairingConfirm;
+        public static encode(m: proto.IWasaPairingConfirm, w?: $protobuf.Writer): $protobuf.Writer;
+        public static decode(r: ($protobuf.Reader|Uint8Array), l?: number): proto.WasaPairingConfirm;
+        public static fromObject(d: { [k: string]: any }): proto.WasaPairingConfirm;
+        public static toObject(m: proto.WasaPairingConfirm, o?: $protobuf.IConversionOptions): { [k: string]: any };
+        public toJSON(): { [k: string]: any };
+        public static getTypeUrl(typeUrlPrefix?: string): string;
+    }
+
+    interface IUserDataDeletionResponse {
+        status?: (number|null);
+        steps?: (proto.UserDataDeletionResponse.IStep[]|null);
+    }
+
+    class UserDataDeletionResponse implements IUserDataDeletionResponse {
+        constructor(p?: proto.IUserDataDeletionResponse);
+        public status?: (number|null);
+        public steps?: (proto.UserDataDeletionResponse.IStep[]|null);
+        public _status?: "status";
+        public static create(properties?: proto.IUserDataDeletionResponse): proto.UserDataDeletionResponse;
+        public static encode(m: proto.IUserDataDeletionResponse, w?: $protobuf.Writer): $protobuf.Writer;
+        public static decode(r: ($protobuf.Reader|Uint8Array), l?: number): proto.UserDataDeletionResponse;
+        public static fromObject(d: { [k: string]: any }): proto.UserDataDeletionResponse;
+        public static toObject(m: proto.UserDataDeletionResponse, o?: $protobuf.IConversionOptions): { [k: string]: any };
+        public toJSON(): { [k: string]: any };
+        public static getTypeUrl(typeUrlPrefix?: string): string;
+    }
+
+    namespace UserDataDeletionResponse {
+        interface IStep {
+            kind?: (number|null);
+            outcome?: (number|null);
+        }
+
+        class Step implements IStep {
+            constructor(p?: proto.UserDataDeletionResponse.IStep);
+            public kind?: (number|null);
+            public outcome?: (number|null);
+            public _kind?: "kind";
+            public _outcome?: "outcome";
+            public static create(properties?: proto.UserDataDeletionResponse.IStep): proto.UserDataDeletionResponse.Step;
+            public static encode(m: proto.UserDataDeletionResponse.IStep, w?: $protobuf.Writer): $protobuf.Writer;
+            public static decode(r: ($protobuf.Reader|Uint8Array), l?: number): proto.UserDataDeletionResponse.Step;
+            public static fromObject(d: { [k: string]: any }): proto.UserDataDeletionResponse.Step;
+            public static toObject(m: proto.UserDataDeletionResponse.Step, o?: $protobuf.IConversionOptions): { [k: string]: any };
+            public toJSON(): { [k: string]: any };
+            public static getTypeUrl(typeUrlPrefix?: string): string;
+        }
+
+
+    }
+
 
     interface IReportingTokenInfo {
         reportingTagTimestamp?: (number|Long|null);
