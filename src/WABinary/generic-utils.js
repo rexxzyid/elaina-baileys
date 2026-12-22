@@ -1,6 +1,5 @@
 /* Elaina Baileys maintained distribution. Upstream notices and license are preserved in LICENSE and NOTICE.md. */
 import { Boom } from '@hapi/boom';
-import { randomBytes } from 'crypto';
 import { proto } from '../../WAProto/index.js';
 import { getNativeFlowEnvelope, unwrapMessageContent } from '../messages/interactive.js';
 
@@ -113,12 +112,6 @@ export function binaryNodeToString(node, i = 0) {
     return tag + content;
 }
 
-const DECISION_SOURCE_CONTENT = [
-    {
-        tag: 'decision_source',
-        attrs: { value: 'df' }
-    }
-];
 const getListTypeContent = (message) => ({
     tag: 'list',
     attrs: {
@@ -140,14 +133,6 @@ const MIXED_NATIVE_FLOW = {
 export const getBizBinaryNode = (message) => {
     const content = unwrapMessageContent(message) ?? {};
     const flowMsg = content.interactiveMessage?.nativeFlowMessage;
-    const qualityContent = {
-        tag: 'quality_control',
-        attrs: {
-            decision_id: randomBytes(20).toString('hex'),
-            source_type: 'third_party'
-        },
-        content: DECISION_SOURCE_CONTENT
-    };
     const bizAttributes = {
         actual_actors: '2',
         host_storage: '2',
@@ -177,10 +162,7 @@ export const getBizBinaryNode = (message) => {
         return {
             tag: 'biz',
             attrs: { ...bizAttributes, native_flow_name: envelope.name },
-            content: [
-                interactiveNode,
-                qualityContent
-            ]
+            content: [interactiveNode]
         };
     }
     const carouselFlow = content.interactiveMessage?.carouselMessage?.cards?.some(card => card?.nativeFlowMessage);
@@ -188,25 +170,19 @@ export const getBizBinaryNode = (message) => {
         return {
             tag: 'biz',
             attrs: { ...bizAttributes, native_flow_name: 'mixed' },
-            content: [
-                MIXED_NATIVE_FLOW,
-                qualityContent
-            ]
+            content: [MIXED_NATIVE_FLOW]
         };
     }
     if (content.listMessage) {
         return {
             tag: 'biz',
             attrs: bizAttributes,
-            content: [
-                getListTypeContent(content),
-                qualityContent
-            ]
+            content: [getListTypeContent(content)]
         };
     }
     return {
         tag: 'biz',
         attrs: bizAttributes,
-        content: [qualityContent]
+        content: []
     };
 };

@@ -21,57 +21,21 @@ export function getBizBinaryNode(message: any): {
         actual_actors: string;
         host_storage: string;
         privacy_mode_ts: string;
+        native_flow_name?: string;
     };
-    content: ({
+    content: {
         tag: string;
         attrs: {
-            decision_id: any;
-            source_type: string;
-        };
-        content: {
-            tag: string;
-            attrs: {
-                value: string;
-            };
-        }[];
-    } | {
-        tag: string;
-        attrs: {
-            type: string;
+            type?: string;
             v: string;
+            name?: string;
         };
-        content: {
+        content?: {
             tag: string;
             attrs: {
                 v: string;
                 name: any;
             };
         }[];
-    })[];
-} | {
-    tag: string;
-    attrs: {
-        actual_actors: string;
-        host_storage: string;
-        privacy_mode_ts: string;
-    };
-    content: ({
-        tag: string;
-        attrs: {
-            decision_id: any;
-            source_type: string;
-        };
-        content: {
-            tag: string;
-            attrs: {
-                value: string;
-            };
-        }[];
-    } | {
-        tag: string;
-        attrs: {
-            v: string;
-            type: string;
-        };
-    })[];
+    }[];
 };

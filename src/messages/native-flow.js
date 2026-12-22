@@ -28,6 +28,7 @@ export const NATIVE_FLOW_NAMES = Object.freeze([
     'account_authentication_request',
     'address_message',
     'mpm',
+    'split_payment',
     'offer_payment_account',
     'br_payment_state'
 ])
@@ -59,6 +60,7 @@ const BUTTON_NAME_TO_FLOW = Object.freeze({
     account_authentication_request: 'account_authentication_request',
     address_message: 'address_message',
     mpm: 'mpm',
+    split_payment: 'split_payment',
     cta_catalog: 'cta_catalog',
     send_location: 'send_location',
     call_permission_request: 'call_permission_request',
