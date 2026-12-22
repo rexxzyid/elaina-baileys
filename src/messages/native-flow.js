@@ -29,26 +29,7 @@ export const NATIVE_FLOW_NAMES = Object.freeze([
     'address_message',
     'mpm',
     'offer_payment_account',
-    'br_payment_state',
-    'voice_call',
-    'video_call',
-    'landline_call',
-    'cta_pix_code_copy',
-    'cta_app_link',
-    'appointment',
-    'view_product',
-    'otp',
-    'request_contact_info',
-    'agent_api_key',
-    'send_payment',
-    'location_request_message',
-    'split_payment',
-    'psi_nux_opt_in',
-    'psi_tos_opt_in',
-    'psi_opt_outs',
-    'ctwa_lightweight_conversation_feedback',
-    'wa_payment_fbpin_reset',
-    'wa_payment_learn_more'
+    'br_payment_state'
 ])
 
 const BUTTON_NAME_TO_FLOW = Object.freeze({
@@ -85,30 +66,9 @@ const BUTTON_NAME_TO_FLOW = Object.freeze({
     automated_greeting_message_view_catalog: 'automated_greeting_message_view_catalog',
     booking_status: 'booking_confirmation',
     menu_options: 'menu_options',
-    message_with_link: 'message_with_link',
+    a2ui_reply_action: 'a2ui_reply_action',
     offer_payment_account: 'offer_payment_account',
-    br_payment_state: 'br_payment_state',
-    voice_call: 'voice_call',
-    video_call: 'video_call',
-    landline_call: 'landline_call',
-    cta_reminder: 'payment_reminder',
-    cta_pix_code_copy: 'cta_pix_code_copy',
-    cta_app_link: 'cta_app_link',
-    appointment: 'appointment',
-    view_product: 'view_product',
-    otp: 'otp',
-    request_contact_info: 'request_contact_info',
-    agent_api_key: 'agent_api_key',
-    send_payment: 'send_payment',
-    location_request_message: 'location_request_message',
-    split_payment: 'split_payment',
-    review_and_pay_v2: 'order_details',
-    psi_nux_opt_in: 'psi_nux_opt_in',
-    psi_tos_opt_in: 'psi_tos_opt_in',
-    psi_opt_outs: 'psi_opt_outs',
-    ctwa_lightweight_conversation_feedback: 'ctwa_lightweight_conversation_feedback',
-    wa_payment_fbpin_reset: 'wa_payment_fbpin_reset',
-    wa_payment_learn_more: 'wa_payment_learn_more'
+    br_payment_state: 'br_payment_state'
 })
 
 export const WEB_SUPPORTED_INTERACTIVE_FLOWS = Object.freeze([
