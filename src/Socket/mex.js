@@ -1,7 +1,17 @@
 /* Elaina Baileys maintained distribution. Upstream notices and license are preserved in LICENSE and NOTICE.md. */
 import { Boom } from '@hapi/boom';
 import { QueryIds } from '../Types/Mex.js';
+import { ArgoWire, decodeArgoMessage, decodeArgoWireTypeStore, parseArgoHeader, sliceArgoMessage } from '../protocol/argo.js';
 import { getBinaryNodeChild, S_WHATSAPP_NET } from '../WABinary/index.js';
+const argoSchemas = new Map();
+const makeAdminCapabilitiesSchema = (dataPath = 'xwa2_newsletter_admin') => ArgoWire.executionResult(
+    ArgoWire.record([
+        ArgoWire.field(dataPath, ArgoWire.nullable(ArgoWire.record([
+            ArgoWire.field('capabilities', ArgoWire.array(ArgoWire.block(ArgoWire.string(), 'XWA2NewsletterAdminCapability', true))),
+            ArgoWire.field('id', ArgoWire.block(ArgoWire.string(), 'ID', true))
+        ])))
+    ])
+);
 const wMexQuery = (variables, queryId, query, generateMessageTag) => {
     return query({
         tag: 'iq',
@@ -20,81 +30,110 @@ const wMexQuery = (variables, queryId, query, generateMessageTag) => {
         ]
     });
 };
-const argoError = (queryId, dataPath, message) => new Boom(`Failed to parse Argo MEX response (${dataPath || queryId}): ${message}`, {
+const argoError = (queryId, dataPath, message, extra) => new Boom(`Failed to parse Argo MEX response (${dataPath || queryId || 'unknown'}): ${message}`, {
     statusCode: 502,
-    data: { queryId, dataPath }
+    data: { queryId, dataPath, ...(extra || {}) }
 });
-export const parseArgoAdminCapabilities = (content, queryId, dataPath) => {
-    const fail = (message) => { throw argoError(queryId, dataPath, message); };
-    if (!Buffer.isBuffer(content) || !content.length) fail('empty payload');
-    const label = (buf, state) => {
-        let value = 0n;
-        let shift = 0n;
-        while (state.pos < buf.length) {
-            const byte = buf[state.pos++];
-            value |= BigInt(byte & 0x7f) << shift;
-            if (!(byte & 0x80)) {
-                const signed = (value >> 1n) ^ -(value & 1n);
-                if (signed > BigInt(Number.MAX_SAFE_INTEGER) || signed < BigInt(Number.MIN_SAFE_INTEGER)) fail('label out of range');
-                return Number(signed);
+const wrapArgoDecode = (queryId, dataPath, fn) => {
+    try {
+        return fn();
+    }
+    catch (error) {
+        if (error instanceof Boom) throw error;
+        throw argoError(queryId, dataPath, error?.message || String(error));
+    }
+};
+export const registerArgoSchema = (key, wireType, options = {}) => {
+    if (typeof key !== 'string' || !key.length) {
+        throw new TypeError('Argo schema key must be a non-empty string');
+    }
+    if (!wireType || typeof wireType !== 'object' || typeof wireType.type !== 'string') {
+        throw new TypeError('Argo schema must be a valid WireType object');
+    }
+    const schema = options.wrapExecutionResult ? ArgoWire.executionResult(wireType) : wireType;
+    argoSchemas.set(key, schema);
+    return schema;
+};
+export const unregisterArgoSchema = (key) => argoSchemas.delete(key);
+export const getArgoSchema = (queryId, dataPath) => {
+    if (queryId && argoSchemas.has(queryId)) return argoSchemas.get(queryId);
+    if (dataPath && argoSchemas.has(dataPath)) return argoSchemas.get(dataPath);
+    return undefined;
+};
+export const loadArgoWireTypeStore = (input, aliasMap) => {
+    const store = decodeArgoWireTypeStore(input);
+    for (const [name, wireType] of store) {
+        argoSchemas.set(name, wireType);
+    }
+    if (aliasMap) {
+        const entries = aliasMap instanceof Map ? [...aliasMap.entries()] : Object.entries(aliasMap);
+        for (const [storeName, targetKey] of entries) {
+            const schema = store.get(storeName);
+            if (schema && typeof targetKey === 'string' && targetKey.length) {
+                argoSchemas.set(targetKey, schema);
             }
-            shift += 7n;
-            if (shift > 63n) fail('label too long');
         }
-        fail('truncated label');
-    };
-    const state = { pos: 0 };
-    label(content, state);
-    const blocks = [];
-    let core = null;
-    while (state.pos < content.length) {
-        const length = label(content, state);
-        if (length < 0 || state.pos + length > content.length) fail('invalid block length');
-        const segment = content.subarray(state.pos, state.pos + length);
-        state.pos += length;
-        if (state.pos === content.length) core = segment;
-        else blocks.push(segment);
     }
-    if (!core || !blocks.length) fail('missing string block or core');
-    const strings = Buffer.concat(blocks);
-    let stringPos = 0;
-    const seen = [];
-    const readString = (length) => {
-        if (length < -2) {
-            const value = seen[-length - 3];
-            if (typeof value !== 'string') fail('unknown string backreference');
-            return value;
+    return store;
+};
+export const parseArgoAdminCapabilities = (content, queryId, dataPath) => {
+    const targetPath = dataPath || 'xwa2_newsletter_admin';
+    return wrapArgoDecode(queryId, targetPath, () => {
+        const header = parseArgoHeader(content);
+        if (header.selfDescribing) {
+            return decodeArgoMessage(content, undefined);
         }
-        if (length < 0 || stringPos + length > strings.length) fail('invalid string length');
-        const value = strings.subarray(stringPos, stringPos + length).toString('utf-8');
-        stringPos += length;
-        seen.push(value);
-        return value;
-    };
-    const coreState = { pos: 0 };
-    const next = () => label(core, coreState);
-    if (next() !== 0 || next() !== 0) fail('unexpected nullable marker');
-    const count = next();
-    if (count < 0 || count > 10000) fail('invalid capabilities length');
-    const capabilities = Array.from({ length: count }, () => readString(next()));
-    const id = readString(next());
-    while (coreState.pos < core.length) {
-        if (next() !== -2) fail('unexpected trailing core label');
-    }
-    if (stringPos !== strings.length) fail('unconsumed string block bytes');
-    return { data: { [dataPath]: { capabilities, id } } };
+        return decodeArgoMessage(content, makeAdminCapabilitiesSchema(targetPath));
+    });
 };
 export const parseArgoNewsletterMetadata = (content, queryId, dataPath) => {
-    const raw = Buffer.isBuffer(content) ? content.toString('latin1') : String(content ?? '');
-    const match = raw.match(/120363\d{12}@newsletter/);
-    if (!match) throw argoError(queryId, dataPath, 'newsletter id not found in Argo payload');
-    return { data: { [dataPath]: { id: match[0] } } };
+    const targetPath = dataPath || 'xwa2_newsletter';
+    return wrapArgoDecode(queryId, targetPath, () => {
+        const customSchema = getArgoSchema(queryId, targetPath);
+        if (customSchema) {
+            return decodeArgoMessage(content, customSchema);
+        }
+        const header = parseArgoHeader(content);
+        if (header.selfDescribing) {
+            return decodeArgoMessage(content, undefined);
+        }
+        const sliced = sliceArgoMessage(content);
+        const candidates = header.inlineEverything ? [sliced.core] : sliced.blocks;
+        for (const block of candidates) {
+            const text = block.toString('latin1');
+            const match = text.match(/120363\d{12}@newsletter/);
+            if (match) {
+                return { data: { [targetPath]: { id: match[0] } } };
+            }
+        }
+        throw argoError(queryId, targetPath, 'newsletter id not found in Argo payload');
+    });
+};
+export const parseArgoMexResult = (content, queryId, dataPath) => {
+    return wrapArgoDecode(queryId, dataPath, () => {
+        if (!Buffer.isBuffer(content) && !(content instanceof Uint8Array)) {
+            throw argoError(queryId, dataPath, 'empty payload');
+        }
+        const customSchema = getArgoSchema(queryId, dataPath);
+        if (customSchema) {
+            return decodeArgoMessage(content, customSchema);
+        }
+        const header = parseArgoHeader(content);
+        if (header.selfDescribing) {
+            return decodeArgoMessage(content, undefined);
+        }
+        if (queryId === QueryIds.ADMIN_CAPABILITIES) {
+            return parseArgoAdminCapabilities(content, queryId, dataPath);
+        }
+        if (queryId === QueryIds.METADATA) {
+            return parseArgoNewsletterMetadata(content, queryId, dataPath);
+        }
+        throw argoError(queryId, dataPath, 'unsupported Argo schema for this query', { argoHeader: header });
+    });
 };
 const parseMexResult = (content, queryId, dataPath, format) => {
     if (format === 'argo') {
-        if (queryId === QueryIds.ADMIN_CAPABILITIES) return parseArgoAdminCapabilities(content, queryId, dataPath);
-        if (queryId === QueryIds.METADATA) return parseArgoNewsletterMetadata(content, queryId, dataPath);
-        throw argoError(queryId, dataPath, 'unsupported Argo schema for this query');
+        return parseArgoMexResult(content, queryId, dataPath);
     }
     const raw = Buffer.isBuffer(content) ? content.toString('utf-8') : String(content);
     const starts = [raw.indexOf('{'), raw.indexOf('[')].filter(index => index >= 0);
@@ -110,6 +149,28 @@ const parseMexResult = (content, queryId, dataPath, format) => {
         statusCode: 502,
         data: { queryId, dataPath, preview }
     });
+};
+export const parseMexNotificationPayload = (payloadNode, opName, fallbackFormat) => {
+    const content = payloadNode?.content;
+    if (content === undefined || content === null || Array.isArray(content)) {
+        throw new Boom(`Invalid MEX notification payload (${opName || payloadNode?.tag || 'unknown'})`, {
+            statusCode: 400,
+            data: { opName }
+        });
+    }
+    const format = payloadNode?.attrs?.format ?? fallbackFormat;
+    if (format === 'argo') {
+        const buf = Buffer.isBuffer(content) || content instanceof Uint8Array
+            ? content
+            : Buffer.from(String(content), 'binary');
+        return parseArgoMexResult(buf, opName, opName);
+    }
+    const raw = Buffer.isBuffer(content)
+        ? content.toString('utf-8')
+        : (content instanceof Uint8Array
+            ? Buffer.from(content.buffer, content.byteOffset, content.byteLength).toString('utf-8')
+            : String(content));
+    return JSON.parse(raw);
 };
 export const executeWMexQuery = async (variables, queryId, dataPath, query, generateMessageTag) => {
     const result = await wMexQuery(variables, queryId, query, generateMessageTag);

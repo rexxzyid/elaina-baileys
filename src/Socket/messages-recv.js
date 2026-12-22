@@ -16,6 +16,7 @@ import { buildMergedTcTokenIndexWrite, isTcTokenExpired, readTcTokenIndex, resol
 import { areJidsSameUser, binaryNodeToString, getAllBinaryNodeChildren, getBinaryNodeChild, getBinaryNodeChildBuffer, getBinaryNodeChildren, getBinaryNodeChildString, getBinaryNodeChildUInt, isHostedLidUser, isHostedPnUser, isJidGroup, isJidMetaAI, isJidNewsletter, isJidStatusBroadcast, isLidUser, isPnUser, jidDecode, jidNormalizedUser, S_WHATSAPP_NET } from '../WABinary/index.js';
 import { extractGroupMetadata } from './groups.js';
 import { makeMessagesSocket } from './messages-send.js';
+import { parseMexNotificationPayload } from './mex.js';
 const placeholderResendLocksByCache = new WeakMap();
 const getPlaceholderResendLocks = (cache) => {
     let locks = placeholderResendLocksByCache.get(cache);
@@ -231,10 +232,10 @@ export const makeMessagesRecvSocket = (config) => {
             }
             let mexResponse;
             try {
-                mexResponse = JSON.parse(updateNode.content.toString());
+                mexResponse = parseMexNotificationPayload(updateNode, opName, node.attrs?.format);
             }
             catch (error) {
-                logger.error({ err: error, opName }, 'failed to parse mex notification JSON');
+                logger.error({ err: error, opName, format: updateNode.attrs?.format ?? node.attrs?.format }, 'failed to parse mex notification payload');
                 return;
             }
             if (mexResponse.errors?.length) {
@@ -280,7 +281,7 @@ export const makeMessagesRecvSocket = (config) => {
                     if (handleNewsletterAdminProfileNotification(data)) {
                         break;
                     }
-                    await handleLegacyMexNewsletterNotification(node);
+                    await handleLegacyMexNewsletterNotification(node, mexResponse);
                     break;
                 case 'NotificationNewsletterOwnerUpdate':
                 case 'NotificationNewsletterAdminInviteRevoke':
@@ -290,7 +291,7 @@ export const makeMessagesRecvSocket = (config) => {
                 case 'NotificationNewsletterPaidPartnershipUpdate':
                 case 'NotificationNewsletterMilestone':
                 case 'NewsletterResponseStateUpdate':
-                    await handleLegacyMexNewsletterNotification(node);
+                    await handleLegacyMexNewsletterNotification(node, mexResponse);
                     break;
                 default:
                     logger.info({ opName }, 'unmodelled mex notification, emitting raw');
@@ -344,27 +345,23 @@ export const makeMessagesRecvSocket = (config) => {
         logger.info({ payload }, 'received message capping update');
         ev.emit('message-capping.update', payload);
     };
-    const handleLegacyMexNewsletterNotification = async (node) => {
+    const handleLegacyMexNewsletterNotification = async (node, preParsedData) => {
         const mexNode = getBinaryNodeChild(node, 'mex');
         const updateNode = mexNode?.content ? null : getBinaryNodeChild(node, 'update') || getAllBinaryNodeChildren(node)[0];
         const payloadNode = mexNode?.content ? mexNode : updateNode;
-        if (!payloadNode?.content) {
+        if (!payloadNode?.content && (!preParsedData || mexNode?.content)) {
             logger.warn({ node: binaryNodeToString(node) }, 'invalid mex newsletter notification');
             return;
         }
-        let data;
-        try {
-            const payloadContent = payloadNode.content;
-            if (Array.isArray(payloadContent)) {
-                logger.warn({ payloadNode }, 'invalid mex newsletter notification payload format');
+        let data = !mexNode?.content ? preParsedData : undefined;
+        if (!data) {
+            try {
+                data = parseMexNotificationPayload(payloadNode, payloadNode.attrs?.op_name, node.attrs?.format);
+            }
+            catch (error) {
+                logger.error({ err: error, node: binaryNodeToString(node) }, 'failed to parse mex newsletter notification');
                 return;
             }
-            const contentBuf = typeof payloadContent === 'string' ? Buffer.from(payloadContent, 'binary') : Buffer.from(payloadContent);
-            data = JSON.parse(contentBuf.toString());
-        }
-        catch (error) {
-            logger.error({ err: error, node: binaryNodeToString(node) }, 'failed to parse mex newsletter notification');
-            return;
         }
         const operation = data?.operation ?? payloadNode?.attrs?.op_name;
         let updates = data?.updates;
