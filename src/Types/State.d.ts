@@ -40,11 +40,8 @@ export type ConnectionState = {
      * When you are in this state, WhatsApp prevents outgoing messages and calls.
      */
     reachoutTimeLock?: ReachoutTimelockState;
-};
-export type ReachoutTimelockState = {
-    isActive?: boolean;
-    timeEnforcementEnds?: Date;
-    enforcementType?: ReachoutTimelockEnforcementType;
+    accountFailure?: AccountFailureInfo;
+    accountStatus?: AccountStatus;
 };
 export declare enum ReachoutTimelockEnforcementType {
     BIZ_COMMERCE_VIOLATION_ALCOHOL = "BIZ_COMMERCE_VIOLATION_ALCOHOL",
@@ -65,7 +62,8 @@ export declare enum ReachoutTimelockEnforcementType {
     BIZ_QUALITY = "BIZ_QUALITY",
     /** This means there is no restriction */
     DEFAULT = "DEFAULT",
-    WEB_COMPANION_ONLY = "WEB_COMPANION_ONLY"
+    WEB_COMPANION_ONLY = "WEB_COMPANION_ONLY",
+    RESTRICT_ALL_COMPANIONS = "RESTRICT_ALL_COMPANIONS"
 }
 export declare enum NewChatMessageCappingStatusType {
     NONE = "NONE",
@@ -94,4 +92,94 @@ export type NewChatMessageCapInfo = {
     ote_status?: NewChatMessageCappingOTEStatusType;
     mv_status?: NewChatMessageCappingMVStatusType;
     capping_status?: NewChatMessageCappingStatusType;
+    status?: NewChatMessageCappingStatusType;
+    jid?: string;
+    messageId?: string;
+};
+export type AccountFailureKind =
+    | 'generic'
+    | 'not-authorized'
+    | 'temporary-ban'
+    | 'locked'
+    | 'client-too-old'
+    | 'banned'
+    | 'bad-user-agent'
+    | 'internal-error'
+    | 'experimental'
+    | 'service-unavailable'
+    | 'unknown';
+export type AccountLogoutMessage = {
+    header: string | null;
+    subtext: string | null;
+    locale: string | null;
+};
+export type AccountFailureInfo = {
+    reason: number;
+    name: string;
+    kind: AccountFailureKind;
+    permanent: boolean;
+    temporary: boolean;
+    expired: boolean;
+    shouldLogout: boolean;
+    retryable: boolean;
+    code: number | null;
+    expireSeconds: number | null;
+    expiresAt: Date | null;
+    remainingMs: number | null;
+    message: string | null;
+    url: string | null;
+    location: string | null;
+    logoutMessage: AccountLogoutMessage | null;
+    attrs: Record<string, string>;
+};
+export type AccountTemporaryBan = {
+    active: boolean;
+    expired: boolean;
+    code: number | null;
+    expireSeconds: number | null;
+    expiresAt: Date | null;
+    remainingMs: number | null;
+    message: string | null;
+    url: string | null;
+    reason: number;
+};
+export type ReachoutTimelockState = {
+    isActive?: boolean;
+    timeEnforcementEnds?: Date;
+    enforcementType?: ReachoutTimelockEnforcementType;
+    remainingMs?: number | null;
+    expired?: boolean;
+};
+export type NewChatMessageCapResult = {
+    status: string;
+    capped: boolean;
+    warned: boolean;
+    unlimited: boolean;
+    totalQuota?: number;
+    usedQuota?: number;
+    remaining: number | null;
+    cycleStart?: number;
+    cycleEnd?: number;
+    serverTime?: number;
+    oteStatus?: string;
+    mvStatus?: string;
+    subscriptionStatus?: any;
+    response: any;
+};
+export type AccountStatus = {
+    status: 'healthy' | 'warned' | 'capped' | 'restricted' | 'temporarily-banned' | 'banned' | 'locked' | 'not-authorized' | AccountFailureKind | 'unknown';
+    healthy: boolean;
+    blocked: boolean;
+    restricted: boolean;
+    warned: boolean;
+    capped: boolean;
+    permanentBan: boolean;
+    locked: boolean;
+    notAuthorized: boolean;
+    temporaryBan: AccountTemporaryBan | null;
+    temporarySuspension: ReachoutTimelockState | null;
+    reachoutTimeLock: ReachoutTimelockState | null;
+    capping: NewChatMessageCapResult | null;
+    failure: AccountFailureInfo | null;
+    notes: string[];
 };

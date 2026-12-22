@@ -5,7 +5,7 @@ import { URL } from 'url';
 import { promisify } from 'util';
 import { proto } from '../../WAProto/index.js';
 import { INITIAL_PREKEY_COUNT, MIN_PREKEY_COUNT, NOISE_WA_HEADER, PROCESSABLE_HISTORY_TYPES, TimeMs, UPLOAD_TIMEOUT, PAIRING_RESPONSE_GRACE_MS } from '../Defaults/index.js';
-import { NewChatMessageCappingStatusType, QueryIds, ReachoutTimelockEnforcementType } from '../Types/index.js';
+import { QueryIds } from '../Types/index.js';
 import { DisconnectReason, XWAPaths } from '../Types/index.js';
 import { addTransactionCapability, aesEncryptCTR, bindWaitForConnectionUpdate, buildPairingQRData, bytesToCrockford, configureSuccessfulPairing, Curve, derivePairingCodeKey, generateLoginNode, generateMdTagPrefix, generateRegistrationNode, getCodeFromWSError, getErrorCodeFromStreamError, getNextPreKeysNode, getPairingCodePlatform, makeEventBuffer, makeNoiseHandler, promiseTimeout, sanitizeBrowser, signedKeyPair, stripUsernamePrefix, USERNAME_MAX_LENGTH, USERNAME_MIN_LENGTH, xmppSignedPreKey } from '../public-api.js';
 import { assertNodeErrorFree, binaryNodeToString, encodeBinaryNode, getAllBinaryNodeChildren, getBinaryNodeChild, getBinaryNodeChildren, isHostedLidUser, isLidUser, jidDecode, jidEncode, jidNormalizedUser, S_WHATSAPP_NET } from '../WABinary/index.js';
@@ -15,6 +15,7 @@ import { WebSocketClient } from './Client/index.js';
 import { executeWMexQuery } from './mex.js';
 import { isAndroidBrowser } from '../internal/android-browser.js';
 import { emitFrameCallbacks } from './frame-callbacks.js';
+import { buildAccountStatus, parseAccountFailure, parseNewChatMessageCap, parseReachoutTimelock } from './account-health.js';
 
 export const makeSocket = (config) => {
     const { waWebSocketUrl, connectTimeoutMs, logger, keepAliveIntervalMs, browser: configuredBrowser, auth: authState, printQRInTerminal, defaultQueryTimeoutMs, transactionOpts, qrTimeout, pairingCodeTimeoutMs, makeSignalRepository } = config;
@@ -22,6 +23,9 @@ export const makeSocket = (config) => {
     config.browser = browser;
     const publicWAMBuffer = new BinaryInfo();
     let serverTimeOffsetMs = 0;
+    let lastAccountFailure = null;
+    let lastReachoutTimeLock = null;
+    let lastMessageCap = null;
     const uqTagId = generateMdTagPrefix();
     const generateMessageTag = () => `${uqTagId}${epoch++}`;
     if (printQRInTerminal) {
@@ -613,13 +617,22 @@ export const makeSocket = (config) => {
                 logger.error({ err }, 'error in socket end handler');
             }
         }
-        ev.emit('connection.update', {
+        const closeUpdate = {
             connection: 'close',
             lastDisconnect: {
                 error,
                 date: new Date()
             }
-        });
+        };
+        if (error?.failure) {
+            closeUpdate.accountFailure = error.failure;
+            closeUpdate.accountStatus = buildAccountStatus({
+                failure: error.failure,
+                reachoutTimeLock: lastReachoutTimeLock,
+                capping: lastMessageCap
+            });
+        }
+        ev.emit('connection.update', closeUpdate);
         ev.removeAllListeners('connection.update');
         ev.destroy();
     };
@@ -1003,6 +1016,7 @@ export const makeSocket = (config) => {
         logger.info('opened connection to WA');
         clearTimeout(qrTimer);
         ev.emit('creds.update', { me: { ...authState.creds.me, lid: node.attrs.lid } });
+        lastAccountFailure = null;
         ev.emit('connection.update', { connection: 'open' });
         void sendUnifiedSession();
         if (node.attrs.lid && authState.creds.me?.id) {
@@ -1037,8 +1051,18 @@ export const makeSocket = (config) => {
     });
 
     ws.on('CB:failure', (node) => {
-        const reason = +(node.attrs.reason || 500);
-        void end(new Boom('Connection Failure', { statusCode: reason, data: node.attrs }));
+        const failure = parseAccountFailure(node);
+        lastAccountFailure = failure;
+        ev.emit('account.failure', failure);
+        const error = new Boom('Connection Failure', {
+            statusCode: failure.reason,
+            data: {
+                ...(node.attrs || {}),
+                failure
+            }
+        });
+        error.failure = failure;
+        void end(error);
     });
     ws.on('CB:ib,,downgrade_webclient', () => {
         void end(new Boom('Multi-device beta not joined', { statusCode: DisconnectReason.multideviceMismatch }));
@@ -1142,44 +1166,47 @@ export const makeSocket = (config) => {
 
     const fetchAccountReachoutTimelock = async () => {
         const queryResult = await executeWMexQuery({}, QueryIds.REACHOUT_TIMELOCK, XWAPaths.xwa2_fetch_account_reachout_timelock, query, generateMessageTag);
-        const result = {
-            isActive: !!queryResult?.is_active,
-            timeEnforcementEnds: queryResult?.time_enforcement_ends && queryResult?.time_enforcement_ends !== '0'
-                ? new Date(parseInt(queryResult.time_enforcement_ends, 10) * 1000)
-                : undefined,
-            enforcementType: queryResult?.enforcement_type ?? ReachoutTimelockEnforcementType.DEFAULT
-        };
+        const result = parseReachoutTimelock(queryResult);
+        lastReachoutTimeLock = result;
         ev.emit('connection.update', { reachoutTimeLock: result });
         return result;
     };
 
     const fetchNewChatMessageCap = async () => {
         const response = await executeWMexQuery({ input: { type: 'INDIVIDUAL_NEW_CHAT_THREAD' } }, QueryIds.MESSAGE_CAPPING_INFO, XWAPaths.xwa2_message_capping_info, query, generateMessageTag);
-        const toNumber = (value) => {
-            const parsed = Number.parseInt(String(value ?? ''), 10);
-            return Number.isFinite(parsed) ? parsed : undefined;
-        };
-        const totalQuota = toNumber(response?.total_quota);
-        const usedQuota = toNumber(response?.used_quota);
-        const status = response?.capping_status ?? NewChatMessageCappingStatusType.NONE;
-        const unlimited = totalQuota === undefined || totalQuota < 0;
-        return {
-            status,
-            capped: status === NewChatMessageCappingStatusType.CAPPED,
-            warned: status === NewChatMessageCappingStatusType.FIRST_WARNING || status === NewChatMessageCappingStatusType.SECOND_WARNING,
-            unlimited,
-            totalQuota,
-            usedQuota,
-            remaining: unlimited ? null : Math.max(totalQuota - (usedQuota ?? 0), 0),
-            cycleStart: toNumber(response?.cycle_start_timestamp),
-            cycleEnd: toNumber(response?.cycle_end_timestamp),
-            serverTime: toNumber(response?.server_sent_timestamp),
-            oteStatus: response?.ote_status,
-            mvStatus: response?.mv_status,
-            subscriptionStatus: response?.subscription_status,
-            response
-        };
+        const result = parseNewChatMessageCap(response);
+        lastMessageCap = result;
+        return result;
     };
+
+    const getAccountStatus = async ({ refresh = true } = {}) => {
+        if (refresh && !lastAccountFailure) {
+            const results = await Promise.allSettled([
+                fetchAccountReachoutTimelock(),
+                fetchNewChatMessageCap()
+            ]);
+            if (results[0].status === 'fulfilled') {
+                lastReachoutTimeLock = results[0].value;
+            }
+            if (results[1].status === 'fulfilled') {
+                lastMessageCap = results[1].value;
+            }
+        }
+        return buildAccountStatus({
+            failure: lastAccountFailure,
+            reachoutTimeLock: lastReachoutTimeLock,
+            capping: lastMessageCap
+        });
+    };
+    const getAccountFailure = () => lastAccountFailure;
+    const clearAccountFailure = () => {
+        lastAccountFailure = null;
+    };
+    ev.on('connection.update', (update) => {
+        if (update?.reachoutTimeLock) {
+            lastReachoutTimeLock = parseReachoutTimelock(update.reachoutTimeLock);
+        }
+    });
     return {
         type: 'md',
         ws,
@@ -1219,7 +1246,10 @@ export const makeSocket = (config) => {
         getLIDForUsername,
         getUsernameForLID,
         fetchAccountReachoutTimelock,
-        fetchNewChatMessageCap
+        fetchNewChatMessageCap,
+        getAccountStatus,
+        getAccountFailure,
+        clearAccountFailure
     };
 };
 

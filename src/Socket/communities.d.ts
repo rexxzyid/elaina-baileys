@@ -589,8 +589,28 @@ export function makeCommunitiesSocket(config: any): {
         isActive: boolean;
         timeEnforcementEnds: Date | undefined;
         enforcementType: any;
+        remainingMs?: number | null;
+        expired?: boolean;
     }>;
-    fetchNewChatMessageCap: () => Promise<any>;
+    fetchNewChatMessageCap: () => Promise<{
+        status: string;
+        capped: boolean;
+        warned: boolean;
+        unlimited: boolean;
+        totalQuota?: number;
+        usedQuota?: number;
+        remaining: number | null;
+        cycleStart?: number;
+        cycleEnd?: number;
+        serverTime?: number;
+        oteStatus?: string;
+        mvStatus?: string;
+        subscriptionStatus?: any;
+        response: any;
+    }>;
+    getAccountStatus: (options?: { refresh?: boolean }) => Promise<any>;
+    getAccountFailure: () => any;
+    clearAccountFailure: () => void;
 };
 export function extractCommunityMetadata(result: any): {
     id: any;

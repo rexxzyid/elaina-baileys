@@ -24,8 +24,9 @@ export function buildSpamListNode(jid: string, options?: {
     tag: string;
     attrs: Record<string, string>;
 };
+import type { AccountFailureInfo, AccountStatus, AccountTemporaryBan, NewChatMessageCapResult, ReachoutTimelockState } from '../Types/State.js';
 export function makeChatsSocket(config: any): {
-    checkAccountHealth: (jid: string) => Promise<{
+    checkAccountHealth: (jid: string, options?: { refresh?: boolean }) => Promise<{
         jid: string;
         exists: boolean;
         isBusiness: boolean;
@@ -37,7 +38,20 @@ export function makeChatsSocket(config: any): {
             warned: boolean;
             unlimited: boolean;
             remaining: number | null;
+            status: string;
+            healthy: boolean;
+            blocked: boolean;
+            restricted: boolean;
+            permanentBan: boolean;
+            locked: boolean;
+            notAuthorized: boolean;
+            temporaryBan: AccountTemporaryBan | null;
+            temporarySuspension: ReachoutTimelockState | null;
+            reachoutTimeLock: ReachoutTimelockState | null;
+            failure: AccountFailureInfo | null;
+            capping: NewChatMessageCapResult | null;
         } | null;
+        accountStatus: AccountStatus | null;
         notes: string[];
     }>;
     findUserId: (pnLid: any) => Promise<{
@@ -379,10 +393,9 @@ export function makeChatsSocket(config: any): {
     getUsernames: (...jids: any[]) => Promise<any>;
     getLIDForUsername: (username: string) => Promise<string | null>;
     getUsernameForLID: (lid: string) => Promise<string | null>;
-    fetchAccountReachoutTimelock: () => Promise<{
-        isActive: boolean;
-        timeEnforcementEnds: Date | undefined;
-        enforcementType: any;
-    }>;
-    fetchNewChatMessageCap: () => Promise<any>;
+    fetchAccountReachoutTimelock: () => Promise<ReachoutTimelockState>;
+    fetchNewChatMessageCap: () => Promise<NewChatMessageCapResult>;
+    getAccountStatus: (options?: { refresh?: boolean }) => Promise<AccountStatus>;
+    getAccountFailure: () => AccountFailureInfo | null;
+    clearAccountFailure: () => void;
 };

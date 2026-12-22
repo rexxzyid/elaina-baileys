@@ -22,6 +22,7 @@ export * from './auth/providers/mongo.js';
 export * from './auth/providers/redis.js';
 export * from './messages/link-preview.js';
 export * from './Socket/event-buffer.js';
+export * from './Socket/account-health.js';
 export * from './messages/process.js';
 export * from './messages/retry.js';
 export * from './internal/ttl-cache.js';

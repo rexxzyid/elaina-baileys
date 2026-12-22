@@ -31,6 +31,7 @@ export var ReachoutTimelockEnforcementType;
 
     ReachoutTimelockEnforcementType["DEFAULT"] = "DEFAULT";
     ReachoutTimelockEnforcementType["WEB_COMPANION_ONLY"] = "WEB_COMPANION_ONLY";
+    ReachoutTimelockEnforcementType["RESTRICT_ALL_COMPANIONS"] = "RESTRICT_ALL_COMPANIONS";
 })(ReachoutTimelockEnforcementType || (ReachoutTimelockEnforcementType = {}));
 export var NewChatMessageCappingStatusType;
 (function (NewChatMessageCappingStatusType) {

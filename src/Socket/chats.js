@@ -1484,7 +1484,7 @@ export const makeChatsSocket = (config) => {
         syncState = SyncState.Connecting;
         privacySettings = undefined;
     });
-    const checkAccountHealth = async (jid) => {
+    const checkAccountHealth = async (jid, options = {}) => {
         const number = String(jid).split('@')[0].split(':')[0];
         const info = {
             jid,
@@ -1494,15 +1494,51 @@ export const makeChatsSocket = (config) => {
             about: null,
             hasProfilePhoto: false,
             self: null,
+            accountStatus: null,
             notes: []
+        };
+        const accountStatusPromise = typeof sock.getAccountStatus === 'function'
+            ? sock.getAccountStatus(options).catch(() => null)
+            : Promise.resolve(null);
+        const applyAccountStatus = (accountStatus) => {
+            if (!accountStatus) {
+                return;
+            }
+            const cap = accountStatus.capping;
+            info.accountStatus = accountStatus;
+            info.self = {
+                capped: accountStatus.capped,
+                warned: accountStatus.warned,
+                unlimited: cap?.unlimited ?? true,
+                remaining: cap?.remaining ?? null,
+                status: accountStatus.status,
+                healthy: accountStatus.healthy,
+                blocked: accountStatus.blocked,
+                restricted: accountStatus.restricted,
+                permanentBan: accountStatus.permanentBan,
+                locked: accountStatus.locked,
+                notAuthorized: accountStatus.notAuthorized,
+                temporaryBan: accountStatus.temporaryBan,
+                temporarySuspension: accountStatus.temporarySuspension,
+                reachoutTimeLock: accountStatus.reachoutTimeLock,
+                failure: accountStatus.failure,
+                capping: cap
+            };
+            info.notes.push(...accountStatus.notes);
         };
         const [onWa] = await sock.onWhatsApp(number).catch(() => []);
         info.exists = !!onWa?.exists;
         if (onWa?.jid) {
             info.jid = onWa.jid;
         }
+        const accountStatus = await accountStatusPromise;
         if (!info.exists) {
-            info.notes.push('Nomor tidak terdaftar di WhatsApp');
+            if (accountStatus?.blocked) {
+                applyAccountStatus(accountStatus);
+            }
+            else {
+                info.notes.push('Nomor tidak terdaftar di WhatsApp');
+            }
             return info;
         }
         const biz = await getBusinessProfile(info.jid).catch(() => null);
@@ -1515,17 +1551,22 @@ export const makeChatsSocket = (config) => {
         info.about = entry?.status?.status ?? entry?.status ?? null;
         const pic = await profilePictureUrl(info.jid, 'image').catch(() => null);
         info.hasProfilePhoto = !!pic;
-        const cap = await sock.fetchNewChatMessageCap().catch(() => null);
-        if (cap) {
-            info.self = { capped: cap.capped, warned: cap.warned, unlimited: cap.unlimited, remaining: cap.remaining };
-            if (cap.capped) {
-                info.notes.push('Akunmu sedang di-cap untuk chat baru, rem dulu');
-            }
-            else if (cap.warned) {
-                info.notes.push('Akunmu sudah diperingatkan soal chat baru');
-            }
-            else {
-                info.notes.push('Akunmu sehat untuk chat baru');
+        if (accountStatus) {
+            applyAccountStatus(accountStatus);
+        }
+        else {
+            const cap = await sock.fetchNewChatMessageCap?.().catch(() => null);
+            if (cap) {
+                info.self = { capped: cap.capped, warned: cap.warned, unlimited: cap.unlimited, remaining: cap.remaining };
+                if (cap.capped) {
+                    info.notes.push('Akunmu sedang di-cap untuk chat baru, rem dulu');
+                }
+                else if (cap.warned) {
+                    info.notes.push('Akunmu sudah diperingatkan soal chat baru');
+                }
+                else {
+                    info.notes.push('Akunmu sehat untuk chat baru');
+                }
             }
         }
         return info;

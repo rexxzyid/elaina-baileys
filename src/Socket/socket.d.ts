@@ -1,4 +1,5 @@
 /* Elaina Baileys maintained distribution. Upstream notices and license are preserved in LICENSE and NOTICE.md. */
+import type { AccountFailureInfo, AccountStatus, NewChatMessageCapResult, ReachoutTimelockState } from '../Types/State.js';
 export function makeSocket(config: any): {
     type: string;
     ws: WebSocketClient;
@@ -65,26 +66,11 @@ export function makeSocket(config: any): {
     }>>;
     getLIDForUsername: (username: string) => Promise<string | null>;
     getUsernameForLID: (lid: string) => Promise<string | null>;
-    fetchAccountReachoutTimelock: () => Promise<{
-        isActive: boolean;
-        timeEnforcementEnds: Date | undefined;
-        enforcementType: any;
-    }>;
-    fetchNewChatMessageCap: () => Promise<{
-        status: string;
-        capped: boolean;
-        warned: boolean;
-        totalQuota?: number;
-        usedQuota?: number;
-        remaining?: number;
-        cycleStart?: number;
-        cycleEnd?: number;
-        serverTime?: number;
-        oteStatus?: string;
-        mvStatus?: string;
-        subscriptionStatus?: string;
-        response: any;
-    }>;
+    fetchAccountReachoutTimelock: () => Promise<ReachoutTimelockState>;
+    fetchNewChatMessageCap: () => Promise<NewChatMessageCapResult>;
+    getAccountStatus: (options?: { refresh?: boolean }) => Promise<AccountStatus>;
+    getAccountFailure: () => AccountFailureInfo | null;
+    clearAccountFailure: () => void;
 };
 import { WebSocketClient } from './Client/index.js';
 import { BinaryInfo } from '../WAM/BinaryInfo.js';
