@@ -386,7 +386,7 @@ export const getBizNodeForMessage = message => {
     if (nativeFlowName) {
         return {
             tag: 'biz',
-            attrs: {},
+            attrs: { native_flow_name: nativeFlowName },
             content: [
                 {
                     tag: 'interactive',

@@ -155,6 +155,35 @@ test('interactive native flow biz node memakai versi sesuai flow dan membuka wra
     );
 });
 
+test('biz node membawa atribut native_flow_name untuk kompatibilitas akun business', async () => {
+    const copy = await build({
+        interactive: {
+            body: 'Kode kamu',
+            nativeFlow: { buttons: [{ type: 'cta_copy', text: 'Copy', code: 'SAVE10' }] }
+        }
+    });
+    const bizAttrs = getBizBinaryNode(copy).attrs;
+    assert.equal(bizAttrs.native_flow_name, 'cta_copy');
+    assert.equal(bizAttrs.actual_actors, '2');
+    assert.equal(bizAttrs.host_storage, '2');
+    assert.ok(bizAttrs.privacy_mode_ts);
+    const mixed = await build({
+        interactive: {
+            body: 'Pilih',
+            nativeFlow: {
+                buttons: [
+                    { type: 'cta_copy', text: 'Copy', code: 'SAVE10' },
+                    { type: 'quick_reply', id: 'yes', text: 'Yes' }
+                ]
+            }
+        }
+    });
+    assert.equal(getBizBinaryNode(mixed).attrs.native_flow_name, 'mixed');
+    assert.equal(getBizNodeForMessage(copy).attrs.native_flow_name, 'cta_copy');
+    const template = getBizBinaryNode({ templateMessage: { hydratedTemplate: {} } });
+    assert.equal(template.attrs.native_flow_name, 'mixed');
+});
+
 test('interactive single_select keeps sections and rejects empty ones', async () => {
     const content = await build({
         interactive: {

@@ -157,7 +157,7 @@ export const getBizBinaryNode = (message) => {
         const nativeFlowName = getNativeFlowName(content) ?? 'mixed';
         return {
             tag: 'biz',
-            attrs: bizAttributes,
+            attrs: { ...bizAttributes, native_flow_name: nativeFlowName },
             content: [
                 {
                     tag: 'interactive',
@@ -177,7 +177,7 @@ export const getBizBinaryNode = (message) => {
     if (carouselFlow || content.buttonsMessage || content.templateMessage) {
         return {
             tag: 'biz',
-            attrs: bizAttributes,
+            attrs: { ...bizAttributes, native_flow_name: 'mixed' },
             content: [
                 MIXED_NATIVE_FLOW,
                 qualityContent
