@@ -19,8 +19,9 @@ const streamToBuffer = async (stream, maxBytes) => {
     return Buffer.concat(chunks);
 };
 
-const COMBINING_MARKS = /[\u0300-\u036f\u1ab0-\u1aff\u1dc0-\u1dff\u20d0-\u20ff\ufe20-\ufe2f]/g;
-const WORD_CHAR = /[0-9A-Za-z\u00c0-\u02af\u0370-\u03ff\u0400-\u052f\u0590-\u06ff\u0750-\u077f\u0900-\u0dff\u0e00-\u0eff\u0f00-\u0fff\u1000-\u109f\u10a0-\u10ff\u1100-\u11ff\u1200-\u137f\u1e00-\u1fff\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff\uac00-\ud7af]/;
+const COMBINING_MARKS = /[\u0300-\u036f\u0610-\u061a\u064b-\u065f\u0670\u06d6-\u06dc\u06df-\u06e4\u06e7\u06e8\u06ea-\u06ed\u08d3-\u08ff\u1ab0-\u1aff\u1dc0-\u1dff\u20d0-\u20ff\ufe00-\ufe0f\ufe20-\ufe2f]/g;
+const WORD_CHAR = /[0-9A-Za-z\u00c0-\u02af\u0370-\u03ff\u0400-\u052f\u0531-\u0556\u0561-\u0587\u0590-\u06ff\u0750-\u077f\u0900-\u0dff\u0e00-\u0eff\u0f00-\u0fff\u1000-\u109f\u10a0-\u10ff\u1100-\u11ff\u1200-\u137f\u1e00-\u1fff\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff\uac00-\ud7af]/;
+const NON_WORD_CHAR = /[\u00d7\u00f7\u037e\u05be\u05c0\u05c3\u05c6\u05f3\u05f4\u060c\u061b\u061f\u066a-\u066d\u06d4\u06dd\u06de\u06e9]/;
 const LATIN_FOLD = {
     à: 'a', á: 'a', â: 'a', ã: 'a', ä: 'a', å: 'a', ā: 'a', ă: 'a', ą: 'a',
     ç: 'c', ć: 'c', ĉ: 'c', ċ: 'c', č: 'c', ď: 'd', đ: 'd',
@@ -58,7 +59,7 @@ export const normalizeVoiceText = value => {
     let result = '';
     let pendingSpace = false;
     for (const char of folded) {
-        if (WORD_CHAR.test(char)) {
+        if (WORD_CHAR.test(char) && !NON_WORD_CHAR.test(char)) {
             if (pendingSpace && result) {
                 result += ' ';
             }

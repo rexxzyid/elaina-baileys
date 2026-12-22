@@ -9,6 +9,7 @@ import { ACCOUNT_RESTRICTED_TEXT, aesDecryptCTR, aesEncryptGCM, cleanMessage, Cu
 import { makeKeyedMutex, makeMutex } from '../internal/mutex.js';
 import { makeOfflineNodeProcessor } from './offline.js';
 import { buildAckStanza } from '../protocol/stanza-ack.js';
+import { createAckSender } from './ack-dedupe.js';
 import { attachStatusAckHandler } from './status-ack.js';
 import { buildMergedTcTokenIndexWrite, isTcTokenExpired, readTcTokenIndex, resolveIssuanceJid, resolveTcTokenJid, storeTcTokensFromIqResult, TC_TOKEN_INDEX_KEY } from '../protocol/tc-token.js';
 import { areJidsSameUser, binaryNodeToString, getAllBinaryNodeChildren, getBinaryNodeChild, getBinaryNodeChildBuffer, getBinaryNodeChildren, getBinaryNodeChildString, getBinaryNodeChildUInt, isHostedLidUser, isHostedPnUser, isJidGroup, isJidMetaAI, isJidNewsletter, isJidStatusBroadcast, isLidUser, isPnUser, jidDecode, jidNormalizedUser, S_WHATSAPP_NET } from '../WABinary/index.js';
@@ -533,28 +534,16 @@ export const makeMessagesRecvSocket = (config) => {
             }
         }
     };
-    const sentAckCache = new TTLCache({ ttl: 1500 });
-    const sendMessageAck = async (node, errorCode) => {
-        const ackKey = node.tag !== 'status' && node.attrs.id && node.attrs.from ? `${node.tag}:${node.attrs.id}:${node.attrs.from}:${errorCode || ''}` : undefined;
-        if (ackKey && sentAckCache.has(ackKey)) {
-            logger.debug({ tag: node.tag, id: node.attrs.id }, 'skipping duplicate ack');
-            return;
-        }
-        if (ackKey) {
-            sentAckCache.set(ackKey, true);
-        }
-        try {
+    const sendMessageAck = createAckSender({
+        send: async (node, errorCode) => {
             const stanza = buildAckStanza(node, errorCode, authState.creds.me?.id);
             logger.debug({ recv: { tag: node.tag, attrs: node.attrs }, sent: stanza.attrs }, 'sent ack');
             await sendNode(stanza);
+        },
+        onSkip: node => {
+            logger.debug({ tag: node.tag, id: node.attrs.id }, 'skipping duplicate ack');
         }
-        catch (error) {
-            if (ackKey) {
-                sentAckCache.del(ackKey);
-            }
-            throw error;
-        }
-    };
+    });
     const rejectCall = async (callId, callFrom) => {
         const stanza = {
             tag: 'call',

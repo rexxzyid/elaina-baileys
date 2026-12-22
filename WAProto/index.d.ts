@@ -6749,6 +6749,22 @@ export namespace proto {
             public static getTypeUrl(typeUrlPrefix?: string): string;
         }
 
+        namespace ChatModeFutureProof {
+            interface IInternalPilotTrigger {
+            }
+
+            class InternalPilotTrigger implements IInternalPilotTrigger {
+                constructor(p?: proto.Message.ChatModeFutureProof.IInternalPilotTrigger);
+                public static create(properties?: proto.Message.ChatModeFutureProof.IInternalPilotTrigger): proto.Message.ChatModeFutureProof.InternalPilotTrigger;
+                public static encode(m: proto.Message.ChatModeFutureProof.IInternalPilotTrigger, w?: $protobuf.Writer): $protobuf.Writer;
+                public static decode(r: ($protobuf.Reader|Uint8Array), l?: number): proto.Message.ChatModeFutureProof.InternalPilotTrigger;
+                public static fromObject(d: { [k: string]: any }): proto.Message.ChatModeFutureProof.InternalPilotTrigger;
+                public static toObject(m: proto.Message.ChatModeFutureProof.InternalPilotTrigger, o?: $protobuf.IConversionOptions): { [k: string]: any };
+                public toJSON(): { [k: string]: any };
+                public static getTypeUrl(typeUrlPrefix?: string): string;
+            }
+        }
+
 
         interface ICompanionRecoveryKeyDistribution {
             primaryRecoveryPubKey?: (Uint8Array|null);
@@ -15092,6 +15108,20 @@ export namespace proto {
         public static decode(r: ($protobuf.Reader|Uint8Array), l?: number): proto.CompanionRecoverySessionSigned;
         public static fromObject(d: { [k: string]: any }): proto.CompanionRecoverySessionSigned;
         public static toObject(m: proto.CompanionRecoverySessionSigned, o?: $protobuf.IConversionOptions): { [k: string]: any };
+        public toJSON(): { [k: string]: any };
+        public static getTypeUrl(typeUrlPrefix?: string): string;
+    }
+
+    interface ICompanionTestMessageThreadIdInput {
+    }
+
+    class CompanionTestMessageThreadIdInput implements ICompanionTestMessageThreadIdInput {
+        constructor(p?: proto.ICompanionTestMessageThreadIdInput);
+        public static create(properties?: proto.ICompanionTestMessageThreadIdInput): proto.CompanionTestMessageThreadIdInput;
+        public static encode(m: proto.ICompanionTestMessageThreadIdInput, w?: $protobuf.Writer): $protobuf.Writer;
+        public static decode(r: ($protobuf.Reader|Uint8Array), l?: number): proto.CompanionTestMessageThreadIdInput;
+        public static fromObject(d: { [k: string]: any }): proto.CompanionTestMessageThreadIdInput;
+        public static toObject(m: proto.CompanionTestMessageThreadIdInput, o?: $protobuf.IConversionOptions): { [k: string]: any };
         public toJSON(): { [k: string]: any };
         public static getTypeUrl(typeUrlPrefix?: string): string;
     }

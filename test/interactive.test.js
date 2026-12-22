@@ -112,6 +112,49 @@ test('interactive biz nodes name the flow of the first button', async () => {
     assert.deepEqual(getBizBinaryNode(quickReply).content.find(node => node.tag === 'interactive').content[0].attrs, { v: '9', name: 'mixed' });
 });
 
+test('interactive native flow biz node memakai versi sesuai flow dan membuka wrapper', async () => {
+    const copy = await build({
+        interactive: {
+            body: 'Kode kamu',
+            nativeFlow: { buttons: [{ type: 'cta_copy', text: 'Copy', code: 'SAVE10' }] }
+        }
+    });
+    const copyAttrs = getBizBinaryNode(copy).content.find(node => node.tag === 'interactive').content[0].attrs;
+    assert.deepEqual(copyAttrs, { v: '2', name: 'cta_copy' });
+    const mapped = await build({
+        interactive: {
+            body: 'Bayar',
+            nativeFlow: { buttons: [{ name: 'review_and_pay' }] }
+        }
+    });
+    const mappedAttrs = getBizBinaryNode(mapped).content.find(node => node.tag === 'interactive').content[0].attrs;
+    assert.deepEqual(mappedAttrs, { v: '2', name: 'order_details' });
+    const quickReply = await build({
+        interactive: {
+            body: 'Pilih',
+            nativeFlow: { buttons: [{ type: 'quick_reply', id: 'yes', text: 'Yes' }] }
+        }
+    });
+    assert.deepEqual(
+        getBizBinaryNode(quickReply).content.find(node => node.tag === 'interactive').content[0].attrs,
+        { v: '9', name: 'mixed' }
+    );
+    const legacyLocation = getBizBinaryNode({
+        interactiveMessage: { nativeFlowMessage: { buttons: [{ name: 'send_location' }] } }
+    });
+    assert.deepEqual(
+        legacyLocation.content.find(node => node.tag === 'interactive').content[0].attrs,
+        { v: '2', name: 'send_location' }
+    );
+    const wrapped = { viewOnceMessage: { message: copy } };
+    assert.equal(shouldIncludeBizBinaryNode(wrapped), true);
+    assert.deepEqual(getBizNodeForMessage(wrapped).content[0].content[0].attrs, { v: '2', name: 'cta_copy' });
+    assert.deepEqual(
+        getBizBinaryNode(wrapped).content.find(node => node.tag === 'interactive').content[0].attrs,
+        { v: '2', name: 'cta_copy' }
+    );
+});
+
 test('interactive single_select keeps sections and rejects empty ones', async () => {
     const content = await build({
         interactive: {

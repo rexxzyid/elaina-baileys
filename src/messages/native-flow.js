@@ -56,7 +56,12 @@ const BUTTON_NAME_TO_FLOW = Object.freeze({
     form_message: 'form_message',
     account_authentication_request: 'account_authentication_request',
     address_message: 'address_message',
-    mpm: 'mpm'
+    mpm: 'mpm',
+    cta_catalog: 'cta_catalog',
+    send_location: 'send_location',
+    call_permission_request: 'call_permission_request',
+    wa_payment_transaction_details: 'wa_payment_transaction_details',
+    automated_greeting_message_view_catalog: 'automated_greeting_message_view_catalog'
 })
 
 export const WEB_SUPPORTED_INTERACTIVE_FLOWS = Object.freeze([

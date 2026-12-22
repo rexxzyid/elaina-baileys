@@ -10,6 +10,7 @@ const MAX_TIMEOUT_MS = 2147483647;
 const SENSITIVE_KEY = /(mediaKey|fileEncSha256|fileSha256|directPath|url|token|secret|password|cookie|auth|session|private|publicKey|identityKey|signedPreKey|preKey|senderKey|deviceListMetadata|reportingToken|messageSecret|encPayload|encIv)/i;
 const ID_KEY = /(remoteJid|participant|author|sender|jid|lid|phone|number|stanzaId|messageId|keyId|id)$/i;
 const WRAPPER_KEYS = new Set(['ephemeralMessage', 'viewOnceMessage', 'viewOnceMessageV2', 'viewOnceMessageV2Extension', 'documentWithCaptionMessage', 'botForwardedMessage', 'albumMessage', 'associatedChildMessage', 'futureProofMessage', 'deviceSentMessage', 'editedMessage', 'protocolMessage', 'senderKeyDistributionMessage', 'messageContextInfo']);
+const TEXT_KEYS = new Set(['conversation', 'text', 'caption', 'title', 'description', 'displayText', 'display_text', 'name', 'body', 'footer', 'selectedDisplayText', 'selectedId']);
 function redactText(value) {
     return String(value)
         .replace(/\b\d{8,16}(?::\d+)?@(s\.whatsapp\.net|lid|g\.us|newsletter|broadcast)\b/g, '[jid]')
@@ -108,27 +109,41 @@ function dissectValue(value, state, depth, key = '') {
     state.seen.delete(value);
     return result;
 }
-function collectTypes(value, types = [], depth = 0) {
+function collectTypes(value, types = [], depth = 0, seen = new WeakSet()) {
     if (!isPlainObject(value) || depth > MAX_PAYLOAD_DEPTH)
         return types;
+    if (seen.has(value))
+        return types;
+    seen.add(value);
     for (const [key, item] of Object.entries(value).slice(0, MAX_PAYLOAD_NODES)) {
         if (key !== 'message' && /(Message|conversation|reaction|poll|album|sticker|image|video|audio|document|location|contact|order|product|event|interactive|buttons|list|template|protocol|senderKeyDistribution|messageContextInfo)(V\d+|Extension)?$/i.test(key) && !types.includes(key))
             types.push(key);
         if (isPlainObject(item))
-            collectTypes(item, types, depth + 1);
+            collectTypes(item, types, depth + 1, seen);
         if (Array.isArray(item))
-            item.slice(0, 20).forEach((child) => collectTypes(child, types, depth + 1));
+            item.slice(0, 20).forEach((child) => collectTypes(child, types, depth + 1, seen));
     }
     return types;
 }
-function collectText(value, texts = [], depth = 0) {
+function collectText(value, texts = [], depth = 0, seen = new WeakSet()) {
     if (!value || typeof value !== 'object' || depth > MAX_PAYLOAD_DEPTH || texts.length >= 20)
         return texts;
-    for (const [key, item] of Object.entries(value).slice(0, MAX_PAYLOAD_NODES)) {
-        if (['conversation', 'text', 'caption', 'title', 'description', 'displayText', 'display_text', 'name', 'body', 'footer', 'selectedDisplayText', 'selectedId'].includes(key) && typeof item === 'string' && item.trim())
-            texts.push(truncateText(item, 800));
+    if (seen.has(value))
+        return texts;
+    seen.add(value);
+    const entries = Array.isArray(value)
+        ? value.slice(0, MAX_PAYLOAD_NODES).map((item, index) => [String(index), item])
+        : Object.entries(value).slice(0, MAX_PAYLOAD_NODES);
+    for (const [key, item] of entries) {
+        if (!Array.isArray(value) && SENSITIVE_KEY.test(key))
+            continue;
+        if (TEXT_KEYS.has(key) && typeof item === 'string' && item.trim()) {
+            const text = truncateText(item, 800);
+            if (!texts.includes(text))
+                texts.push(text);
+        }
         else if (item && typeof item === 'object')
-            collectText(item, texts, depth + 1);
+            collectText(item, texts, depth + 1, seen);
     }
     return texts;
 }
@@ -211,8 +226,12 @@ export function attachHelperElaina(sock, config = {}) {
         if (typeof fetchImpl !== 'function') {
             throw new TypeError('fetch tidak tersedia di runtime ini');
         }
-        const payloadSource = options.payload ?? options.message ?? options.quoted ?? null;
-        const payload = options.includePayload === false ? null : dissectHelperPayload(payloadSource);
+        const explicitPayloadSource = options.payload ?? options.message ?? null;
+        const includePayload = explicitPayloadSource != null
+            ? options.includePayload !== false
+            : options.includePayload === true;
+        const payloadSource = explicitPayloadSource ?? options.quoted ?? null;
+        const payload = includePayload ? dissectHelperPayload(payloadSource) : null;
         const controller = new AbortController();
         const timer = setTimeout(() => controller.abort(), timeoutMs);
         let response;

@@ -36,6 +36,13 @@ test('type declaration modules are not empty stubs', async () => {
     }
 });
 
+test('defaults type declarations declare viewOnce once with export', async () => {
+    const defaults = await read('Defaults/index.d.ts');
+    const matches = defaults.match(/^\s*(?:export\s+let\s+)?viewOnce:/gm) ?? [];
+    assert.equal(matches.length, 1);
+    assert.match(matches[0], /export\s+let/);
+});
+
 test('package root re-exports the public type modules', async () => {
     const root = await read('index.d.ts');
     assert.match(root, /export \* from "\.\/Types\/index\.js";/);

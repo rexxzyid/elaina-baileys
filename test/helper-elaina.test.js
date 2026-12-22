@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { attachHelperElaina } from '../src/helper/elaina.js';
+import { attachHelperElaina, dissectHelperPayload } from '../src/helper/elaina.js';
 
 test('helperElaina menjawab dan mengirim reply teks', async () => {
     const sent = [];
@@ -48,7 +48,7 @@ test('helperElaina membongkar payload quoted lengkap dan reply document', async 
     const sock = { sendMessage: async (jid, content, options) => { sent.push({ jid, content, options }); return { key: { id: 'sent-2' } }; } };
     attachHelperElaina(sock, { helperElaina: { fetchImpl: async (url, init) => { requestBody = JSON.parse(init.body); return { ok: true, status: 200, json: async () => ({ ok: true, answer: 'Payload interactive valid.' }) }; } } });
     const quoted = { key: { id: 'ABC', remoteJid: '6281234567890@s.whatsapp.net', participant: '6281234567890@s.whatsapp.net' }, message: { ephemeralMessage: { message: { viewOnceMessageV2: { message: { imageMessage: { caption: 'halo 6281234567890', mimetype: 'image/jpeg', mediaKey: Buffer.from('secret'), url: 'https://mmg.whatsapp.net/path?token=abc', contextInfo: { quotedMessage: { conversation: 'anak pesan' }, mentionedJid: ['6281234567890@s.whatsapp.net'] } } } } } } } };
-    const result = await sock.helperElaina('123@g.us', 'Audit payload ini', { quoted, replyAs: 'document' });
+    const result = await sock.helperElaina('123@g.us', 'Audit payload ini', { quoted, includePayload: true, replyAs: 'document' });
     assert.equal(requestBody.payload.rootType, 'imageMessage');
     assert.deepEqual(requestBody.payload.wrappers, ['ephemeralMessage']);
     assert.ok(requestBody.payload.types.includes('viewOnceMessageV2'));
@@ -128,4 +128,39 @@ test('helperElaina replyContent mendukung tipe pesan lain', async () => {
     attachHelperElaina(sock, { helperElaina: { fetchImpl: async () => ({ ok: true, status: 200, json: async () => ({ ok: true, answer: 'Jawaban' }) }) } });
     await sock.helperElaina('123@g.us', 'Audit button', { quoted: { message: { conversation: 'halo' } }, replyContent: (answer) => ({ image: { url: 'https://example.com/a.jpg' }, caption: answer }) });
     assert.equal(sent[0].content.caption, 'Jawaban');
+});
+
+test('helperElaina tidak mengirim payload quoted tanpa opt-in', async () => {
+    const sock = { sendMessage: async () => ({}) };
+    let requestBody;
+    attachHelperElaina(sock, { helperElaina: { fetchImpl: async (url, init) => {
+        requestBody = JSON.parse(init.body);
+        return { ok: true, json: async () => ({ ok: true, answer: 'ok' }) };
+    } } });
+    const quoted = { message: { conversation: 'rahasia 6281234567890' } };
+    const result = await sock.helperElaina('123@g.us', 'cek', { quoted, send: false });
+    assert.equal(requestBody.payload, null);
+    assert.equal(result.payload, null);
+    const explicit = await sock.helperElaina('123@g.us', 'cek', { quoted, includePayload: true, send: false });
+    assert.equal(requestBody.payload.kind, 'whatsapp-payload');
+    assert.equal(explicit.payload.sanitized, true);
+    assert.match(JSON.stringify(requestBody.payload.text), /\[nomor\]/);
+});
+
+test('helperElaina collectText aman dari kunci sensitif, siklus, dan referensi ganda', () => {
+    const shared = { text: 'satu 6281234567890' };
+    const input = {
+        conversation: 'halo',
+        secret: { text: 'bocor' },
+        mediaKey: { caption: 'bocor2' },
+        a: shared,
+        b: shared
+    };
+    input.self = input;
+    const payload = dissectHelperPayload(input);
+    assert.deepEqual(payload.text, ['halo', 'satu [nomor]']);
+    assert.doesNotMatch(JSON.stringify(payload), /bocor/);
+    assert.equal(payload.tree.self, '[circular]');
+    assert.equal(payload.tree.secret, '[redacted]');
+    assert.equal(payload.tree.mediaKey, '[redacted]');
 });

@@ -2,7 +2,7 @@
 import { randomUUID } from 'crypto'
 import { AIRich } from './index.js'
 import { extractMessageContent, generateWAMessageFromContent, prepareWAMessageMedia } from '../messages/build.js'
-import { getNativeFlowName } from '../messages/interactive.js'
+import { getBizNodeForMessage } from '../messages/interactive.js'
 import { checkHtmlApp } from '../features/html-app.js'
 
 export const AI_RICH_LAYOUTS = Object.freeze([
@@ -923,16 +923,12 @@ export const sendA2UI = async (sock, jid, components, { buttons = [], contextInf
         { messageId, ...options }
     )
 
-    const flowName = getNativeFlowName(msg.message) ?? 'mixed'
+    const bizNode = getBizNodeForMessage(msg.message)
 
     await sock.relayMessage(msg.key.remoteJid, msg.message, {
         messageId: msg.key.id,
         additionalNodes: [
-            {
-                tag: 'biz',
-                attrs: {},
-                content: [{ tag: 'interactive', attrs: { type: 'native_flow', v: '1' }, content: [{ tag: 'native_flow', attrs: { v: '9', name: flowName } }] }]
-            },
+            bizNode,
             ...additionalNodes
         ],
         ...options
@@ -1179,14 +1175,12 @@ export const sendBloksWidget = async (sock, jid, { type, data, uuid, fallback = 
         { messageId, ...options }
     )
 
+    const bizNode = getBizNodeForMessage(msg.message)
+
     await sock.relayMessage(msg.key.remoteJid, msg.message, {
         messageId: msg.key.id,
         additionalNodes: [
-            {
-                tag: 'biz',
-                attrs: {},
-                content: [{ tag: 'interactive', attrs: { type: 'native_flow', v: '1' }, content: [{ tag: 'native_flow', attrs: { v: '9', name: 'mixed' } }] }]
-            },
+            bizNode,
             ...additionalNodes
         ],
         ...options

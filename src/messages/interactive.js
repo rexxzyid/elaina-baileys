@@ -306,7 +306,7 @@ const getNativeFlowNameForButtons = buttons => {
 };
 
 export const getNativeFlowName = content => {
-    const interactive = content?.interactiveMessage;
+    const interactive = unwrapMessageContent(content)?.interactiveMessage;
     if (!interactive || interactive.shopStorefrontMessage) {
         return undefined;
     }
@@ -314,24 +314,65 @@ export const getNativeFlowName = content => {
     return buttons?.length ? getNativeFlowNameForButtons(buttons) : MIXED_NATIVE_FLOW;
 };
 
-const unwrap = content => {
+const WRAPPER_KEYS = [
+    'ephemeralMessage',
+    'viewOnceMessage',
+    'viewOnceMessageV2',
+    'viewOnceMessageV2Extension',
+    'documentWithCaptionMessage',
+    'deviceSentMessage',
+    'botForwardedMessage',
+    'albumMessage',
+    'associatedChildMessage',
+    'futureProofMessage',
+    'editedMessage',
+    'acp2SettingMessage',
+    'audioStickerMessage',
+    'audioStickerPackMessage',
+    'botGroupParticipantMessage',
+    'botInvokeMessage',
+    'botPlatformRegistrationSuccessMessage',
+    'botTaskMessage',
+    'eventCoverImage',
+    'groupMentionedMessage',
+    'groupStatusMentionMessage',
+    'groupStatusMessage',
+    'groupStatusMessageV2',
+    'limitSharingMessage',
+    'lottieStickerMessage',
+    'newsletterAdminProfileMessage',
+    'newsletterAdminProfileMessageV2',
+    'newsletterAdminProfileStatusMessage',
+    'newsletterScheduledMessage',
+    'pollCreationMessageV4',
+    'pollCreationOptionImageMessage',
+    'questionMessage',
+    'questionReplyMessage',
+    'spoilerMessage',
+    'statusAddYours',
+    'statusMentionMessage'
+];
+
+export const unwrapMessageContent = content => {
     for (let i = 0; i < 5 && content; i++) {
-        const inner = content.ephemeralMessage ||
-            content.viewOnceMessage ||
-            content.viewOnceMessageV2 ||
-            content.viewOnceMessageV2Extension ||
-            content.documentWithCaptionMessage ||
-            content.deviceSentMessage;
-        if (!inner?.message) {
+        let inner;
+        for (const key of WRAPPER_KEYS) {
+            const wrapper = content[key];
+            if (wrapper?.message) {
+                inner = wrapper.message;
+                break;
+            }
+        }
+        if (!inner) {
             break;
         }
-        content = inner.message;
+        content = inner;
     }
     return content;
 };
 
 export const getBizNodeForMessage = message => {
-    const content = unwrap(message);
+    const content = unwrapMessageContent(message);
     if (!content) {
         return undefined;
     }
@@ -364,7 +405,7 @@ export const getInteractiveResponse = message => {
     if (!message) {
         return undefined;
     }
-    const content = unwrap(isWebMessageInfo(message) ? message.message : message);
+    const content = unwrapMessageContent(isWebMessageInfo(message) ? message.message : message);
     if (!content) {
         return undefined;
     }

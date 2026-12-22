@@ -2,7 +2,7 @@
 import { Boom } from '@hapi/boom';
 import { randomBytes } from 'crypto';
 import { proto } from '../../WAProto/index.js';
-import { getNativeFlowName } from '../messages/interactive.js';
+import { getNativeFlowName, unwrapMessageContent } from '../messages/interactive.js';
 
 const indexCache = new WeakMap();
 export const getBinaryNodeChildren = (node, childTag) => {
@@ -113,14 +113,6 @@ export function binaryNodeToString(node, i = 0) {
     return tag + content;
 }
 
-const FLOWS_MAP = Object.assign(Object.create(null), {
-    mpm: true,
-    cta_catalog: true,
-    send_location: true,
-    call_permission_request: true,
-    wa_payment_transaction_details: true,
-    automated_greeting_message_view_catalog: true
-});
 const DECISION_SOURCE_CONTENT = [
     {
         tag: 'decision_source',
@@ -146,8 +138,8 @@ const MIXED_NATIVE_FLOW = {
     ]
 };
 export const getBizBinaryNode = (message) => {
-    const flowMsg = message.interactiveMessage?.nativeFlowMessage;
-    const firstButtonName = flowMsg?.buttons?.[0]?.name;
+    const content = unwrapMessageContent(message) ?? {};
+    const flowMsg = content.interactiveMessage?.nativeFlowMessage;
     const qualityContent = {
         tag: 'quality_control',
         attrs: {
@@ -161,37 +153,8 @@ export const getBizBinaryNode = (message) => {
         host_storage: '2',
         privacy_mode_ts: `${Date.now() / 1_000 | 0}`
     };
-    if (firstButtonName === 'review_and_pay' || firstButtonName === 'payment_info') {
-        bizAttributes.native_flow_name = firstButtonName === 'review_and_pay' ?
-            'order_details' :
-            firstButtonName;
-        return {
-            tag: 'biz',
-            attrs: bizAttributes,
-            content: [qualityContent]
-        };
-    }
-    if (firstButtonName && FLOWS_MAP[firstButtonName]) {
-        return {
-            tag: 'biz',
-            attrs: bizAttributes,
-            content: [
-                {
-                    tag: 'interactive',
-                    attrs: NATIVE_FLOW_ATTRIBUTE,
-                    content: [
-                        {
-                            tag: 'native_flow',
-                            attrs: { v: '2', name: firstButtonName }
-                        }
-                    ]
-                },
-                qualityContent
-            ]
-        };
-    }
-    const carouselFlow = message.interactiveMessage?.carouselMessage?.cards?.some(card => card?.nativeFlowMessage);
     if (flowMsg) {
+        const nativeFlowName = getNativeFlowName(content) ?? 'mixed';
         return {
             tag: 'biz',
             attrs: bizAttributes,
@@ -202,7 +165,7 @@ export const getBizBinaryNode = (message) => {
                     content: [
                         {
                             tag: 'native_flow',
-                            attrs: { v: '9', name: getNativeFlowName(message) ?? 'mixed' }
+                            attrs: { v: nativeFlowName === 'mixed' ? '9' : '2', name: nativeFlowName }
                         }
                     ]
                 },
@@ -210,7 +173,8 @@ export const getBizBinaryNode = (message) => {
             ]
         };
     }
-    if (carouselFlow || message.buttonsMessage || message.templateMessage) {
+    const carouselFlow = content.interactiveMessage?.carouselMessage?.cards?.some(card => card?.nativeFlowMessage);
+    if (carouselFlow || content.buttonsMessage || content.templateMessage) {
         return {
             tag: 'biz',
             attrs: bizAttributes,
@@ -220,12 +184,12 @@ export const getBizBinaryNode = (message) => {
             ]
         };
     }
-    if (message.listMessage) {
+    if (content.listMessage) {
         return {
             tag: 'biz',
             attrs: bizAttributes,
             content: [
-                getListTypeContent(message),
+                getListTypeContent(content),
                 qualityContent
             ]
         };

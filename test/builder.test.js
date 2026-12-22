@@ -102,6 +102,7 @@ test('a2ui', async () => {
     assert.equal(interactive.contextInfo.isForwarded, true);
     assert.equal(calls[0].opts.additionalNodes[0].tag, 'biz');
     assert.equal(calls[0].opts.additionalNodes[0].content[0].content[0].attrs.name, 'cta_url');
+    assert.equal(calls[0].opts.additionalNodes[0].content[0].content[0].attrs.v, '2');
 
     const decoded = decodeBloksWidget(calls[0].message);
     assert.equal(decoded.type, BLOKS_A2UI_TYPE);

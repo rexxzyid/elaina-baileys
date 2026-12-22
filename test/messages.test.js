@@ -1667,4 +1667,5 @@ test('button-builder-cta-copy-biz-flow', async () => {
     const node = calls[0].opts.additionalNodes[0];
     assert.equal(node.tag, 'biz');
     assert.equal(node.content[0].content[0].attrs.name, 'cta_copy');
+    assert.equal(node.content[0].content[0].attrs.v, '2');
 });

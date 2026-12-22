@@ -21,6 +21,14 @@ test('normalizeVoiceText tetap jalan tanpa String.normalize', () => {
     }
 });
 
+test('normalizeVoiceText mempertahankan Armenian dan menangani tanda baca serta harakat', () => {
+    assert.equal(normalizeVoiceText('ՀԱՅԵՐԵՆ'), 'հայերեն');
+    assert.equal(normalizeVoiceText('مرحبا،عالم'), 'مرحبا عالم');
+    assert.equal(normalizeVoiceText('2×3=6'), '2 3 6');
+    assert.equal(normalizeVoiceText('مَرْحَبًا يَا صَدِيقِي'), 'مرحبا يا صديقي');
+    assert.equal(matchVoiceWakePhrase('مرحبا يا صديقي', ['مَرْحَبًا'])?.normalizedPhrase, 'مرحبا');
+});
+
 test('buildStartupBanner tetap jalan tanpa Intl', () => {
     const original = globalThis.Intl;
     try {

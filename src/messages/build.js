@@ -16,7 +16,7 @@ import { buildMusicMessage, normalizeStickers } from './status-stickers.js';
 import { buildSocialPreview } from './link-preview-metadata.js';
 import { buildPaymentReminder, buildSplitPayment, buildSplitPaymentUpdate } from './payments.js';
 import { NATIVE_FLOW_BUTTON_LIMIT, WEB_SUPPORTED_INTERACTIVE_FLOWS, getNativeFlowNameByButtonName } from './native-flow.js';
-import { buildInteractiveMessage, buildListMessage, buildNativeFlowResponse, buildTemplateMessage, replyButtonsToInteractive } from './interactive.js';
+import { buildInteractiveMessage, buildListMessage, buildNativeFlowResponse, buildTemplateMessage, replyButtonsToInteractive, unwrapMessageContent } from './interactive.js';
 
 const trimEmptyValues = (object) => {
     for (const key of Object.keys(object)) {
@@ -2298,9 +2298,12 @@ const isWebPBuffer = (buffer) => {
         buffer[11] === 0x50);
 };
 
-export const shouldIncludeBizBinaryNode = (message) => !!(message.buttonsMessage ||
-    message.listMessage ||
-    message.templateMessage ||
-    (message.interactiveMessage &&
-        (message.interactiveMessage.nativeFlowMessage ||
-            message.interactiveMessage.carouselMessage?.cards?.some(card => card?.nativeFlowMessage))));
+export const shouldIncludeBizBinaryNode = (message) => {
+    const content = unwrapMessageContent(message);
+    return !!(content?.buttonsMessage ||
+        content?.listMessage ||
+        content?.templateMessage ||
+        (content?.interactiveMessage &&
+            (content.interactiveMessage.nativeFlowMessage ||
+                content.interactiveMessage.carouselMessage?.cards?.some(card => card?.nativeFlowMessage))));
+};

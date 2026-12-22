@@ -244,8 +244,41 @@ test('download media memverifikasi MAC', async () => {
     }
 });
 
-test('download media mengabaikan Range dari caller agar MAC tetap diverifikasi', async () => {
-    const mediaKey = Buffer.alloc(32, 3);
+test('download media tidak memancarkan plaintext sebelum MAC terverifikasi', async () => {
+    const mediaKey = Buffer.alloc(32, 4);
+    const keys = await getMediaKeys(mediaKey, 'image');
+    const plain = Buffer.from('plaintext panjang untuk diuji '.repeat(8));
+    const cipher = createCipheriv('aes-256-cbc', keys.cipherKey, keys.iv);
+    const encrypted = Buffer.concat([cipher.update(plain), cipher.final()]);
+    const mac = createHmac('sha256', keys.macKey).update(keys.iv).update(encrypted).digest().subarray(0, 10);
+    const tampered = Buffer.from(Buffer.concat([encrypted, mac]));
+    tampered[0] ^= 1;
+    const originalFetch = globalThis.fetch;
+    try {
+        globalThis.fetch = async () => new Response(tampered);
+        const badStream = await downloadContentFromMessage({ mediaKey, directPath: '/v/stream-test' }, 'image');
+        const chunks = [];
+        let failure;
+        try {
+            for await (const chunk of badStream) {
+                chunks.push(chunk);
+            }
+        }
+        catch (error) {
+            failure = error;
+        }
+        assert.match(failure?.message ?? '', /Media MAC mismatch/);
+        assert.equal(chunks.length, 0);
+        globalThis.fetch = async () => new Response(Buffer.concat([encrypted, mac]));
+        const goodStream = await downloadContentFromMessage({ mediaKey, directPath: '/v/stream-test' }, 'image');
+        assert.deepEqual(await toBuffer(goodStream), plain);
+    }
+    finally {
+        globalThis.fetch = originalFetch;
+    }
+});
+
+test('download media mengabaikan Range dari caller agar MAC tetap diverifikasi', async () => {    const mediaKey = Buffer.alloc(32, 3);
     const keys = await getMediaKeys(mediaKey, 'image');
     const plain = Buffer.from('hello media mac range');
     const cipher = createCipheriv('aes-256-cbc', keys.cipherKey, keys.iv);

@@ -11874,8 +11874,9 @@ export const proto = $root.proto = (() => {
                 $root.proto.BotSuggestedPromptMetadata.encode(m.suggestedPromptMetadata, w.uint32(34).fork()).ldelim();
             if (m.invokerJid != null && Object.hasOwnProperty.call(m, "invokerJid"))
                 w.uint32(42).string(m.invokerJid);
-            if (m.sessionMetadata != null && Object.hasOwnProperty.call(m, "sessionMetadata"))
-                $root.proto.BotSessionMetadata.encode(m.sessionMetadata, w.uint32(50).fork()).ldelim();
+            if ((m.sessionMetadata != null && Object.hasOwnProperty.call(m, "sessionMetadata")) ||
+                (m.searchMetadata != null && Object.hasOwnProperty.call(m, "searchMetadata")))
+                $root.proto.BotSessionMetadata.encode(m.sessionMetadata ?? m.searchMetadata, w.uint32(50).fork()).ldelim();
             if (m.memuMetadata != null && Object.hasOwnProperty.call(m, "memuMetadata"))
                 $root.proto.BotMemuMetadata.encode(m.memuMetadata, w.uint32(58).fork()).ldelim();
             if (m.timezone != null && Object.hasOwnProperty.call(m, "timezone"))
@@ -12207,10 +12208,10 @@ export const proto = $root.proto = (() => {
                     throw TypeError(".proto.BotMetadata.sessionMetadata: object expected");
                 m.sessionMetadata = $root.proto.BotSessionMetadata.fromObject(d.sessionMetadata, n + 1);
             }
-            if (d.searchMetadata != null) {
+            else if (d.searchMetadata != null) {
                 if (typeof d.searchMetadata !== "object")
                     throw TypeError(".proto.BotMetadata.searchMetadata: object expected");
-                m.searchMetadata = $root.proto.BotSessionMetadata.fromObject(d.searchMetadata, n + 1);
+                m.sessionMetadata = $root.proto.BotSessionMetadata.fromObject(d.searchMetadata, n + 1);
             }
             if (d.memuMetadata != null) {
                 if (typeof d.memuMetadata !== "object")
@@ -12444,13 +12445,12 @@ export const proto = $root.proto = (() => {
                 if (o.oneofs)
                     d._invokerJid = "invokerJid";
             }
-            if (m.sessionMetadata != null && m.hasOwnProperty("sessionMetadata")) {
-                d.sessionMetadata = $root.proto.BotSessionMetadata.toObject(m.sessionMetadata, o);
+            if ((m.sessionMetadata != null && m.hasOwnProperty("sessionMetadata")) ||
+                (m.searchMetadata != null && m.hasOwnProperty("searchMetadata"))) {
+                d.sessionMetadata = $root.proto.BotSessionMetadata.toObject(m.sessionMetadata ?? m.searchMetadata, o);
+                d.searchMetadata = d.sessionMetadata;
                 if (o.oneofs)
                     d._sessionMetadata = "sessionMetadata";
-            }
-            if (d.sessionMetadata != null) {
-                d.searchMetadata = d.sessionMetadata;
             }
             if (m.memuMetadata != null && m.hasOwnProperty("memuMetadata")) {
                 d.memuMetadata = $root.proto.BotMemuMetadata.toObject(m.memuMetadata, o);
@@ -35932,8 +35932,9 @@ export const proto = $root.proto = (() => {
                 w.uint32(80).bool(m.isExplicit);
             if (m.artworkMediaKey != null && Object.hasOwnProperty.call(m, "artworkMediaKey"))
                 w.uint32(90).bytes(m.artworkMediaKey);
-            if (m.musicSongStartTimeInMs != null && Object.hasOwnProperty.call(m, "musicSongStartTimeInMs"))
-                w.uint32(96).int64(m.musicSongStartTimeInMs);
+            if ((m.musicSongStartTimeInMs != null && Object.hasOwnProperty.call(m, "musicSongStartTimeInMs")) ||
+                (m.lastLicenseCheckTimestampMs != null && Object.hasOwnProperty.call(m, "lastLicenseCheckTimestampMs")))
+                w.uint32(96).int64(m.musicSongStartTimeInMs ?? m.lastLicenseCheckTimestampMs);
             if (m.derivedContentStartTimeInMs != null && Object.hasOwnProperty.call(m, "derivedContentStartTimeInMs"))
                 w.uint32(104).int64(m.derivedContentStartTimeInMs);
             if (m.overlapDurationInMs != null && Object.hasOwnProperty.call(m, "overlapDurationInMs"))
@@ -36081,15 +36082,15 @@ export const proto = $root.proto = (() => {
                 else if (typeof d.musicSongStartTimeInMs === "object")
                     m.musicSongStartTimeInMs = new $util.LongBits(d.musicSongStartTimeInMs.low >>> 0, d.musicSongStartTimeInMs.high >>> 0).toNumber();
             }
-            if (d.lastLicenseCheckTimestampMs != null) {
+            else if (d.lastLicenseCheckTimestampMs != null) {
                 if ($util.Long)
-                    (m.lastLicenseCheckTimestampMs = $util.Long.fromValue(d.lastLicenseCheckTimestampMs)).unsigned = false;
+                    (m.musicSongStartTimeInMs = $util.Long.fromValue(d.lastLicenseCheckTimestampMs)).unsigned = false;
                 else if (typeof d.lastLicenseCheckTimestampMs === "string")
-                    m.lastLicenseCheckTimestampMs = parseInt(d.lastLicenseCheckTimestampMs, 10);
+                    m.musicSongStartTimeInMs = parseInt(d.lastLicenseCheckTimestampMs, 10);
                 else if (typeof d.lastLicenseCheckTimestampMs === "number")
-                    m.lastLicenseCheckTimestampMs = d.lastLicenseCheckTimestampMs;
+                    m.musicSongStartTimeInMs = d.lastLicenseCheckTimestampMs;
                 else if (typeof d.lastLicenseCheckTimestampMs === "object")
-                    m.lastLicenseCheckTimestampMs = new $util.LongBits(d.lastLicenseCheckTimestampMs.low >>> 0, d.lastLicenseCheckTimestampMs.high >>> 0).toNumber();
+                    m.musicSongStartTimeInMs = new $util.LongBits(d.lastLicenseCheckTimestampMs.low >>> 0, d.lastLicenseCheckTimestampMs.high >>> 0).toNumber();
             }
             if (d.derivedContentStartTimeInMs != null) {
                 if ($util.Long)
@@ -36173,16 +36174,16 @@ export const proto = $root.proto = (() => {
                 if (o.oneofs)
                     d._artworkMediaKey = "artworkMediaKey";
             }
-            if (m.musicSongStartTimeInMs != null && m.hasOwnProperty("musicSongStartTimeInMs")) {
-                if (typeof m.musicSongStartTimeInMs === "number")
-                    d.musicSongStartTimeInMs = o.longs === String ? String(m.musicSongStartTimeInMs) : m.musicSongStartTimeInMs;
+            if ((m.musicSongStartTimeInMs != null && m.hasOwnProperty("musicSongStartTimeInMs")) ||
+                (m.lastLicenseCheckTimestampMs != null && m.hasOwnProperty("lastLicenseCheckTimestampMs"))) {
+                var musicSongStartTimeInMs = m.musicSongStartTimeInMs ?? m.lastLicenseCheckTimestampMs;
+                if (typeof musicSongStartTimeInMs === "number")
+                    d.musicSongStartTimeInMs = o.longs === String ? String(musicSongStartTimeInMs) : musicSongStartTimeInMs;
                 else
-                    d.musicSongStartTimeInMs = o.longs === String ? longToString(m.musicSongStartTimeInMs) : o.longs === Number ? longToNumber(m.musicSongStartTimeInMs) : m.musicSongStartTimeInMs;
+                    d.musicSongStartTimeInMs = o.longs === String ? longToString(musicSongStartTimeInMs) : o.longs === Number ? longToNumber(musicSongStartTimeInMs) : musicSongStartTimeInMs;
+                d.lastLicenseCheckTimestampMs = d.musicSongStartTimeInMs;
                 if (o.oneofs)
                     d._musicSongStartTimeInMs = "musicSongStartTimeInMs";
-            }
-            if (d.musicSongStartTimeInMs != null) {
-                d.lastLicenseCheckTimestampMs = d.musicSongStartTimeInMs;
             }
             if (m.derivedContentStartTimeInMs != null && m.hasOwnProperty("derivedContentStartTimeInMs")) {
                 if (typeof m.derivedContentStartTimeInMs === "number")
@@ -85634,6 +85635,72 @@ export const proto = $root.proto = (() => {
                 return typeUrlPrefix + "/proto.Message.ChatModeFutureProof";
             };
 
+            ChatModeFutureProof.InternalPilotTrigger = (function() {
+
+                function InternalPilotTrigger(p) {
+                    if (p)
+                        for (var ks = Object.keys(p), i = 0; i < ks.length; ++i)
+                            if (p[ks[i]] != null && ks[i] !== "__proto__")
+                                this[ks[i]] = p[ks[i]];
+                }
+
+                InternalPilotTrigger.create = function create(properties) {
+                    return new InternalPilotTrigger(properties);
+                };
+
+                InternalPilotTrigger.encode = function encode(m, w) {
+                    if (!w)
+                        w = $Writer.create();
+                    return w;
+                };
+
+                InternalPilotTrigger.decode = function decode(r, l, e, n) {
+                    if (!(r instanceof $Reader))
+                        r = $Reader.create(r);
+                    if (n === undefined)
+                        n = 0;
+                    if (n > $Reader.recursionLimit)
+                        throw Error("maximum nesting depth exceeded");
+                    var c = l === undefined ? r.len : r.pos + l, m = new $root.proto.Message.ChatModeFutureProof.InternalPilotTrigger();
+                    while (r.pos < c) {
+                        var t = r.uint32();
+                        if (t === e)
+                            break;
+                        r.skipType(t & 7, n);
+                    }
+                    return m;
+                };
+
+                InternalPilotTrigger.fromObject = function fromObject(d, n) {
+                    if (d instanceof $root.proto.Message.ChatModeFutureProof.InternalPilotTrigger)
+                        return d;
+                    if (n === undefined)
+                        n = 0;
+                    if (n > $util.recursionLimit)
+                        throw Error("maximum nesting depth exceeded");
+                    return new $root.proto.Message.ChatModeFutureProof.InternalPilotTrigger();
+                };
+
+                InternalPilotTrigger.toObject = function toObject(m, o) {
+                    if (!o)
+                        o = {};
+                    return {};
+                };
+
+                InternalPilotTrigger.prototype.toJSON = function toJSON() {
+                    return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+                };
+
+                InternalPilotTrigger.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+                    if (typeUrlPrefix === undefined) {
+                        typeUrlPrefix = "type.googleapis.com";
+                    }
+                    return typeUrlPrefix + "/proto.Message.ChatModeFutureProof.InternalPilotTrigger";
+                };
+
+                return InternalPilotTrigger;
+            })();
+
             return ChatModeFutureProof;
         })();
 
@@ -87311,9 +87378,10 @@ export const proto = $root.proto = (() => {
                 $root.proto.LimitSharing.encode(m.limitSharing, w.uint32(106).fork()).ldelim();
             if (m.limitSharingV2 != null && Object.hasOwnProperty.call(m, "limitSharingV2"))
                 $root.proto.LimitSharing.encode(m.limitSharingV2, w.uint32(114).fork()).ldelim();
-            if (m.threadId != null && m.threadId.length) {
-                for (var i = 0; i < m.threadId.length; ++i)
-                    $root.proto.ThreadID.encode(m.threadId[i], w.uint32(122).fork()).ldelim();
+            var threadIds = m.threadId != null && m.threadId.length ? m.threadId : m.threadIds;
+            if (threadIds != null && threadIds.length) {
+                for (var i = 0; i < threadIds.length; ++i)
+                    $root.proto.ThreadID.encode(threadIds[i], w.uint32(122).fork()).ldelim();
             }
             if (m.weblinkRenderConfig != null && Object.hasOwnProperty.call(m, "weblinkRenderConfig"))
                 w.uint32(128).int32(m.weblinkRenderConfig);
@@ -87531,8 +87599,8 @@ export const proto = $root.proto = (() => {
                     throw TypeError(".proto.MessageContextInfo.limitSharingV2: object expected");
                 m.limitSharingV2 = $root.proto.LimitSharing.fromObject(d.limitSharingV2, n + 1);
             }
-            if (d.threadId || d.threadIds) {
-                var threads = d.threadId || d.threadIds;
+            var threads = d.threadId != null ? d.threadId : d.threadIds;
+            if (threads != null) {
                 if (!Array.isArray(threads))
                     throw TypeError(".proto.MessageContextInfo.threadId: array expected");
                 m.threadId = [];
@@ -87672,10 +87740,11 @@ export const proto = $root.proto = (() => {
                 if (o.oneofs)
                     d._limitSharingV2 = "limitSharingV2";
             }
-            if (m.threadId && m.threadId.length) {
+            var threadIds = m.threadId != null && m.threadId.length ? m.threadId : m.threadIds;
+            if (threadIds != null && threadIds.length) {
                 d.threadId = [];
-                for (var j = 0; j < m.threadId.length; ++j) {
-                    d.threadId[j] = $root.proto.ThreadID.toObject(m.threadId[j], o);
+                for (var j = 0; j < threadIds.length; ++j) {
+                    d.threadId[j] = $root.proto.ThreadID.toObject(threadIds[j], o);
                 }
             }
             if (d.threadId != null) {
@@ -108021,6 +108090,72 @@ export const proto = $root.proto = (() => {
         };
 
         return CompanionRecoverySessionSigned;
+    })();
+
+    proto.CompanionTestMessageThreadIdInput = (function() {
+
+        function CompanionTestMessageThreadIdInput(p) {
+            if (p)
+                for (var ks = Object.keys(p), i = 0; i < ks.length; ++i)
+                    if (p[ks[i]] != null && ks[i] !== "__proto__")
+                        this[ks[i]] = p[ks[i]];
+        }
+
+        CompanionTestMessageThreadIdInput.create = function create(properties) {
+            return new CompanionTestMessageThreadIdInput(properties);
+        };
+
+        CompanionTestMessageThreadIdInput.encode = function encode(m, w) {
+            if (!w)
+                w = $Writer.create();
+            return w;
+        };
+
+        CompanionTestMessageThreadIdInput.decode = function decode(r, l, e, n) {
+            if (!(r instanceof $Reader))
+                r = $Reader.create(r);
+            if (n === undefined)
+                n = 0;
+            if (n > $Reader.recursionLimit)
+                throw Error("maximum nesting depth exceeded");
+            var c = l === undefined ? r.len : r.pos + l, m = new $root.proto.CompanionTestMessageThreadIdInput();
+            while (r.pos < c) {
+                var t = r.uint32();
+                if (t === e)
+                    break;
+                r.skipType(t & 7, n);
+            }
+            return m;
+        };
+
+        CompanionTestMessageThreadIdInput.fromObject = function fromObject(d, n) {
+            if (d instanceof $root.proto.CompanionTestMessageThreadIdInput)
+                return d;
+            if (n === undefined)
+                n = 0;
+            if (n > $util.recursionLimit)
+                throw Error("maximum nesting depth exceeded");
+            return new $root.proto.CompanionTestMessageThreadIdInput();
+        };
+
+        CompanionTestMessageThreadIdInput.toObject = function toObject(m, o) {
+            if (!o)
+                o = {};
+            return {};
+        };
+
+        CompanionTestMessageThreadIdInput.prototype.toJSON = function toJSON() {
+            return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        };
+
+        CompanionTestMessageThreadIdInput.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+            if (typeUrlPrefix === undefined) {
+                typeUrlPrefix = "type.googleapis.com";
+            }
+            return typeUrlPrefix + "/proto.CompanionTestMessageThreadIdInput";
+        };
+
+        return CompanionTestMessageThreadIdInput;
     })();
 
     proto.CompanionTestMessageThreadIdOutput = (function() {
@@ -135474,8 +135609,12 @@ export const proto = $root.proto = (() => {
                     else if (d.chainkeys[i] != null && d.chainkeys[i].length >= 0)
                         m.chainkeys[i] = d.chainkeys[i];
                 }
-                if (d.chainKey == null && m.chainkeys.length)
-                    m.chainKey = m.chainkeys[0];
+            }
+            if (m.chainkeys.length) {
+                m.chainKey = m.chainkeys[m.chainkeys.length - 1];
+            }
+            else if (m.chainKey != null) {
+                m.chainkeys = [m.chainKey];
             }
             if (d.signingKey != null) {
                 if (typeof d.signingKey === "string")
@@ -135509,6 +135648,12 @@ export const proto = $root.proto = (() => {
                 d.chainkeys = [];
                 for (var j = 0; j < m.chainkeys.length; ++j) {
                     d.chainkeys[j] = o.bytes === String ? $util.base64.encode(m.chainkeys[j], 0, m.chainkeys[j].length) : o.bytes === Array ? Array.prototype.slice.call(m.chainkeys[j]) : m.chainkeys[j];
+                }
+                if (d.chainKey == null) {
+                    var lastChainkey = m.chainkeys[m.chainkeys.length - 1];
+                    d.chainKey = o.bytes === String ? $util.base64.encode(lastChainkey, 0, lastChainkey.length) : o.bytes === Array ? Array.prototype.slice.call(lastChainkey) : lastChainkey;
+                    if (o.oneofs)
+                        d._chainKey = "chainKey";
                 }
             }
             if (m.signingKey != null && m.hasOwnProperty("signingKey")) {
