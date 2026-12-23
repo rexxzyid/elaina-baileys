@@ -239,6 +239,7 @@ export function makeMessagesRecvSocket(config: any): {
         privacyTokenOn1to1: boolean;
         profilePicPrivacyToken: boolean;
         lidTrustedTokenIssueToLid: boolean;
+        groupCallMaxParticipants: number;
     };
     createCallLink: (type: any, event: any, timeoutMs: any) => Promise<any>;
     getBotListV2: () => Promise<{

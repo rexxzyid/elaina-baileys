@@ -65,6 +65,7 @@ export function makeChatsSocket(config: any): {
         profilePicPrivacyToken: boolean;
         /** AB prop 14303: issue tctokens to LID instead of PN. WA Web default: false. */
         lidTrustedTokenIssueToLid: boolean;
+        groupCallMaxParticipants: number;
     };
     /** Every AB prop the server pushed, keyed by both its number and its name. */
     fetchProps: () => Promise<Record<string, string>>;

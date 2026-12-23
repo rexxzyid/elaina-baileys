@@ -1,6 +1,6 @@
 import { Buffer } from 'node:buffer';
 import { assertMeId, decodeBinaryNode, DEF_TAG_PREFIX, encodeBinaryNode, encodeSignedDeviceIdentity, isHostedLidUser, isHostedPnUser, isLidUser, isPnUser, issueTcTokenIfNeeded, jidDecode, jidEncode, jidNormalizedUser, readTcToken, transferDevice } from './baileys-shim.js';
-export function createVoipHost(sock, dialRelay) {
+export function createVoipHost(sock, dialRelay, transformOutgoing) {
     const { authState, signalRepository, ws } = sock;
     const { lidMapping } = signalRepository;
     const userDevices = async (users) => {
@@ -118,7 +118,11 @@ export function createVoipHost(sock, dialRelay) {
         readToken: jid => readTcToken(sock, jid),
         issueToken: jid => issueTcTokenIfNeeded(sock, jid),
         async sendNode(bytes) {
-            await sock.sendNode(await decodeBinaryNode(Buffer.from(bytes)));
+            let node = await decodeBinaryNode(Buffer.from(bytes));
+            if (transformOutgoing) {
+                node = transformOutgoing(node) ?? node;
+            }
+            await sock.sendNode(node);
         },
         watchAck(id) {
             const event = DEF_TAG_PREFIX + id;

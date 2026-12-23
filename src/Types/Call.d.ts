@@ -9,6 +9,8 @@ export type WACallEvent = {
     id: string;
     date: Date;
     isVideo?: boolean;
+    silenceReason?: string;
+    isVoiceChat?: boolean;
     status: WACallUpdateType;
     offline: boolean;
     latencyMs?: number;

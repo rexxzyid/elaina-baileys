@@ -1,7 +1,10 @@
 /* Elaina Baileys maintained distribution. Upstream notices and license are preserved in LICENSE and NOTICE.md. */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { EventEmitter } from 'node:events';
 import * as voip from '../src/Voip/baileys-voip/dist/index.js';
+import { parseCallOfferVoiceChat } from '../src/Socket/messages-recv.js';
+import { encodeBinaryNode } from '../src/WABinary/index.js';
 import { createVoipHost } from '../src/Voip/baileys-voip/dist/baileys-host.js';
 import { loadEngine } from '../src/Voip/baileys-voip/dist/wasm.js';
 import { issueTcTokenIfNeeded, readTcToken } from '../src/protocol/tc-token.js';
@@ -140,4 +143,184 @@ test('vendor voip host builds from the elaina socket', async () => {
 test('vendor voip wasm engine loads', { timeout: 30000 }, async () => {
     const wasm = await loadEngine();
     assert.equal(typeof wasm.VoipEngine, 'function');
+});
+
+const makeGroupCallHarness = ({ participants = 33, groupCallMaxParticipants = 32 } = {}) => {
+    const ws = Object.assign(new EventEmitter(), { isOpen: true });
+    const ev = new EventEmitter();
+    const sent = [];
+    const hook = {};
+    const sock = {
+        ws,
+        ev,
+        authState: { creds: {} },
+        signalRepository: { lidMapping: {} },
+        serverProps: { groupCallMaxParticipants },
+        logger: { error() {}, child() { return this; } },
+        onUnexpectedError() {},
+        setCallStanzaHandler(handler) {
+            hook.handler = handler;
+        },
+        getStatus: () => 'open',
+        async groupMetadata() {
+            return { participants: Array.from({ length: participants }, (_, i) => ({ id: `${i}@s.whatsapp.net` })) };
+        },
+        async sendNode(node) {
+            sent.push(node);
+        }
+    };
+    const calls = [];
+    let host;
+    const makeHandle = id => ({
+        id,
+        peer: '123@g.us',
+        creator: 'me@lid',
+        phase: () => 'calling',
+        groupState: () => undefined,
+        waitEnded: () => new Promise(() => {}),
+        nextEvent: async () => undefined,
+        pullPcm: async () => undefined,
+        pullVideo: async () => undefined,
+        terminate: async () => 'notified'
+    });
+    const groupOffer = (groupJid, callId, video) => encodeBinaryNode({
+        tag: 'call',
+        attrs: { to: groupJid, id: `s-${callId}` },
+        content: [{
+            tag: 'offer',
+            attrs: { 'call-id': callId, 'call-creator': 'me@lid', 'group-jid': groupJid },
+            content: [
+                { tag: 'audio', attrs: { enc: 'opus', rate: '16000' } },
+                ...(video ? [{ tag: 'video', attrs: { enc: 'h.264' } }] : []),
+                { tag: 'net', attrs: { medium: '3' } },
+                { tag: 'group_info', attrs: {}, content: [{ tag: 'user', attrs: { jid: 'a@lid' } }] }
+            ]
+        }]
+    });
+    const engine = {
+        async groupCall(targets, group, video, fps) {
+            calls.push(['groupCall', targets, group, video, fps]);
+            await host.sendNode(groupOffer(group ?? targets, 'c1', video));
+            return makeHandle('group-1');
+        },
+        async groupCallById(group, video, fps) {
+            calls.push(['groupCallById', group, video, fps]);
+            await host.sendNode(groupOffer(group, 'c2', video));
+            return makeHandle('group-2');
+        },
+        async ingest() {
+            return engine.ingestResult ?? { ack: 'host', notices: [], controls: [] };
+        },
+        disconnect() {}
+    };
+    const manager = new voip.CallManager(
+        sock,
+        { dialRelay: async () => { throw new Error('no relay'); } },
+        created => {
+            host = created;
+            return engine;
+        }
+    );
+    manager.on('error', () => {});
+    return { manager, calls, sent, engine, hook };
+};
+
+const offerNode = node => node.content.find(child => child.tag === 'offer');
+
+test('large group calls drop video and inject a lightweight voice chat offer', async () => {
+    const { manager, calls, sent } = makeGroupCallHarness({ participants: 33 });
+    await manager.placeGroupCall('123@g.us');
+    assert.deepEqual(calls[0], ['groupCallById', '123@g.us', false, undefined]);
+    const offer = offerNode(sent[0]);
+    assert.equal(offer.attrs.lightweight, '1');
+    const silence = offer.content.find(child => child.tag === 'silence');
+    assert.equal(silence.attrs.reason, 'vc_init');
+    assert.equal(offer.content.some(child => child.tag === 'video'), false);
+    assert.deepEqual(offer.content.map(child => child.tag), ['audio', 'silence', 'net', 'group_info']);
+});
+
+test('large group calls reject a video request', async () => {
+    const { manager, calls } = makeGroupCallHarness({ participants: 33 });
+    await assert.rejects(() => manager.placeGroupCall('123@g.us', { video: true }), /video calls are limited to 32/);
+    assert.equal(calls.length, 0);
+});
+
+test('small group calls keep video and do not set lightweight', async () => {
+    const { manager, calls, sent } = makeGroupCallHarness({ participants: 5 });
+    await manager.placeGroupCall('123@g.us', { video: true });
+    assert.deepEqual(calls[0], ['groupCallById', '123@g.us', true, undefined]);
+    const offer = offerNode(sent[0]);
+    assert.equal(offer.attrs.lightweight, undefined);
+    assert.equal(offer.content.some(child => child.tag === 'silence'), false);
+    assert.equal(offer.content.some(child => child.tag === 'video'), true);
+});
+
+test('selecting a small subset of a large group keeps a regular call', async () => {
+    const { manager, calls, sent } = makeGroupCallHarness({ participants: 40 });
+    await manager.placeGroupCall(['a@s.whatsapp.net'], { group: '123@g.us', video: true });
+    assert.deepEqual(calls[0], ['groupCall', ['a@s.whatsapp.net'], '123@g.us', true, undefined]);
+    const offer = offerNode(sent[0]);
+    assert.equal(offer.attrs.lightweight, undefined);
+    await assert.rejects(
+        () => manager.placeGroupCall(Array.from({ length: 32 }, (_, i) => `${i}@s.whatsapp.net`), { group: '123@g.us' }),
+        /group calls are limited to 32/
+    );
+});
+
+test('group call limit follows the server prop up to 64', async () => {
+    const raised = makeGroupCallHarness({ participants: 33, groupCallMaxParticipants: 40 });
+    await raised.manager.placeGroupCall('123@g.us', { video: true });
+    assert.deepEqual(raised.calls[0], ['groupCallById', '123@g.us', true, undefined]);
+    const tooMany = makeGroupCallHarness({ participants: 65 });
+    await assert.rejects(() => tooMany.manager.placeGroupCall('123@g.us'), /calls are limited to 64/);
+    const explicit = makeGroupCallHarness({ participants: 5 });
+    await explicit.manager.placeGroupCall('123@g.us', { voiceChat: true });
+    assert.deepEqual(explicit.calls[0], ['groupCallById', '123@g.us', false, undefined]);
+    const offer = offerNode(explicit.sent[0]);
+    assert.equal(offer.attrs.lightweight, '1');
+});
+
+test('call offer voice chat parser reads lightweight and silence reasons', () => {
+    assert.equal(parseCallOfferVoiceChat({ tag: 'offer', attrs: { lightweight: '1' } }).isVoiceChat, true);
+    assert.equal(parseCallOfferVoiceChat({ tag: 'offer', attrs: {}, content: [{ tag: 'silence', attrs: { reason: 'vc_init' } }] }).isVoiceChat, true);
+    assert.equal(parseCallOfferVoiceChat({ tag: 'offer', attrs: {}, content: [{ tag: 'silence', attrs: { reason: 'vc_wave_all' } }] }).isVoiceChat, true);
+    assert.equal(parseCallOfferVoiceChat({ tag: 'offer', attrs: {}, content: [{ tag: 'silence', attrs: { reason: 'vc_wave' } }] }).isVoiceChat, false);
+    assert.equal(parseCallOfferVoiceChat({ tag: 'offer', attrs: {} }).isVoiceChat, false);
+});
+
+test('incoming lightweight offer exposes voice chat on IncomingCall', async () => {
+    const { manager, engine, hook } = makeGroupCallHarness({ participants: 5 });
+    const incoming = [];
+    manager.on('incoming', call => incoming.push(call));
+    engine.ingestResult = {
+        ack: 'host',
+        notices: [],
+        controls: [],
+        call: {
+            from: 'me@lid',
+            stanza_id: 's1',
+            offline: false,
+            action: {
+                type: 'offer',
+                call_id: 'vc-1',
+                call_creator: 'me@lid',
+                group_jid: '123@g.us',
+                is_group: true,
+                is_video: false
+            }
+        }
+    };
+    const result = await hook.handler({
+        tag: 'call',
+        attrs: { to: '123@g.us', id: 's1' },
+        content: [{
+            tag: 'offer',
+            attrs: { 'call-id': 'vc-1', 'call-creator': 'me@lid', 'group-jid': '123@g.us', lightweight: '1' },
+            content: [{ tag: 'silence', attrs: { reason: 'vc_init' } }]
+        }]
+    });
+    assert.deepEqual(result, { ack: 'baileys' });
+    assert.equal(incoming.length, 1);
+    assert.equal(incoming[0].isVoiceChat, true);
+    assert.equal(incoming[0].silenceReason, 'vc_init');
 });

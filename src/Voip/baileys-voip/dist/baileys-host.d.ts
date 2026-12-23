@@ -1,6 +1,6 @@
 import { type WASocket } from './baileys-types.js';
 import type { RelayDialer, VoipHost } from './host.js';
-export declare function createVoipHost(sock: WASocket, dialRelay: RelayDialer): VoipHost;
+export declare function createVoipHost(sock: WASocket, dialRelay: RelayDialer, transformOutgoing?: (node: import('../../../WABinary/index.js').BinaryNode) => import('../../../WABinary/index.js').BinaryNode | undefined): VoipHost;
 /** Who sends the `<ack>` for a call stanza: Baileys' generic one, or the engine's typed one. */
 export type CallStanzaAck = 'baileys' | 'handled';
 /**

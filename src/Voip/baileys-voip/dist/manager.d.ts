@@ -16,6 +16,7 @@ export interface GroupCallOptions extends CallMediaOptions {
      * `targets`. To ring every member, pass the group jid itself as the target instead.
      */
     group?: string;
+    voiceChat?: boolean;
 }
 export interface JoinCallLinkOptions extends CallMediaOptions {
     /**
@@ -50,6 +51,8 @@ export declare class IncomingCall {
     get isVideo(): boolean;
     /** True for a group call or an invitation into one. */
     get isGroup(): boolean;
+    get isVoiceChat(): boolean;
+    get silenceReason(): string | undefined;
     /** The WhatsApp group the call belongs to, if any. */
     get groupJid(): string | undefined;
     /** Who is in the group call already, from the roster the offer carried. */
@@ -69,6 +72,8 @@ export interface GroupCallNotice {
     from: string;
     isVideo: boolean;
     isGroup: boolean;
+    isVoiceChat: boolean;
+    silenceReason?: string;
 }
 export interface CallManagerOptions {
     /**

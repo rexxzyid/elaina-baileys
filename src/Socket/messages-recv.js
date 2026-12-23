@@ -25,6 +25,13 @@ const getPlaceholderResendLocks = (cache) => {
     }
     return locks;
 };
+export const parseCallOfferVoiceChat = infoChild => {
+    const silenceReason = getBinaryNodeChild(infoChild, 'silence')?.attrs?.reason;
+    return {
+        silenceReason,
+        isVoiceChat: infoChild.attrs.lightweight === '1' || silenceReason === 'vc_init' || silenceReason === 'vc_wave_all'
+    };
+};
 export const makeMessagesRecvSocket = (config) => {
     const { logger, retryRequestDelayMs, maxMsgRetryCount, ackRetryDelayMs, maxAckRetryCount, getMessage, shouldIgnoreJid, enableAutoSessionRecreation } = config;
     const sock = makeMessagesSocket(config);
@@ -1693,9 +1700,12 @@ export const makeMessagesRecvSocket = (config) => {
                 }
             }
             if (status === 'offer') {
+                const { silenceReason, isVoiceChat } = parseCallOfferVoiceChat(infoChild);
                 call.isVideo = !!getBinaryNodeChild(infoChild, 'video');
                 call.isGroup = infoChild.attrs.type === 'group' || !!infoChild.attrs['group-jid'];
                 call.groupJid = infoChild.attrs['group-jid'];
+                call.silenceReason = silenceReason;
+                call.isVoiceChat = isVoiceChat;
                 await callOfferCache.set(call.id, call);
             }
             const existingCall = await callOfferCache.get(call.id);
@@ -1703,6 +1713,8 @@ export const makeMessagesRecvSocket = (config) => {
             if (existingCall) {
                 call.isVideo = existingCall.isVideo;
                 call.isGroup = existingCall.isGroup;
+                call.silenceReason = existingCall.silenceReason;
+                call.isVoiceChat = existingCall.isVoiceChat;
                 call.callerPn = call.callerPn || existingCall.callerPn;
             }
 

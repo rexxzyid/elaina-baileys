@@ -93,6 +93,8 @@ export interface WireAction {
     caller_pn?: string;
     is_video?: boolean;
     is_group?: boolean;
+    is_voice_chat?: boolean;
+    silence_reason?: string;
     joinable?: boolean;
     group_jid?: string;
     reason?: string;

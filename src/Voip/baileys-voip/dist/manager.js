@@ -1,4 +1,6 @@
 import { EventEmitter } from 'node:events';
+import { Buffer } from 'node:buffer';
+import { decodeBinaryNode } from './baileys-shim.js';
 import { createVoipHost, tapCallStanzas } from './baileys-host.js';
 import { Call } from './call.js';
 import { createNodeDatachannelDialer } from './relay/node.js';
@@ -39,6 +41,12 @@ export class IncomingCall {
     get isGroup() {
         return !!(this.wire.action.is_group || this.wire.action.group_jid || this.wire.group);
     }
+    get isVoiceChat() {
+        return this.wire.action.is_voice_chat ?? false;
+    }
+    get silenceReason() {
+        return this.wire.action.silence_reason;
+    }
     /** The WhatsApp group the call belongs to, if any. */
     get groupJid() {
         return this.wire.action.group_jid ?? this.wire.group?.groupJid;
@@ -70,6 +78,30 @@ function linkMedia(link) {
         return undefined;
     return match[1].toLowerCase() === 'video' ? 'video' : 'audio';
 }
+const DEFAULT_GROUP_CALL_MAX_PARTICIPANTS = 32;
+const MAX_GROUP_CALL_PARTICIPANTS = 64;
+const VOICE_CHAT_SILENCE_REASON = 'vc_init';
+function groupCallLimit(sock) {
+    const configured = Number(sock?.serverProps?.groupCallMaxParticipants);
+    const limit = Number.isFinite(configured) && configured > 0
+        ? Math.floor(configured)
+        : DEFAULT_GROUP_CALL_MAX_PARTICIPANTS;
+    return Math.min(MAX_GROUP_CALL_PARTICIPANTS, limit);
+}
+async function offerVoiceChatInfo(stanza) {
+    const node = await decodeBinaryNode(Buffer.from(stanza));
+    if (node?.tag !== 'call' || !Array.isArray(node.content))
+        return undefined;
+    const offer = node.content.find(child => child?.tag === 'offer');
+    if (!offer)
+        return undefined;
+    const silence = Array.isArray(offer.content)
+        ? offer.content.find(child => child?.tag === 'silence')
+        : undefined;
+    const silenceReason = silence?.attrs?.reason;
+    const isVoiceChat = offer.attrs?.lightweight === '1' || silenceReason === 'vc_init' || silenceReason === 'vc_wave_all';
+    return isVoiceChat ? { silenceReason } : undefined;
+}
 /**
  * Calls on one Baileys socket.
  *
@@ -95,13 +127,14 @@ export class CallManager extends EventEmitter {
     onCallEvent;
     queue = Promise.resolve();
     ready;
+    voiceChatGroups = new Set();
     /**
      * @internal Use `createCallManager`. `createEngine` replaces the WASM engine in tests.
      */
     constructor(sock, options = {}, createEngine) {
         super();
         this.sock = sock;
-        const host = createVoipHost(sock, options.dialRelay ?? createNodeDatachannelDialer());
+        const host = createVoipHost(sock, options.dialRelay ?? createNodeDatachannelDialer(), node => this.interceptOutgoingCall(node));
         const engine = createEngine
             ? Promise.resolve().then(() => createEngine(host))
             : loadEngine().then(wasm => {
@@ -164,11 +197,78 @@ export class CallManager extends EventEmitter {
      */
     async placeGroupCall(targets, options = {}) {
         const engine = await this.ready;
-        const video = !!options.video;
-        const placing = typeof targets === 'string'
-            ? engine.groupCallById(targets, video, options.fps)
-            : engine.groupCall(targets, options.group, video, options.fps);
-        return this.track(placing, 'outgoing', 'group', options);
+        const groupJid = typeof targets === 'string' ? targets : options.group;
+        const limit = groupCallLimit(this.sock);
+        if (options.voiceChat && options.video) {
+            throw new Error('Voice chat cannot be started with video');
+        }
+        let count;
+        if (Array.isArray(targets)) {
+            count = targets.length + 1;
+        }
+        else {
+            const metadata = await this.sock.groupMetadata(targets);
+            count = metadata?.participants?.length;
+        }
+        if (typeof count === 'number') {
+            if (count > MAX_GROUP_CALL_PARTICIPANTS) {
+                throw new Error(`Group has ${count} participants; calls are limited to ${MAX_GROUP_CALL_PARTICIPANTS}`);
+            }
+            if (count > limit) {
+                if (Array.isArray(targets)) {
+                    throw new Error(`Cannot call ${count} participants; group calls are limited to ${limit}`);
+                }
+                if (options.video) {
+                    throw new Error(`Group has ${count} participants; video calls are limited to ${limit}`);
+                }
+            }
+        }
+        const voiceChat = !!options.voiceChat || (typeof count === 'number' && count > limit);
+        if (voiceChat && !groupJid) {
+            throw new Error('Voice chat requires a group jid');
+        }
+        if (voiceChat) {
+            this.voiceChatGroups.add(groupJid);
+        }
+        try {
+            const video = !voiceChat && !!options.video;
+            const placing = typeof targets === 'string'
+                ? engine.groupCallById(targets, video, options.fps)
+                : engine.groupCall(targets, options.group, video, options.fps);
+            return await this.track(placing, 'outgoing', 'group', { ...options, video });
+        }
+        finally {
+            if (voiceChat) {
+                this.voiceChatGroups.delete(groupJid);
+            }
+        }
+    }
+    interceptOutgoingCall(node) {
+        if (!this.voiceChatGroups.size || node?.tag !== 'call' || !Array.isArray(node.content)) {
+            return node;
+        }
+        const offer = node.content.find(child => child?.tag === 'offer');
+        if (!offer) {
+            return node;
+        }
+        const groupJid = offer.attrs?.['group-jid'] ?? node.attrs?.to;
+        if (!groupJid || !this.voiceChatGroups.has(groupJid)) {
+            return node;
+        }
+        offer.attrs = { ...(offer.attrs ?? {}), lightweight: '1' };
+        const children = Array.isArray(offer.content)
+            ? offer.content.filter(child => child?.tag !== 'video' && child?.tag !== 'silence')
+            : [];
+        const netIndex = children.findIndex(child => child?.tag === 'net');
+        const silence = { tag: 'silence', attrs: { reason: VOICE_CHAT_SILENCE_REASON } };
+        if (netIndex >= 0) {
+            children.splice(netIndex, 0, silence);
+        }
+        else {
+            children.push(silence);
+        }
+        offer.content = children;
+        return node;
     }
     /**
      * Joins a call link (`https://call.whatsapp.com/<media>/<token>` or the bare token). Resolves
@@ -261,6 +361,15 @@ export class CallManager extends EventEmitter {
     async ingest(stanza) {
         const engine = await this.ready;
         const ingested = (await engine.ingest(stanza));
+        const voiceChat = await offerVoiceChatInfo(stanza);
+        if (voiceChat) {
+            for (const wire of [ingested.call, ...(ingested.controls ?? [])]) {
+                if (wire?.action?.type === 'offer') {
+                    wire.action.is_voice_chat = true;
+                    wire.action.silence_reason = voiceChat.silenceReason;
+                }
+            }
+        }
         const ack = ingested.ack === 'engine' ? 'handled' : 'baileys';
         if (this.destroyed)
             return ack;
@@ -316,7 +425,9 @@ export class CallManager extends EventEmitter {
                     creator: action.call_creator,
                     from: wire.from,
                     isVideo: !!action.is_video,
-                    isGroup: !!action.is_group
+                    isGroup: !!action.is_group,
+                    isVoiceChat: !!action.is_voice_chat,
+                    silenceReason: action.silence_reason
                 });
                 return;
             case 'terminate':

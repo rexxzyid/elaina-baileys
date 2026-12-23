@@ -76,7 +76,9 @@ export const makeChatsSocket = (config) => {
 
         profilePicPrivacyToken: true,
 
-        lidTrustedTokenIssueToLid: false
+        lidTrustedTokenIssueToLid: false,
+
+        groupCallMaxParticipants: 32
     };
     let lastServerProps = { ...(authState?.creds?.serverProps || {}) };
     let syncState = SyncState.Connecting;
@@ -1115,6 +1117,13 @@ export const makeChatsSocket = (config) => {
         const lidIssueProp = props['14303'] ?? props['lid_trusted_token_issue_to_lid'];
         if (lidIssueProp !== undefined) {
             serverProps.lidTrustedTokenIssueToLid = lidIssueProp === 'true' || lidIssueProp === '1';
+        }
+        const groupCallMaxProp = props['4190'] ?? props['group_call_max_participants'];
+        if (groupCallMaxProp !== undefined) {
+            const groupCallMax = Number(groupCallMaxProp);
+            if (Number.isFinite(groupCallMax) && groupCallMax > 0) {
+                serverProps.groupCallMaxParticipants = Math.min(64, Math.floor(groupCallMax));
+            }
         }
         logger.debug({ serverProps, count: Object.keys(props).length }, 'fetched props');
         return props;
