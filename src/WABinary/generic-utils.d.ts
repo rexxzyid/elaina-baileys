@@ -19,9 +19,6 @@ export function getBinaryNodeMessages({ content }: {
 export function getBizBinaryNode(message: any, options?: NativeFlowNodeOptions): {
     tag: string;
     attrs: {
-        actual_actors: string;
-        host_storage: string;
-        privacy_mode_ts: string;
         native_flow_name?: string;
     };
     content: {

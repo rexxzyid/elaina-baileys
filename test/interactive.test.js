@@ -167,15 +167,8 @@ test('biz node cta_copy memakai nama flow cta_copy seperti WA Web', async () => 
         }
     });
     const bizAttrs = getBizBinaryNode(copy).attrs;
-    assert.equal(bizAttrs.native_flow_name, undefined);
-    assert.equal(bizAttrs.actual_actors, '2');
-    assert.equal(bizAttrs.host_storage, '2');
-    assert.ok(bizAttrs.privacy_mode_ts);
-    const copyBizAttrs = getBizNodeForMessage(copy).attrs;
-    assert.equal(copyBizAttrs.native_flow_name, undefined);
-    assert.equal(copyBizAttrs.actual_actors, '2');
-    assert.equal(copyBizAttrs.host_storage, '2');
-    assert.ok(copyBizAttrs.privacy_mode_ts);
+    assert.deepEqual(bizAttrs, {});
+    assert.deepEqual(getBizNodeForMessage(copy).attrs, {});
     const messageVersion = await build({
         interactive: {
             body: 'Kode kamu',

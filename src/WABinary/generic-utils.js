@@ -133,11 +133,6 @@ const MIXED_NATIVE_FLOW = {
 export const getBizBinaryNode = (message, options) => {
     const content = unwrapMessageContent(message) ?? {};
     const flowMsg = content.interactiveMessage?.nativeFlowMessage;
-    const bizAttributes = {
-        actual_actors: '2',
-        host_storage: '2',
-        privacy_mode_ts: `${Date.now() / 1_000 | 0}`
-    };
     if (flowMsg) {
         const envelope = getNativeFlowEnvelope(content, options);
         const interactiveNode = {
@@ -148,13 +143,13 @@ export const getBizBinaryNode = (message, options) => {
         if (envelope.ctaCopy) {
             return {
                 tag: 'biz',
-                attrs: bizAttributes,
+                attrs: {},
                 content: [interactiveNode]
             };
         }
         return {
             tag: 'biz',
-            attrs: { ...bizAttributes, native_flow_name: envelope.name },
+            attrs: { native_flow_name: envelope.name },
             content: [interactiveNode]
         };
     }
@@ -162,20 +157,20 @@ export const getBizBinaryNode = (message, options) => {
     if (carouselFlow || content.buttonsMessage || content.templateMessage) {
         return {
             tag: 'biz',
-            attrs: { ...bizAttributes, native_flow_name: 'mixed' },
+            attrs: { native_flow_name: 'mixed' },
             content: [MIXED_NATIVE_FLOW]
         };
     }
     if (content.listMessage) {
         return {
             tag: 'biz',
-            attrs: bizAttributes,
+            attrs: {},
             content: [getListTypeContent(content)]
         };
     }
     return {
         tag: 'biz',
-        attrs: bizAttributes,
+        attrs: {},
         content: []
     };
 };
