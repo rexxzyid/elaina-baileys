@@ -4,6 +4,7 @@ import { proto } from '../../WAProto/index.js';
 import { WEB_SUPPORTED_INTERACTIVE_FLOWS, getNativeFlowNameByButtonName } from './native-flow.js';
 
 const MIXED_NATIVE_FLOW = 'mixed';
+const CTA_COPY_NATIVE_FLOW = 'cta_copy';
 const MAX_QUICK_REPLY_BUTTONS = 10;
 const MAX_CTA_BUTTONS = 3;
 
@@ -371,24 +372,22 @@ export const unwrapMessageContent = content => {
     return content;
 };
 
-export const getNativeFlowEnvelope = content => {
+export const getNativeFlowEnvelope = (content, options) => {
     const flowMessage = unwrapMessageContent(content)?.interactiveMessage?.nativeFlowMessage;
-    const flowName = getNativeFlowName(content);
-    if (flowMessage?.buttons?.[0]?.name === 'cta_copy') {
-        return {
-            name: MIXED_NATIVE_FLOW,
-            version: String(flowMessage.messageVersion ?? 1),
-            ctaCopy: true
-        };
+    const override = options?.nativeFlowName;
+    const isCtaCopy = flowMessage?.buttons?.[0]?.name === CTA_COPY_NATIVE_FLOW;
+    const name = override ?? (isCtaCopy ? CTA_COPY_NATIVE_FLOW : getNativeFlowName(content));
+    if (name === MIXED_NATIVE_FLOW) {
+        return { name, version: '9', ctaCopy: isCtaCopy };
     }
     return {
-        name: flowName,
-        version: flowName === MIXED_NATIVE_FLOW ? '9' : '2',
-        ctaCopy: false
+        name,
+        version: isCtaCopy ? String(flowMessage.messageVersion ?? 1) : '2',
+        ctaCopy: isCtaCopy
     };
 };
 
-export const getBizNodeForMessage = message => {
+export const getBizNodeForMessage = (message, options) => {
     const content = unwrapMessageContent(message);
     if (!content) {
         return undefined;
@@ -402,7 +401,7 @@ export const getBizNodeForMessage = message => {
     if (!getNativeFlowName(content)) {
         return undefined;
     }
-    const envelope = getNativeFlowEnvelope(content);
+    const envelope = getNativeFlowEnvelope(content, options);
     return {
         tag: 'biz',
         attrs: envelope.ctaCopy ? {} : { native_flow_name: envelope.name },

@@ -76,7 +76,7 @@ export function makeBusinessSocket(config: any): {
     };
     issuePrivacyTokens: (jids: any, timestamp: any) => Promise<any>;
     assertSessions: (jids: any, force: any) => Promise<boolean>;
-    relayMessage: (jid: any, message: any, { messageId: msgId, participant, additionalAttributes, additionalNodes, useUserDevicesCache, useCachedGroupMetadata, addBizAttributes, statusJidList }: {
+    relayMessage: (jid: any, message: any, { messageId: msgId, participant, additionalAttributes, additionalNodes, useUserDevicesCache, useCachedGroupMetadata, addBizAttributes, statusJidList, nativeFlowName }: {
         messageId: any;
         participant: any;
         additionalAttributes: any;
@@ -85,6 +85,7 @@ export function makeBusinessSocket(config: any): {
         useCachedGroupMetadata: any;
         addBizAttributes: any;
         statusJidList: any;
+        nativeFlowName: any;
     }) => Promise<any>;
     sendReceipt: (jid: any, participant: any, messageIds: any, type: any, receiptClass?: any) => Promise<void>;
     sendReceipts: (keys: any, type: any) => Promise<void>;

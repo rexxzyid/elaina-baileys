@@ -130,7 +130,7 @@ const MIXED_NATIVE_FLOW = {
         }
     ]
 };
-export const getBizBinaryNode = (message) => {
+export const getBizBinaryNode = (message, options) => {
     const content = unwrapMessageContent(message) ?? {};
     const flowMsg = content.interactiveMessage?.nativeFlowMessage;
     const bizAttributes = {
@@ -139,7 +139,7 @@ export const getBizBinaryNode = (message) => {
         privacy_mode_ts: `${Date.now() / 1_000 | 0}`
     };
     if (flowMsg) {
-        const envelope = getNativeFlowEnvelope(content);
+        const envelope = getNativeFlowEnvelope(content, options);
         const interactiveNode = {
             tag: 'interactive',
             attrs: NATIVE_FLOW_ATTRIBUTE,
