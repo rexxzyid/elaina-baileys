@@ -456,6 +456,12 @@ export const getNativeFlowNode = envelope => {
     };
 };
 
+const getBizAttributes = () => ({
+    actual_actors: '2',
+    host_storage: '2',
+    privacy_mode_ts: `${Date.now() / 1_000 | 0}`
+});
+
 export const getBizNodeForMessage = (message, options) => {
     const content = unwrapMessageContent(message);
     if (!content) {
@@ -465,7 +471,7 @@ export const getBizNodeForMessage = (message, options) => {
         const type = content.listMessage.listType === proto.Message.ListMessage.ListType.PRODUCT_LIST
             ? 'product_list'
             : 'single_select';
-        return { tag: 'biz', attrs: {}, content: [{ tag: 'list', attrs: { type, v: '2' } }] };
+        return { tag: 'biz', attrs: getBizAttributes(), content: [{ tag: 'list', attrs: { type, v: '2' } }] };
     }
     if (!getNativeFlowName(content)) {
         return undefined;
@@ -473,7 +479,7 @@ export const getBizNodeForMessage = (message, options) => {
     const envelope = getNativeFlowEnvelope(content, options);
     return {
         tag: 'biz',
-        attrs: envelope.ctaCopy ? {} : { native_flow_name: envelope.name },
+        attrs: envelope.ctaCopy ? getBizAttributes() : { ...getBizAttributes(), native_flow_name: envelope.name },
         content: [
             {
                 tag: 'interactive',
