@@ -125,8 +125,13 @@ export declare const buildTemplateButtons: (buttons: TemplateContent['buttons'])
 export declare const buildListSections: (sections: InteractiveSection[]) => unknown[];
 export declare const buildNativeFlowResponse: (options: NativeFlowResponseContent) => proto.Message.IInteractiveResponseMessage;
 export declare const getNativeFlowName: (content: unknown) => string | undefined;
+export type NativeFlowMetadataOptions = {
+    well_version?: string | number;
+    flow_message_version?: string | number;
+};
 export type NativeFlowNodeOptions = {
     nativeFlowName?: string;
+    nativeFlowMetadata?: NativeFlowMetadataOptions;
     logger?: { warn?: (context: unknown, message?: string) => void };
 };
 export declare const getNativeFlowEnvelope: (content: unknown, options?: NativeFlowNodeOptions) => {

@@ -388,23 +388,38 @@ const readNativeFlowParams = flowMessage => {
     }
 };
 
-const getNativeFlowMetadata = (flowMessage, logger) => {
+const normalizeNativeFlowMetadataValue = (key, value, logger) => {
+    if (value === undefined || value === null) {
+        return undefined;
+    }
+    const text = `${value}`;
+    if (!text) {
+        return undefined;
+    }
+    if (!/^\d+$/.test(text)) {
+        logger?.warn({ key, value }, 'dropping non numeric native flow metadata');
+        return undefined;
+    }
+    return text;
+};
+
+const getNativeFlowMetadata = (flowMessage, options) => {
+    const logger = options?.logger;
+    const overrides = options?.nativeFlowMetadata ?? {};
     const params = readNativeFlowParams(flowMessage);
     const metadata = {};
     for (const key of NATIVE_FLOW_METADATA_KEYS) {
-        const value = params[key];
-        if (value === undefined || value === null) {
+        let value;
+        if (overrides[key] !== undefined && overrides[key] !== null) {
+            value = normalizeNativeFlowMetadataValue(key, overrides[key], logger);
+        }
+        if (value === undefined) {
+            value = normalizeNativeFlowMetadataValue(key, params[key], logger);
+        }
+        if (value === undefined) {
             continue;
         }
-        const text = `${value}`;
-        if (!text) {
-            continue;
-        }
-        if (!/^\d+$/.test(text)) {
-            logger?.warn({ key, value }, 'dropping non numeric native flow metadata');
-            continue;
-        }
-        metadata[key] = text;
+        metadata[key] = value;
     }
     return metadata;
 };
@@ -414,7 +429,7 @@ export const getNativeFlowEnvelope = (content, options) => {
     const override = options?.nativeFlowName;
     const isCtaCopy = flowMessage?.buttons?.[0]?.name === CTA_COPY_NATIVE_FLOW;
     const name = override ?? (isCtaCopy ? CTA_COPY_NATIVE_FLOW : getNativeFlowName(content));
-    const metadata = getNativeFlowMetadata(flowMessage, options?.logger);
+    const metadata = getNativeFlowMetadata(flowMessage, options);
     if (name === MIXED_NATIVE_FLOW) {
         return { name, version: '9', ctaCopy: isCtaCopy, metadata };
     }

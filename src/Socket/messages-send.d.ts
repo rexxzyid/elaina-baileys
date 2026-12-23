@@ -18,7 +18,7 @@ export function makeMessagesSocket(config: any): {
     };
     issuePrivacyTokens: (jids: any, timestamp: any) => Promise<any>;
     assertSessions: (jids: any, force: any) => Promise<boolean>;
-    relayMessage: (jid: any, message: any, { messageId: msgId, participant, additionalAttributes, additionalNodes, useUserDevicesCache, useCachedGroupMetadata, addBizAttributes, statusJidList, nativeFlowName }: {
+    relayMessage: (jid: any, message: any, { messageId: msgId, participant, additionalAttributes, additionalNodes, useUserDevicesCache, useCachedGroupMetadata, addBizAttributes, statusJidList, nativeFlowName, nativeFlowMetadata }: {
         messageId: any;
         participant: any;
         additionalAttributes: any;
@@ -28,6 +28,7 @@ export function makeMessagesSocket(config: any): {
         addBizAttributes: any;
         statusJidList: any;
         nativeFlowName: any;
+        nativeFlowMetadata: any;
     }) => Promise<any>;
     sendHD: (jid: string, content: {
         image?: any;

@@ -488,7 +488,7 @@ export const makeMessagesSocket = (config) => {
             return { nodes: [], shouldIncludeDeviceIdentity: false };
         }
     };
-    const relayMessage = async (jid, message, { messageId: msgId, participant, additionalAttributes, additionalNodes, useUserDevicesCache, useCachedGroupMetadata, addBizAttributes, statusJidList, mediaType: forcedMediaType, messageType: forcedMessageType, nativeFlowName }) => {
+    const relayMessage = async (jid, message, { messageId: msgId, participant, additionalAttributes, additionalNodes, useUserDevicesCache, useCachedGroupMetadata, addBizAttributes, statusJidList, mediaType: forcedMediaType, messageType: forcedMessageType, nativeFlowName, nativeFlowMetadata }) => {
         const meId = assertMeId(authState.creds);
         const meLid = authState.creds.me?.lid;
         const isRetryResend = Boolean(participant?.jid);
@@ -1083,7 +1083,7 @@ export const makeMessagesSocket = (config) => {
             }
 
             if ((!alreadyHasBizNode && shouldIncludeBizBinaryNode(innerMessage)) || addBizAttributes) {
-                const bizNode = getBizBinaryNode(innerMessage, { nativeFlowName, logger });
+                const bizNode = getBizBinaryNode(innerMessage, { nativeFlowName, nativeFlowMetadata, logger });
                 stanza.content.push(bizNode);
             }
             if (isStatusReaction) {
@@ -1294,7 +1294,8 @@ export const makeMessagesSocket = (config) => {
             statusJidList: options.statusJidList,
             additionalAttributes: options.additionalAttributes,
             additionalNodes: options.additionalNodes,
-            nativeFlowName: options.nativeFlowName
+            nativeFlowName: options.nativeFlowName,
+            nativeFlowMetadata: options.nativeFlowMetadata
         };
         const emit = message => {
             if (config.emitOwnEvents) {
@@ -1370,7 +1371,8 @@ export const makeMessagesSocket = (config) => {
             statusJidList: options.statusJidList,
             additionalAttributes: options.additionalAttributes,
             additionalNodes: options.additionalNodes,
-            nativeFlowName: options.nativeFlowName
+            nativeFlowName: options.nativeFlowName,
+            nativeFlowMetadata: options.nativeFlowMetadata
         });
         if (config.emitOwnEvents) {
             process.nextTick(() => { messageMutex.mutex(() => upsertMessage(fullMsg, 'append')); });
@@ -1410,7 +1412,8 @@ export const makeMessagesSocket = (config) => {
                 statusJidList: options.statusJidList,
                 additionalAttributes: options.additionalAttributes,
                 additionalNodes: options.additionalNodes,
-                nativeFlowName: options.nativeFlowName
+                nativeFlowName: options.nativeFlowName,
+            nativeFlowMetadata: options.nativeFlowMetadata
             });
             if (config.emitOwnEvents) {
                 process.nextTick(() => { messageMutex.mutex(() => upsertMessage(currentMsg, 'append')); });
@@ -1553,6 +1556,7 @@ export const makeMessagesSocket = (config) => {
                     messageId: fullMsg.key.id,
                     statusJidList: Array.from(allUsers),
                     nativeFlowName: options.nativeFlowName,
+            nativeFlowMetadata: options.nativeFlowMetadata,
                     additionalNodes: [
                         {
                             tag: 'meta',
@@ -1588,6 +1592,7 @@ export const makeMessagesSocket = (config) => {
                     });
                     await relayMessage(id, mentionMsg.message, {
                         nativeFlowName: options.nativeFlowName,
+            nativeFlowMetadata: options.nativeFlowMetadata,
                         additionalNodes: [
                             {
                                 tag: 'meta',
@@ -1748,7 +1753,8 @@ export const makeMessagesSocket = (config) => {
                     statusJidList: options.statusJidList,
                     additionalAttributes,
                     additionalNodes,
-                    nativeFlowName: options.nativeFlowName
+                    nativeFlowName: options.nativeFlowName,
+            nativeFlowMetadata: options.nativeFlowMetadata
                 });
                 if (config.emitOwnEvents) {
                     process.nextTick(async () => {
@@ -1772,6 +1778,7 @@ export const makeMessagesSocket = (config) => {
                             statusJidList: options.statusJidList,
                             additionalAttributes,
                             nativeFlowName: options.nativeFlowName,
+            nativeFlowMetadata: options.nativeFlowMetadata,
                             additionalNodes: [{
                                 tag: 'meta',
                                 attrs: { message_association_type: 'media_poll' },
@@ -1808,7 +1815,8 @@ export const makeMessagesSocket = (config) => {
                             statusJidList: options.statusJidList,
                             additionalAttributes,
                             additionalNodes,
-                            nativeFlowName: options.nativeFlowName
+                            nativeFlowName: options.nativeFlowName,
+            nativeFlowMetadata: options.nativeFlowMetadata
                         });
                         if (config.emitOwnEvents) {
                             process.nextTick(async () => {

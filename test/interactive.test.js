@@ -304,6 +304,63 @@ test('native_flow memakai flow_message_version numerik sebagai v', async () => {
     });
 });
 
+test('native_flow menerima metadata eksplisit yang menimpa params', async () => {
+    const content = await build({
+        interactive: {
+            body: 'Kode kamu',
+            nativeFlow: {
+                buttons: [{ type: 'cta_copy', text: 'Copy', code: 'SAVE10' }],
+                messageParamsJson: JSON.stringify({ well_version: '7', flow_message_version: '3' })
+            }
+        }
+    });
+    const node = getBizBinaryNode(content, { nativeFlowMetadata: { well_version: '9', flow_message_version: 4 } })
+        .content.find(item => item.tag === 'interactive').content[0];
+    assert.deepEqual(node, {
+        tag: 'native_flow',
+        attrs: { name: 'cta_copy', v: '4', well_version: '9', flow_message_version: '4' },
+        content: [{ tag: 'extensions_metadata', attrs: {} }]
+    });
+
+    const withoutParams = await build({
+        interactive: {
+            body: 'Kode kamu',
+            nativeFlow: { buttons: [{ type: 'cta_copy', text: 'Copy', code: 'SAVE10' }] }
+        }
+    });
+    const filled = getBizNodeForMessage(withoutParams, { nativeFlowMetadata: { well_version: '5' } }).content[0].content[0];
+    assert.deepEqual(filled, {
+        tag: 'native_flow',
+        attrs: { name: 'cta_copy', v: '1', well_version: '5' },
+        content: [{ tag: 'extensions_metadata', attrs: {} }]
+    });
+});
+
+test('native_flow membuang metadata eksplisit non digit dan kembali ke params', async () => {
+    const warnings = [];
+    const logger = { warn: (context, message) => warnings.push({ context, message }) };
+    const content = await build({
+        interactive: {
+            body: 'Kode kamu',
+            nativeFlow: {
+                buttons: [{ type: 'cta_copy', text: 'Copy', code: 'SAVE10' }],
+                messageParamsJson: JSON.stringify({ well_version: '8', flow_message_version: '2' })
+            }
+        }
+    });
+    const node = getBizBinaryNode(content, {
+        nativeFlowMetadata: { well_version: 'x1', flow_message_version: '2' },
+        logger
+    }).content.find(item => item.tag === 'interactive').content[0];
+    assert.deepEqual(node, {
+        tag: 'native_flow',
+        attrs: { name: 'cta_copy', v: '2', well_version: '8', flow_message_version: '2' },
+        content: [{ tag: 'extensions_metadata', attrs: {} }]
+    });
+    assert.equal(warnings.length, 1);
+    assert.deepEqual(warnings[0].context, { key: 'well_version', value: 'x1' });
+});
+
 test('interactive single_select keeps sections and rejects empty ones', async () => {
     const content = await build({
         interactive: {
