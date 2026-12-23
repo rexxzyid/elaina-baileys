@@ -1083,7 +1083,7 @@ export const makeMessagesSocket = (config) => {
             }
 
             if ((!alreadyHasBizNode && shouldIncludeBizBinaryNode(innerMessage)) || addBizAttributes) {
-                const bizNode = getBizBinaryNode(innerMessage, { nativeFlowName });
+                const bizNode = getBizBinaryNode(innerMessage, { nativeFlowName, logger });
                 stanza.content.push(bizNode);
             }
             if (isStatusReaction) {

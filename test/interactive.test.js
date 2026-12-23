@@ -218,6 +218,92 @@ test('biz node memakai nama tombol sebagai nama flow, bukan mixed', async () => 
     assert.deepEqual(forced.content.find(node => node.tag === 'interactive').content[0].attrs, { name: 'mixed', v: '9' });
 });
 
+test('native_flow membawa well_version dan flow_message_version hanya bila params menyediakannya', async () => {
+    const plain = await build({
+        interactive: {
+            body: 'Kode kamu',
+            nativeFlow: { buttons: [{ type: 'cta_copy', text: 'Copy', code: 'SAVE10' }] }
+        }
+    });
+    const plainNode = getBizBinaryNode(plain).content.find(node => node.tag === 'interactive').content[0];
+    assert.deepEqual(plainNode, { tag: 'native_flow', attrs: { name: 'cta_copy', v: '1' } });
+
+    const withParams = await build({
+        interactive: {
+            body: 'Kode kamu',
+            nativeFlow: {
+                buttons: [{ type: 'cta_copy', text: 'Copy', code: 'SAVE10' }],
+                messageParamsJson: JSON.stringify({
+                    well_version: '7',
+                    flow_message_version: '3',
+                    flow_token: 'abc'
+                })
+            }
+        }
+    });
+    const flowNode = getBizBinaryNode(withParams).content.find(node => node.tag === 'interactive').content[0];
+    assert.deepEqual(flowNode, {
+        tag: 'native_flow',
+        attrs: { name: 'cta_copy', v: '3', well_version: '7', flow_message_version: '3' },
+        content: [{ tag: 'extensions_metadata', attrs: {} }]
+    });
+    assert.deepEqual(
+        getBizNodeForMessage(withParams).content[0].content[0],
+        flowNode
+    );
+
+    const malformed = await build({
+        interactive: {
+            body: 'Kode kamu',
+            nativeFlow: {
+                buttons: [{ type: 'cta_copy', text: 'Copy', code: 'SAVE10' }],
+                messageParamsJson: 'not-json'
+            }
+        }
+    });
+    assert.deepEqual(
+        getBizBinaryNode(malformed).content.find(node => node.tag === 'interactive').content[0].attrs,
+        { name: 'cta_copy', v: '1' }
+    );
+});
+
+test('native_flow membuang well_version non digit dan mencatat peringatan', async () => {
+    const warnings = [];
+    const logger = { warn: (context, message) => warnings.push({ context, message }) };
+    const content = await build({
+        interactive: {
+            body: 'Kode kamu',
+            nativeFlow: {
+                buttons: [{ type: 'cta_copy', text: 'Copy', code: 'SAVE10' }],
+                messageParamsJson: JSON.stringify({ well_version: 'abc', flow_message_version: '3o' })
+            }
+        }
+    });
+    const node = getBizBinaryNode(content, { logger }).content.find(item => item.tag === 'interactive').content[0];
+    assert.deepEqual(node, { tag: 'native_flow', attrs: { name: 'cta_copy', v: '1' } });
+    assert.equal(warnings.length, 2);
+    assert.deepEqual(warnings.map(item => item.context.key), ['well_version', 'flow_message_version']);
+    assert.deepEqual(warnings.map(item => item.context.value), ['abc', '3o']);
+});
+
+test('native_flow memakai flow_message_version numerik sebagai v', async () => {
+    const content = await build({
+        interactive: {
+            body: 'Kode kamu',
+            nativeFlow: {
+                buttons: [{ type: 'cta_copy', text: 'Copy', code: 'SAVE10' }],
+                messageParamsJson: JSON.stringify({ flow_message_version: '4', well_version: '6' })
+            }
+        }
+    });
+    const node = getBizNodeForMessage(content).content[0].content[0];
+    assert.deepEqual(node, {
+        tag: 'native_flow',
+        attrs: { name: 'cta_copy', v: '4', well_version: '6', flow_message_version: '4' },
+        content: [{ tag: 'extensions_metadata', attrs: {} }]
+    });
+});
+
 test('interactive single_select keeps sections and rejects empty ones', async () => {
     const content = await build({
         interactive: {

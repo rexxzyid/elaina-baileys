@@ -1,4 +1,5 @@
 /* Elaina Baileys maintained distribution. Upstream notices and license are preserved in LICENSE and NOTICE.md. */
+import type { NativeFlowNodeOptions } from '../messages/interactive.js';
 export function binaryNodeToString(node: any, i?: number): any;
 export function getBinaryNodeChildren(node: any, childTag: any): any;
 export function getBinaryNodeChild(node: any, childTag: any): any;
@@ -15,7 +16,7 @@ export function getBinaryNodeMessages({ content }: {
 }): {
     [k: string]: any;
 }[];
-export function getBizBinaryNode(message: any): {
+export function getBizBinaryNode(message: any, options?: NativeFlowNodeOptions): {
     tag: string;
     attrs: {
         actual_actors: string;
@@ -29,13 +30,19 @@ export function getBizBinaryNode(message: any): {
             type?: string;
             v: string;
             name?: string;
+            well_version?: string;
+            flow_message_version?: string;
         };
         content?: {
             tag: string;
             attrs: {
-                v: string;
-                name: any;
+                v?: string;
+                name?: string;
             };
+            content?: {
+                tag: string;
+                attrs: Record<string, string>;
+            }[];
         }[];
     }[];
 };

@@ -923,7 +923,7 @@ export const sendA2UI = async (sock, jid, components, { buttons = [], contextInf
         { messageId, ...options }
     )
 
-    const bizNode = getBizNodeForMessage(msg.message)
+    const bizNode = getBizNodeForMessage(msg.message, { logger: sock.logger })
 
     await sock.relayMessage(msg.key.remoteJid, msg.message, {
         messageId: msg.key.id,
@@ -1175,7 +1175,7 @@ export const sendBloksWidget = async (sock, jid, { type, data, uuid, fallback = 
         { messageId, ...options }
     )
 
-    const bizNode = getBizNodeForMessage(msg.message)
+    const bizNode = getBizNodeForMessage(msg.message, { logger: sock.logger })
 
     await sock.relayMessage(msg.key.remoteJid, msg.message, {
         messageId: msg.key.id,

@@ -1,7 +1,7 @@
 /* Elaina Baileys maintained distribution. Upstream notices and license are preserved in LICENSE and NOTICE.md. */
 import { Boom } from '@hapi/boom';
 import { proto } from '../../WAProto/index.js';
-import { getNativeFlowEnvelope, unwrapMessageContent } from '../messages/interactive.js';
+import { getNativeFlowEnvelope, getNativeFlowNode, unwrapMessageContent } from '../messages/interactive.js';
 
 const indexCache = new WeakMap();
 export const getBinaryNodeChildren = (node, childTag) => {
@@ -143,14 +143,7 @@ export const getBizBinaryNode = (message, options) => {
         const interactiveNode = {
             tag: 'interactive',
             attrs: NATIVE_FLOW_ATTRIBUTE,
-            content: [
-                {
-                    tag: 'native_flow',
-                    attrs: envelope.ctaCopy
-                        ? { name: envelope.name, v: envelope.version }
-                        : { v: envelope.version, name: envelope.name }
-                }
-            ]
+            content: [getNativeFlowNode(envelope)]
         };
         if (envelope.ctaCopy) {
             return {

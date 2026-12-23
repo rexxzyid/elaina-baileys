@@ -1017,7 +1017,7 @@ class Button extends BaseBuilder {
 
 	async send(jid, { messageId, additionalNodes = [], ...options } = {}) {
 		const msg = await this.build(jid, { messageId, ...options });
-		const bizNode = getBizNodeForMessage(msg.message);
+		const bizNode = getBizNodeForMessage(msg.message, { logger: this.#client?.logger });
 
 		await this.#client.relayMessage(msg.key.remoteJid, msg.message, {
 			messageId: msg.key.id,
@@ -1176,7 +1176,7 @@ class ButtonV2 extends BaseBuilder {
 	async send(jid, { messageId, additionalNodes = [], ...options } = {}) {
 		if (this._buttons.length < 1) throw new Error('ButtonV2 requires at least one button');
 		const msg = await this.build(jid, { messageId, ...options });
-		const bizNode = getBizNodeForMessage(msg.message) ?? {
+		const bizNode = getBizNodeForMessage(msg.message, { logger: this.#client?.logger }) ?? {
 			tag: 'biz',
 			attrs: {},
 			content: [
@@ -1295,7 +1295,7 @@ class Carousel extends BaseBuilder {
 
 	async send(jid, { messageId, additionalNodes = [], ...options } = {}) {
 		const msg = this.build(jid, { messageId, ...options });
-		const bizNode = getBizNodeForMessage(msg.message) ?? {
+		const bizNode = getBizNodeForMessage(msg.message, { logger: this.#client?.logger }) ?? {
 			tag: 'biz',
 			attrs: {},
 			content: [

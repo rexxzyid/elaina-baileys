@@ -372,18 +372,72 @@ export const unwrapMessageContent = content => {
     return content;
 };
 
+const NATIVE_FLOW_METADATA_KEYS = ['well_version', 'flow_message_version'];
+
+const readNativeFlowParams = flowMessage => {
+    const raw = flowMessage?.messageParamsJson;
+    if (!raw) {
+        return {};
+    }
+    try {
+        const parsed = JSON.parse(raw);
+        return parsed && typeof parsed === 'object' ? parsed : {};
+    }
+    catch {
+        return {};
+    }
+};
+
+const getNativeFlowMetadata = (flowMessage, logger) => {
+    const params = readNativeFlowParams(flowMessage);
+    const metadata = {};
+    for (const key of NATIVE_FLOW_METADATA_KEYS) {
+        const value = params[key];
+        if (value === undefined || value === null) {
+            continue;
+        }
+        const text = `${value}`;
+        if (!text) {
+            continue;
+        }
+        if (!/^\d+$/.test(text)) {
+            logger?.warn({ key, value }, 'dropping non numeric native flow metadata');
+            continue;
+        }
+        metadata[key] = text;
+    }
+    return metadata;
+};
+
 export const getNativeFlowEnvelope = (content, options) => {
     const flowMessage = unwrapMessageContent(content)?.interactiveMessage?.nativeFlowMessage;
     const override = options?.nativeFlowName;
     const isCtaCopy = flowMessage?.buttons?.[0]?.name === CTA_COPY_NATIVE_FLOW;
     const name = override ?? (isCtaCopy ? CTA_COPY_NATIVE_FLOW : getNativeFlowName(content));
+    const metadata = getNativeFlowMetadata(flowMessage, options?.logger);
     if (name === MIXED_NATIVE_FLOW) {
-        return { name, version: '9', ctaCopy: isCtaCopy };
+        return { name, version: '9', ctaCopy: isCtaCopy, metadata };
     }
     return {
         name,
-        version: isCtaCopy ? String(flowMessage.messageVersion ?? 1) : '2',
-        ctaCopy: isCtaCopy
+        version: metadata.flow_message_version ?? (isCtaCopy ? String(flowMessage.messageVersion ?? 1) : '2'),
+        ctaCopy: isCtaCopy,
+        metadata
+    };
+};
+
+export const getNativeFlowNode = envelope => {
+    const attrs = envelope.ctaCopy
+        ? { name: envelope.name, v: envelope.version }
+        : { v: envelope.version, name: envelope.name };
+    const metadata = envelope.metadata ?? {};
+    if (!Object.keys(metadata).length) {
+        return { tag: 'native_flow', attrs };
+    }
+    return {
+        tag: 'native_flow',
+        attrs: { ...attrs, ...metadata },
+        content: [{ tag: 'extensions_metadata', attrs: {} }]
     };
 };
 
@@ -409,12 +463,7 @@ export const getBizNodeForMessage = (message, options) => {
             {
                 tag: 'interactive',
                 attrs: { type: 'native_flow', v: '1' },
-                content: [{
-                    tag: 'native_flow',
-                    attrs: envelope.ctaCopy
-                        ? { name: envelope.name, v: envelope.version }
-                        : { v: envelope.version, name: envelope.name }
-                }]
+                content: [getNativeFlowNode(envelope)]
             }
         ]
     };
