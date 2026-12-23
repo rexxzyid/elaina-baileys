@@ -55235,6 +55235,7 @@ export const proto = $root.proto = (() => {
             EventInviteMessage.prototype.lastUpdatedTsUsec = null;
             EventInviteMessage.prototype.locationName = null;
             EventInviteMessage.prototype.status = null;
+            EventInviteMessage.prototype.coverImageOrigin = null;
             let $oneOfFields;
 
             // Virtual OneOf for proto3 optional field
@@ -55311,6 +55312,11 @@ export const proto = $root.proto = (() => {
                 set: $util.oneOfSetter($oneOfFields)
             });
 
+            Object.defineProperty(EventInviteMessage.prototype, "_coverImageOrigin", {
+                get: $util.oneOfGetter($oneOfFields = ["coverImageOrigin"]),
+                set: $util.oneOfSetter($oneOfFields)
+            });
+
             EventInviteMessage.create = function create(properties) {
                 return new EventInviteMessage(properties);
             };
@@ -55344,6 +55350,8 @@ export const proto = $root.proto = (() => {
                     w.uint32(90).string(m.locationName);
                 if (m.status != null && Object.hasOwnProperty.call(m, "status"))
                     w.uint32(104).int32(m.status);
+                if (m.coverImageOrigin != null && Object.hasOwnProperty.call(m, "coverImageOrigin"))
+                    w.uint32(112).int32(m.coverImageOrigin);
                 return w;
             };
 
@@ -55410,6 +55418,10 @@ export const proto = $root.proto = (() => {
                         }
                     case 13: {
                             m.status = r.int32();
+                            break;
+                        }
+                    case 14: {
+                            m.coverImageOrigin = r.int32();
                             break;
                         }
                     default:
@@ -55493,6 +55505,9 @@ export const proto = $root.proto = (() => {
                 if (d.status != null) {
                     m.status = d.status >>> 0;
                 }
+                if (d.coverImageOrigin != null) {
+                    m.coverImageOrigin = d.coverImageOrigin >>> 0;
+                }
                 return m;
             };
 
@@ -55573,6 +55588,11 @@ export const proto = $root.proto = (() => {
                     d.status = m.status;
                     if (o.oneofs)
                         d._status = "status";
+                }
+                if (m.coverImageOrigin != null && m.hasOwnProperty("coverImageOrigin")) {
+                    d.coverImageOrigin = m.coverImageOrigin;
+                    if (o.oneofs)
+                        d._coverImageOrigin = "coverImageOrigin";
                 }
                 return d;
             };

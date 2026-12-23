@@ -7943,6 +7943,7 @@ export namespace proto {
         }
 
         interface IEventInviteMessage {
+            coverImageOrigin?: (number|null);
             status?: (number|null);
             coverImageHandle?: (string|null);
             lastUpdatedTsUsec?: (number|Long|null);
@@ -7959,6 +7960,7 @@ export namespace proto {
         }
 
         class EventInviteMessage implements IEventInviteMessage {
+            public coverImageOrigin?: (number|null);
             public status?: (number|null);
             public coverImageHandle?: (string|null);
             public lastUpdatedTsUsec?: (number|Long|null);
