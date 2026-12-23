@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { generateWAMessageContent, shouldIncludeBizBinaryNode } from '../src/messages/build.js';
-import { getBizNodeForMessage, getInteractiveResponse } from '../src/messages/interactive.js';
+import { extractCtaCopyAiRich, getBizNodeForMessage, getInteractiveResponse } from '../src/messages/interactive.js';
 import { getBizBinaryNode } from '../src/WABinary/generic-utils.js';
 
 const build = (content, options = {}) => generateWAMessageContent(content, options);
@@ -591,4 +591,33 @@ test('malformed native flow params do not throw', () => {
     });
     assert.equal(res.type, 'native_flow');
     assert.equal(res.params, undefined);
+});
+
+test('interactive aiFlow cta_copy diekstrak untuk AiRich COPY_LINK', () => {
+    assert.deepEqual(extractCtaCopyAiRich({
+        interactive: {
+            body: 'Gunakan kode berikut',
+            footer: 'Elaina Baileys',
+            aiFlow: { buttons: [{ name: 'cta_copy', display_text: 'Salin kode', copy_code: 'SAVE10' }] }
+        }
+    }), { body: 'Gunakan kode berikut', footer: 'Elaina Baileys', displayText: 'Salin kode', copyCode: 'SAVE10' });
+});
+
+test('interactive nativeFlow cta_copy tetap diekstrak sebagai fallback', () => {
+    assert.deepEqual(extractCtaCopyAiRich({
+        interactive: {
+            body: 'Gunakan kode berikut',
+            footer: { text: 'Elaina Baileys' },
+            nativeFlow: { buttons: [{ name: 'cta_copy', buttonParamsJson: JSON.stringify({ display_text: 'Salin kode', copy_code: 'SAVE10' }) }] }
+        }
+    }), { body: 'Gunakan kode berikut', footer: 'Elaina Baileys', displayText: 'Salin kode', copyCode: 'SAVE10' });
+    assert.equal(extractCtaCopyAiRich({
+        interactive: { body: 'x', aiFlow: { buttons: [{ name: 'cta_copy', display_text: 'Salin' }] } }
+    }), null);
+    assert.equal(extractCtaCopyAiRich({
+        interactive: {
+            body: 'x',
+            aiFlow: { buttons: [{ name: 'cta_copy', display_text: 'Salin', copy_code: 'SAVE10' }, { name: 'cta_url', display_text: 'Buka', url: 'https://example.com' }] }
+        }
+    }), null);
 });

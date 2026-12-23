@@ -306,6 +306,48 @@ const getNativeFlowNameForButtons = buttons => {
     return getNativeFlowNameByButtonName(first?.name) ?? MIXED_NATIVE_FLOW;
 };
 
+export const extractCtaCopyAiRich = content => {
+    const interactive = content?.interactive;
+    const buttons = interactive?.aiFlow?.buttons ?? interactive?.nativeFlow?.buttons;
+    if (!interactive || !Array.isArray(buttons) || buttons.length !== 1) {
+        return null;
+    }
+    const button = buttons[0];
+    if (!button || (button.name !== 'cta_copy' && button.type !== 'cta_copy')) {
+        return null;
+    }
+    let displayText = button.text ?? button.display_text;
+    let copyCode = button.code ?? button.copy_code;
+    if (button.buttonParamsJson !== undefined) {
+        try {
+            const params = typeof button.buttonParamsJson === 'string' ? JSON.parse(button.buttonParamsJson) : button.buttonParamsJson;
+            if (!params || typeof params !== 'object' || Array.isArray(params)) {
+                return null;
+            }
+            displayText = params.display_text ?? displayText;
+            copyCode = params.copy_code ?? copyCode;
+        }
+        catch {
+            return null;
+        }
+    }
+    if (typeof copyCode !== 'string' || !copyCode) {
+        return null;
+    }
+    const header = typeof interactive.header === 'string'
+        ? interactive.header
+        : [interactive.header?.title, interactive.header?.subtitle].filter(value => typeof value === 'string' && value).join('\n');
+    const bodyText = typeof interactive.body === 'string' ? interactive.body : interactive.body?.text;
+    const body = [header, bodyText].filter(value => typeof value === 'string' && value).join('\n\n');
+    const footer = typeof interactive.footer === 'string' ? interactive.footer : interactive.footer?.text;
+    return {
+        body: body || copyCode,
+        footer: typeof footer === 'string' && footer ? footer : undefined,
+        displayText: typeof displayText === 'string' && displayText ? displayText : 'Salin kode',
+        copyCode
+    };
+};
+
 export const getNativeFlowName = content => {
     const interactive = unwrapMessageContent(content)?.interactiveMessage;
     if (!interactive || interactive.shopStorefrontMessage) {

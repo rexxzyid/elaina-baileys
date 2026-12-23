@@ -18,6 +18,8 @@ import { prepareAudioStickerMessage } from '../messages/features/audio-sticker.j
 import { getChatThemeExamples, isChatThemeExample, prepareChatThemeMessages } from '../chat/theme.js';
 import { USyncQuery, USyncUser } from '../WAUSync/index.js';
 import { makeNewsletterSocket } from './newsletter.js';
+import { AIRich } from '../MessageBuilder/index.js';
+import { extractCtaCopyAiRich } from '../messages/interactive.js';
 export const buildMemberLabelMessage = (jid, memberLabel, options = {}) => {
     if (!isJidGroup(jid)) {
         throw new Boom('a member label belongs to a group, so jid must be a group jid', { statusCode: 400, data: { jid } });
@@ -1513,6 +1515,17 @@ export const makeMessagesSocket = (config) => {
 
         sendMessage: async (jid, content, options = {}) => {
             const userJid = authState.creds.me.id;
+
+            const ctaCopy = Array.isArray(jid) ? null : extractCtaCopyAiRich(content);
+            if (ctaCopy) {
+                const rich = new AIRich({ ...sock, relayMessage }, { unsupportedTypeAlert: false });
+                rich.addText(ctaCopy.body);
+                if (ctaCopy.footer) {
+                    rich.addMetadata(ctaCopy.footer);
+                }
+                rich.addFooterAction({ type: 'COPY_LINK', text: ctaCopy.displayText, url: ctaCopy.copyCode });
+                return rich.send(jid, { forwarded: true, bypassDownload: false });
+            }
 
             if (content?.hd && (content.image || content.video) && !Array.isArray(jid)) {
                 return sendHD(jid, content, options);
