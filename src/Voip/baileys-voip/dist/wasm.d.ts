@@ -1,4 +1,4 @@
-import type * as Glue from '../pkg/baileys_voip.js';
+import type * as Glue from '@rexxhayanasidev/wangcap-id-bridge';
 export type WasmCall = Glue.VoipCall;
 export type VoipEngine = Glue.VoipEngine;
 /** The generated bindings, once `loadEngine()` initialised them. */
