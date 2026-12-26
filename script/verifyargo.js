@@ -81,8 +81,11 @@ for (const path of missingPaths) {
     console.log(`  - ${path}`)
 }
 
-const persistPath = join(dirname(argoPath), 'whatsapp-android-facebook-schema_client_persist_ids.json')
-if (existsSync(persistPath)) {
+const persistPath = [
+    join(dirname(argoPath), 'whatsapp-android-mex_client_persist_ids.json'),
+    join(dirname(argoPath), 'whatsapp-android-facebook-schema_client_persist_ids.json')
+].find(candidate => existsSync(candidate))
+if (persistPath) {
     const persist = readFileSync(persistPath, 'utf8')
     const known = new Set(queryIds.map(entry => entry.id))
     const entries = [...persist.matchAll(/"operation_name":\s*"([^"]+)"[\s\S]*?"doc_id":\s*(\d+)/g)]

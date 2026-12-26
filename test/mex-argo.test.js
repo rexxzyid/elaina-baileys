@@ -560,10 +560,19 @@ test('verifyargo script decodes binary .argo wire type stores structurally', () 
             WAWebMexFetchNewsletterAdminCapabilitiesJobQuery: ADMIN_CAPABILITIES_SCHEMA
         });
         writeFileSync(argoFile, storeBytes);
+        writeFileSync(join(dir, 'whatsapp-android-mex_client_persist_ids.json'), JSON.stringify({
+            WidgetThing: { operation_name: 'WidgetThing', doc_id: 123 }
+        }));
+        writeFileSync(join(dir, 'whatsapp-android-facebook-schema_client_persist_ids.json'), JSON.stringify({
+            WrongThing: { operation_name: 'WrongThing', doc_id: 456 },
+            AlsoWrong: { operation_name: 'AlsoWrong', doc_id: 789 }
+        }));
         const scriptPath = fileURLToPath(new URL('../script/verifyargo.js', import.meta.url));
         const output = execFileSync(process.execPath, [scriptPath, argoFile, '--strict'], { encoding: 'utf8' });
         assert.match(output, /argo store terdekode: 1 skema/);
         assert.match(output, /token xwa2_\*: 1/);
+        assert.match(output, /doc_id APK: 1, sudah ada di QueryIds: 0/);
+        assert.match(output, /- WidgetThing 123/);
     }
     finally {
         rmSync(dir, { recursive: true, force: true });

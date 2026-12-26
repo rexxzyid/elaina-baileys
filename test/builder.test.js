@@ -1553,16 +1553,21 @@ test('native-flow', async () => {
     assert.equal(getNativeFlowNameByButtonName('booking_status'), 'booking_confirmation');
     assert.equal(getNativeFlowNameByButtonName('menu_options'), 'menu_options');
     assert.equal(getNativeFlowNameByButtonName('a2ui_reply_action'), 'a2ui_reply_action');
-    assert.equal(getNativeFlowNameByButtonName('voice_call'), undefined);
-    assert.equal(getNativeFlowNameByButtonName('video_call'), undefined);
-    assert.equal(getNativeFlowNameByButtonName('landline_call'), undefined);
-    assert.equal(getNativeFlowNameByButtonName('cta_pix_code_copy'), undefined);
-    assert.equal(getNativeFlowNameByButtonName('appointment'), undefined);
-    assert.equal(getNativeFlowNameByButtonName('cta_reminder'), undefined);
+    const newFlows = [
+        'cta_reminder', 'cta_app_link', 'cta_pix_code_copy', 'review_and_pay_v2', 'send_payment',
+        'landline_call', 'video_call', 'voice_call', 'view_product', 'appointment', 'agent_api_key',
+        'psi_nux_opt_in', 'psi_tos_opt_in', 'psi_opt_outs', 'request_contact_info', 'otp',
+        'payment_key_info', 'wa_payment_fbpin_reset', 'payments_care_csat', 'wa_payment_learn_more',
+        'offsite_card_pay', 'location_request_message', 'ctwa_lightweight_conversation_feedback'
+    ];
+    for (const name of newFlows) {
+        assert.equal(NATIVE_FLOW_NAMES.includes(name), true, name);
+        assert.equal(getNativeFlowNameByButtonName(name), name, name);
+        assert.equal(isWebSupportedButtonName(name), false, name);
+    }
     assert.equal(NATIVE_FLOW_NAMES.includes('offer_payment_account'), true);
     assert.equal(NATIVE_FLOW_NAMES.includes('br_payment_state'), true);
-    assert.equal(NATIVE_FLOW_NAMES.includes('voice_call'), false);
-    assert.equal(NATIVE_FLOW_NAMES.includes('cta_pix_code_copy'), false);
+    assert.equal(NATIVE_FLOW_NAMES.includes('single_select'), false);
 
     assert.equal(IN_THREAD_AUTH_STATUS.VERIFIED, 'VERIFIED');
     assert.deepEqual(accountAuthenticationRequest({ businessId: 'biz-1', ttlMinutes: 600 }), {

@@ -30,7 +30,30 @@ export const NATIVE_FLOW_NAMES = Object.freeze([
     'mpm',
     'split_payment',
     'offer_payment_account',
-    'br_payment_state'
+    'br_payment_state',
+    'cta_reminder',
+    'cta_app_link',
+    'cta_pix_code_copy',
+    'review_and_pay_v2',
+    'send_payment',
+    'landline_call',
+    'video_call',
+    'voice_call',
+    'view_product',
+    'appointment',
+    'agent_api_key',
+    'psi_nux_opt_in',
+    'psi_tos_opt_in',
+    'psi_opt_outs',
+    'request_contact_info',
+    'otp',
+    'payment_key_info',
+    'wa_payment_fbpin_reset',
+    'payments_care_csat',
+    'wa_payment_learn_more',
+    'offsite_card_pay',
+    'location_request_message',
+    'ctwa_lightweight_conversation_feedback'
 ])
 
 const BUTTON_NAME_TO_FLOW = Object.freeze({
@@ -70,7 +93,30 @@ const BUTTON_NAME_TO_FLOW = Object.freeze({
     menu_options: 'menu_options',
     a2ui_reply_action: 'a2ui_reply_action',
     offer_payment_account: 'offer_payment_account',
-    br_payment_state: 'br_payment_state'
+    br_payment_state: 'br_payment_state',
+    cta_reminder: 'cta_reminder',
+    cta_app_link: 'cta_app_link',
+    cta_pix_code_copy: 'cta_pix_code_copy',
+    review_and_pay_v2: 'review_and_pay_v2',
+    send_payment: 'send_payment',
+    landline_call: 'landline_call',
+    video_call: 'video_call',
+    voice_call: 'voice_call',
+    view_product: 'view_product',
+    appointment: 'appointment',
+    agent_api_key: 'agent_api_key',
+    psi_nux_opt_in: 'psi_nux_opt_in',
+    psi_tos_opt_in: 'psi_tos_opt_in',
+    psi_opt_outs: 'psi_opt_outs',
+    request_contact_info: 'request_contact_info',
+    otp: 'otp',
+    payment_key_info: 'payment_key_info',
+    wa_payment_fbpin_reset: 'wa_payment_fbpin_reset',
+    payments_care_csat: 'payments_care_csat',
+    wa_payment_learn_more: 'wa_payment_learn_more',
+    offsite_card_pay: 'offsite_card_pay',
+    location_request_message: 'location_request_message',
+    ctwa_lightweight_conversation_feedback: 'ctwa_lightweight_conversation_feedback'
 })
 
 export const WEB_SUPPORTED_INTERACTIVE_FLOWS = Object.freeze([
