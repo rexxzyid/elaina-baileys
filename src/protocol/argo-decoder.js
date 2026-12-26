@@ -11,6 +11,15 @@ import {
     wirePathToPath
 } from './argo-wire.js';
 
+const DEFAULT_MAX_DECODE_DEPTH = 64;
+const FORBIDDEN_OBJECT_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
+
+const assertSafeKey = (key) => {
+    if (FORBIDDEN_OBJECT_KEYS.has(key)) {
+        throw new ArgoError(`forbidden object key: ${key}`);
+    }
+};
+
 class BlockDecoder {
     constructor(header, blockWireType, blockBuf) {
         this.header = header;
@@ -104,7 +113,7 @@ class BlockDecoder {
 }
 
 class ArgoDecoder {
-    constructor(sliced) {
+    constructor(sliced, maxDepth = DEFAULT_MAX_DECODE_DEPTH) {
         this.header = sliced.header;
         this.blockQueue = sliced.blocks;
         this.blockCursor = 0;
@@ -112,6 +121,22 @@ class ArgoDecoder {
         this.decoders = new Map();
         this.inlineErrors = [];
         this.dataWireType = null;
+        this.maxDepth = Number.isInteger(maxDepth) && maxDepth > 0 ? maxDepth : DEFAULT_MAX_DECODE_DEPTH;
+        this.depth = 0;
+    }
+
+    withDepth(fn) {
+        this.depth += 1;
+        if (this.depth > this.maxDepth) {
+            this.depth -= 1;
+            throw new ArgoError(`maximum decode depth exceeded (${this.maxDepth})`);
+        }
+        try {
+            return fn();
+        }
+        finally {
+            this.depth -= 1;
+        }
     }
 
     getBlockDecoder(blockWireType) {
@@ -243,6 +268,10 @@ class ArgoDecoder {
     }
 
     decodeDesc() {
+        return this.withDepth(() => this._decodeDesc());
+    }
+
+    _decodeDesc() {
         const label = this.core.readLabelNumber();
         switch (label) {
             case ArgoLabel.SELF_DESCRIBING.NULL:
@@ -257,6 +286,7 @@ class ArgoDecoder {
                 const obj = {};
                 for (let i = 0; i < length; i++) {
                     const key = this.decodeBlockString();
+                    assertSafeKey(key);
                     obj[key] = this.decodeDesc();
                 }
                 return obj;
@@ -284,6 +314,10 @@ class ArgoDecoder {
     }
 
     decodeExtensions() {
+        return this.withDepth(() => this._decodeExtensions());
+    }
+
+    _decodeExtensions() {
         const label = this.core.readLabelNumber();
         if (label !== ArgoLabel.SELF_DESCRIBING.OBJECT) {
             throw new ArgoError(`invalid extensions marker: ${label}`);
@@ -293,6 +327,7 @@ class ArgoDecoder {
         const obj = {};
         for (let i = 0; i < length; i++) {
             const key = this.decodeBlockString();
+            assertSafeKey(key);
             obj[key] = this.decodeDesc();
         }
         return obj;
@@ -338,15 +373,21 @@ class ArgoDecoder {
     }
 
     decodeSelfDescribingError() {
+        return this.withDepth(() => this._decodeSelfDescribingError());
+    }
+
+    _decodeSelfDescribingError() {
         const label = this.core.readLabelNumber();
         if (label !== ArgoLabel.SELF_DESCRIBING.OBJECT) {
             throw new ArgoError(`invalid self-describing error marker: ${label}`);
         }
         const length = this.core.readLength();
+        if (length > MAX_COLLECTION_LENGTH) throw new ArgoError(`error object too large: ${length}`);
         const err = {};
         for (let i = 0; i < length; i++) {
             const key = this.decodeBlockString();
-            if (key in err) throw new ArgoError(`duplicate error field: ${key}`);
+            assertSafeKey(key);
+            if (Object.hasOwn(err, key)) throw new ArgoError(`duplicate error field: ${key}`);
             if (key === 'message') {
                 const ml = this.core.readLabelNumber();
                 if (ml !== ArgoLabel.SELF_DESCRIBING.STRING) throw new ArgoError(`invalid error message marker: ${ml}`);
@@ -356,14 +397,17 @@ class ArgoDecoder {
                 const ll = this.core.readLabelNumber();
                 if (ll !== ArgoLabel.SELF_DESCRIBING.LIST) throw new ArgoError(`invalid error locations marker: ${ll}`);
                 const count = this.core.readLength();
+                if (count > MAX_COLLECTION_LENGTH) throw new ArgoError(`locations too large: ${count}`);
                 const locations = new Array(count);
                 for (let j = 0; j < count; j++) {
                     const objMarker = this.core.readLabelNumber();
                     if (objMarker !== ArgoLabel.SELF_DESCRIBING.OBJECT) throw new ArgoError(`invalid location marker: ${objMarker}`);
                     const fieldCount = this.core.readLength();
+                    if (fieldCount > MAX_COLLECTION_LENGTH) throw new ArgoError(`location object too large: ${fieldCount}`);
                     const loc = {};
                     for (let k = 0; k < fieldCount; k++) {
                         const lk = this.decodeBlockString();
+                        assertSafeKey(lk);
                         const vl = this.core.readLabelNumber();
                         if (vl !== ArgoLabel.SELF_DESCRIBING.INT) throw new ArgoError(`invalid location int marker: ${vl}`);
                         loc[lk] = this.decodeBlockVarint();
@@ -415,6 +459,10 @@ class ArgoDecoder {
     }
 
     decodeValue(wt, pathPrefix = []) {
+        return this.withDepth(() => this._decodeValue(wt, pathPrefix));
+    }
+
+    _decodeValue(wt, pathPrefix = []) {
         switch (wt.type) {
             case 'BLOCK':
                 return this.decodeScalarWithBlock(wt);
@@ -478,11 +526,13 @@ class ArgoDecoder {
                         throw new ArgoError(`invalid self-describing record marker: ${marker}`);
                     }
                     const length = this.core.readLength();
+                    if (length > MAX_COLLECTION_LENGTH) throw new ArgoError(`record too large: ${length}`);
                     const fieldMap = new Map(wt.fields.map(field => [field.name, field]));
                     const obj = {};
                     const seen = new Set();
                     for (let i = 0; i < length; i++) {
                         const name = this.decodeBlockString();
+                        assertSafeKey(name);
                         if (seen.has(name)) throw new ArgoError(`duplicate field in self-describing record: ${name}`);
                         const spec = fieldMap.get(name);
                         if (!spec) throw new ArgoError(`unknown field in self-describing record: ${name}`);
@@ -500,6 +550,7 @@ class ArgoDecoder {
                 }
                 const obj = {};
                 for (const field of wt.fields) {
+                    assertSafeKey(field.name);
                     if (field.omittable) {
                         const tag = this.readOmittableTag(ArgoWire.isLabeled(field.of));
                         if (tag === 'absent') {
@@ -535,7 +586,7 @@ class ArgoDecoder {
 export const decodeArgoMessage = (input, wireType, options = {}) => {
     const strict = options.strict !== false;
     const sliced = sliceArgoMessage(input);
-    const decoder = new ArgoDecoder(sliced);
+    const decoder = new ArgoDecoder(sliced, options.maxDepth);
     if (wireType?.type === 'RECORD') {
         const dataField = wireType.fields.find(field => field.name === 'data');
         decoder.dataWireType = dataField ? dataField.of : wireType;
@@ -576,7 +627,9 @@ const decodeScalarWireTypeNode = (decoder) => {
     }
 };
 
-const decodeWireTypeNode = (decoder) => {
+const decodeWireTypeNode = (decoder) => decoder.withDepth(() => _decodeWireTypeNode(decoder));
+
+const _decodeWireTypeNode = (decoder) => {
     const label = decoder.core.readLabelNumber();
     switch (label) {
         case ArgoLabel.WIRE_TYPE.STRING: return ArgoWire.string();
