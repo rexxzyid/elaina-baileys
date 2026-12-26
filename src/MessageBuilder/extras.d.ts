@@ -330,6 +330,99 @@ export declare const BLOKS_A2UI_TYPE: 'im_a2ui';
 export declare const BLOKS_A2UI_REPLY_ACTION: 'a2ui_reply_action';
 export declare const BLOKS_A2UI_SUPPORTED_ELEMENTS: readonly string[];
 
+export declare const A2UI_FORM_NATIVE_FLOW: 'form_message';
+export declare const A2UI_FORM_VERSION: '2';
+export declare const A2UI_FORM_PAYLOAD_TYPE: 'a2ui_form';
+export declare const A2UI_FORM_ROOT_ID: 'form';
+export declare const A2UI_FORM_LIMITS: Readonly<{
+    formChildren: 3;
+    choiceOptions: 100;
+    pillOptions: 14;
+    optionChildren: 3;
+    inputFields: 5;
+    inputFieldLength: 128;
+}>;
+
+export type A2UIChoiceVariant = 'mutuallyExclusive' | 'multipleSelection';
+
+export interface A2UIChoiceOption {
+    id: string;
+    title: string;
+}
+
+export interface A2UIChoicePickerOptions {
+    label?: string;
+    title?: string;
+    variant?: A2UIChoiceVariant;
+    options: A2UIChoiceOption[];
+    allowCustomAnswer?: boolean;
+    defaultId?: string | string[];
+    button?: string;
+}
+
+export interface A2UIInputField {
+    id: string;
+    label: string;
+    type?: 'text';
+    required?: boolean;
+    default?: string;
+}
+
+export interface A2UIInputFieldsOptions {
+    label?: string;
+    title?: string;
+    fields: A2UIInputField[];
+    button?: string;
+}
+
+export interface A2UICompositePillOption extends A2UIChoiceOption {
+    children?: A2UIComponent[];
+}
+
+export interface A2UICompositePillOptions extends Omit<A2UIChoicePickerOptions, 'options'> {
+    options: A2UICompositePillOption[];
+}
+
+export interface A2UIFormPayload {
+    version: '2';
+    payload: {
+        type: 'a2ui_form';
+        data: {
+            root: string;
+            components: A2UIComponent[];
+        };
+    };
+}
+
+export type A2UIFormData = A2UIFormPayload['payload']['data'];
+export type A2UIFormAnswers = Record<string, string | string[]>;
+
+export declare function a2uiForm(id: string, children: string[]): A2UIComponent;
+export declare function a2uiChoicePicker(id: string, options: A2UIChoicePickerOptions): A2UIComponent;
+export declare function a2uiCompositePillWithChoicePicker(id: string, options: A2UICompositePillOptions): A2UIComponent;
+export declare function a2uiInputFields(id: string, options: A2UIInputFieldsOptions): A2UIComponent;
+export declare function a2uiFormPayload(components: A2UIComponent[], options?: { root?: string }): A2UIFormPayload;
+export declare function a2uiFormNativeFlow(input: A2UIComponent[] | A2UIFormPayload | A2UIFormData, options?: {
+    button?: string;
+    root?: string;
+}): {
+    buttons: Array<{ name: string; buttonParamsJson: string }>;
+    messageParamsJson: string;
+    messageVersion: 1;
+};
+export declare function sendA2UIForm(sock: any, jid: string, input: A2UIComponent[] | A2UIFormPayload | A2UIFormData, options?: {
+    button?: string;
+    root?: string;
+    body?: string;
+    text?: string;
+    footer?: string;
+    contextInfo?: any;
+    messageId?: string;
+    additionalNodes?: any[];
+    [key: string]: any;
+}): Promise<any>;
+export declare function parseA2UIFormAnswers(params: unknown): A2UIFormAnswers | undefined;
+
 export interface AIRichSubmessage {
     messageType: number;
     messageText?: string;

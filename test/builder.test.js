@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { proto } from '../WAProto/index.js';
-import { A2UI_BASIC_CATALOG, A2UI_VERSION, AI_RICH_SUBMESSAGE_CODE, AI_RICH_SUBMESSAGE_CONTENT_ITEMS, AI_RICH_SUBMESSAGE_DYNAMIC, AI_RICH_SUBMESSAGE_GRID_IMAGE, AI_RICH_SUBMESSAGE_INLINE_IMAGE, AI_RICH_SUBMESSAGE_KINDS, AI_RICH_SUBMESSAGE_LATEX, AI_RICH_SUBMESSAGE_MAP, AI_RICH_SUBMESSAGE_TABLE, AI_RICH_SUBMESSAGE_TEXT, AIRichMessage, aiRichCode, aiRichDynamic, aiRichGridImage, aiRichInlineImage, aiRichLatex, aiRichMap, aiRichSubmessage, aiRichTable, BLOKS_A2UI_TYPE, a2uiCard, a2uiChoices, a2uiColumn, a2uiConfirmation, a2uiFallback, a2uiImage, a2uiInfoCard, a2uiListCard, a2uiRow, a2uiSurface, a2uiText, a2uiWidget, buildA2UISection, decodeBloksWidget, sendA2UI, sendA2UIBloks, sendAIRichMessage, autoHeight, HTML_APP_BRIDGE, AI_RICH_PRIMITIVES, BLOKS_A2UI_REPLY_ACTION, BLOKS_A2UI_SUPPORTED_ELEMENTS, bloksSection, bloksWidget, decodeAIRich, sendBloksWidget, AI_RICH_INLINE_ENTITIES, AI_RICH_SECTION_TYPENAME, EMBEDDED_SCREEN_PRESENTATION, EMBEDDED_SCREEN_TABBED_TYPENAME, SourceProvider, botSourcesMetadata, embeddedScreen, embeddedTab, embeddedTabbedContent, htmlSection, readEmbeddedSections, readEmbeddedTabs, readRichMessage, HTML_MIME_TYPE, fileLinkSection, fileSection, sendHtmlDocument, FooterActionType, footerActionSection, AI_RICH_HTML_PRIMITIVE, AI_RICH_PRIMITIVES_WEB_RENDERED, lockHeight, sendHtmlApp, AI_RICH_ITEMS, AI_RICH_LAYOUTS } from '../src/MessageBuilder/extras.js';
+import { A2UI_BASIC_CATALOG, A2UI_VERSION, A2UI_FORM_LIMITS, A2UI_FORM_NATIVE_FLOW, A2UI_FORM_PAYLOAD_TYPE, A2UI_FORM_ROOT_ID, A2UI_FORM_VERSION, AI_RICH_SUBMESSAGE_CODE, AI_RICH_SUBMESSAGE_CONTENT_ITEMS, AI_RICH_SUBMESSAGE_DYNAMIC, AI_RICH_SUBMESSAGE_GRID_IMAGE, AI_RICH_SUBMESSAGE_INLINE_IMAGE, AI_RICH_SUBMESSAGE_KINDS, AI_RICH_SUBMESSAGE_LATEX, AI_RICH_SUBMESSAGE_MAP, AI_RICH_SUBMESSAGE_TABLE, AI_RICH_SUBMESSAGE_TEXT, AIRichMessage, aiRichCode, aiRichDynamic, aiRichGridImage, aiRichInlineImage, aiRichLatex, aiRichMap, aiRichSubmessage, aiRichTable, BLOKS_A2UI_TYPE, a2uiCard, a2uiChoices, a2uiChoicePicker, a2uiColumn, a2uiCompositePillWithChoicePicker, a2uiConfirmation, a2uiFallback, a2uiForm, a2uiFormNativeFlow, a2uiFormPayload, a2uiImage, a2uiInfoCard, a2uiInputFields, a2uiListCard, a2uiRow, a2uiSurface, a2uiText, a2uiWidget, buildA2UISection, decodeBloksWidget, parseA2UIFormAnswers, sendA2UI, sendA2UIBloks, sendA2UIForm, sendAIRichMessage, autoHeight, HTML_APP_BRIDGE, AI_RICH_PRIMITIVES, BLOKS_A2UI_REPLY_ACTION, BLOKS_A2UI_SUPPORTED_ELEMENTS, bloksSection, bloksWidget, decodeAIRich, sendBloksWidget, AI_RICH_INLINE_ENTITIES, AI_RICH_SECTION_TYPENAME, EMBEDDED_SCREEN_PRESENTATION, EMBEDDED_SCREEN_TABBED_TYPENAME, SourceProvider, botSourcesMetadata, embeddedScreen, embeddedTab, embeddedTabbedContent, htmlSection, readEmbeddedSections, readEmbeddedTabs, readRichMessage, HTML_MIME_TYPE, fileLinkSection, fileSection, sendHtmlDocument, FooterActionType, footerActionSection, AI_RICH_HTML_PRIMITIVE, AI_RICH_PRIMITIVES_WEB_RENDERED, lockHeight, sendHtmlApp, AI_RICH_ITEMS, AI_RICH_LAYOUTS } from '../src/MessageBuilder/extras.js';
 import { AIRich, Button, Toolkit, ContentValidationError } from '../src/MessageBuilder/index.js';
 import { checkHtmlApp } from '../src/features/html-app.js';
 import { accountLinkingApp, accountLinkingSection, actionListRow, actionListSection, addonActionSection, calendarEvent, calendarWidgetSection, chainOfThoughtSection, chainingSuggestionSection, commentSection, compactEntitySection, contextualSourcesSection, customSection, locationPermissionSection, mapSection, mediaGridSection, mediaItem, multipleResponseSection, placeItem, plannerSnippetSection, plannerStep, productEntityItem, reminderSection, searchAdSection, searchPlannerSection, searchResultV2Section, sideBySideSurveyItem, socialEntityItem, sportsSection, threadSurfingItem, timestampPlaceholderSection, transparencySection, transparencySignal, videoSection, ActionListRowType, CompactEntityType, MapQueryStatus, MultipleResponseLayoutType, SearchPlannerStepStatus, SportsGameStatus, SportsLeague, forwardRichResponse, readSignedRichResponse, verifyRichResponseSignature } from '../src/MessageBuilder/metaai.js';
@@ -132,6 +132,208 @@ test('a2ui', async () => {
     await assert.rejects(() => sendA2UI(null, '2@s.whatsapp.net', components), TypeError);
     await assert.rejects(() => sendA2UI(sock, '', components), TypeError);
     await assert.rejects(() => sendA2UI(sock, '2@s.whatsapp.net', components, { buttons: 'x' }), TypeError);
+});
+
+test('a2ui-form', async () => {
+    assert.equal(A2UI_FORM_NATIVE_FLOW, 'form_message');
+    assert.equal(A2UI_FORM_VERSION, '2');
+    assert.equal(A2UI_FORM_PAYLOAD_TYPE, 'a2ui_form');
+    assert.equal(A2UI_FORM_ROOT_ID, 'form');
+    assert.deepEqual(A2UI_FORM_LIMITS, { formChildren: 3, choiceOptions: 100, pillOptions: 14, optionChildren: 3, inputFields: 5, inputFieldLength: 128 });
+
+    const form = a2uiForm('form', ['satisfaction', 'improve', 'step_feedback']);
+    assert.deepEqual(form, { id: 'form', component: 'form', children: ['satisfaction', 'improve', 'step_feedback'] });
+
+    const satisfaction = a2uiChoicePicker('satisfaction', {
+        label: 'How satisfied are you with this experience?',
+        allowCustomAnswer: false,
+        defaultId: 'satisfied',
+        options: [
+            { id: 'very_dissatisfied', title: 'Very dissatisfied' },
+            { id: 'dissatisfied', title: 'Dissatisfied' },
+            { id: 'neutral', title: 'Neutral' },
+            { id: 'satisfied', title: 'Satisfied' },
+            { id: 'very_satisfied', title: 'Very satisfied' }
+        ]
+    });
+    assert.deepEqual(satisfaction, {
+        id: 'satisfaction',
+        component: 'ChoicePicker',
+        variant: 'mutuallyExclusive',
+        label: 'How satisfied are you with this experience?',
+        options: [
+            { id: 'very_dissatisfied', title: 'Very dissatisfied' },
+            { id: 'dissatisfied', title: 'Dissatisfied' },
+            { id: 'neutral', title: 'Neutral' },
+            { id: 'satisfied', title: 'Satisfied' },
+            { id: 'very_satisfied', title: 'Very satisfied' }
+        ],
+        allow_custom_answer: false,
+        default_id: 'satisfied'
+    });
+
+    const improve = a2uiChoicePicker('improve', {
+        variant: 'multipleSelection',
+        label: 'What should we improve?',
+        allowCustomAnswer: true,
+        defaultId: ['docs', 'speed'],
+        options: [
+            { id: 'docs', title: 'Docs' },
+            { id: 'speed', title: 'Speed' },
+            { id: 'buttons', title: 'Buttons' },
+            { id: 'tests', title: 'Tests' }
+        ]
+    });
+    assert.equal(improve.component, 'ChoicePicker');
+    assert.equal(improve.variant, 'multipleSelection');
+    assert.equal(improve.allow_custom_answer, true);
+    assert.deepEqual(improve.default_id, ['docs', 'speed']);
+
+    const feedback = a2uiInputFields('step_feedback', {
+        label: 'Anything else?',
+        fields: [
+            { id: 'feedback', label: 'Your feedback', type: 'text', required: false },
+            { id: 'contact', label: 'Contact', required: true, default: ' 0812 ' }
+        ]
+    });
+    assert.deepEqual(feedback, {
+        id: 'step_feedback',
+        component: 'InputFields',
+        label: 'Anything else?',
+        fields: [
+            { id: 'feedback', label: 'Your feedback', type: 'text', required: false },
+            { id: 'contact', label: 'Contact', type: 'text', required: true, default: '0812' }
+        ]
+    });
+
+    const payload = a2uiFormPayload([form, satisfaction, improve, feedback]);
+    assert.equal(payload.version, '2');
+    assert.equal(payload.payload.type, 'a2ui_form');
+    assert.equal(payload.payload.data.root, 'form');
+    assert.deepEqual(payload.payload.data.components, [form, satisfaction, improve, feedback]);
+
+    const rawPayload = a2uiFormPayload([
+        { id: 'form', component: 'form', children: ['choice'] },
+        {
+            id: 'choice',
+            component: 'ChoicePicker',
+            title: 'Pick one',
+            allow_custom: true,
+            options: [{ id: 'a', title: 'A', children: [] }, { id: 'b', title: 'B' }]
+        }
+    ]);
+    assert.equal(rawPayload.payload.data.components[1].label, 'Pick one');
+    assert.equal(rawPayload.payload.data.components[1].allow_custom_answer, true);
+    assert.deepEqual(rawPayload.payload.data.components[1].options, [{ id: 'a', title: 'A' }, { id: 'b', title: 'B' }]);
+
+    const pill = a2uiCompositePillWithChoicePicker('topic', {
+        label: 'Topic',
+        options: [
+            {
+                id: 'order',
+                title: 'Order',
+                children: [
+                    a2uiChoicePicker('order_issue', {
+                        label: 'Issue',
+                        options: [{ id: 'late', title: 'Late' }, { id: 'missing', title: 'Missing' }]
+                    })
+                ]
+            },
+            { id: 'other', title: 'Other' }
+        ]
+    });
+    assert.equal(pill.component, 'CompositePillWithChoicePicker');
+    assert.equal(pill.options.length, 2);
+    assert.equal(pill.options[0].children[0].id, 'order_issue');
+    assert.deepEqual(pill.options[1].children, []);
+    assert.deepEqual(a2uiFormPayload([a2uiForm('form', ['topic']), pill]).payload.data.components[1], pill);
+
+    const flow = a2uiFormNativeFlow(payload, { button: 'Buka formulir' });
+    assert.equal(flow.messageVersion, 1);
+    assert.deepEqual(flow.buttons, [{ name: 'form_message', buttonParamsJson: JSON.stringify({ display_text: 'Buka formulir' }) }]);
+    assert.deepEqual(JSON.parse(flow.messageParamsJson), payload);
+    assert.deepEqual(a2uiFormNativeFlow([form, satisfaction, improve, feedback]).buttons[0].buttonParamsJson, JSON.stringify({ display_text: 'Open form' }));
+
+    const calls = [];
+    const sock = { user: { id: '1@s.whatsapp.net' }, relayMessage: async (jid, message, opts) => { calls.push({ jid, message, opts }); } };
+    const sent = await sendA2UIForm(sock, '2@s.whatsapp.net', [form, satisfaction, improve, feedback], {
+        body: 'How was your experience? Tap below to open the form.',
+        footer: 'Elaina',
+        button: 'Open form',
+        contextInfo: { isForwarded: true, forwardingScore: 1 }
+    });
+    assert.ok(sent.key.id);
+    assert.equal(calls.length, 1);
+    const interactive = calls[0].message.interactiveMessage;
+    assert.equal(interactive.body.text, 'How was your experience? Tap below to open the form.');
+    assert.equal(interactive.footer.text, 'Elaina');
+    assert.deepEqual(JSON.parse(interactive.nativeFlowMessage.messageParamsJson), payload);
+    assert.equal(interactive.nativeFlowMessage.buttons[0].name, 'form_message');
+    assert.equal(interactive.nativeFlowMessage.messageVersion, 1);
+    assert.equal(interactive.contextInfo.isForwarded, true);
+    const biz = calls[0].opts.additionalNodes[0];
+    assert.equal(biz.tag, 'biz');
+    assert.equal(biz.attrs.native_flow_name, 'form_message');
+    assert.equal(biz.content[0].content[0].attrs.name, 'form_message');
+    assert.equal(biz.content[0].content[0].attrs.v, '2');
+
+    assert.deepEqual(parseA2UIFormAnswers({ satisfaction: 'satisfied', improve: ['docs', 'speed'], feedback: 'mantap' }), { satisfaction: 'satisfied', improve: ['docs', 'speed'], feedback: 'mantap' });
+    assert.deepEqual(parseA2UIFormAnswers({ response: JSON.stringify({ satisfaction: 'neutral', improve: [] }) }), { satisfaction: 'neutral', improve: [] });
+    assert.deepEqual(parseA2UIFormAnswers('{"satisfaction":"satisfied"}'), { satisfaction: 'satisfied' });
+    assert.equal(parseA2UIFormAnswers({ satisfaction: 1 }), undefined);
+    assert.equal(parseA2UIFormAnswers('bukan json'), undefined);
+
+    assert.throws(() => a2uiForm('form', ['a', 'b', 'c', 'd']), TypeError);
+    assert.throws(() => a2uiForm('form', []), TypeError);
+    assert.throws(() => a2uiForm('response', ['a']), TypeError);
+    assert.throws(() => a2uiChoicePicker('', { label: 'x', options: [{ id: 'a', title: 'A' }] }), TypeError);
+    assert.throws(() => a2uiChoicePicker('__proto__', { label: 'x', options: [{ id: 'a', title: 'A' }] }), TypeError);
+    assert.throws(() => a2uiChoicePicker('q', { options: [{ id: 'a', title: 'A' }] }), TypeError);
+    assert.throws(() => a2uiChoicePicker('q', { label: 'x', variant: 'single', options: [{ id: 'a', title: 'A' }] }), TypeError);
+    assert.throws(() => a2uiChoicePicker('q', { label: 'x', options: [] }), TypeError);
+    assert.throws(() => a2uiChoicePicker('q', { label: 'x', options: [{ id: 'a', title: 'A' }, { id: 'a', title: 'B' }] }), TypeError);
+    assert.throws(() => a2uiChoicePicker('q', { label: 'x', defaultId: 'missing', options: [{ id: 'a', title: 'A' }] }), TypeError);
+    assert.throws(() => a2uiChoicePicker('q', { label: 'x', defaultId: ['a', 'b'], options: [{ id: 'a', title: 'A' }, { id: 'b', title: 'B' }] }), TypeError);
+    assert.throws(() => a2uiChoicePicker('q', { label: 'x', options: [{ id: 'a', title: 'A', children: ['x'] }] }), TypeError);
+    assert.throws(() => a2uiInputFields('f', { label: 'x', fields: [] }), TypeError);
+    assert.throws(() => a2uiInputFields('f', { label: 'x', fields: Array.from({ length: 6 }, (_, i) => ({ id: 'f' + i, label: 'F' })) }), TypeError);
+    assert.throws(() => a2uiInputFields('f', { label: 'x', fields: [{ id: 'f1', label: 'F', type: 'number' }] }), TypeError);
+    assert.throws(() => a2uiInputFields('f', { label: 'x', fields: [{ id: 'f1', label: 'F', default: 'x'.repeat(129) }] }), TypeError);
+    assert.throws(() => a2uiInputFields('f', { label: 'x', fields: [{ id: 'f1', label: 'F' }, { id: 'f1', label: 'G' }] }), TypeError);
+    assert.throws(() => a2uiCompositePillWithChoicePicker('p', {
+        label: 'x',
+        variant: 'multipleSelection',
+        options: [{ id: 'a', title: 'A', children: [a2uiChoicePicker('c', { label: 'C', options: [{ id: 'o', title: 'O' }] })] }]
+    }), TypeError);
+    assert.throws(() => a2uiCompositePillWithChoicePicker('p', {
+        label: 'x',
+        options: [{
+            id: 'a',
+            title: 'A',
+            children: [
+                a2uiChoicePicker('c', { label: 'C', options: [{ id: 'o', title: 'O' }] }),
+                a2uiChoicePicker('c', { label: 'D', options: [{ id: 'o', title: 'O' }] })
+            ]
+        }]
+    }), TypeError);
+    const manyPillOptions = Array.from({ length: 15 }, (_, i) => ({ id: 'o' + i, title: 'O' + i }));
+    assert.throws(() => a2uiCompositePillWithChoicePicker('p', { label: 'x', options: manyPillOptions }), TypeError);
+    assert.throws(() => a2uiFormPayload([a2uiForm('form', ['missing'])]), TypeError);
+    assert.throws(() => a2uiFormPayload([
+        a2uiForm('form', ['f', 'q']),
+        a2uiInputFields('f', { label: 'F', fields: [{ id: 'q', label: 'F' }] }),
+        a2uiChoicePicker('q', { label: 'Q', options: [{ id: 'x', title: 'X' }] })
+    ]), TypeError);
+    assert.throws(() => a2uiFormPayload([{ id: 'form', component: 'form', children: ['x'] }, { id: 'x', component: 'Slider' }]), TypeError);
+    assert.throws(() => a2uiFormPayload([
+        a2uiForm('form', ['a']),
+        a2uiChoicePicker('a', { label: 'A', options: [{ id: 'x', title: 'X' }] }),
+        a2uiChoicePicker('a', { label: 'B', options: [{ id: 'y', title: 'Y' }] })
+    ]), TypeError);
+    assert.throws(() => a2uiFormNativeFlow(payload, { button: '' }), TypeError);
+    await assert.rejects(() => sendA2UIForm(null, '2@s.whatsapp.net', payload), TypeError);
+    await assert.rejects(() => sendA2UIForm(sock, '', payload), TypeError);
+    await assert.rejects(() => sendA2UIForm(sock, '2@s.whatsapp.net', payload, { body: 1 }), TypeError);
 });
 
 test('airich-map', async () => {

@@ -184,6 +184,51 @@ await rich.send(jid)
 
 Blok tampil sesuai urutan kamu menambahkannya, jadi urutan pemanggilan itulah tata letaknya.
 
+## A2UI Form
+
+`sendA2UIForm` mengirim formulir multi-step `form_message` (`a2ui_form` versi 2) yang tampil di Android dan WhatsApp Web. Form berisi hingga 3 langkah berupa `ChoicePicker`, `CompositePillWithChoicePicker`, atau `InputFields`.
+
+```js
+import {
+  a2uiForm,
+  a2uiChoicePicker,
+  a2uiInputFields,
+  sendA2UIForm
+} from '@rexxhayanasi/elaina-baileys'
+
+const steps = [
+  a2uiForm('form', ['satisfaction', 'improve', 'step_feedback']),
+  a2uiChoicePicker('satisfaction', {
+    label: 'How satisfied are you with this experience?',
+    options: [
+      { id: 'dissatisfied', title: 'Dissatisfied' },
+      { id: 'neutral', title: 'Neutral' },
+      { id: 'satisfied', title: 'Satisfied' }
+    ]
+  }),
+  a2uiChoicePicker('improve', {
+    variant: 'multipleSelection',
+    label: 'What should we improve?',
+    allowCustomAnswer: true,
+    options: [
+      { id: 'docs', title: 'Docs' },
+      { id: 'speed', title: 'Speed' }
+    ]
+  }),
+  a2uiInputFields('step_feedback', {
+    label: 'Anything else?',
+    fields: [{ id: 'feedback', label: 'Your feedback', type: 'text', required: false }]
+  })
+]
+
+await sendA2UIForm(sock, jid, steps, {
+  body: 'How was your experience? Tap below to open the form.',
+  button: 'Open form'
+})
+```
+
+Jawaban datang di `interactiveResponseMessage.nativeFlowResponseMessage.paramsJson`; `parseA2UIFormAnswers(...)` mengembalikan objek jawaban (string atau array string) dan membuka bungkus `{ response: "..." }` dari aplikasi Android. Batas dari parser WhatsApp Web: maksimal 3 langkah, 100 opsi `ChoicePicker`, 14 opsi pill dengan maksimal 3 child per opsi, 5 field teks, dan 128 karakter default.
+
 ## Memilih yang mana
 
 | Pakai | Kapan |

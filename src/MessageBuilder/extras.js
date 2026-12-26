@@ -958,6 +958,444 @@ export const sendA2UIBloks = async (sock, jid, components, { uuid, surfaceId, ro
     return rich.send(jid, options)
 }
 
+export const A2UI_FORM_NATIVE_FLOW = 'form_message'
+export const A2UI_FORM_VERSION = '2'
+export const A2UI_FORM_PAYLOAD_TYPE = 'a2ui_form'
+export const A2UI_FORM_ROOT_ID = 'form'
+export const A2UI_FORM_LIMITS = Object.freeze({
+    formChildren: 3,
+    choiceOptions: 100,
+    pillOptions: 14,
+    optionChildren: 3,
+    inputFields: 5,
+    inputFieldLength: 128
+})
+
+const A2UI_FORM_RESERVED_IDS = new Set(['__proto__', 'response'])
+const A2UI_CHOICE_VARIANTS = new Set(['mutuallyExclusive', 'multipleSelection'])
+
+const a2uiFormId = (value, what) => {
+    if (typeof value !== 'string' || value.trim() === '') {
+        throw new TypeError(what + ' needs a non-empty id')
+    }
+    if (A2UI_FORM_RESERVED_IDS.has(value)) {
+        throw new TypeError(what + ' id "' + value + '" is reserved')
+    }
+    return value
+}
+
+const a2uiFormText = (value, what) => {
+    if (typeof value !== 'string' || value.trim() === '') {
+        throw new TypeError(what + ' must be a non-empty string')
+    }
+    return value
+}
+
+const a2uiFormCount = (list, min, max, what) => {
+    if (!Array.isArray(list) || list.length < min || list.length > max) {
+        throw new TypeError(what + ' takes ' + min + ' to ' + max + ' items')
+    }
+    return list
+}
+
+const a2uiChoiceVariant = (variant) => {
+    if (variant === undefined) {
+        return 'mutuallyExclusive'
+    }
+    if (!A2UI_CHOICE_VARIANTS.has(variant)) {
+        throw new TypeError('a2ui choice variant must be mutuallyExclusive or multipleSelection')
+    }
+    return variant
+}
+
+const normalizeA2UIChoiceOption = (option, what) => {
+    if (option === null || typeof option !== 'object' || Array.isArray(option)) {
+        throw new TypeError(what + ' must be an object')
+    }
+    const id = a2uiFormText(option.id, what + ' id')
+    const title = a2uiFormText(option.title, what + ' title')
+    if (option.children !== undefined && option.children !== null &&
+        !(Array.isArray(option.children) && option.children.length === 0)) {
+        throw new TypeError(what + ' children are only allowed on pill options')
+    }
+    return { id, title }
+}
+
+const normalizeA2UIChoiceDefaults = (defaultId, optionIds, variant, what) => {
+    if (defaultId === undefined) {
+        return undefined
+    }
+    const list = Array.isArray(defaultId) ? defaultId : [defaultId]
+    if (list.length === 0) {
+        throw new TypeError(what + ' default cannot be empty')
+    }
+    if (variant !== 'multipleSelection' && list.length > 1) {
+        throw new TypeError(what + ' takes one default unless multipleSelection is used')
+    }
+    for (const value of list) {
+        if (typeof value !== 'string' || value.trim() === '') {
+            throw new TypeError(what + ' default must be a non-empty string')
+        }
+        if (!optionIds.has(value)) {
+            throw new TypeError(what + ' default "' + value + '" is not an option')
+        }
+    }
+    return defaultId
+}
+
+const normalizeA2UIChoiceFields = (input, { maxOptions, optionParser, requireLabel, what }) => {
+    if (input === null || typeof input !== 'object' || Array.isArray(input)) {
+        throw new TypeError(what + ' must be an object')
+    }
+    const variant = a2uiChoiceVariant(input.variant)
+    const rawOptions = a2uiFormCount(input.options, 1, maxOptions, what + ' options')
+    const options = []
+    const optionIds = new Set()
+    for (const option of rawOptions) {
+        const normalized = optionParser(option, what + ' option')
+        if (optionIds.has(normalized.id)) {
+            throw new TypeError(what + ' option id "' + normalized.id + '" is duplicated')
+        }
+        optionIds.add(normalized.id)
+        options.push(normalized)
+    }
+    const labelValue = input.label ?? input.title
+    const label = labelValue === undefined ? undefined : a2uiFormText(labelValue, what + ' label')
+    if (requireLabel && label === undefined) {
+        throw new TypeError(what + ' needs a label')
+    }
+    const allow = input.allowCustomAnswer ?? input.allow_custom_answer ?? input.allow_custom
+    if (allow !== undefined && typeof allow !== 'boolean') {
+        throw new TypeError(what + ' allowCustomAnswer must be a boolean')
+    }
+    const defaultId = input.defaultId !== undefined ? input.defaultId : input.default_id
+    const normalizedDefault = normalizeA2UIChoiceDefaults(defaultId, optionIds, variant, what)
+    const button = input.button === undefined ? undefined : a2uiFormText(input.button, what + ' button')
+    return {
+        variant,
+        options,
+        ...(label !== undefined ? { label } : {}),
+        allow_custom_answer: allow === true,
+        ...(normalizedDefault !== undefined ? { default_id: normalizedDefault } : {}),
+        ...(button !== undefined ? { button } : {})
+    }
+}
+
+const normalizeA2UIChoicePickerComponent = (input, requireLabel = true) => {
+    if (input === null || typeof input !== 'object' || Array.isArray(input)) {
+        throw new TypeError('ChoicePicker must be an object')
+    }
+    const id = a2uiFormId(input.id, 'ChoicePicker')
+    const fields = normalizeA2UIChoiceFields(input, {
+        maxOptions: A2UI_FORM_LIMITS.choiceOptions,
+        optionParser: normalizeA2UIChoiceOption,
+        requireLabel,
+        what: 'ChoicePicker'
+    })
+    return { id, component: 'ChoicePicker', ...fields }
+}
+
+const normalizeA2UIPillChild = (child) => {
+    if (child === null || typeof child !== 'object' || Array.isArray(child) || child.component !== 'ChoicePicker') {
+        throw new TypeError('CompositePillWithChoicePicker children must be ChoicePicker components')
+    }
+    return normalizeA2UIChoicePickerComponent(child, false)
+}
+
+const normalizeA2UIPillOption = (option, what) => {
+    if (option === null || typeof option !== 'object' || Array.isArray(option)) {
+        throw new TypeError(what + ' must be an object')
+    }
+    const id = a2uiFormText(option.id, what + ' id')
+    const title = a2uiFormText(option.title, what + ' title')
+    const rawChildren = option.children === undefined || option.children === null ? [] : option.children
+    if (!Array.isArray(rawChildren) || rawChildren.length > A2UI_FORM_LIMITS.optionChildren) {
+        throw new TypeError(what + ' takes up to ' + A2UI_FORM_LIMITS.optionChildren + ' children')
+    }
+    const children = rawChildren.map(normalizeA2UIPillChild)
+    const childIds = new Set()
+    for (const child of children) {
+        if (childIds.has(child.id)) {
+            throw new TypeError(what + ' child id "' + child.id + '" is duplicated')
+        }
+        childIds.add(child.id)
+    }
+    return { id, title, children }
+}
+
+const normalizeA2UICompositePillComponent = (input) => {
+    if (input === null || typeof input !== 'object' || Array.isArray(input)) {
+        throw new TypeError('CompositePillWithChoicePicker must be an object')
+    }
+    const id = a2uiFormId(input.id, 'CompositePillWithChoicePicker')
+    const fields = normalizeA2UIChoiceFields(input, {
+        maxOptions: A2UI_FORM_LIMITS.pillOptions,
+        optionParser: normalizeA2UIPillOption,
+        requireLabel: true,
+        what: 'CompositePillWithChoicePicker'
+    })
+    if (fields.variant !== 'mutuallyExclusive' && fields.options.some(option => option.children.length > 0)) {
+        throw new TypeError('CompositePillWithChoicePicker only reveals children when the variant is mutuallyExclusive')
+    }
+    return { id, component: 'CompositePillWithChoicePicker', ...fields }
+}
+
+const normalizeA2UIInputFieldsComponent = (input) => {
+    if (input === null || typeof input !== 'object' || Array.isArray(input)) {
+        throw new TypeError('InputFields must be an object')
+    }
+    const id = a2uiFormId(input.id, 'InputFields')
+    const label = a2uiFormText(input.label ?? input.title, 'InputFields label')
+    const rawFields = a2uiFormCount(input.fields, 1, A2UI_FORM_LIMITS.inputFields, 'InputFields fields')
+    const fieldIds = new Set()
+    const fields = rawFields.map(field => {
+        if (field === null || typeof field !== 'object' || Array.isArray(field)) {
+            throw new TypeError('InputFields field must be an object')
+        }
+        const fieldId = a2uiFormId(field.id, 'InputFields field')
+        if (fieldIds.has(fieldId)) {
+            throw new TypeError('InputFields field id "' + fieldId + '" is duplicated')
+        }
+        fieldIds.add(fieldId)
+        const fieldLabel = a2uiFormText(field.label, 'InputFields field label')
+        const type = field.type === undefined ? 'text' : field.type
+        if (type !== 'text') {
+            throw new TypeError('InputFields field type must be text')
+        }
+        if (field.required !== undefined && typeof field.required !== 'boolean') {
+            throw new TypeError('InputFields field required must be a boolean')
+        }
+        let defaultValue
+        if (field.default !== undefined) {
+            if (typeof field.default !== 'string') {
+                throw new TypeError('InputFields field default must be a string')
+            }
+            const trimmed = field.default.trim()
+            if (trimmed.length > A2UI_FORM_LIMITS.inputFieldLength) {
+                throw new TypeError('InputFields field default is too long')
+            }
+            if (trimmed !== '') {
+                defaultValue = trimmed
+            }
+        }
+        return {
+            id: fieldId,
+            label: fieldLabel,
+            type: 'text',
+            required: field.required === true,
+            ...(defaultValue !== undefined ? { default: defaultValue } : {})
+        }
+    })
+    const button = input.button === undefined ? undefined : a2uiFormText(input.button, 'InputFields button')
+    return { id, component: 'InputFields', label, fields, ...(button !== undefined ? { button } : {}) }
+}
+
+const normalizeA2UIFormRoot = (input) => {
+    if (input === null || typeof input !== 'object' || Array.isArray(input)) {
+        throw new TypeError('form must be an object')
+    }
+    const id = a2uiFormId(input.id, 'form')
+    const rawChildren = a2uiFormCount(input.children, 1, A2UI_FORM_LIMITS.formChildren, 'form children')
+    const children = rawChildren.map(child => a2uiFormText(child, 'form child id'))
+    if (new Set(children).size !== children.length) {
+        throw new TypeError('form children must be unique')
+    }
+    return { id, component: 'form', children }
+}
+
+const normalizeA2UIFormComponent = (component) => {
+    if (component === null || typeof component !== 'object' || Array.isArray(component)) {
+        throw new TypeError('a2ui form component must be an object')
+    }
+    switch (component.component) {
+        case 'form':
+            return normalizeA2UIFormRoot(component)
+        case 'ChoicePicker':
+            return normalizeA2UIChoicePickerComponent(component, true)
+        case 'CompositePillWithChoicePicker':
+            return normalizeA2UICompositePillComponent(component)
+        case 'InputFields':
+            return normalizeA2UIInputFieldsComponent(component)
+        default:
+            throw new TypeError('unsupported a2ui form component: ' + component.component)
+    }
+}
+
+export const a2uiForm = (id, children) =>
+    normalizeA2UIFormRoot({ id, component: 'form', children })
+
+export const a2uiChoicePicker = (id, { variant, label, title, options, allowCustomAnswer, allow_custom_answer, allow_custom, defaultId, default_id, button } = {}) =>
+    normalizeA2UIChoicePickerComponent({ id, component: 'ChoicePicker', variant, label, title, options, allowCustomAnswer, allow_custom_answer, allow_custom, defaultId, default_id, button }, true)
+
+export const a2uiCompositePillWithChoicePicker = (id, { variant, label, title, options, allowCustomAnswer, allow_custom_answer, allow_custom, defaultId, default_id, button } = {}) =>
+    normalizeA2UICompositePillComponent({ id, component: 'CompositePillWithChoicePicker', variant, label, title, options, allowCustomAnswer, allow_custom_answer, allow_custom, defaultId, default_id, button })
+
+export const a2uiInputFields = (id, { label, title, fields, button } = {}) =>
+    normalizeA2UIInputFieldsComponent({ id, component: 'InputFields', label, title, fields, button })
+
+export const a2uiFormPayload = (components, { root = A2UI_FORM_ROOT_ID } = {}) => {
+    if (!Array.isArray(components) || components.length === 0) {
+        throw new TypeError('a2uiFormPayload requires at least one component')
+    }
+    if (typeof root !== 'string' || root.trim() === '') {
+        throw new TypeError('a2uiFormPayload root must be a non-empty string')
+    }
+    const normalized = components.map(normalizeA2UIFormComponent)
+    const componentIds = new Set()
+    for (const component of normalized) {
+        if (componentIds.has(component.id)) {
+            throw new TypeError('a2ui form component id "' + component.id + '" is duplicated')
+        }
+        componentIds.add(component.id)
+    }
+    const pillChildOwners = new Map()
+    for (const component of normalized) {
+        if (component.component !== 'CompositePillWithChoicePicker') {
+            continue
+        }
+        for (const option of component.options) {
+            for (const child of option.children) {
+                const owner = pillChildOwners.get(child.id)
+                if (owner !== undefined && owner !== component.id) {
+                    throw new TypeError('a2ui form pill child id "' + child.id + '" is duplicated')
+                }
+                pillChildOwners.set(child.id, component.id)
+            }
+        }
+    }
+    const questionIds = new Set()
+    for (const component of normalized) {
+        if (component.component === 'form') {
+            continue
+        }
+        const ids = component.component === 'InputFields'
+            ? component.fields.map(field => field.id)
+            : [component.id]
+        for (const id of ids) {
+            if (pillChildOwners.has(id) || questionIds.has(id)) {
+                throw new TypeError('a2ui form question id "' + id + '" is duplicated')
+            }
+            questionIds.add(id)
+        }
+    }
+    const rootComponent = normalized.find(component => component.component === 'form' && component.id === root)
+    if (!rootComponent) {
+        throw new TypeError('a2ui form components must include a form root with id "' + root + '"')
+    }
+    const steps = new Map(normalized.filter(component => component.component !== 'form').map(component => [component.id, component]))
+    for (const childId of rootComponent.children) {
+        if (!steps.has(childId)) {
+            throw new TypeError('a2ui form root child "' + childId + '" does not match a step component')
+        }
+    }
+    return {
+        version: A2UI_FORM_VERSION,
+        payload: {
+            type: A2UI_FORM_PAYLOAD_TYPE,
+            data: { root, components: normalized }
+        }
+    }
+}
+
+const resolveA2UIFormPayload = (input, root) => {
+    if (Array.isArray(input)) {
+        return a2uiFormPayload(input, { root: root ?? A2UI_FORM_ROOT_ID })
+    }
+    if (input !== null && typeof input === 'object') {
+        const data = input.payload?.data ?? input
+        if (Array.isArray(data?.components)) {
+            return a2uiFormPayload(data.components, { root: root ?? data.root ?? A2UI_FORM_ROOT_ID })
+        }
+    }
+    throw new TypeError('a2ui form needs a components array or an a2uiFormPayload object')
+}
+
+export const a2uiFormNativeFlow = (input, { button = 'Open form', root } = {}) => {
+    const payload = resolveA2UIFormPayload(input, root)
+    if (typeof button !== 'string' || button.trim() === '') {
+        throw new TypeError('a2ui form button text must be a non-empty string')
+    }
+    return {
+        buttons: [{ name: A2UI_FORM_NATIVE_FLOW, buttonParamsJson: JSON.stringify({ display_text: button }) }],
+        messageParamsJson: JSON.stringify(payload),
+        messageVersion: 1
+    }
+}
+
+export const sendA2UIForm = async (sock, jid, input, { button = 'Open form', root, body, text, footer, contextInfo, messageId, additionalNodes = [], ...options } = {}) => {
+    if (!sock) {
+        throw new TypeError('sendA2UIForm requires a socket as the first argument')
+    }
+    if (!jid) {
+        throw new TypeError('sendA2UIForm requires a target jid')
+    }
+    if (!Array.isArray(additionalNodes)) {
+        throw new TypeError('sendA2UIForm additionalNodes must be an array')
+    }
+    const bodyText = body !== undefined ? body : text
+    if (bodyText !== undefined && typeof bodyText !== 'string') {
+        throw new TypeError('sendA2UIForm body must be a string')
+    }
+    if (footer !== undefined && typeof footer !== 'string') {
+        throw new TypeError('sendA2UIForm footer must be a string')
+    }
+    const nativeFlowMessage = a2uiFormNativeFlow(input, { button, root })
+    const msg = generateWAMessageFromContent(
+        jid,
+        {
+            interactiveMessage: trimEmpty({
+                nativeFlowMessage,
+                ...(bodyText !== undefined ? { body: { text: bodyText } } : {}),
+                ...(footer !== undefined ? { footer: { text: footer } } : {}),
+                contextInfo
+            })
+        },
+        { messageId, ...options }
+    )
+    const bizNode = getBizNodeForMessage(msg.message, { logger: sock.logger })
+    await sock.relayMessage(msg.key.remoteJid, msg.message, {
+        messageId: msg.key.id,
+        additionalNodes: [
+            bizNode,
+            ...additionalNodes
+        ],
+        ...options
+    })
+    return msg
+}
+
+const isA2UIFormAnswers = value =>
+    value !== null && typeof value === 'object' && !Array.isArray(value) &&
+    Object.values(value).every(answer => typeof answer === 'string' || (Array.isArray(answer) && answer.every(item => typeof item === 'string')))
+
+export const parseA2UIFormAnswers = (params) => {
+    let value = params
+    if (typeof value === 'string') {
+        try {
+            value = JSON.parse(value)
+        }
+        catch {
+            return undefined
+        }
+    }
+    if (!isA2UIFormAnswers(value)) {
+        return undefined
+    }
+    const keys = Object.keys(value)
+    if (keys.length === 1 && keys[0] === 'response' && typeof value.response === 'string') {
+        try {
+            const inner = JSON.parse(value.response)
+            if (isA2UIFormAnswers(inner)) {
+                return inner
+            }
+        }
+        catch {
+            return value
+        }
+    }
+    return value
+}
+
 export const AI_RICH_SUBMESSAGE_GRID_IMAGE = 1
 export const AI_RICH_SUBMESSAGE_TEXT = 2
 export const AI_RICH_SUBMESSAGE_INLINE_IMAGE = 3
