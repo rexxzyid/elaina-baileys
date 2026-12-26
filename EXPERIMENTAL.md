@@ -306,6 +306,41 @@ router; the payloads have not been observed on the wire.
 
 ---
 
+## Argo MEX responses and custom schemas
+
+WhatsApp's `w:mex` IQ can return binary payloads with `format="argo"` instead of JSON.
+`src/protocol/argo.js` implements the Argo header, per-block deduplication, GraphQL
+errors, self-describing payloads, and `.argo` wire-type stores.
+
+- `QueryIds.ADMIN_CAPABILITIES` decodes out of the box with a built-in schema.
+- Any `selfDescribing` Argo response decodes automatically without registering a schema.
+- Incoming `type="mex"` notifications with `format="argo"` (on `<update>`, `<mex>`, or `<notification>`) decode through the same Argo path, resolving schemas by `op_name` or self-describing headers.
+- For non-self-describing queries or notifications (such as `QueryIds.METADATA` or an `op_name`), load a `.argo` wire-type
+  store or register a schema at runtime:
+
+```js
+import { readFileSync } from 'node:fs'
+import { ArgoWire, loadArgoWireTypeStore, registerArgoSchema } from '@rexxhayanasidev/elaina-baileys'
+
+loadArgoWireTypeStore(
+  readFileSync('./whatsapp-android-mex_argo_wire_types.argo'),
+  { XWA2NewsletterResponse: 'xwa2_newsletter' }
+)
+
+registerArgoSchema('xwa2_custom_query', ArgoWire.record([
+  ArgoWire.field('xwa2_custom_query', ArgoWire.nullable(ArgoWire.record([
+    ArgoWire.field('id', ArgoWire.block(ArgoWire.string(), 'ID', true))
+  ])))
+]), { wrapExecutionResult: true })
+```
+
+`npm run verify:argo -- <folder-apk|file.argo>` also uses `decodeArgoWireTypeStore` to
+validate `.argo` wire-type stores structurally against `XWAPaths`.
+
+**Verification: Live (`ADMIN_CAPABILITIES` capture) + Offline (codec, errors, `.argo` store).**
+
+---
+
 ## Keeping up with WhatsApp Web
 
 ```bash

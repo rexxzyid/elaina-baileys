@@ -30,6 +30,16 @@ export * from './Socket/browser.js';
 export * from './auth/companion-reg.js';
 export * from './auth/identity-change.js';
 export * from './protocol/stanza-ack.js';
+export * from './protocol/argo.js';
+export {
+    registerArgoSchema,
+    unregisterArgoSchema,
+    getArgoSchema,
+    loadArgoWireTypeStore,
+    parseArgoAdminCapabilities,
+    parseArgoNewsletterMetadata,
+    parseArgoMexResult
+} from './Socket/mex.js';
 export * from "./auth/providers/nekodb.js";
 export * from './messages/modern.js';
 export * from './Signal/sender-key-memory.js';
