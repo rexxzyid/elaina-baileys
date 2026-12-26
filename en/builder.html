@@ -35,7 +35,7 @@
     </div>
   </aside>
   <main id="content">
-    <nav class="toc"><span class="toc-title">On this page</span><a href="#button">Button</a><a href="#lists">Lists</a><a href="#buttonv2">ButtonV2</a><a href="#carousel">Carousel</a><a href="#airich">AIRich</a><a href="#choosing-one">Choosing one</a><a href="#rendering-differences">Rendering differences</a></nav>
+    <nav class="toc"><span class="toc-title">On this page</span><a href="#button">Button</a><a href="#lists">Lists</a><a href="#buttonv2">ButtonV2</a><a href="#carousel">Carousel</a><a href="#airich">AIRich</a><a href="#a2ui-form">A2UI Form</a><a href="#choosing-one">Choosing one</a><a href="#rendering-differences">Rendering differences</a></nav>
     
     <article class="prose"><h1 id="messagebuilder">MessageBuilder<a class="anchor" href="#messagebuilder" aria-label="link">#</a></h1>
 <p>MessageBuilder is included in the package. It builds WhatsApp's interactive message types without you assembling the protobuf by hand.</p>
@@ -169,6 +169,45 @@ const rich = new AIRich(sock)
 
 await rich.send(jid)</code></pre></div>
 <p>Blocks render in the order you add them, so the call order is the layout.</p>
+<h2 id="a2ui-form">A2UI Form<a class="anchor" href="#a2ui-form" aria-label="link">#</a></h2>
+<p><code>sendA2UIForm</code> sends a multi-step <code>form_message</code> (<code>a2ui_form</code> version 2) that opens on Android and WhatsApp Web. A form holds up to 3 steps built from <code>ChoicePicker</code>, <code>CompositePillWithChoicePicker</code>, or <code>InputFields</code>.</p>
+<div class="code-block"><span class="code-lang">js</span><button class="copy" type="button" data-copy>copy</button><pre><code>import {
+  a2uiForm,
+  a2uiChoicePicker,
+  a2uiInputFields,
+  sendA2UIForm
+} from '@rexxhayanasi/elaina-baileys'
+
+const steps = [
+  a2uiForm('form', ['satisfaction', 'improve', 'step_feedback']),
+  a2uiChoicePicker('satisfaction', {
+    label: 'How satisfied are you with this experience?',
+    options: [
+      { id: 'dissatisfied', title: 'Dissatisfied' },
+      { id: 'neutral', title: 'Neutral' },
+      { id: 'satisfied', title: 'Satisfied' }
+    ]
+  }),
+  a2uiChoicePicker('improve', {
+    variant: 'multipleSelection',
+    label: 'What should we improve?',
+    allowCustomAnswer: true,
+    options: [
+      { id: 'docs', title: 'Docs' },
+      { id: 'speed', title: 'Speed' }
+    ]
+  }),
+  a2uiInputFields('step_feedback', {
+    label: 'Anything else?',
+    fields: [{ id: 'feedback', label: 'Your feedback', type: 'text', required: false }]
+  })
+]
+
+await sendA2UIForm(sock, jid, steps, {
+  body: 'How was your experience? Tap below to open the form.',
+  button: 'Open form'
+})</code></pre></div>
+<p>Answers arrive in <code>interactiveResponseMessage.nativeFlowResponseMessage.paramsJson</code>; <code>parseA2UIFormAnswers(...)</code> returns the answer object (strings or string arrays) and unwraps the <code>{ response: &quot;...&quot; }</code> envelope used by Android. WhatsApp Web's parser limits: at most 3 steps, 100 <code>ChoicePicker</code> options, 14 pill options with up to 3 children each, 5 text fields, and a 128-character default.</p>
 <h2 id="choosing-one">Choosing one<a class="anchor" href="#choosing-one" aria-label="link">#</a></h2>
 <div class="table-scroll"><table><thead><tr><th>Use</th><th>When</th></tr></thead><tbody><tr><td><code>Button</code></td><td>modern interactive buttons, URLs, copy, calls, lists</td></tr><tr><td><code>ButtonV2</code></td><td>plain reply buttons, nothing more</td></tr><tr><td><code>Carousel</code></td><td>several media cards in one swipeable message</td></tr><tr><td><code>AIRich</code></td><td>mixed blocks of text, code and tables</td></tr></tbody></table></div>
 <h2 id="rendering-differences">Rendering differences<a class="anchor" href="#rendering-differences" aria-label="link">#</a></h2>
