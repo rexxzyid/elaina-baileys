@@ -7,20 +7,24 @@ const indexCache = new WeakMap();
 export const getBinaryNodeChildren = (node, childTag) => {
     if (!node || !Array.isArray(node.content))
         return [];
-    let index = indexCache.get(node);
+    let cached = indexCache.get(node);
 
-    if (!index) {
-        index = new Map();
+    if (!cached || cached.content !== node.content || cached.length !== node.content.length) {
+        const index = new Map();
         for (const child of node.content) {
+            if (!child || typeof child !== 'object')
+                continue;
             let arr = index.get(child.tag);
             if (!arr)
                 index.set(child.tag, (arr = []));
             arr.push(child);
         }
-        indexCache.set(node, index);
+        cached = { content: node.content, length: node.content.length, index };
+        indexCache.set(node, cached);
     }
 
-    return index.get(childTag) || [];
+    const matched = cached.index.get(childTag);
+    return matched ? matched.slice() : [];
 };
 export const getBinaryNodeChild = (node, childTag) => {
     return getBinaryNodeChildren(node, childTag)[0];

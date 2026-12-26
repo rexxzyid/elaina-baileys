@@ -567,10 +567,14 @@ export function makeLibSignalRepository(auth, logger, pnToLIDFunc) {
                 return;
 
             const sessionUpdates = {};
-            jids.forEach(jid => {
-                const addr = jidToSignalProtocolAddress(jid);
-                sessionUpdates[addr.toString()] = null;
-            });
+            for (const jid of jids) {
+                const addr = jidToSignalProtocolAddress(jid).toString();
+                const wireJid = await storage.resolveAddress(addr);
+                sessionUpdates[wireJid] = null;
+                if (wireJid !== addr) {
+                    sessionUpdates[addr] = null;
+                }
+            }
 
             return parsedKeys.transaction(async () => {
                 await auth.keys.set({ session: sessionUpdates });

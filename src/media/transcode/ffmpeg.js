@@ -25,7 +25,10 @@ export const runFfmpeg = async (media, options, outputOptions, errorMessage, max
                     return;
                 }
                 failed = true;
-                command?.kill?.('SIGKILL');
+                try {
+                    command?.kill?.('SIGKILL');
+                }
+                catch { }
                 cleanup();
                 reject(error);
             };
@@ -41,8 +44,8 @@ export const runFfmpeg = async (media, options, outputOptions, errorMessage, max
             output.on('error', fail);
             command = ffmpeg(stream)
                 .outputOptions(outputOptions)
-                .on('error', fail)
-                .pipe(output, { end: true });
+                .on('error', fail);
+            command.pipe(output, { end: true });
         });
         const buffer = Buffer.concat(chunks);
         if (!buffer.length) {
