@@ -565,7 +565,7 @@ function append(data, historyCache, pendingChatUpdates, absorbedMessageChanges, 
             for (const update of groupUpdates) {
                 const id = update.id;
                 const groupUpdate = data.groupUpdates[id] || {};
-                data.groupUpdates[id] = Object.assign(groupUpdate, update);
+                data.groupUpdates[id] = Object.assign(groupUpdate, trimUndefined({ ...update }));
             }
             break;
         default:

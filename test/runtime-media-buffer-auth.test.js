@@ -31,7 +31,7 @@ test('event-buffer merges multiple buffered groups.update events for the same gr
 
     ev.buffer();
     ev.emit('groups.update', [{ id: '123@g.us', subject: 'Nama Baru' }]);
-    ev.emit('groups.update', [{ id: '123@g.us', desc: 'Deskripsi Baru', announce: true }]);
+    ev.emit('groups.update', [{ id: '123@g.us', subject: undefined, desc: 'Deskripsi Baru', announce: true }]);
     ev.emit('groups.update', [{ id: '456@g.us', subject: 'Grup Lain' }]);
     ev.flush();
 
@@ -64,6 +64,20 @@ test('getBinaryNodeChildren isolates cached arrays and refreshes when node.conte
     node.content.push({ tag: 'ref', attrs: {}, content: 'ref-3' });
     const third = getBinaryNodeChildren(node, 'ref');
     assert.deepEqual(third.map(n => n.content), ['ref-1', 'ref-2', 'ref-3']);
+
+    node.content[0] = { tag: 'other', attrs: {}, content: 'replaced' };
+    const fourth = getBinaryNodeChildren(node, 'ref');
+    assert.deepEqual(fourth.map(n => n.content), ['ref-2', 'ref-3']);
+
+    const largeNode = {
+        tag: 'group',
+        attrs: {},
+        content: Array.from({ length: 24 }, (_, i) => ({ tag: i % 2 === 0 ? 'participant' : 'meta', attrs: {}, content: String(i) }))
+    };
+    const participantsA = getBinaryNodeChildren(largeNode, 'participant');
+    assert.equal(participantsA.length, 12);
+    participantsA.shift();
+    assert.equal(getBinaryNodeChildren(largeNode, 'participant').length, 12);
 });
 
 test('libsignal deleteSession resolves PN JIDs to their LID wire session address', async () => {
@@ -193,28 +207,34 @@ test('useRedisAuthState uses non-blocking SCAN or scanIterator when available', 
     {
         const { hashes, ensure } = makeBaseHashes();
         let iteratorCalled = false;
+        const deletedBatches = [];
         const client = {
             hGet: async (k, f) => hashes.get(k)?.get(f) ?? null,
             hmGet: async (k, fs) => fs.map(f => hashes.get(k)?.get(f) ?? null),
             hSet: async (k, f, v) => { ensure(k).set(f, v); },
             hDel: async (k, f) => { hashes.get(k)?.delete(f); },
-            del: async ks => { for (const k of [].concat(ks)) hashes.delete(k); },
+            del: async ks => {
+                deletedBatches.push(ks);
+                for (const k of [].concat(ks)) hashes.delete(k);
+            },
             async *scanIterator(opts) {
                 iteratorCalled = true;
-                const head = opts.MATCH.slice(0, -1);
-                const matching = [...hashes.keys()].filter(k => k.startsWith(head));
+                assert.equal(opts.MATCH, 'baileys_auth:s\\*1:*');
+                const matching = [...hashes.keys()].filter(k => k.startsWith('baileys_auth:s*1:'));
                 yield matching;
+                yield matching[0];
             },
             keys: async () => {
                 throw new Error('blocking KEYS must not be called when scanIterator exists');
             }
         };
 
-        const auth = await useRedisAuthState({ client });
+        const auth = await useRedisAuthState({ client, session: 's*1' });
         await auth.saveCreds();
         await auth.clearAuth();
 
         assert.equal(iteratorCalled, true);
+        assert.deepEqual(deletedBatches, [['baileys_auth:s*1:creds']]);
         assert.equal(hashes.size, 0);
     }
 });
@@ -235,12 +255,16 @@ export async function load(url, context, nextLoad) {
             shortCircuit: true,
             source: \`
                 globalThis.__ffmpegKills = [];
-                export default function fakeFfmpeg() {
+                export default function fakeFfmpeg(inputStream) {
                     const cmd = {
                         outputOptions() { return cmd; },
                         on() { return cmd; },
                         kill(signal) { globalThis.__ffmpegKills.push(signal); },
                         pipe(dest) {
+                            if (inputStream === globalThis.__brokenInput) {
+                                queueMicrotask(() => inputStream.destroy(new Error('input stream failed')));
+                                return dest;
+                            }
                             queueMicrotask(() => {
                                 dest.write(Buffer.alloc(64, 1));
                                 dest.end();
@@ -259,10 +283,20 @@ export async function load(url, context, nextLoad) {
     const hookUrl = `data:text/javascript;base64,${Buffer.from(`import { register } from 'node:module'; register(${JSON.stringify(`data:text/javascript;base64,${Buffer.from(loaderSource).toString('base64')}`)});`).toString('base64')}`;
     const script = `
         import assert from 'node:assert/strict';
+        import { PassThrough } from 'node:stream';
         import { runFfmpeg } from ${JSON.stringify(ffmpegModUrl)};
         await assert.rejects(
-            () => runFfmpeg(Buffer.from('in'), {}, ['-f', 'ogg'], 'transcode failed', 16),
+            () => runFfmpeg(Buffer.from('in'), undefined, ['-f', 'ogg'], 'transcode failed', 16),
             err => err?.output?.statusCode === 413
+        );
+        assert.deepEqual(globalThis.__ffmpegKills, ['SIGKILL']);
+
+        globalThis.__ffmpegKills = [];
+        const brokenInput = new PassThrough();
+        globalThis.__brokenInput = brokenInput;
+        await assert.rejects(
+            () => runFfmpeg({ stream: brokenInput }, undefined, ['-f', 'ogg'], 'transcode failed', 1024),
+            /input stream failed/
         );
         assert.deepEqual(globalThis.__ffmpegKills, ['SIGKILL']);
     `;
@@ -288,6 +322,9 @@ export async function load(url, context, nextLoad) {
                     if (target.includes('undef')) {
                         return { url: target, title: 'Undefined Images', description: 'desc' };
                     }
+                    if (target.includes('str')) {
+                        return { url: target, title: 'String Images', description: 'desc', images: 'https://example.com/a.png' };
+                    }
                     return { url: target, title: 'Empty Images', description: 'desc', images: [] };
                 }
             \`
@@ -308,6 +345,9 @@ export async function load(url, context, nextLoad) {
         const undefRes = await getUrlInfo('https://example.com/undef', { uploadImage });
         assert.equal(undefRes.title, 'Undefined Images');
         assert.equal(undefRes.originalThumbnailUrl, undefined);
+        const strRes = await getUrlInfo('https://example.com/str', { uploadImage });
+        assert.equal(strRes.title, 'String Images');
+        assert.equal(strRes.originalThumbnailUrl, undefined);
     `;
     await execFileAsync(process.execPath, ['--import', hookUrl, '--input-type=module', '-e', script]);
 });

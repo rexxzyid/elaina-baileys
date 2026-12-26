@@ -4,9 +4,19 @@ import { proto } from '../../WAProto/index.js';
 import { getNativeFlowEnvelope, getNativeFlowNode, unwrapMessageContent } from '../messages/interactive.js';
 
 const indexCache = new WeakMap();
+const SMALL_CHILDREN_THRESHOLD = 16;
 export const getBinaryNodeChildren = (node, childTag) => {
     if (!node || !Array.isArray(node.content))
         return [];
+    if (node.content.length <= SMALL_CHILDREN_THRESHOLD) {
+        const matched = [];
+        for (const child of node.content) {
+            if (child && typeof child === 'object' && child.tag === childTag) {
+                matched.push(child);
+            }
+        }
+        return matched;
+    }
     let cached = indexCache.get(node);
 
     if (!cached || cached.content !== node.content || cached.length !== node.content.length) {

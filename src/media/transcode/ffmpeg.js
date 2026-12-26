@@ -8,7 +8,7 @@ import { MAX_TRANSCODE_OUTPUT_BYTES } from '../constants.js';
 
 export const runFfmpeg = async (media, options, outputOptions, errorMessage, maxOutputBytes = MAX_TRANSCODE_OUTPUT_BYTES) => {
     const ffmpeg = await loadFfmpeg();
-    const { stream } = await getStream(mediaInput(media), options.options);
+    const { stream } = await getStream(mediaInput(media), options?.options);
     const output = new PassThrough();
     const chunks = [];
     let total = 0;
@@ -32,7 +32,11 @@ export const runFfmpeg = async (media, options, outputOptions, errorMessage, max
                 cleanup();
                 reject(error);
             };
+            stream.on('error', fail);
             output.on('data', chunk => {
+                if (failed) {
+                    return;
+                }
                 total += chunk.length;
                 if (maxOutputBytes > 0 && total > maxOutputBytes) {
                     fail(new Boom(`${errorMessage} (output exceeds ${maxOutputBytes} bytes)`, { statusCode: 413 }));

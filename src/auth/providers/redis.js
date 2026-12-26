@@ -1,5 +1,6 @@
 /* Elaina Baileys maintained distribution. Upstream notices and license are preserved in LICENSE and NOTICE.md. */
 import { loadOptionalModule, makeAuthStateFromStore } from '../store.js';
+const escapeRedisGlob = (value) => String(value).replace(/[*?[\]\\]/g, '\\$&');
 const resolveOptionalCommand = (client, names) => {
     for (const name of names) {
         if (typeof client[name] === 'function') {
@@ -87,19 +88,23 @@ export async function useRedisAuthState(opts = {}) {
             }
         },
         clear: async () => {
-            const pattern = `${prefix}:${session}:*`;
+            const pattern = `${escapeRedisGlob(prefix)}:${escapeRedisGlob(session)}:*`;
             if (typeof client.scanIterator === 'function') {
-                const found = [];
+                const seen = new Set();
                 for await (const entry of client.scanIterator({ MATCH: pattern, COUNT: 200 })) {
                     if (Array.isArray(entry)) {
-                        found.push(...entry);
+                        for (const key of entry) {
+                            if (key) {
+                                seen.add(key);
+                            }
+                        }
                     }
                     else if (entry) {
-                        found.push(entry);
+                        seen.add(entry);
                     }
                 }
-                if (found.length) {
-                    await client[commands.del](found);
+                if (seen.size) {
+                    await client[commands.del]([...seen]);
                 }
                 return;
             }
@@ -116,6 +121,9 @@ export async function useRedisAuthState(opts = {}) {
                         for (const key of batch) {
                             seen.add(key);
                         }
+                    }
+                    if (nextCursor === cursor) {
+                        break;
                     }
                     cursor = nextCursor;
                 } while (cursor !== undefined && cursor !== null && String(cursor) !== '0');
