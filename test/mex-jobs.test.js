@@ -136,9 +136,9 @@ test('mex tables carry the new operations', () => {
     assert.equal(XWAPaths.xwa2_group_query_email_invites, 'xwa2_group_query_email_invites');
     assert.equal(XWAPaths.xwa2_group_remind_email_invite, 'xwa2_group_remind_email_invite');
     assert.equal(XWAPaths.xwa2_notify_org_on_member_pn_lid_change, 'xwa2_notify_org_on_member_pn_lid_change');
-    assert.equal(QueryIds.CONTACT_DISCOVERY, '30099113899677332');
+    assert.equal(QueryIds.CONTACT_DISCOVERY, '29259231387032955');
     assert.equal(QueryIds.CONTACTS_DELTA_SYNC, '29075106388788204');
-    assert.equal(QueryIds.GROUP_MEMBERSHIP_APPROVAL_REQUESTS, '41213668101565839');
+    assert.equal(QueryIds.GROUP_MEMBERSHIP_APPROVAL_REQUESTS, '29467610452833458');
     assert.equal(QueryIds.GROUP_MEMBERSHIP_FORM_INVITE, '29270709232562495');
     assert.equal(QueryIds.GROUP_MEMBERSHIP_FORM_ADD_REQUEST, '29141119435545142');
     assert.equal(QueryIds.GROUP_MEMBERSHIP_FORM_LINKED, '29114851804844885');

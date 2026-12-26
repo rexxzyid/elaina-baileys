@@ -18936,6 +18936,8 @@ export const proto = $root.proto = (() => {
                 Details.prototype.key = null;
                 Details.prototype.notBefore = null;
                 Details.prototype.notAfter = null;
+                Details.prototype.altKey = null;
+                Details.prototype.certificateProfile = null;
 
                 let $oneOfFields;
 
@@ -18969,6 +18971,18 @@ export const proto = $root.proto = (() => {
                     set: $util.oneOfSetter($oneOfFields)
                 });
 
+                // Virtual OneOf for proto3 optional field
+                Object.defineProperty(Details.prototype, "_altKey", {
+                    get: $util.oneOfGetter($oneOfFields = ["altKey"]),
+                    set: $util.oneOfSetter($oneOfFields)
+                });
+
+                // Virtual OneOf for proto3 optional field
+                Object.defineProperty(Details.prototype, "_certificateProfile", {
+                    get: $util.oneOfGetter($oneOfFields = ["certificateProfile"]),
+                    set: $util.oneOfSetter($oneOfFields)
+                });
+
                 Details.create = function create(properties) {
                     return new Details(properties);
                 };
@@ -18986,6 +19000,10 @@ export const proto = $root.proto = (() => {
                         w.uint32(32).uint64(m.notBefore);
                     if (m.notAfter != null && Object.hasOwnProperty.call(m, "notAfter"))
                         w.uint32(40).uint64(m.notAfter);
+                    if (m.altKey != null && Object.hasOwnProperty.call(m, "altKey"))
+                        w.uint32(50).bytes(m.altKey);
+                    if (m.certificateProfile != null && Object.hasOwnProperty.call(m, "certificateProfile"))
+                        w.uint32(64).int32(m.certificateProfile);
                     return w;
                 };
 
@@ -19020,6 +19038,14 @@ export const proto = $root.proto = (() => {
                             }
                         case 5: {
                                 m.notAfter = r.uint64();
+                                break;
+                            }
+                        case 6: {
+                                m.altKey = r.bytes();
+                                break;
+                            }
+                        case 8: {
+                                m.certificateProfile = r.int32();
                                 break;
                             }
                         default:
@@ -19070,6 +19096,15 @@ export const proto = $root.proto = (() => {
                         else if (typeof d.notAfter === "object")
                             m.notAfter = new $util.LongBits(d.notAfter.low >>> 0, d.notAfter.high >>> 0).toNumber(true);
                     }
+                    if (d.altKey != null) {
+                        if (typeof d.altKey === "string")
+                            $util.base64.decode(d.altKey, m.altKey = $util.newBuffer($util.base64.length(d.altKey)), 0);
+                        else if (d.altKey.length >= 0)
+                            m.altKey = d.altKey;
+                    }
+                    if (d.certificateProfile != null) {
+                        m.certificateProfile = d.certificateProfile >>> 0;
+                    }
                     return m;
                 };
 
@@ -19107,6 +19142,16 @@ export const proto = $root.proto = (() => {
                             d.notAfter = o.longs === String ? longToString(m.notAfter, true) : o.longs === Number ? longToNumber(m.notAfter, true) : m.notAfter;
                         if (o.oneofs)
                             d._notAfter = "notAfter";
+                    }
+                    if (m.altKey != null && m.hasOwnProperty("altKey")) {
+                        d.altKey = o.bytes === String ? $util.base64.encode(m.altKey, 0, m.altKey.length) : o.bytes === Array ? Array.prototype.slice.call(m.altKey) : m.altKey;
+                        if (o.oneofs)
+                            d._altKey = "altKey";
+                    }
+                    if (m.certificateProfile != null && m.hasOwnProperty("certificateProfile")) {
+                        d.certificateProfile = m.certificateProfile;
+                        if (o.oneofs)
+                            d._certificateProfile = "certificateProfile";
                     }
                     return d;
                 };
@@ -27172,11 +27217,17 @@ export const proto = $root.proto = (() => {
 
             BusinessMessageForwardInfo.prototype.businessOwnerJid = null;
 
+            BusinessMessageForwardInfo.prototype.originalMessageId = null;
             let $oneOfFields;
 
             // Virtual OneOf for proto3 optional field
             Object.defineProperty(BusinessMessageForwardInfo.prototype, "_businessOwnerJid", {
                 get: $util.oneOfGetter($oneOfFields = ["businessOwnerJid"]),
+                set: $util.oneOfSetter($oneOfFields)
+            });
+
+            Object.defineProperty(BusinessMessageForwardInfo.prototype, "_originalMessageId", {
+                get: $util.oneOfGetter($oneOfFields = ["originalMessageId"]),
                 set: $util.oneOfSetter($oneOfFields)
             });
 
@@ -27189,6 +27240,8 @@ export const proto = $root.proto = (() => {
                     w = $Writer.create();
                 if (m.businessOwnerJid != null && Object.hasOwnProperty.call(m, "businessOwnerJid"))
                     w.uint32(10).string(m.businessOwnerJid);
+                if (m.originalMessageId != null && Object.hasOwnProperty.call(m, "originalMessageId"))
+                    w.uint32(18).string(m.originalMessageId);
                 return w;
             };
 
@@ -27207,6 +27260,10 @@ export const proto = $root.proto = (() => {
                     switch (t >>> 3) {
                     case 1: {
                             m.businessOwnerJid = r.string();
+                            break;
+                        }
+                    case 2: {
+                            m.originalMessageId = r.string();
                             break;
                         }
                     default:
@@ -27228,6 +27285,9 @@ export const proto = $root.proto = (() => {
                 if (d.businessOwnerJid != null) {
                     m.businessOwnerJid = String(d.businessOwnerJid);
                 }
+                if (d.originalMessageId != null) {
+                    m.originalMessageId = String(d.originalMessageId);
+                }
                 return m;
             };
 
@@ -27239,6 +27299,11 @@ export const proto = $root.proto = (() => {
                     d.businessOwnerJid = m.businessOwnerJid;
                     if (o.oneofs)
                         d._businessOwnerJid = "businessOwnerJid";
+                }
+                if (m.originalMessageId != null && m.hasOwnProperty("originalMessageId")) {
+                    d.originalMessageId = m.originalMessageId;
+                    if (o.oneofs)
+                        d._originalMessageId = "originalMessageId";
                 }
                 return d;
             };
@@ -45481,6 +45546,7 @@ export const proto = $root.proto = (() => {
         Message.prototype.paymentDetailsMessage = null;
         Message.prototype.audioStickerPackMessage = null;
         Message.prototype.upiQrImageMessage = null;
+        Message.prototype.forwardedInteractiveA2UiMessage = null;
         let $oneOfFields;
 
         // Virtual OneOf for proto3 optional field
@@ -46213,6 +46279,11 @@ export const proto = $root.proto = (() => {
             set: $util.oneOfSetter($oneOfFields)
         });
 
+        Object.defineProperty(Message.prototype, "_forwardedInteractiveA2UiMessage", {
+            get: $util.oneOfGetter($oneOfFields = ["forwardedInteractiveA2UiMessage"]),
+            set: $util.oneOfSetter($oneOfFields)
+        });
+
         Message.create = function create(properties) {
             return new Message(properties);
         };
@@ -46468,6 +46539,8 @@ export const proto = $root.proto = (() => {
                 $root.proto.Message.FutureProofMessage.encode(m.audioStickerPackMessage, w.uint32(1138).fork()).ldelim();
             if (m.upiQrImageMessage != null && Object.hasOwnProperty.call(m, "upiQrImageMessage"))
                 $root.proto.Message.UpiQrImageMessage.encode(m.upiQrImageMessage, w.uint32(1146).fork()).ldelim();
+            if (m.forwardedInteractiveA2UiMessage != null && Object.hasOwnProperty.call(m, "forwardedInteractiveA2UiMessage"))
+                $root.proto.Message.FutureProofMessage.encode(m.forwardedInteractiveA2UiMessage, w.uint32(1154).fork()).ldelim();
             return w;
         };
 
@@ -46978,6 +47051,10 @@ export const proto = $root.proto = (() => {
                     }
                 case 143: {
                         m.upiQrImageMessage = $root.proto.Message.UpiQrImageMessage.decode(r, r.uint32(), undefined, n + 1);
+                        break;
+                    }
+                case 144: {
+                        m.forwardedInteractiveA2UiMessage = $root.proto.Message.FutureProofMessage.decode(r, r.uint32(), undefined, n + 1);
                         break;
                     }
                 default:
@@ -47614,6 +47691,11 @@ export const proto = $root.proto = (() => {
                     throw TypeError(".proto.upiQrImageMessage: object expected");
                 m.upiQrImageMessage = $root.proto.Message.UpiQrImageMessage.fromObject(d.upiQrImageMessage, n + 1);
             }
+            if (d.forwardedInteractiveA2UiMessage != null) {
+                if (typeof d.forwardedInteractiveA2UiMessage !== "object")
+                    throw TypeError(".proto.forwardedInteractiveA2UiMessage: object expected");
+                m.forwardedInteractiveA2UiMessage = $root.proto.Message.FutureProofMessage.fromObject(d.forwardedInteractiveA2UiMessage, n + 1);
+            }
             return m;
         };
 
@@ -48240,6 +48322,11 @@ export const proto = $root.proto = (() => {
                 d.upiQrImageMessage = $root.proto.Message.UpiQrImageMessage.toObject(m.upiQrImageMessage, o);
                 if (o.oneofs)
                     d._upiQrImageMessage = "upiQrImageMessage";
+            }
+            if (m.forwardedInteractiveA2UiMessage != null && m.hasOwnProperty("forwardedInteractiveA2UiMessage")) {
+                d.forwardedInteractiveA2UiMessage = $root.proto.Message.FutureProofMessage.toObject(m.forwardedInteractiveA2UiMessage, o);
+                if (o.oneofs)
+                    d._forwardedInteractiveA2UiMessage = "forwardedInteractiveA2UiMessage";
             }
             return d;
         };
@@ -125909,6 +125996,7 @@ export const proto = $root.proto = (() => {
         TEEMessage.prototype.retrievalRank = null;
         TEEMessage.prototype.senderDeviceId = null;
 
+        TEEMessage.prototype.senderPrimaryIk = null;
         let $oneOfFields;
 
         Object.defineProperty(TEEMessage.prototype, "_type", {
@@ -125976,6 +126064,11 @@ export const proto = $root.proto = (() => {
             set: $util.oneOfSetter($oneOfFields)
         });
 
+        Object.defineProperty(TEEMessage.prototype, "_senderPrimaryIk", {
+            get: $util.oneOfGetter($oneOfFields = ["senderPrimaryIk"]),
+            set: $util.oneOfSetter($oneOfFields)
+        });
+
         TEEMessage.create = function create(properties) {
             return new TEEMessage(properties);
         };
@@ -126033,6 +126126,8 @@ export const proto = $root.proto = (() => {
                 w.uint32(152).int32(m.retrievalRank);
             if (m.senderDeviceId != null && Object.hasOwnProperty.call(m, "senderDeviceId"))
                 w.uint32(176).uint32(m.senderDeviceId);
+            if (m.senderPrimaryIk != null && Object.hasOwnProperty.call(m, "senderPrimaryIk"))
+                w.uint32(186).bytes(m.senderPrimaryIk);
             return w;
         };
 
@@ -126135,6 +126230,10 @@ export const proto = $root.proto = (() => {
                     }
                 case 22: {
                         m.senderDeviceId = r.uint32();
+                        break;
+                    }
+                case 23: {
+                        m.senderPrimaryIk = r.bytes();
                         break;
                     }
                 default:
@@ -126258,6 +126357,12 @@ export const proto = $root.proto = (() => {
             if (d.senderDeviceId != null) {
                 m.senderDeviceId = d.senderDeviceId >>> 0;
             }
+            if (d.senderPrimaryIk != null) {
+                if (typeof d.senderPrimaryIk === "string")
+                    $util.base64.decode(d.senderPrimaryIk, m.senderPrimaryIk = $util.newBuffer($util.base64.length(d.senderPrimaryIk)), 0);
+                else if (d.senderPrimaryIk.length >= 0)
+                    m.senderPrimaryIk = d.senderPrimaryIk;
+            }
             return m;
         };
 
@@ -126376,6 +126481,11 @@ export const proto = $root.proto = (() => {
                 d.senderDeviceId = m.senderDeviceId;
                 if (o.oneofs)
                     d._senderDeviceId = "senderDeviceId";
+            }
+            if (m.senderPrimaryIk != null && m.hasOwnProperty("senderPrimaryIk")) {
+                d.senderPrimaryIk = o.bytes === String ? $util.base64.encode(m.senderPrimaryIk, 0, m.senderPrimaryIk.length) : o.bytes === Array ? Array.prototype.slice.call(m.senderPrimaryIk) : m.senderPrimaryIk;
+                if (o.oneofs)
+                    d._senderPrimaryIk = "senderPrimaryIk";
             }
             return d;
         };
@@ -128924,6 +129034,7 @@ export const proto = $root.proto = (() => {
         TEEServerInitiatedSendRequest.prototype.senderDeviceId = null;
         TEEServerInitiatedSendRequest.prototype.responses = $util.emptyArray;
 
+        TEEServerInitiatedSendRequest.prototype.senderPrimaryIk = null;
         let $oneOfFields;
 
         Object.defineProperty(TEEServerInitiatedSendRequest.prototype, "_senderJid", {
@@ -128946,6 +129057,11 @@ export const proto = $root.proto = (() => {
             set: $util.oneOfSetter($oneOfFields)
         });
 
+        Object.defineProperty(TEEServerInitiatedSendRequest.prototype, "_senderPrimaryIk", {
+            get: $util.oneOfGetter($oneOfFields = ["senderPrimaryIk"]),
+            set: $util.oneOfSetter($oneOfFields)
+        });
+
         TEEServerInitiatedSendRequest.create = function create(properties) {
             return new TEEServerInitiatedSendRequest(properties);
         };
@@ -128965,6 +129081,8 @@ export const proto = $root.proto = (() => {
                 for (var i = 0; i < m.responses.length; ++i)
                     $root.proto.TEEResponse.encode(m.responses[i], w.uint32(42).fork()).ldelim();
             }
+            if (m.senderPrimaryIk != null && Object.hasOwnProperty.call(m, "senderPrimaryIk"))
+                w.uint32(50).bytes(m.senderPrimaryIk);
             return w;
         };
 
@@ -129001,6 +129119,10 @@ export const proto = $root.proto = (() => {
                         if (!(m.responses && m.responses.length))
                             m.responses = [];
                         m.responses.push($root.proto.TEEResponse.decode(r, r.uint32(), undefined, n + 1));
+                        break;
+                    }
+                case 6: {
+                        m.senderPrimaryIk = r.bytes();
                         break;
                     }
                 default:
@@ -129041,6 +129163,12 @@ export const proto = $root.proto = (() => {
                     m.responses[i] = $root.proto.TEEResponse.fromObject(d.responses[i], n + 1);
                 }
             }
+            if (d.senderPrimaryIk != null) {
+                if (typeof d.senderPrimaryIk === "string")
+                    $util.base64.decode(d.senderPrimaryIk, m.senderPrimaryIk = $util.newBuffer($util.base64.length(d.senderPrimaryIk)), 0);
+                else if (d.senderPrimaryIk.length >= 0)
+                    m.senderPrimaryIk = d.senderPrimaryIk;
+            }
             return m;
         };
 
@@ -129076,6 +129204,11 @@ export const proto = $root.proto = (() => {
                 for (var j = 0; j < m.responses.length; ++j) {
                     d.responses[j] = $root.proto.TEEResponse.toObject(m.responses[j], o);
                 }
+            }
+            if (m.senderPrimaryIk != null && m.hasOwnProperty("senderPrimaryIk")) {
+                d.senderPrimaryIk = o.bytes === String ? $util.base64.encode(m.senderPrimaryIk, 0, m.senderPrimaryIk.length) : o.bytes === Array ? Array.prototype.slice.call(m.senderPrimaryIk) : m.senderPrimaryIk;
+                if (o.oneofs)
+                    d._senderPrimaryIk = "senderPrimaryIk";
             }
             return d;
         };
@@ -136299,6 +136432,2866 @@ export const proto = $root.proto = (() => {
         })();
 
         return UserDataDeletionResponse;
+    })();
+
+    proto.AmdSevSnpPolicy = (function() {
+
+        function AmdSevSnpPolicy(p) {
+            if (p)
+                for (var ks = Object.keys(p), i = 0; i < ks.length; ++i)
+                    if (p[ks[i]] != null && ks[i] !== "__proto__")
+                        this[ks[i]] = p[ks[i]];
+        }
+
+        AmdSevSnpPolicy.prototype.vmpl = null;
+        AmdSevSnpPolicy.prototype.guestPolicy = null;
+        AmdSevSnpPolicy.prototype.minimumTcbPolicies = null;
+        AmdSevSnpPolicy.prototype.platformPolicy = null;
+
+        let $oneOfFields;
+
+        Object.defineProperty(AmdSevSnpPolicy.prototype, "_vmpl", {
+            get: $util.oneOfGetter($oneOfFields = ["vmpl"]),
+            set: $util.oneOfSetter($oneOfFields)
+        });
+
+        Object.defineProperty(AmdSevSnpPolicy.prototype, "_guestPolicy", {
+            get: $util.oneOfGetter($oneOfFields = ["guestPolicy"]),
+            set: $util.oneOfSetter($oneOfFields)
+        });
+
+        Object.defineProperty(AmdSevSnpPolicy.prototype, "_minimumTcbPolicies", {
+            get: $util.oneOfGetter($oneOfFields = ["minimumTcbPolicies"]),
+            set: $util.oneOfSetter($oneOfFields)
+        });
+
+        Object.defineProperty(AmdSevSnpPolicy.prototype, "_platformPolicy", {
+            get: $util.oneOfGetter($oneOfFields = ["platformPolicy"]),
+            set: $util.oneOfSetter($oneOfFields)
+        });
+
+        AmdSevSnpPolicy.create = function create(properties) {
+            return new AmdSevSnpPolicy(properties);
+        };
+
+        AmdSevSnpPolicy.encode = function encode(m, w) {
+            if (!w)
+                w = $Writer.create();
+            if (m.vmpl != null && Object.hasOwnProperty.call(m, "vmpl"))
+                w.uint32(8).uint32(m.vmpl);
+            if (m.guestPolicy != null && Object.hasOwnProperty.call(m, "guestPolicy"))
+                $root.proto.GuestPolicy.encode(m.guestPolicy, w.uint32(18).fork()).ldelim();
+            if (m.minimumTcbPolicies != null && Object.hasOwnProperty.call(m, "minimumTcbPolicies"))
+                w.uint32(24).undefined(m.minimumTcbPolicies);
+            if (m.platformPolicy != null && Object.hasOwnProperty.call(m, "platformPolicy"))
+                $root.proto.PlatformPolicy.encode(m.platformPolicy, w.uint32(34).fork()).ldelim();
+            return w;
+        };
+
+        AmdSevSnpPolicy.decode = function decode(r, l, e, n) {
+            if (!(r instanceof $Reader))
+                r = $Reader.create(r);
+            if (n === undefined)
+                n = 0;
+            if (n > $Reader.recursionLimit)
+                throw Error("maximum nesting depth exceeded");
+            var c = l === undefined ? r.len : r.pos + l, m = new $root.proto.AmdSevSnpPolicy();
+            while (r.pos < c) {
+                var t = r.uint32();
+                if (t === e)
+                    break;
+                switch (t >>> 3) {
+                case 1: {
+                        m.vmpl = r.uint32();
+                        break;
+                    }
+                case 2: {
+                        m.guestPolicy = $root.proto.GuestPolicy.decode(r, r.uint32(), undefined, n + 1);
+                        break;
+                    }
+                case 3: {
+                        m.minimumTcbPolicies = r.undefined();
+                        break;
+                    }
+                case 4: {
+                        m.platformPolicy = $root.proto.PlatformPolicy.decode(r, r.uint32(), undefined, n + 1);
+                        break;
+                    }
+                default:
+                    r.skipType(t & 7, n);
+                    break;
+                }
+            }
+            return m;
+        };
+
+        AmdSevSnpPolicy.fromObject = function fromObject(d, n) {
+            if (d instanceof $root.proto.AmdSevSnpPolicy)
+                return d;
+            if (n === undefined)
+                n = 0;
+            if (n > $util.recursionLimit)
+                throw Error("maximum nesting depth exceeded");
+            var m = new $root.proto.AmdSevSnpPolicy();
+            if (d.vmpl != null) {
+                m.vmpl = d.vmpl >>> 0;
+            }
+            if (d.guestPolicy != null) {
+                if (typeof d.guestPolicy !== "object")
+                    throw TypeError(".proto.guestPolicy: object expected");
+                m.guestPolicy = $root.proto.GuestPolicy.fromObject(d.guestPolicy, n + 1);
+            }
+            if (d.minimumTcbPolicies != null) {
+                m.minimumTcbPolicies = d.minimumTcbPolicies;
+            }
+            if (d.platformPolicy != null) {
+                if (typeof d.platformPolicy !== "object")
+                    throw TypeError(".proto.platformPolicy: object expected");
+                m.platformPolicy = $root.proto.PlatformPolicy.fromObject(d.platformPolicy, n + 1);
+            }
+            return m;
+        };
+
+        AmdSevSnpPolicy.toObject = function toObject(m, o) {
+            if (!o)
+                o = {};
+            var d = {};
+            if (m.vmpl != null && m.hasOwnProperty("vmpl")) {
+                d.vmpl = m.vmpl;
+                if (o.oneofs)
+                    d._vmpl = "vmpl";
+            }
+            if (m.guestPolicy != null && m.hasOwnProperty("guestPolicy")) {
+                d.guestPolicy = $root.proto.GuestPolicy.toObject(m.guestPolicy, o);
+                if (o.oneofs)
+                    d._guestPolicy = "guestPolicy";
+            }
+            if (m.minimumTcbPolicies != null && m.hasOwnProperty("minimumTcbPolicies")) {
+                d.minimumTcbPolicies = m.minimumTcbPolicies;
+                if (o.oneofs)
+                    d._minimumTcbPolicies = "minimumTcbPolicies";
+            }
+            if (m.platformPolicy != null && m.hasOwnProperty("platformPolicy")) {
+                d.platformPolicy = $root.proto.PlatformPolicy.toObject(m.platformPolicy, o);
+                if (o.oneofs)
+                    d._platformPolicy = "platformPolicy";
+            }
+            return d;
+        };
+
+        AmdSevSnpPolicy.prototype.toJSON = function toJSON() {
+            return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        };
+
+        AmdSevSnpPolicy.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+            if (typeUrlPrefix === undefined) {
+                typeUrlPrefix = "type.googleapis.com";
+            }
+            return typeUrlPrefix + "/proto.AmdSevSnpPolicy";
+        };
+
+        return AmdSevSnpPolicy;
+    })();
+
+    proto.AppraisalPolicy = (function() {
+
+        function AppraisalPolicy(p) {
+            if (p)
+                for (var ks = Object.keys(p), i = 0; i < ks.length; ++i)
+                    if (p[ks[i]] != null && ks[i] !== "__proto__")
+                        this[ks[i]] = p[ks[i]];
+        }
+
+        AppraisalPolicy.prototype.tcbs = $util.emptyArray;
+        AppraisalPolicy.prototype.artifactPolicies = null;
+        AppraisalPolicy.prototype.allowUnknownArtifacts = null;
+
+        let $oneOfFields;
+
+        Object.defineProperty(AppraisalPolicy.prototype, "_artifactPolicies", {
+            get: $util.oneOfGetter($oneOfFields = ["artifactPolicies"]),
+            set: $util.oneOfSetter($oneOfFields)
+        });
+
+        Object.defineProperty(AppraisalPolicy.prototype, "_allowUnknownArtifacts", {
+            get: $util.oneOfGetter($oneOfFields = ["allowUnknownArtifacts"]),
+            set: $util.oneOfSetter($oneOfFields)
+        });
+
+        AppraisalPolicy.create = function create(properties) {
+            return new AppraisalPolicy(properties);
+        };
+
+        AppraisalPolicy.encode = function encode(m, w) {
+            if (!w)
+                w = $Writer.create();
+            if (m.tcbs != null && m.tcbs.length) {
+                for (var i = 0; i < m.tcbs.length; ++i)
+                    $root.proto.TeePlatformTcb.encode(m.tcbs[i], w.uint32(10).fork()).ldelim();
+            }
+            if (m.artifactPolicies != null && Object.hasOwnProperty.call(m, "artifactPolicies"))
+                w.uint32(16).undefined(m.artifactPolicies);
+            if (m.allowUnknownArtifacts != null && Object.hasOwnProperty.call(m, "allowUnknownArtifacts"))
+                w.uint32(24).bool(m.allowUnknownArtifacts);
+            return w;
+        };
+
+        AppraisalPolicy.decode = function decode(r, l, e, n) {
+            if (!(r instanceof $Reader))
+                r = $Reader.create(r);
+            if (n === undefined)
+                n = 0;
+            if (n > $Reader.recursionLimit)
+                throw Error("maximum nesting depth exceeded");
+            var c = l === undefined ? r.len : r.pos + l, m = new $root.proto.AppraisalPolicy();
+            while (r.pos < c) {
+                var t = r.uint32();
+                if (t === e)
+                    break;
+                switch (t >>> 3) {
+                case 1: {
+                        if (!(m.tcbs && m.tcbs.length))
+                            m.tcbs = [];
+                        m.tcbs.push($root.proto.TeePlatformTcb.decode(r, r.uint32(), undefined, n + 1));
+                        break;
+                    }
+                case 2: {
+                        m.artifactPolicies = r.undefined();
+                        break;
+                    }
+                case 3: {
+                        m.allowUnknownArtifacts = r.bool();
+                        break;
+                    }
+                default:
+                    r.skipType(t & 7, n);
+                    break;
+                }
+            }
+            return m;
+        };
+
+        AppraisalPolicy.fromObject = function fromObject(d, n) {
+            if (d instanceof $root.proto.AppraisalPolicy)
+                return d;
+            if (n === undefined)
+                n = 0;
+            if (n > $util.recursionLimit)
+                throw Error("maximum nesting depth exceeded");
+            var m = new $root.proto.AppraisalPolicy();
+            if (d.tcbs) {
+                if (!Array.isArray(d.tcbs))
+                    throw TypeError(".proto.tcbs: array expected");
+                m.tcbs = [];
+                for (var i = 0; i < d.tcbs.length; ++i) {
+                    if (typeof d.tcbs[i] !== "object")
+                        throw TypeError(".proto.tcbs: object expected");
+                    m.tcbs[i] = $root.proto.TeePlatformTcb.fromObject(d.tcbs[i], n + 1);
+                }
+            }
+            if (d.artifactPolicies != null) {
+                m.artifactPolicies = d.artifactPolicies;
+            }
+            if (d.allowUnknownArtifacts != null) {
+                m.allowUnknownArtifacts = Boolean(d.allowUnknownArtifacts);
+            }
+            return m;
+        };
+
+        AppraisalPolicy.toObject = function toObject(m, o) {
+            if (!o)
+                o = {};
+            var d = {};
+            if (o.arrays || o.defaults) {
+                d.tcbs = [];
+            }
+            if (m.tcbs && m.tcbs.length) {
+                d.tcbs = [];
+                for (var j = 0; j < m.tcbs.length; ++j) {
+                    d.tcbs[j] = $root.proto.TeePlatformTcb.toObject(m.tcbs[j], o);
+                }
+            }
+            if (m.artifactPolicies != null && m.hasOwnProperty("artifactPolicies")) {
+                d.artifactPolicies = m.artifactPolicies;
+                if (o.oneofs)
+                    d._artifactPolicies = "artifactPolicies";
+            }
+            if (m.allowUnknownArtifacts != null && m.hasOwnProperty("allowUnknownArtifacts")) {
+                d.allowUnknownArtifacts = m.allowUnknownArtifacts;
+                if (o.oneofs)
+                    d._allowUnknownArtifacts = "allowUnknownArtifacts";
+            }
+            return d;
+        };
+
+        AppraisalPolicy.prototype.toJSON = function toJSON() {
+            return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        };
+
+        AppraisalPolicy.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+            if (typeUrlPrefix === undefined) {
+                typeUrlPrefix = "type.googleapis.com";
+            }
+            return typeUrlPrefix + "/proto.AppraisalPolicy";
+        };
+
+        return AppraisalPolicy;
+    })();
+
+    proto.ArtifactPolicy = (function() {
+
+        function ArtifactPolicy(p) {
+            if (p)
+                for (var ks = Object.keys(p), i = 0; i < ks.length; ++i)
+                    if (p[ks[i]] != null && ks[i] !== "__proto__")
+                        this[ks[i]] = p[ks[i]];
+        }
+
+        ArtifactPolicy.prototype.namespaces = $util.emptyArray;
+        ArtifactPolicy.prototype.validityTimeS = null;
+        ArtifactPolicy.prototype.isOptional = null;
+        ArtifactPolicy.prototype.validatorCtx = null;
+
+        let $oneOfFields;
+
+        Object.defineProperty(ArtifactPolicy.prototype, "_validityTimeS", {
+            get: $util.oneOfGetter($oneOfFields = ["validityTimeS"]),
+            set: $util.oneOfSetter($oneOfFields)
+        });
+
+        Object.defineProperty(ArtifactPolicy.prototype, "_isOptional", {
+            get: $util.oneOfGetter($oneOfFields = ["isOptional"]),
+            set: $util.oneOfSetter($oneOfFields)
+        });
+
+        Object.defineProperty(ArtifactPolicy.prototype, "_validatorCtx", {
+            get: $util.oneOfGetter($oneOfFields = ["validatorCtx"]),
+            set: $util.oneOfSetter($oneOfFields)
+        });
+
+        ArtifactPolicy.create = function create(properties) {
+            return new ArtifactPolicy(properties);
+        };
+
+        ArtifactPolicy.encode = function encode(m, w) {
+            if (!w)
+                w = $Writer.create();
+            if (m.namespaces != null && m.namespaces.length) {
+                for (var i = 0; i < m.namespaces.length; ++i)
+                    w.uint32(10).string(m.namespaces[i]);
+            }
+            if (m.validityTimeS != null && Object.hasOwnProperty.call(m, "validityTimeS"))
+                w.uint32(16).uint64(m.validityTimeS);
+            if (m.isOptional != null && Object.hasOwnProperty.call(m, "isOptional"))
+                w.uint32(24).bool(m.isOptional);
+            if (m.validatorCtx != null && Object.hasOwnProperty.call(m, "validatorCtx"))
+                w.uint32(34).bytes(m.validatorCtx);
+            return w;
+        };
+
+        ArtifactPolicy.decode = function decode(r, l, e, n) {
+            if (!(r instanceof $Reader))
+                r = $Reader.create(r);
+            if (n === undefined)
+                n = 0;
+            if (n > $Reader.recursionLimit)
+                throw Error("maximum nesting depth exceeded");
+            var c = l === undefined ? r.len : r.pos + l, m = new $root.proto.ArtifactPolicy();
+            while (r.pos < c) {
+                var t = r.uint32();
+                if (t === e)
+                    break;
+                switch (t >>> 3) {
+                case 1: {
+                        if (!(m.namespaces && m.namespaces.length))
+                            m.namespaces = [];
+                        m.namespaces.push(r.string());
+                        break;
+                    }
+                case 2: {
+                        m.validityTimeS = r.uint64();
+                        break;
+                    }
+                case 3: {
+                        m.isOptional = r.bool();
+                        break;
+                    }
+                case 4: {
+                        m.validatorCtx = r.bytes();
+                        break;
+                    }
+                default:
+                    r.skipType(t & 7, n);
+                    break;
+                }
+            }
+            return m;
+        };
+
+        ArtifactPolicy.fromObject = function fromObject(d, n) {
+            if (d instanceof $root.proto.ArtifactPolicy)
+                return d;
+            if (n === undefined)
+                n = 0;
+            if (n > $util.recursionLimit)
+                throw Error("maximum nesting depth exceeded");
+            var m = new $root.proto.ArtifactPolicy();
+            if (d.namespaces) {
+                if (!Array.isArray(d.namespaces))
+                    throw TypeError(".proto.namespaces: array expected");
+                m.namespaces = [];
+                for (var i = 0; i < d.namespaces.length; ++i) {
+                    m.namespaces[i] = String(d.namespaces[i]);
+                }
+            }
+            if (d.validityTimeS != null) {
+                if ($util.Long)
+                    (m.validityTimeS = $util.Long.fromValue(d.validityTimeS)).unsigned = true;
+                else if (typeof d.validityTimeS === "string")
+                    m.validityTimeS = parseInt(d.validityTimeS, 10);
+                else if (typeof d.validityTimeS === "number")
+                    m.validityTimeS = d.validityTimeS;
+                else if (typeof d.validityTimeS === "object")
+                    m.validityTimeS = new $util.LongBits(d.validityTimeS.low >>> 0, d.validityTimeS.high >>> 0).toNumber(true);
+            }
+            if (d.isOptional != null) {
+                m.isOptional = Boolean(d.isOptional);
+            }
+            if (d.validatorCtx != null) {
+                if (typeof d.validatorCtx === "string")
+                    $util.base64.decode(d.validatorCtx, m.validatorCtx = $util.newBuffer($util.base64.length(d.validatorCtx)), 0);
+                else if (d.validatorCtx.length >= 0)
+                    m.validatorCtx = d.validatorCtx;
+            }
+            return m;
+        };
+
+        ArtifactPolicy.toObject = function toObject(m, o) {
+            if (!o)
+                o = {};
+            var d = {};
+            if (o.arrays || o.defaults) {
+                d.namespaces = [];
+            }
+            if (m.namespaces && m.namespaces.length) {
+                d.namespaces = [];
+                for (var j = 0; j < m.namespaces.length; ++j) {
+                    d.namespaces[j] = m.namespaces[j];
+                }
+            }
+            if (m.validityTimeS != null && m.hasOwnProperty("validityTimeS")) {
+                if (typeof m.validityTimeS === "number")
+                    d.validityTimeS = o.longs === String ? String(m.validityTimeS) : m.validityTimeS;
+                else
+                    d.validityTimeS = o.longs === String ? longToString(m.validityTimeS, true) : o.longs === Number ? longToNumber(m.validityTimeS, true) : m.validityTimeS;
+                if (o.oneofs)
+                    d._validityTimeS = "validityTimeS";
+            }
+            if (m.isOptional != null && m.hasOwnProperty("isOptional")) {
+                d.isOptional = m.isOptional;
+                if (o.oneofs)
+                    d._isOptional = "isOptional";
+            }
+            if (m.validatorCtx != null && m.hasOwnProperty("validatorCtx")) {
+                d.validatorCtx = o.bytes === String ? $util.base64.encode(m.validatorCtx, 0, m.validatorCtx.length) : o.bytes === Array ? Array.prototype.slice.call(m.validatorCtx) : m.validatorCtx;
+                if (o.oneofs)
+                    d._validatorCtx = "validatorCtx";
+            }
+            return d;
+        };
+
+        ArtifactPolicy.prototype.toJSON = function toJSON() {
+            return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        };
+
+        ArtifactPolicy.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+            if (typeUrlPrefix === undefined) {
+                typeUrlPrefix = "type.googleapis.com";
+            }
+            return typeUrlPrefix + "/proto.ArtifactPolicy";
+        };
+
+        return ArtifactPolicy;
+    })();
+
+    proto.GuestPolicy = (function() {
+
+        function GuestPolicy(p) {
+            if (p)
+                for (var ks = Object.keys(p), i = 0; i < ks.length; ++i)
+                    if (p[ks[i]] != null && ks[i] !== "__proto__")
+                        this[ks[i]] = p[ks[i]];
+        }
+
+        GuestPolicy.prototype.debugAllowed = null;
+        GuestPolicy.prototype.smtAllowed = null;
+        GuestPolicy.prototype.migrateMaAllowed = null;
+        GuestPolicy.prototype.pageSwapDisable = null;
+
+        let $oneOfFields;
+
+        Object.defineProperty(GuestPolicy.prototype, "_debugAllowed", {
+            get: $util.oneOfGetter($oneOfFields = ["debugAllowed"]),
+            set: $util.oneOfSetter($oneOfFields)
+        });
+
+        Object.defineProperty(GuestPolicy.prototype, "_smtAllowed", {
+            get: $util.oneOfGetter($oneOfFields = ["smtAllowed"]),
+            set: $util.oneOfSetter($oneOfFields)
+        });
+
+        Object.defineProperty(GuestPolicy.prototype, "_migrateMaAllowed", {
+            get: $util.oneOfGetter($oneOfFields = ["migrateMaAllowed"]),
+            set: $util.oneOfSetter($oneOfFields)
+        });
+
+        Object.defineProperty(GuestPolicy.prototype, "_pageSwapDisable", {
+            get: $util.oneOfGetter($oneOfFields = ["pageSwapDisable"]),
+            set: $util.oneOfSetter($oneOfFields)
+        });
+
+        GuestPolicy.create = function create(properties) {
+            return new GuestPolicy(properties);
+        };
+
+        GuestPolicy.encode = function encode(m, w) {
+            if (!w)
+                w = $Writer.create();
+            if (m.debugAllowed != null && Object.hasOwnProperty.call(m, "debugAllowed"))
+                w.uint32(8).bool(m.debugAllowed);
+            if (m.smtAllowed != null && Object.hasOwnProperty.call(m, "smtAllowed"))
+                w.uint32(16).bool(m.smtAllowed);
+            if (m.migrateMaAllowed != null && Object.hasOwnProperty.call(m, "migrateMaAllowed"))
+                w.uint32(24).bool(m.migrateMaAllowed);
+            if (m.pageSwapDisable != null && Object.hasOwnProperty.call(m, "pageSwapDisable"))
+                w.uint32(32).bool(m.pageSwapDisable);
+            return w;
+        };
+
+        GuestPolicy.decode = function decode(r, l, e, n) {
+            if (!(r instanceof $Reader))
+                r = $Reader.create(r);
+            if (n === undefined)
+                n = 0;
+            if (n > $Reader.recursionLimit)
+                throw Error("maximum nesting depth exceeded");
+            var c = l === undefined ? r.len : r.pos + l, m = new $root.proto.GuestPolicy();
+            while (r.pos < c) {
+                var t = r.uint32();
+                if (t === e)
+                    break;
+                switch (t >>> 3) {
+                case 1: {
+                        m.debugAllowed = r.bool();
+                        break;
+                    }
+                case 2: {
+                        m.smtAllowed = r.bool();
+                        break;
+                    }
+                case 3: {
+                        m.migrateMaAllowed = r.bool();
+                        break;
+                    }
+                case 4: {
+                        m.pageSwapDisable = r.bool();
+                        break;
+                    }
+                default:
+                    r.skipType(t & 7, n);
+                    break;
+                }
+            }
+            return m;
+        };
+
+        GuestPolicy.fromObject = function fromObject(d, n) {
+            if (d instanceof $root.proto.GuestPolicy)
+                return d;
+            if (n === undefined)
+                n = 0;
+            if (n > $util.recursionLimit)
+                throw Error("maximum nesting depth exceeded");
+            var m = new $root.proto.GuestPolicy();
+            if (d.debugAllowed != null) {
+                m.debugAllowed = Boolean(d.debugAllowed);
+            }
+            if (d.smtAllowed != null) {
+                m.smtAllowed = Boolean(d.smtAllowed);
+            }
+            if (d.migrateMaAllowed != null) {
+                m.migrateMaAllowed = Boolean(d.migrateMaAllowed);
+            }
+            if (d.pageSwapDisable != null) {
+                m.pageSwapDisable = Boolean(d.pageSwapDisable);
+            }
+            return m;
+        };
+
+        GuestPolicy.toObject = function toObject(m, o) {
+            if (!o)
+                o = {};
+            var d = {};
+            if (m.debugAllowed != null && m.hasOwnProperty("debugAllowed")) {
+                d.debugAllowed = m.debugAllowed;
+                if (o.oneofs)
+                    d._debugAllowed = "debugAllowed";
+            }
+            if (m.smtAllowed != null && m.hasOwnProperty("smtAllowed")) {
+                d.smtAllowed = m.smtAllowed;
+                if (o.oneofs)
+                    d._smtAllowed = "smtAllowed";
+            }
+            if (m.migrateMaAllowed != null && m.hasOwnProperty("migrateMaAllowed")) {
+                d.migrateMaAllowed = m.migrateMaAllowed;
+                if (o.oneofs)
+                    d._migrateMaAllowed = "migrateMaAllowed";
+            }
+            if (m.pageSwapDisable != null && m.hasOwnProperty("pageSwapDisable")) {
+                d.pageSwapDisable = m.pageSwapDisable;
+                if (o.oneofs)
+                    d._pageSwapDisable = "pageSwapDisable";
+            }
+            return d;
+        };
+
+        GuestPolicy.prototype.toJSON = function toJSON() {
+            return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        };
+
+        GuestPolicy.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+            if (typeUrlPrefix === undefined) {
+                typeUrlPrefix = "type.googleapis.com";
+            }
+            return typeUrlPrefix + "/proto.GuestPolicy";
+        };
+
+        return GuestPolicy;
+    })();
+
+    proto.LocalServiceStream = (function() {
+
+        function LocalServiceStream(p) {
+            if (p)
+                for (var ks = Object.keys(p), i = 0; i < ks.length; ++i)
+                    if (p[ks[i]] != null && ks[i] !== "__proto__")
+                        this[ks[i]] = p[ks[i]];
+        }
+
+        LocalServiceStream.prototype.streamId = null;
+        LocalServiceStream.prototype.payloadEgress = null;
+        LocalServiceStream.prototype.payloadIngress = null;
+
+        let $oneOfFields;
+
+        Object.defineProperty(LocalServiceStream.prototype, "_streamId", {
+            get: $util.oneOfGetter($oneOfFields = ["streamId"]),
+            set: $util.oneOfSetter($oneOfFields)
+        });
+
+        Object.defineProperty(LocalServiceStream.prototype, "_payloadEgress", {
+            get: $util.oneOfGetter($oneOfFields = ["payloadEgress"]),
+            set: $util.oneOfSetter($oneOfFields)
+        });
+
+        Object.defineProperty(LocalServiceStream.prototype, "_payloadIngress", {
+            get: $util.oneOfGetter($oneOfFields = ["payloadIngress"]),
+            set: $util.oneOfSetter($oneOfFields)
+        });
+
+        LocalServiceStream.create = function create(properties) {
+            return new LocalServiceStream(properties);
+        };
+
+        LocalServiceStream.encode = function encode(m, w) {
+            if (!w)
+                w = $Writer.create();
+            if (m.streamId != null && Object.hasOwnProperty.call(m, "streamId"))
+                w.uint32(10).string(m.streamId);
+            if (m.payloadEgress != null && Object.hasOwnProperty.call(m, "payloadEgress"))
+                w.uint32(18).bytes(m.payloadEgress);
+            if (m.payloadIngress != null && Object.hasOwnProperty.call(m, "payloadIngress"))
+                w.uint32(26).bytes(m.payloadIngress);
+            return w;
+        };
+
+        LocalServiceStream.decode = function decode(r, l, e, n) {
+            if (!(r instanceof $Reader))
+                r = $Reader.create(r);
+            if (n === undefined)
+                n = 0;
+            if (n > $Reader.recursionLimit)
+                throw Error("maximum nesting depth exceeded");
+            var c = l === undefined ? r.len : r.pos + l, m = new $root.proto.LocalServiceStream();
+            while (r.pos < c) {
+                var t = r.uint32();
+                if (t === e)
+                    break;
+                switch (t >>> 3) {
+                case 1: {
+                        m.streamId = r.string();
+                        break;
+                    }
+                case 2: {
+                        m.payloadEgress = r.bytes();
+                        break;
+                    }
+                case 3: {
+                        m.payloadIngress = r.bytes();
+                        break;
+                    }
+                default:
+                    r.skipType(t & 7, n);
+                    break;
+                }
+            }
+            return m;
+        };
+
+        LocalServiceStream.fromObject = function fromObject(d, n) {
+            if (d instanceof $root.proto.LocalServiceStream)
+                return d;
+            if (n === undefined)
+                n = 0;
+            if (n > $util.recursionLimit)
+                throw Error("maximum nesting depth exceeded");
+            var m = new $root.proto.LocalServiceStream();
+            if (d.streamId != null) {
+                m.streamId = String(d.streamId);
+            }
+            if (d.payloadEgress != null) {
+                if (typeof d.payloadEgress === "string")
+                    $util.base64.decode(d.payloadEgress, m.payloadEgress = $util.newBuffer($util.base64.length(d.payloadEgress)), 0);
+                else if (d.payloadEgress.length >= 0)
+                    m.payloadEgress = d.payloadEgress;
+            }
+            if (d.payloadIngress != null) {
+                if (typeof d.payloadIngress === "string")
+                    $util.base64.decode(d.payloadIngress, m.payloadIngress = $util.newBuffer($util.base64.length(d.payloadIngress)), 0);
+                else if (d.payloadIngress.length >= 0)
+                    m.payloadIngress = d.payloadIngress;
+            }
+            return m;
+        };
+
+        LocalServiceStream.toObject = function toObject(m, o) {
+            if (!o)
+                o = {};
+            var d = {};
+            if (m.streamId != null && m.hasOwnProperty("streamId")) {
+                d.streamId = m.streamId;
+                if (o.oneofs)
+                    d._streamId = "streamId";
+            }
+            if (m.payloadEgress != null && m.hasOwnProperty("payloadEgress")) {
+                d.payloadEgress = o.bytes === String ? $util.base64.encode(m.payloadEgress, 0, m.payloadEgress.length) : o.bytes === Array ? Array.prototype.slice.call(m.payloadEgress) : m.payloadEgress;
+                if (o.oneofs)
+                    d._payloadEgress = "payloadEgress";
+            }
+            if (m.payloadIngress != null && m.hasOwnProperty("payloadIngress")) {
+                d.payloadIngress = o.bytes === String ? $util.base64.encode(m.payloadIngress, 0, m.payloadIngress.length) : o.bytes === Array ? Array.prototype.slice.call(m.payloadIngress) : m.payloadIngress;
+                if (o.oneofs)
+                    d._payloadIngress = "payloadIngress";
+            }
+            return d;
+        };
+
+        LocalServiceStream.prototype.toJSON = function toJSON() {
+            return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        };
+
+        LocalServiceStream.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+            if (typeUrlPrefix === undefined) {
+                typeUrlPrefix = "type.googleapis.com";
+            }
+            return typeUrlPrefix + "/proto.LocalServiceStream";
+        };
+
+        return LocalServiceStream;
+    })();
+
+    proto.MinimumTcbPolicy = (function() {
+
+        function MinimumTcbPolicy(p) {
+            if (p)
+                for (var ks = Object.keys(p), i = 0; i < ks.length; ++i)
+                    if (p[ks[i]] != null && ks[i] !== "__proto__")
+                        this[ks[i]] = p[ks[i]];
+        }
+
+        MinimumTcbPolicy.prototype.minimumBootLoader = null;
+        MinimumTcbPolicy.prototype.minimumTee = null;
+        MinimumTcbPolicy.prototype.minimumSnp = null;
+        MinimumTcbPolicy.prototype.minimumMicrocode = null;
+        MinimumTcbPolicy.prototype.minimumFmc = null;
+
+        let $oneOfFields;
+
+        Object.defineProperty(MinimumTcbPolicy.prototype, "_minimumBootLoader", {
+            get: $util.oneOfGetter($oneOfFields = ["minimumBootLoader"]),
+            set: $util.oneOfSetter($oneOfFields)
+        });
+
+        Object.defineProperty(MinimumTcbPolicy.prototype, "_minimumTee", {
+            get: $util.oneOfGetter($oneOfFields = ["minimumTee"]),
+            set: $util.oneOfSetter($oneOfFields)
+        });
+
+        Object.defineProperty(MinimumTcbPolicy.prototype, "_minimumSnp", {
+            get: $util.oneOfGetter($oneOfFields = ["minimumSnp"]),
+            set: $util.oneOfSetter($oneOfFields)
+        });
+
+        Object.defineProperty(MinimumTcbPolicy.prototype, "_minimumMicrocode", {
+            get: $util.oneOfGetter($oneOfFields = ["minimumMicrocode"]),
+            set: $util.oneOfSetter($oneOfFields)
+        });
+
+        Object.defineProperty(MinimumTcbPolicy.prototype, "_minimumFmc", {
+            get: $util.oneOfGetter($oneOfFields = ["minimumFmc"]),
+            set: $util.oneOfSetter($oneOfFields)
+        });
+
+        MinimumTcbPolicy.create = function create(properties) {
+            return new MinimumTcbPolicy(properties);
+        };
+
+        MinimumTcbPolicy.encode = function encode(m, w) {
+            if (!w)
+                w = $Writer.create();
+            if (m.minimumBootLoader != null && Object.hasOwnProperty.call(m, "minimumBootLoader"))
+                w.uint32(8).uint32(m.minimumBootLoader);
+            if (m.minimumTee != null && Object.hasOwnProperty.call(m, "minimumTee"))
+                w.uint32(16).uint32(m.minimumTee);
+            if (m.minimumSnp != null && Object.hasOwnProperty.call(m, "minimumSnp"))
+                w.uint32(24).uint32(m.minimumSnp);
+            if (m.minimumMicrocode != null && Object.hasOwnProperty.call(m, "minimumMicrocode"))
+                w.uint32(32).uint32(m.minimumMicrocode);
+            if (m.minimumFmc != null && Object.hasOwnProperty.call(m, "minimumFmc"))
+                w.uint32(40).uint32(m.minimumFmc);
+            return w;
+        };
+
+        MinimumTcbPolicy.decode = function decode(r, l, e, n) {
+            if (!(r instanceof $Reader))
+                r = $Reader.create(r);
+            if (n === undefined)
+                n = 0;
+            if (n > $Reader.recursionLimit)
+                throw Error("maximum nesting depth exceeded");
+            var c = l === undefined ? r.len : r.pos + l, m = new $root.proto.MinimumTcbPolicy();
+            while (r.pos < c) {
+                var t = r.uint32();
+                if (t === e)
+                    break;
+                switch (t >>> 3) {
+                case 1: {
+                        m.minimumBootLoader = r.uint32();
+                        break;
+                    }
+                case 2: {
+                        m.minimumTee = r.uint32();
+                        break;
+                    }
+                case 3: {
+                        m.minimumSnp = r.uint32();
+                        break;
+                    }
+                case 4: {
+                        m.minimumMicrocode = r.uint32();
+                        break;
+                    }
+                case 5: {
+                        m.minimumFmc = r.uint32();
+                        break;
+                    }
+                default:
+                    r.skipType(t & 7, n);
+                    break;
+                }
+            }
+            return m;
+        };
+
+        MinimumTcbPolicy.fromObject = function fromObject(d, n) {
+            if (d instanceof $root.proto.MinimumTcbPolicy)
+                return d;
+            if (n === undefined)
+                n = 0;
+            if (n > $util.recursionLimit)
+                throw Error("maximum nesting depth exceeded");
+            var m = new $root.proto.MinimumTcbPolicy();
+            if (d.minimumBootLoader != null) {
+                m.minimumBootLoader = d.minimumBootLoader >>> 0;
+            }
+            if (d.minimumTee != null) {
+                m.minimumTee = d.minimumTee >>> 0;
+            }
+            if (d.minimumSnp != null) {
+                m.minimumSnp = d.minimumSnp >>> 0;
+            }
+            if (d.minimumMicrocode != null) {
+                m.minimumMicrocode = d.minimumMicrocode >>> 0;
+            }
+            if (d.minimumFmc != null) {
+                m.minimumFmc = d.minimumFmc >>> 0;
+            }
+            return m;
+        };
+
+        MinimumTcbPolicy.toObject = function toObject(m, o) {
+            if (!o)
+                o = {};
+            var d = {};
+            if (m.minimumBootLoader != null && m.hasOwnProperty("minimumBootLoader")) {
+                d.minimumBootLoader = m.minimumBootLoader;
+                if (o.oneofs)
+                    d._minimumBootLoader = "minimumBootLoader";
+            }
+            if (m.minimumTee != null && m.hasOwnProperty("minimumTee")) {
+                d.minimumTee = m.minimumTee;
+                if (o.oneofs)
+                    d._minimumTee = "minimumTee";
+            }
+            if (m.minimumSnp != null && m.hasOwnProperty("minimumSnp")) {
+                d.minimumSnp = m.minimumSnp;
+                if (o.oneofs)
+                    d._minimumSnp = "minimumSnp";
+            }
+            if (m.minimumMicrocode != null && m.hasOwnProperty("minimumMicrocode")) {
+                d.minimumMicrocode = m.minimumMicrocode;
+                if (o.oneofs)
+                    d._minimumMicrocode = "minimumMicrocode";
+            }
+            if (m.minimumFmc != null && m.hasOwnProperty("minimumFmc")) {
+                d.minimumFmc = m.minimumFmc;
+                if (o.oneofs)
+                    d._minimumFmc = "minimumFmc";
+            }
+            return d;
+        };
+
+        MinimumTcbPolicy.prototype.toJSON = function toJSON() {
+            return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        };
+
+        MinimumTcbPolicy.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+            if (typeUrlPrefix === undefined) {
+                typeUrlPrefix = "type.googleapis.com";
+            }
+            return typeUrlPrefix + "/proto.MinimumTcbPolicy";
+        };
+
+        return MinimumTcbPolicy;
+    })();
+
+    proto.NodeIdentity = (function() {
+
+        function NodeIdentity(p) {
+            if (p)
+                for (var ks = Object.keys(p), i = 0; i < ks.length; ++i)
+                    if (p[ks[i]] != null && ks[i] !== "__proto__")
+                        this[ks[i]] = p[ks[i]];
+        }
+
+        NodeIdentity.prototype.nodeIdentityType = null;
+        NodeIdentity.prototype.nodeIdentity = null;
+
+        let $oneOfFields;
+
+        Object.defineProperty(NodeIdentity.prototype, "_nodeIdentityType", {
+            get: $util.oneOfGetter($oneOfFields = ["nodeIdentityType"]),
+            set: $util.oneOfSetter($oneOfFields)
+        });
+
+        Object.defineProperty(NodeIdentity.prototype, "_nodeIdentity", {
+            get: $util.oneOfGetter($oneOfFields = ["nodeIdentity"]),
+            set: $util.oneOfSetter($oneOfFields)
+        });
+
+        NodeIdentity.create = function create(properties) {
+            return new NodeIdentity(properties);
+        };
+
+        NodeIdentity.encode = function encode(m, w) {
+            if (!w)
+                w = $Writer.create();
+            if (m.nodeIdentityType != null && Object.hasOwnProperty.call(m, "nodeIdentityType"))
+                w.uint32(8).int32(m.nodeIdentityType);
+            if (m.nodeIdentity != null && Object.hasOwnProperty.call(m, "nodeIdentity"))
+                w.uint32(18).bytes(m.nodeIdentity);
+            return w;
+        };
+
+        NodeIdentity.decode = function decode(r, l, e, n) {
+            if (!(r instanceof $Reader))
+                r = $Reader.create(r);
+            if (n === undefined)
+                n = 0;
+            if (n > $Reader.recursionLimit)
+                throw Error("maximum nesting depth exceeded");
+            var c = l === undefined ? r.len : r.pos + l, m = new $root.proto.NodeIdentity();
+            while (r.pos < c) {
+                var t = r.uint32();
+                if (t === e)
+                    break;
+                switch (t >>> 3) {
+                case 1: {
+                        m.nodeIdentityType = r.int32();
+                        break;
+                    }
+                case 2: {
+                        m.nodeIdentity = r.bytes();
+                        break;
+                    }
+                default:
+                    r.skipType(t & 7, n);
+                    break;
+                }
+            }
+            return m;
+        };
+
+        NodeIdentity.fromObject = function fromObject(d, n) {
+            if (d instanceof $root.proto.NodeIdentity)
+                return d;
+            if (n === undefined)
+                n = 0;
+            if (n > $util.recursionLimit)
+                throw Error("maximum nesting depth exceeded");
+            var m = new $root.proto.NodeIdentity();
+            if (d.nodeIdentityType != null) {
+                m.nodeIdentityType = d.nodeIdentityType >>> 0;
+            }
+            if (d.nodeIdentity != null) {
+                if (typeof d.nodeIdentity === "string")
+                    $util.base64.decode(d.nodeIdentity, m.nodeIdentity = $util.newBuffer($util.base64.length(d.nodeIdentity)), 0);
+                else if (d.nodeIdentity.length >= 0)
+                    m.nodeIdentity = d.nodeIdentity;
+            }
+            return m;
+        };
+
+        NodeIdentity.toObject = function toObject(m, o) {
+            if (!o)
+                o = {};
+            var d = {};
+            if (m.nodeIdentityType != null && m.hasOwnProperty("nodeIdentityType")) {
+                d.nodeIdentityType = m.nodeIdentityType;
+                if (o.oneofs)
+                    d._nodeIdentityType = "nodeIdentityType";
+            }
+            if (m.nodeIdentity != null && m.hasOwnProperty("nodeIdentity")) {
+                d.nodeIdentity = o.bytes === String ? $util.base64.encode(m.nodeIdentity, 0, m.nodeIdentity.length) : o.bytes === Array ? Array.prototype.slice.call(m.nodeIdentity) : m.nodeIdentity;
+                if (o.oneofs)
+                    d._nodeIdentity = "nodeIdentity";
+            }
+            return d;
+        };
+
+        NodeIdentity.prototype.toJSON = function toJSON() {
+            return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        };
+
+        NodeIdentity.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+            if (typeUrlPrefix === undefined) {
+                typeUrlPrefix = "type.googleapis.com";
+            }
+            return typeUrlPrefix + "/proto.NodeIdentity";
+        };
+
+        return NodeIdentity;
+    })();
+
+    proto.NodeToken = (function() {
+
+        function NodeToken(p) {
+            if (p)
+                for (var ks = Object.keys(p), i = 0; i < ks.length; ++i)
+                    if (p[ks[i]] != null && ks[i] !== "__proto__")
+                        this[ks[i]] = p[ks[i]];
+        }
+
+        NodeToken.prototype.nodeToken = null;
+
+        let $oneOfFields;
+
+        Object.defineProperty(NodeToken.prototype, "_nodeToken", {
+            get: $util.oneOfGetter($oneOfFields = ["nodeToken"]),
+            set: $util.oneOfSetter($oneOfFields)
+        });
+
+        NodeToken.create = function create(properties) {
+            return new NodeToken(properties);
+        };
+
+        NodeToken.encode = function encode(m, w) {
+            if (!w)
+                w = $Writer.create();
+            if (m.nodeToken != null && Object.hasOwnProperty.call(m, "nodeToken"))
+                w.uint32(10).bytes(m.nodeToken);
+            return w;
+        };
+
+        NodeToken.decode = function decode(r, l, e, n) {
+            if (!(r instanceof $Reader))
+                r = $Reader.create(r);
+            if (n === undefined)
+                n = 0;
+            if (n > $Reader.recursionLimit)
+                throw Error("maximum nesting depth exceeded");
+            var c = l === undefined ? r.len : r.pos + l, m = new $root.proto.NodeToken();
+            while (r.pos < c) {
+                var t = r.uint32();
+                if (t === e)
+                    break;
+                switch (t >>> 3) {
+                case 1: {
+                        m.nodeToken = r.bytes();
+                        break;
+                    }
+                default:
+                    r.skipType(t & 7, n);
+                    break;
+                }
+            }
+            return m;
+        };
+
+        NodeToken.fromObject = function fromObject(d, n) {
+            if (d instanceof $root.proto.NodeToken)
+                return d;
+            if (n === undefined)
+                n = 0;
+            if (n > $util.recursionLimit)
+                throw Error("maximum nesting depth exceeded");
+            var m = new $root.proto.NodeToken();
+            if (d.nodeToken != null) {
+                if (typeof d.nodeToken === "string")
+                    $util.base64.decode(d.nodeToken, m.nodeToken = $util.newBuffer($util.base64.length(d.nodeToken)), 0);
+                else if (d.nodeToken.length >= 0)
+                    m.nodeToken = d.nodeToken;
+            }
+            return m;
+        };
+
+        NodeToken.toObject = function toObject(m, o) {
+            if (!o)
+                o = {};
+            var d = {};
+            if (m.nodeToken != null && m.hasOwnProperty("nodeToken")) {
+                d.nodeToken = o.bytes === String ? $util.base64.encode(m.nodeToken, 0, m.nodeToken.length) : o.bytes === Array ? Array.prototype.slice.call(m.nodeToken) : m.nodeToken;
+                if (o.oneofs)
+                    d._nodeToken = "nodeToken";
+            }
+            return d;
+        };
+
+        NodeToken.prototype.toJSON = function toJSON() {
+            return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        };
+
+        NodeToken.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+            if (typeUrlPrefix === undefined) {
+                typeUrlPrefix = "type.googleapis.com";
+            }
+            return typeUrlPrefix + "/proto.NodeToken";
+        };
+
+        return NodeToken;
+    })();
+
+    proto.PlatformPolicy = (function() {
+
+        function PlatformPolicy(p) {
+            if (p)
+                for (var ks = Object.keys(p), i = 0; i < ks.length; ++i)
+                    if (p[ks[i]] != null && ks[i] !== "__proto__")
+                        this[ks[i]] = p[ks[i]];
+        }
+
+        PlatformPolicy.prototype.aliasCheckComplete = null;
+
+        let $oneOfFields;
+
+        Object.defineProperty(PlatformPolicy.prototype, "_aliasCheckComplete", {
+            get: $util.oneOfGetter($oneOfFields = ["aliasCheckComplete"]),
+            set: $util.oneOfSetter($oneOfFields)
+        });
+
+        PlatformPolicy.create = function create(properties) {
+            return new PlatformPolicy(properties);
+        };
+
+        PlatformPolicy.encode = function encode(m, w) {
+            if (!w)
+                w = $Writer.create();
+            if (m.aliasCheckComplete != null && Object.hasOwnProperty.call(m, "aliasCheckComplete"))
+                w.uint32(8).bool(m.aliasCheckComplete);
+            return w;
+        };
+
+        PlatformPolicy.decode = function decode(r, l, e, n) {
+            if (!(r instanceof $Reader))
+                r = $Reader.create(r);
+            if (n === undefined)
+                n = 0;
+            if (n > $Reader.recursionLimit)
+                throw Error("maximum nesting depth exceeded");
+            var c = l === undefined ? r.len : r.pos + l, m = new $root.proto.PlatformPolicy();
+            while (r.pos < c) {
+                var t = r.uint32();
+                if (t === e)
+                    break;
+                switch (t >>> 3) {
+                case 1: {
+                        m.aliasCheckComplete = r.bool();
+                        break;
+                    }
+                default:
+                    r.skipType(t & 7, n);
+                    break;
+                }
+            }
+            return m;
+        };
+
+        PlatformPolicy.fromObject = function fromObject(d, n) {
+            if (d instanceof $root.proto.PlatformPolicy)
+                return d;
+            if (n === undefined)
+                n = 0;
+            if (n > $util.recursionLimit)
+                throw Error("maximum nesting depth exceeded");
+            var m = new $root.proto.PlatformPolicy();
+            if (d.aliasCheckComplete != null) {
+                m.aliasCheckComplete = Boolean(d.aliasCheckComplete);
+            }
+            return m;
+        };
+
+        PlatformPolicy.toObject = function toObject(m, o) {
+            if (!o)
+                o = {};
+            var d = {};
+            if (m.aliasCheckComplete != null && m.hasOwnProperty("aliasCheckComplete")) {
+                d.aliasCheckComplete = m.aliasCheckComplete;
+                if (o.oneofs)
+                    d._aliasCheckComplete = "aliasCheckComplete";
+            }
+            return d;
+        };
+
+        PlatformPolicy.prototype.toJSON = function toJSON() {
+            return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        };
+
+        PlatformPolicy.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+            if (typeUrlPrefix === undefined) {
+                typeUrlPrefix = "type.googleapis.com";
+            }
+            return typeUrlPrefix + "/proto.PlatformPolicy";
+        };
+
+        return PlatformPolicy;
+    })();
+
+    proto.Policy = (function() {
+
+        function Policy(p) {
+            if (p)
+                for (var ks = Object.keys(p), i = 0; i < ks.length; ++i)
+                    if (p[ks[i]] != null && ks[i] !== "__proto__")
+                        this[ks[i]] = p[ks[i]];
+        }
+
+        Policy.prototype.sevSnpPolicy = null;
+        Policy.prototype.transparencyPolicy = null;
+        Policy.prototype.currentTime = null;
+        Policy.prototype.trustedNodePolicy = null;
+        Policy.prototype.requestTransparencyReport = null;
+        Policy.prototype.requestTransparencyReportLocalServices = null;
+
+        let $oneOfFields;
+
+        Object.defineProperty(Policy.prototype, "_sevSnpPolicy", {
+            get: $util.oneOfGetter($oneOfFields = ["sevSnpPolicy"]),
+            set: $util.oneOfSetter($oneOfFields)
+        });
+
+        Object.defineProperty(Policy.prototype, "_transparencyPolicy", {
+            get: $util.oneOfGetter($oneOfFields = ["transparencyPolicy"]),
+            set: $util.oneOfSetter($oneOfFields)
+        });
+
+        Object.defineProperty(Policy.prototype, "_currentTime", {
+            get: $util.oneOfGetter($oneOfFields = ["currentTime"]),
+            set: $util.oneOfSetter($oneOfFields)
+        });
+
+        Object.defineProperty(Policy.prototype, "_trustedNodePolicy", {
+            get: $util.oneOfGetter($oneOfFields = ["trustedNodePolicy"]),
+            set: $util.oneOfSetter($oneOfFields)
+        });
+
+        Object.defineProperty(Policy.prototype, "_requestTransparencyReport", {
+            get: $util.oneOfGetter($oneOfFields = ["requestTransparencyReport"]),
+            set: $util.oneOfSetter($oneOfFields)
+        });
+
+        Object.defineProperty(Policy.prototype, "_requestTransparencyReportLocalServices", {
+            get: $util.oneOfGetter($oneOfFields = ["requestTransparencyReportLocalServices"]),
+            set: $util.oneOfSetter($oneOfFields)
+        });
+
+        Policy.create = function create(properties) {
+            return new Policy(properties);
+        };
+
+        Policy.encode = function encode(m, w) {
+            if (!w)
+                w = $Writer.create();
+            if (m.sevSnpPolicy != null && Object.hasOwnProperty.call(m, "sevSnpPolicy"))
+                $root.proto.AmdSevSnpPolicy.encode(m.sevSnpPolicy, w.uint32(10).fork()).ldelim();
+            if (m.transparencyPolicy != null && Object.hasOwnProperty.call(m, "transparencyPolicy"))
+                $root.proto.TransparencyPolicy.encode(m.transparencyPolicy, w.uint32(18).fork()).ldelim();
+            if (m.currentTime != null && Object.hasOwnProperty.call(m, "currentTime"))
+                w.uint32(32).uint64(m.currentTime);
+            if (m.trustedNodePolicy != null && Object.hasOwnProperty.call(m, "trustedNodePolicy"))
+                $root.proto.TrustedNodePolicy.encode(m.trustedNodePolicy, w.uint32(42).fork()).ldelim();
+            if (m.requestTransparencyReport != null && Object.hasOwnProperty.call(m, "requestTransparencyReport"))
+                w.uint32(48).bool(m.requestTransparencyReport);
+            if (m.requestTransparencyReportLocalServices != null && Object.hasOwnProperty.call(m, "requestTransparencyReportLocalServices"))
+                w.uint32(56).bool(m.requestTransparencyReportLocalServices);
+            return w;
+        };
+
+        Policy.decode = function decode(r, l, e, n) {
+            if (!(r instanceof $Reader))
+                r = $Reader.create(r);
+            if (n === undefined)
+                n = 0;
+            if (n > $Reader.recursionLimit)
+                throw Error("maximum nesting depth exceeded");
+            var c = l === undefined ? r.len : r.pos + l, m = new $root.proto.Policy();
+            while (r.pos < c) {
+                var t = r.uint32();
+                if (t === e)
+                    break;
+                switch (t >>> 3) {
+                case 1: {
+                        m.sevSnpPolicy = $root.proto.AmdSevSnpPolicy.decode(r, r.uint32(), undefined, n + 1);
+                        break;
+                    }
+                case 2: {
+                        m.transparencyPolicy = $root.proto.TransparencyPolicy.decode(r, r.uint32(), undefined, n + 1);
+                        break;
+                    }
+                case 4: {
+                        m.currentTime = r.uint64();
+                        break;
+                    }
+                case 5: {
+                        m.trustedNodePolicy = $root.proto.TrustedNodePolicy.decode(r, r.uint32(), undefined, n + 1);
+                        break;
+                    }
+                case 6: {
+                        m.requestTransparencyReport = r.bool();
+                        break;
+                    }
+                case 7: {
+                        m.requestTransparencyReportLocalServices = r.bool();
+                        break;
+                    }
+                default:
+                    r.skipType(t & 7, n);
+                    break;
+                }
+            }
+            return m;
+        };
+
+        Policy.fromObject = function fromObject(d, n) {
+            if (d instanceof $root.proto.Policy)
+                return d;
+            if (n === undefined)
+                n = 0;
+            if (n > $util.recursionLimit)
+                throw Error("maximum nesting depth exceeded");
+            var m = new $root.proto.Policy();
+            if (d.sevSnpPolicy != null) {
+                if (typeof d.sevSnpPolicy !== "object")
+                    throw TypeError(".proto.sevSnpPolicy: object expected");
+                m.sevSnpPolicy = $root.proto.AmdSevSnpPolicy.fromObject(d.sevSnpPolicy, n + 1);
+            }
+            if (d.transparencyPolicy != null) {
+                if (typeof d.transparencyPolicy !== "object")
+                    throw TypeError(".proto.transparencyPolicy: object expected");
+                m.transparencyPolicy = $root.proto.TransparencyPolicy.fromObject(d.transparencyPolicy, n + 1);
+            }
+            if (d.currentTime != null) {
+                if ($util.Long)
+                    (m.currentTime = $util.Long.fromValue(d.currentTime)).unsigned = true;
+                else if (typeof d.currentTime === "string")
+                    m.currentTime = parseInt(d.currentTime, 10);
+                else if (typeof d.currentTime === "number")
+                    m.currentTime = d.currentTime;
+                else if (typeof d.currentTime === "object")
+                    m.currentTime = new $util.LongBits(d.currentTime.low >>> 0, d.currentTime.high >>> 0).toNumber(true);
+            }
+            if (d.trustedNodePolicy != null) {
+                if (typeof d.trustedNodePolicy !== "object")
+                    throw TypeError(".proto.trustedNodePolicy: object expected");
+                m.trustedNodePolicy = $root.proto.TrustedNodePolicy.fromObject(d.trustedNodePolicy, n + 1);
+            }
+            if (d.requestTransparencyReport != null) {
+                m.requestTransparencyReport = Boolean(d.requestTransparencyReport);
+            }
+            if (d.requestTransparencyReportLocalServices != null) {
+                m.requestTransparencyReportLocalServices = Boolean(d.requestTransparencyReportLocalServices);
+            }
+            return m;
+        };
+
+        Policy.toObject = function toObject(m, o) {
+            if (!o)
+                o = {};
+            var d = {};
+            if (m.sevSnpPolicy != null && m.hasOwnProperty("sevSnpPolicy")) {
+                d.sevSnpPolicy = $root.proto.AmdSevSnpPolicy.toObject(m.sevSnpPolicy, o);
+                if (o.oneofs)
+                    d._sevSnpPolicy = "sevSnpPolicy";
+            }
+            if (m.transparencyPolicy != null && m.hasOwnProperty("transparencyPolicy")) {
+                d.transparencyPolicy = $root.proto.TransparencyPolicy.toObject(m.transparencyPolicy, o);
+                if (o.oneofs)
+                    d._transparencyPolicy = "transparencyPolicy";
+            }
+            if (m.currentTime != null && m.hasOwnProperty("currentTime")) {
+                if (typeof m.currentTime === "number")
+                    d.currentTime = o.longs === String ? String(m.currentTime) : m.currentTime;
+                else
+                    d.currentTime = o.longs === String ? longToString(m.currentTime, true) : o.longs === Number ? longToNumber(m.currentTime, true) : m.currentTime;
+                if (o.oneofs)
+                    d._currentTime = "currentTime";
+            }
+            if (m.trustedNodePolicy != null && m.hasOwnProperty("trustedNodePolicy")) {
+                d.trustedNodePolicy = $root.proto.TrustedNodePolicy.toObject(m.trustedNodePolicy, o);
+                if (o.oneofs)
+                    d._trustedNodePolicy = "trustedNodePolicy";
+            }
+            if (m.requestTransparencyReport != null && m.hasOwnProperty("requestTransparencyReport")) {
+                d.requestTransparencyReport = m.requestTransparencyReport;
+                if (o.oneofs)
+                    d._requestTransparencyReport = "requestTransparencyReport";
+            }
+            if (m.requestTransparencyReportLocalServices != null && m.hasOwnProperty("requestTransparencyReportLocalServices")) {
+                d.requestTransparencyReportLocalServices = m.requestTransparencyReportLocalServices;
+                if (o.oneofs)
+                    d._requestTransparencyReportLocalServices = "requestTransparencyReportLocalServices";
+            }
+            return d;
+        };
+
+        Policy.prototype.toJSON = function toJSON() {
+            return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        };
+
+        Policy.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+            if (typeUrlPrefix === undefined) {
+                typeUrlPrefix = "type.googleapis.com";
+            }
+            return typeUrlPrefix + "/proto.Policy";
+        };
+
+        return Policy;
+    })();
+
+    proto.RevocationPolicy = (function() {
+
+        function RevocationPolicy(p) {
+            if (p)
+                for (var ks = Object.keys(p), i = 0; i < ks.length; ++i)
+                    if (p[ks[i]] != null && ks[i] !== "__proto__")
+                        this[ks[i]] = p[ks[i]];
+        }
+
+        RevocationPolicy.prototype.transparencyPolicy = null;
+
+        let $oneOfFields;
+
+        Object.defineProperty(RevocationPolicy.prototype, "_transparencyPolicy", {
+            get: $util.oneOfGetter($oneOfFields = ["transparencyPolicy"]),
+            set: $util.oneOfSetter($oneOfFields)
+        });
+
+        RevocationPolicy.create = function create(properties) {
+            return new RevocationPolicy(properties);
+        };
+
+        RevocationPolicy.encode = function encode(m, w) {
+            if (!w)
+                w = $Writer.create();
+            if (m.transparencyPolicy != null && Object.hasOwnProperty.call(m, "transparencyPolicy"))
+                $root.proto.TransparencyPolicy.encode(m.transparencyPolicy, w.uint32(10).fork()).ldelim();
+            return w;
+        };
+
+        RevocationPolicy.decode = function decode(r, l, e, n) {
+            if (!(r instanceof $Reader))
+                r = $Reader.create(r);
+            if (n === undefined)
+                n = 0;
+            if (n > $Reader.recursionLimit)
+                throw Error("maximum nesting depth exceeded");
+            var c = l === undefined ? r.len : r.pos + l, m = new $root.proto.RevocationPolicy();
+            while (r.pos < c) {
+                var t = r.uint32();
+                if (t === e)
+                    break;
+                switch (t >>> 3) {
+                case 1: {
+                        m.transparencyPolicy = $root.proto.TransparencyPolicy.decode(r, r.uint32(), undefined, n + 1);
+                        break;
+                    }
+                default:
+                    r.skipType(t & 7, n);
+                    break;
+                }
+            }
+            return m;
+        };
+
+        RevocationPolicy.fromObject = function fromObject(d, n) {
+            if (d instanceof $root.proto.RevocationPolicy)
+                return d;
+            if (n === undefined)
+                n = 0;
+            if (n > $util.recursionLimit)
+                throw Error("maximum nesting depth exceeded");
+            var m = new $root.proto.RevocationPolicy();
+            if (d.transparencyPolicy != null) {
+                if (typeof d.transparencyPolicy !== "object")
+                    throw TypeError(".proto.transparencyPolicy: object expected");
+                m.transparencyPolicy = $root.proto.TransparencyPolicy.fromObject(d.transparencyPolicy, n + 1);
+            }
+            return m;
+        };
+
+        RevocationPolicy.toObject = function toObject(m, o) {
+            if (!o)
+                o = {};
+            var d = {};
+            if (m.transparencyPolicy != null && m.hasOwnProperty("transparencyPolicy")) {
+                d.transparencyPolicy = $root.proto.TransparencyPolicy.toObject(m.transparencyPolicy, o);
+                if (o.oneofs)
+                    d._transparencyPolicy = "transparencyPolicy";
+            }
+            return d;
+        };
+
+        RevocationPolicy.prototype.toJSON = function toJSON() {
+            return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        };
+
+        RevocationPolicy.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+            if (typeUrlPrefix === undefined) {
+                typeUrlPrefix = "type.googleapis.com";
+            }
+            return typeUrlPrefix + "/proto.RevocationPolicy";
+        };
+
+        return RevocationPolicy;
+    })();
+
+    proto.TeePlatformTcb = (function() {
+
+        function TeePlatformTcb(p) {
+            if (p)
+                for (var ks = Object.keys(p), i = 0; i < ks.length; ++i)
+                    if (p[ks[i]] != null && ks[i] !== "__proto__")
+                        this[ks[i]] = p[ks[i]];
+        }
+
+        TeePlatformTcb.prototype.amdSevSnp = null;
+
+        let $oneOfFields;
+
+        Object.defineProperty(TeePlatformTcb.prototype, "_amdSevSnp", {
+            get: $util.oneOfGetter($oneOfFields = ["amdSevSnp"]),
+            set: $util.oneOfSetter($oneOfFields)
+        });
+
+        TeePlatformTcb.create = function create(properties) {
+            return new TeePlatformTcb(properties);
+        };
+
+        TeePlatformTcb.encode = function encode(m, w) {
+            if (!w)
+                w = $Writer.create();
+            if (m.amdSevSnp != null && Object.hasOwnProperty.call(m, "amdSevSnp"))
+                $root.proto.AmdSevSnpPolicy.encode(m.amdSevSnp, w.uint32(10).fork()).ldelim();
+            return w;
+        };
+
+        TeePlatformTcb.decode = function decode(r, l, e, n) {
+            if (!(r instanceof $Reader))
+                r = $Reader.create(r);
+            if (n === undefined)
+                n = 0;
+            if (n > $Reader.recursionLimit)
+                throw Error("maximum nesting depth exceeded");
+            var c = l === undefined ? r.len : r.pos + l, m = new $root.proto.TeePlatformTcb();
+            while (r.pos < c) {
+                var t = r.uint32();
+                if (t === e)
+                    break;
+                switch (t >>> 3) {
+                case 1: {
+                        m.amdSevSnp = $root.proto.AmdSevSnpPolicy.decode(r, r.uint32(), undefined, n + 1);
+                        break;
+                    }
+                default:
+                    r.skipType(t & 7, n);
+                    break;
+                }
+            }
+            return m;
+        };
+
+        TeePlatformTcb.fromObject = function fromObject(d, n) {
+            if (d instanceof $root.proto.TeePlatformTcb)
+                return d;
+            if (n === undefined)
+                n = 0;
+            if (n > $util.recursionLimit)
+                throw Error("maximum nesting depth exceeded");
+            var m = new $root.proto.TeePlatformTcb();
+            if (d.amdSevSnp != null) {
+                if (typeof d.amdSevSnp !== "object")
+                    throw TypeError(".proto.amdSevSnp: object expected");
+                m.amdSevSnp = $root.proto.AmdSevSnpPolicy.fromObject(d.amdSevSnp, n + 1);
+            }
+            return m;
+        };
+
+        TeePlatformTcb.toObject = function toObject(m, o) {
+            if (!o)
+                o = {};
+            var d = {};
+            if (m.amdSevSnp != null && m.hasOwnProperty("amdSevSnp")) {
+                d.amdSevSnp = $root.proto.AmdSevSnpPolicy.toObject(m.amdSevSnp, o);
+                if (o.oneofs)
+                    d._amdSevSnp = "amdSevSnp";
+            }
+            return d;
+        };
+
+        TeePlatformTcb.prototype.toJSON = function toJSON() {
+            return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        };
+
+        TeePlatformTcb.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+            if (typeUrlPrefix === undefined) {
+                typeUrlPrefix = "type.googleapis.com";
+            }
+            return typeUrlPrefix + "/proto.TeePlatformTcb";
+        };
+
+        return TeePlatformTcb;
+    })();
+
+    proto.TransparencyPolicy = (function() {
+
+        function TransparencyPolicy(p) {
+            if (p)
+                for (var ks = Object.keys(p), i = 0; i < ks.length; ++i)
+                    if (p[ks[i]] != null && ks[i] !== "__proto__")
+                        this[ks[i]] = p[ks[i]];
+        }
+
+        TransparencyPolicy.prototype.trustedKeys = $util.emptyArray;
+
+        let $oneOfFields;
+
+        TransparencyPolicy.create = function create(properties) {
+            return new TransparencyPolicy(properties);
+        };
+
+        TransparencyPolicy.encode = function encode(m, w) {
+            if (!w)
+                w = $Writer.create();
+            if (m.trustedKeys != null && m.trustedKeys.length) {
+                for (var i = 0; i < m.trustedKeys.length; ++i)
+                    w.uint32(10).bytes(m.trustedKeys[i]);
+            }
+            return w;
+        };
+
+        TransparencyPolicy.decode = function decode(r, l, e, n) {
+            if (!(r instanceof $Reader))
+                r = $Reader.create(r);
+            if (n === undefined)
+                n = 0;
+            if (n > $Reader.recursionLimit)
+                throw Error("maximum nesting depth exceeded");
+            var c = l === undefined ? r.len : r.pos + l, m = new $root.proto.TransparencyPolicy();
+            while (r.pos < c) {
+                var t = r.uint32();
+                if (t === e)
+                    break;
+                switch (t >>> 3) {
+                case 1: {
+                        if (!(m.trustedKeys && m.trustedKeys.length))
+                            m.trustedKeys = [];
+                        m.trustedKeys.push(r.bytes());
+                        break;
+                    }
+                default:
+                    r.skipType(t & 7, n);
+                    break;
+                }
+            }
+            return m;
+        };
+
+        TransparencyPolicy.fromObject = function fromObject(d, n) {
+            if (d instanceof $root.proto.TransparencyPolicy)
+                return d;
+            if (n === undefined)
+                n = 0;
+            if (n > $util.recursionLimit)
+                throw Error("maximum nesting depth exceeded");
+            var m = new $root.proto.TransparencyPolicy();
+            if (d.trustedKeys) {
+                if (!Array.isArray(d.trustedKeys))
+                    throw TypeError(".proto.trustedKeys: array expected");
+                m.trustedKeys = [];
+                for (var i = 0; i < d.trustedKeys.length; ++i) {
+                    m.trustedKeys[i] = d.trustedKeys[i];
+                }
+            }
+            return m;
+        };
+
+        TransparencyPolicy.toObject = function toObject(m, o) {
+            if (!o)
+                o = {};
+            var d = {};
+            if (o.arrays || o.defaults) {
+                d.trustedKeys = [];
+            }
+            if (m.trustedKeys && m.trustedKeys.length) {
+                d.trustedKeys = [];
+                for (var j = 0; j < m.trustedKeys.length; ++j) {
+                    d.trustedKeys[j] = o.bytes === String ? $util.base64.encode(m.trustedKeys[j], 0, m.trustedKeys[j].length) : o.bytes === Array ? Array.prototype.slice.call(m.trustedKeys[j]) : m.trustedKeys[j];
+                }
+            }
+            return d;
+        };
+
+        TransparencyPolicy.prototype.toJSON = function toJSON() {
+            return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        };
+
+        TransparencyPolicy.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+            if (typeUrlPrefix === undefined) {
+                typeUrlPrefix = "type.googleapis.com";
+            }
+            return typeUrlPrefix + "/proto.TransparencyPolicy";
+        };
+
+        return TransparencyPolicy;
+    })();
+
+    proto.TransparencyReport = (function() {
+
+        function TransparencyReport(p) {
+            if (p)
+                for (var ks = Object.keys(p), i = 0; i < ks.length; ++i)
+                    if (p[ks[i]] != null && ks[i] !== "__proto__")
+                        this[ks[i]] = p[ks[i]];
+        }
+
+        TransparencyReport.prototype.attestationBundles = $util.emptyArray;
+        TransparencyReport.prototype.localServiceStreams = $util.emptyArray;
+
+        let $oneOfFields;
+
+        TransparencyReport.create = function create(properties) {
+            return new TransparencyReport(properties);
+        };
+
+        TransparencyReport.encode = function encode(m, w) {
+            if (!w)
+                w = $Writer.create();
+            if (m.attestationBundles != null && m.attestationBundles.length) {
+                for (var i = 0; i < m.attestationBundles.length; ++i)
+                    w.uint32(10).bytes(m.attestationBundles[i]);
+            }
+            if (m.localServiceStreams != null && m.localServiceStreams.length) {
+                for (var i = 0; i < m.localServiceStreams.length; ++i)
+                    $root.proto.LocalServiceStream.encode(m.localServiceStreams[i], w.uint32(18).fork()).ldelim();
+            }
+            return w;
+        };
+
+        TransparencyReport.decode = function decode(r, l, e, n) {
+            if (!(r instanceof $Reader))
+                r = $Reader.create(r);
+            if (n === undefined)
+                n = 0;
+            if (n > $Reader.recursionLimit)
+                throw Error("maximum nesting depth exceeded");
+            var c = l === undefined ? r.len : r.pos + l, m = new $root.proto.TransparencyReport();
+            while (r.pos < c) {
+                var t = r.uint32();
+                if (t === e)
+                    break;
+                switch (t >>> 3) {
+                case 1: {
+                        if (!(m.attestationBundles && m.attestationBundles.length))
+                            m.attestationBundles = [];
+                        m.attestationBundles.push(r.bytes());
+                        break;
+                    }
+                case 2: {
+                        if (!(m.localServiceStreams && m.localServiceStreams.length))
+                            m.localServiceStreams = [];
+                        m.localServiceStreams.push($root.proto.LocalServiceStream.decode(r, r.uint32(), undefined, n + 1));
+                        break;
+                    }
+                default:
+                    r.skipType(t & 7, n);
+                    break;
+                }
+            }
+            return m;
+        };
+
+        TransparencyReport.fromObject = function fromObject(d, n) {
+            if (d instanceof $root.proto.TransparencyReport)
+                return d;
+            if (n === undefined)
+                n = 0;
+            if (n > $util.recursionLimit)
+                throw Error("maximum nesting depth exceeded");
+            var m = new $root.proto.TransparencyReport();
+            if (d.attestationBundles) {
+                if (!Array.isArray(d.attestationBundles))
+                    throw TypeError(".proto.attestationBundles: array expected");
+                m.attestationBundles = [];
+                for (var i = 0; i < d.attestationBundles.length; ++i) {
+                    m.attestationBundles[i] = d.attestationBundles[i];
+                }
+            }
+            if (d.localServiceStreams) {
+                if (!Array.isArray(d.localServiceStreams))
+                    throw TypeError(".proto.localServiceStreams: array expected");
+                m.localServiceStreams = [];
+                for (var i = 0; i < d.localServiceStreams.length; ++i) {
+                    if (typeof d.localServiceStreams[i] !== "object")
+                        throw TypeError(".proto.localServiceStreams: object expected");
+                    m.localServiceStreams[i] = $root.proto.LocalServiceStream.fromObject(d.localServiceStreams[i], n + 1);
+                }
+            }
+            return m;
+        };
+
+        TransparencyReport.toObject = function toObject(m, o) {
+            if (!o)
+                o = {};
+            var d = {};
+            if (o.arrays || o.defaults) {
+                d.attestationBundles = [];
+                d.localServiceStreams = [];
+            }
+            if (m.attestationBundles && m.attestationBundles.length) {
+                d.attestationBundles = [];
+                for (var j = 0; j < m.attestationBundles.length; ++j) {
+                    d.attestationBundles[j] = o.bytes === String ? $util.base64.encode(m.attestationBundles[j], 0, m.attestationBundles[j].length) : o.bytes === Array ? Array.prototype.slice.call(m.attestationBundles[j]) : m.attestationBundles[j];
+                }
+            }
+            if (m.localServiceStreams && m.localServiceStreams.length) {
+                d.localServiceStreams = [];
+                for (var j = 0; j < m.localServiceStreams.length; ++j) {
+                    d.localServiceStreams[j] = $root.proto.LocalServiceStream.toObject(m.localServiceStreams[j], o);
+                }
+            }
+            return d;
+        };
+
+        TransparencyReport.prototype.toJSON = function toJSON() {
+            return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        };
+
+        TransparencyReport.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+            if (typeUrlPrefix === undefined) {
+                typeUrlPrefix = "type.googleapis.com";
+            }
+            return typeUrlPrefix + "/proto.TransparencyReport";
+        };
+
+        return TransparencyReport;
+    })();
+
+    proto.TrustedNode = (function() {
+
+        function TrustedNode(p) {
+            if (p)
+                for (var ks = Object.keys(p), i = 0; i < ks.length; ++i)
+                    if (p[ks[i]] != null && ks[i] !== "__proto__")
+                        this[ks[i]] = p[ks[i]];
+        }
+
+        TrustedNode.prototype.nodeServiceName = null;
+        TrustedNode.prototype.nodeIdentity = null;
+        TrustedNode.prototype.nodeToken = null;
+        TrustedNode.prototype.trustedNodes = $util.emptyArray;
+
+        let $oneOfFields;
+
+        Object.defineProperty(TrustedNode.prototype, "_nodeServiceName", {
+            get: $util.oneOfGetter($oneOfFields = ["nodeServiceName"]),
+            set: $util.oneOfSetter($oneOfFields)
+        });
+
+        Object.defineProperty(TrustedNode.prototype, "_nodeIdentity", {
+            get: $util.oneOfGetter($oneOfFields = ["nodeIdentity"]),
+            set: $util.oneOfSetter($oneOfFields)
+        });
+
+        Object.defineProperty(TrustedNode.prototype, "_nodeToken", {
+            get: $util.oneOfGetter($oneOfFields = ["nodeToken"]),
+            set: $util.oneOfSetter($oneOfFields)
+        });
+
+        TrustedNode.create = function create(properties) {
+            return new TrustedNode(properties);
+        };
+
+        TrustedNode.encode = function encode(m, w) {
+            if (!w)
+                w = $Writer.create();
+            if (m.nodeServiceName != null && Object.hasOwnProperty.call(m, "nodeServiceName"))
+                w.uint32(10).string(m.nodeServiceName);
+            if (m.nodeIdentity != null && Object.hasOwnProperty.call(m, "nodeIdentity"))
+                $root.proto.NodeIdentity.encode(m.nodeIdentity, w.uint32(18).fork()).ldelim();
+            if (m.nodeToken != null && Object.hasOwnProperty.call(m, "nodeToken"))
+                $root.proto.NodeToken.encode(m.nodeToken, w.uint32(26).fork()).ldelim();
+            if (m.trustedNodes != null && m.trustedNodes.length) {
+                for (var i = 0; i < m.trustedNodes.length; ++i)
+                    $root.proto.TrustedNode.encode(m.trustedNodes[i], w.uint32(34).fork()).ldelim();
+            }
+            return w;
+        };
+
+        TrustedNode.decode = function decode(r, l, e, n) {
+            if (!(r instanceof $Reader))
+                r = $Reader.create(r);
+            if (n === undefined)
+                n = 0;
+            if (n > $Reader.recursionLimit)
+                throw Error("maximum nesting depth exceeded");
+            var c = l === undefined ? r.len : r.pos + l, m = new $root.proto.TrustedNode();
+            while (r.pos < c) {
+                var t = r.uint32();
+                if (t === e)
+                    break;
+                switch (t >>> 3) {
+                case 1: {
+                        m.nodeServiceName = r.string();
+                        break;
+                    }
+                case 2: {
+                        m.nodeIdentity = $root.proto.NodeIdentity.decode(r, r.uint32(), undefined, n + 1);
+                        break;
+                    }
+                case 3: {
+                        m.nodeToken = $root.proto.NodeToken.decode(r, r.uint32(), undefined, n + 1);
+                        break;
+                    }
+                case 4: {
+                        if (!(m.trustedNodes && m.trustedNodes.length))
+                            m.trustedNodes = [];
+                        m.trustedNodes.push($root.proto.TrustedNode.decode(r, r.uint32(), undefined, n + 1));
+                        break;
+                    }
+                default:
+                    r.skipType(t & 7, n);
+                    break;
+                }
+            }
+            return m;
+        };
+
+        TrustedNode.fromObject = function fromObject(d, n) {
+            if (d instanceof $root.proto.TrustedNode)
+                return d;
+            if (n === undefined)
+                n = 0;
+            if (n > $util.recursionLimit)
+                throw Error("maximum nesting depth exceeded");
+            var m = new $root.proto.TrustedNode();
+            if (d.nodeServiceName != null) {
+                m.nodeServiceName = String(d.nodeServiceName);
+            }
+            if (d.nodeIdentity != null) {
+                if (typeof d.nodeIdentity !== "object")
+                    throw TypeError(".proto.nodeIdentity: object expected");
+                m.nodeIdentity = $root.proto.NodeIdentity.fromObject(d.nodeIdentity, n + 1);
+            }
+            if (d.nodeToken != null) {
+                if (typeof d.nodeToken !== "object")
+                    throw TypeError(".proto.nodeToken: object expected");
+                m.nodeToken = $root.proto.NodeToken.fromObject(d.nodeToken, n + 1);
+            }
+            if (d.trustedNodes) {
+                if (!Array.isArray(d.trustedNodes))
+                    throw TypeError(".proto.trustedNodes: array expected");
+                m.trustedNodes = [];
+                for (var i = 0; i < d.trustedNodes.length; ++i) {
+                    if (typeof d.trustedNodes[i] !== "object")
+                        throw TypeError(".proto.trustedNodes: object expected");
+                    m.trustedNodes[i] = $root.proto.TrustedNode.fromObject(d.trustedNodes[i], n + 1);
+                }
+            }
+            return m;
+        };
+
+        TrustedNode.toObject = function toObject(m, o) {
+            if (!o)
+                o = {};
+            var d = {};
+            if (o.arrays || o.defaults) {
+                d.trustedNodes = [];
+            }
+            if (m.nodeServiceName != null && m.hasOwnProperty("nodeServiceName")) {
+                d.nodeServiceName = m.nodeServiceName;
+                if (o.oneofs)
+                    d._nodeServiceName = "nodeServiceName";
+            }
+            if (m.nodeIdentity != null && m.hasOwnProperty("nodeIdentity")) {
+                d.nodeIdentity = $root.proto.NodeIdentity.toObject(m.nodeIdentity, o);
+                if (o.oneofs)
+                    d._nodeIdentity = "nodeIdentity";
+            }
+            if (m.nodeToken != null && m.hasOwnProperty("nodeToken")) {
+                d.nodeToken = $root.proto.NodeToken.toObject(m.nodeToken, o);
+                if (o.oneofs)
+                    d._nodeToken = "nodeToken";
+            }
+            if (m.trustedNodes && m.trustedNodes.length) {
+                d.trustedNodes = [];
+                for (var j = 0; j < m.trustedNodes.length; ++j) {
+                    d.trustedNodes[j] = $root.proto.TrustedNode.toObject(m.trustedNodes[j], o);
+                }
+            }
+            return d;
+        };
+
+        TrustedNode.prototype.toJSON = function toJSON() {
+            return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        };
+
+        TrustedNode.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+            if (typeUrlPrefix === undefined) {
+                typeUrlPrefix = "type.googleapis.com";
+            }
+            return typeUrlPrefix + "/proto.TrustedNode";
+        };
+
+        return TrustedNode;
+    })();
+
+    proto.TrustedNodePolicy = (function() {
+
+        function TrustedNodePolicy(p) {
+            if (p)
+                for (var ks = Object.keys(p), i = 0; i < ks.length; ++i)
+                    if (p[ks[i]] != null && ks[i] !== "__proto__")
+                        this[ks[i]] = p[ks[i]];
+        }
+
+        TrustedNodePolicy.prototype.requestName = null;
+        TrustedNodePolicy.prototype.trustedNodes = $util.emptyArray;
+
+        let $oneOfFields;
+
+        Object.defineProperty(TrustedNodePolicy.prototype, "_requestName", {
+            get: $util.oneOfGetter($oneOfFields = ["requestName"]),
+            set: $util.oneOfSetter($oneOfFields)
+        });
+
+        TrustedNodePolicy.create = function create(properties) {
+            return new TrustedNodePolicy(properties);
+        };
+
+        TrustedNodePolicy.encode = function encode(m, w) {
+            if (!w)
+                w = $Writer.create();
+            if (m.requestName != null && Object.hasOwnProperty.call(m, "requestName"))
+                w.uint32(10).string(m.requestName);
+            if (m.trustedNodes != null && m.trustedNodes.length) {
+                for (var i = 0; i < m.trustedNodes.length; ++i)
+                    $root.proto.TrustedNode.encode(m.trustedNodes[i], w.uint32(18).fork()).ldelim();
+            }
+            return w;
+        };
+
+        TrustedNodePolicy.decode = function decode(r, l, e, n) {
+            if (!(r instanceof $Reader))
+                r = $Reader.create(r);
+            if (n === undefined)
+                n = 0;
+            if (n > $Reader.recursionLimit)
+                throw Error("maximum nesting depth exceeded");
+            var c = l === undefined ? r.len : r.pos + l, m = new $root.proto.TrustedNodePolicy();
+            while (r.pos < c) {
+                var t = r.uint32();
+                if (t === e)
+                    break;
+                switch (t >>> 3) {
+                case 1: {
+                        m.requestName = r.string();
+                        break;
+                    }
+                case 2: {
+                        if (!(m.trustedNodes && m.trustedNodes.length))
+                            m.trustedNodes = [];
+                        m.trustedNodes.push($root.proto.TrustedNode.decode(r, r.uint32(), undefined, n + 1));
+                        break;
+                    }
+                default:
+                    r.skipType(t & 7, n);
+                    break;
+                }
+            }
+            return m;
+        };
+
+        TrustedNodePolicy.fromObject = function fromObject(d, n) {
+            if (d instanceof $root.proto.TrustedNodePolicy)
+                return d;
+            if (n === undefined)
+                n = 0;
+            if (n > $util.recursionLimit)
+                throw Error("maximum nesting depth exceeded");
+            var m = new $root.proto.TrustedNodePolicy();
+            if (d.requestName != null) {
+                m.requestName = String(d.requestName);
+            }
+            if (d.trustedNodes) {
+                if (!Array.isArray(d.trustedNodes))
+                    throw TypeError(".proto.trustedNodes: array expected");
+                m.trustedNodes = [];
+                for (var i = 0; i < d.trustedNodes.length; ++i) {
+                    if (typeof d.trustedNodes[i] !== "object")
+                        throw TypeError(".proto.trustedNodes: object expected");
+                    m.trustedNodes[i] = $root.proto.TrustedNode.fromObject(d.trustedNodes[i], n + 1);
+                }
+            }
+            return m;
+        };
+
+        TrustedNodePolicy.toObject = function toObject(m, o) {
+            if (!o)
+                o = {};
+            var d = {};
+            if (o.arrays || o.defaults) {
+                d.trustedNodes = [];
+            }
+            if (m.requestName != null && m.hasOwnProperty("requestName")) {
+                d.requestName = m.requestName;
+                if (o.oneofs)
+                    d._requestName = "requestName";
+            }
+            if (m.trustedNodes && m.trustedNodes.length) {
+                d.trustedNodes = [];
+                for (var j = 0; j < m.trustedNodes.length; ++j) {
+                    d.trustedNodes[j] = $root.proto.TrustedNode.toObject(m.trustedNodes[j], o);
+                }
+            }
+            return d;
+        };
+
+        TrustedNodePolicy.prototype.toJSON = function toJSON() {
+            return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        };
+
+        TrustedNodePolicy.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+            if (typeUrlPrefix === undefined) {
+                typeUrlPrefix = "type.googleapis.com";
+            }
+            return typeUrlPrefix + "/proto.TrustedNodePolicy";
+        };
+
+        return TrustedNodePolicy;
+    })();
+
+    proto.WasaPairingOffer = (function() {
+
+        function WasaPairingOffer(p) {
+            if (p)
+                for (var ks = Object.keys(p), i = 0; i < ks.length; ++i)
+                    if (p[ks[i]] != null && ks[i] !== "__proto__")
+                        this[ks[i]] = p[ks[i]];
+        }
+
+        WasaPairingOffer.prototype.version = null;
+        WasaPairingOffer.prototype.pairingRoutingToken = null;
+        WasaPairingOffer.prototype.suites = $util.emptyArray;
+
+        let $oneOfFields;
+
+        Object.defineProperty(WasaPairingOffer.prototype, "_version", {
+            get: $util.oneOfGetter($oneOfFields = ["version"]),
+            set: $util.oneOfSetter($oneOfFields)
+        });
+
+        Object.defineProperty(WasaPairingOffer.prototype, "_pairingRoutingToken", {
+            get: $util.oneOfGetter($oneOfFields = ["pairingRoutingToken"]),
+            set: $util.oneOfSetter($oneOfFields)
+        });
+
+        WasaPairingOffer.create = function create(properties) {
+            return new WasaPairingOffer(properties);
+        };
+
+        WasaPairingOffer.encode = function encode(m, w) {
+            if (!w)
+                w = $Writer.create();
+            if (m.version != null && Object.hasOwnProperty.call(m, "version"))
+                w.uint32(8).uint32(m.version);
+            if (m.pairingRoutingToken != null && Object.hasOwnProperty.call(m, "pairingRoutingToken"))
+                w.uint32(18).string(m.pairingRoutingToken);
+            if (m.suites != null && m.suites.length) {
+                for (var i = 0; i < m.suites.length; ++i)
+                    $root.proto.WasaPairingSuiteOffer.encode(m.suites[i], w.uint32(26).fork()).ldelim();
+            }
+            return w;
+        };
+
+        WasaPairingOffer.decode = function decode(r, l, e, n) {
+            if (!(r instanceof $Reader))
+                r = $Reader.create(r);
+            if (n === undefined)
+                n = 0;
+            if (n > $Reader.recursionLimit)
+                throw Error("maximum nesting depth exceeded");
+            var c = l === undefined ? r.len : r.pos + l, m = new $root.proto.WasaPairingOffer();
+            while (r.pos < c) {
+                var t = r.uint32();
+                if (t === e)
+                    break;
+                switch (t >>> 3) {
+                case 1: {
+                        m.version = r.uint32();
+                        break;
+                    }
+                case 2: {
+                        m.pairingRoutingToken = r.string();
+                        break;
+                    }
+                case 3: {
+                        if (!(m.suites && m.suites.length))
+                            m.suites = [];
+                        m.suites.push($root.proto.WasaPairingSuiteOffer.decode(r, r.uint32(), undefined, n + 1));
+                        break;
+                    }
+                default:
+                    r.skipType(t & 7, n);
+                    break;
+                }
+            }
+            return m;
+        };
+
+        WasaPairingOffer.fromObject = function fromObject(d, n) {
+            if (d instanceof $root.proto.WasaPairingOffer)
+                return d;
+            if (n === undefined)
+                n = 0;
+            if (n > $util.recursionLimit)
+                throw Error("maximum nesting depth exceeded");
+            var m = new $root.proto.WasaPairingOffer();
+            if (d.version != null) {
+                m.version = d.version >>> 0;
+            }
+            if (d.pairingRoutingToken != null) {
+                m.pairingRoutingToken = String(d.pairingRoutingToken);
+            }
+            if (d.suites) {
+                if (!Array.isArray(d.suites))
+                    throw TypeError(".proto.suites: array expected");
+                m.suites = [];
+                for (var i = 0; i < d.suites.length; ++i) {
+                    if (typeof d.suites[i] !== "object")
+                        throw TypeError(".proto.suites: object expected");
+                    m.suites[i] = $root.proto.WasaPairingSuiteOffer.fromObject(d.suites[i], n + 1);
+                }
+            }
+            return m;
+        };
+
+        WasaPairingOffer.toObject = function toObject(m, o) {
+            if (!o)
+                o = {};
+            var d = {};
+            if (o.arrays || o.defaults) {
+                d.suites = [];
+            }
+            if (m.version != null && m.hasOwnProperty("version")) {
+                d.version = m.version;
+                if (o.oneofs)
+                    d._version = "version";
+            }
+            if (m.pairingRoutingToken != null && m.hasOwnProperty("pairingRoutingToken")) {
+                d.pairingRoutingToken = m.pairingRoutingToken;
+                if (o.oneofs)
+                    d._pairingRoutingToken = "pairingRoutingToken";
+            }
+            if (m.suites && m.suites.length) {
+                d.suites = [];
+                for (var j = 0; j < m.suites.length; ++j) {
+                    d.suites[j] = $root.proto.WasaPairingSuiteOffer.toObject(m.suites[j], o);
+                }
+            }
+            return d;
+        };
+
+        WasaPairingOffer.prototype.toJSON = function toJSON() {
+            return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        };
+
+        WasaPairingOffer.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+            if (typeUrlPrefix === undefined) {
+                typeUrlPrefix = "type.googleapis.com";
+            }
+            return typeUrlPrefix + "/proto.WasaPairingOffer";
+        };
+
+        return WasaPairingOffer;
+    })();
+
+    proto.WasaPairingSuiteOffer = (function() {
+
+        function WasaPairingSuiteOffer(p) {
+            if (p)
+                for (var ks = Object.keys(p), i = 0; i < ks.length; ++i)
+                    if (p[ks[i]] != null && ks[i] !== "__proto__")
+                        this[ks[i]] = p[ks[i]];
+        }
+
+        WasaPairingSuiteOffer.prototype.suite = null;
+        WasaPairingSuiteOffer.prototype.classicalPublicKey = null;
+        WasaPairingSuiteOffer.prototype.pqPublicKey = null;
+        WasaPairingSuiteOffer.prototype.pqKeyHash = null;
+
+        let $oneOfFields;
+
+        Object.defineProperty(WasaPairingSuiteOffer.prototype, "_suite", {
+            get: $util.oneOfGetter($oneOfFields = ["suite"]),
+            set: $util.oneOfSetter($oneOfFields)
+        });
+
+        Object.defineProperty(WasaPairingSuiteOffer.prototype, "_classicalPublicKey", {
+            get: $util.oneOfGetter($oneOfFields = ["classicalPublicKey"]),
+            set: $util.oneOfSetter($oneOfFields)
+        });
+
+        Object.defineProperty(WasaPairingSuiteOffer.prototype, "_pqPublicKey", {
+            get: $util.oneOfGetter($oneOfFields = ["pqPublicKey"]),
+            set: $util.oneOfSetter($oneOfFields)
+        });
+
+        Object.defineProperty(WasaPairingSuiteOffer.prototype, "_pqKeyHash", {
+            get: $util.oneOfGetter($oneOfFields = ["pqKeyHash"]),
+            set: $util.oneOfSetter($oneOfFields)
+        });
+
+        WasaPairingSuiteOffer.create = function create(properties) {
+            return new WasaPairingSuiteOffer(properties);
+        };
+
+        WasaPairingSuiteOffer.encode = function encode(m, w) {
+            if (!w)
+                w = $Writer.create();
+            if (m.suite != null && Object.hasOwnProperty.call(m, "suite"))
+                w.uint32(8).int32(m.suite);
+            if (m.classicalPublicKey != null && Object.hasOwnProperty.call(m, "classicalPublicKey"))
+                w.uint32(18).bytes(m.classicalPublicKey);
+            if (m.pqPublicKey != null && Object.hasOwnProperty.call(m, "pqPublicKey"))
+                w.uint32(26).bytes(m.pqPublicKey);
+            if (m.pqKeyHash != null && Object.hasOwnProperty.call(m, "pqKeyHash"))
+                w.uint32(34).bytes(m.pqKeyHash);
+            return w;
+        };
+
+        WasaPairingSuiteOffer.decode = function decode(r, l, e, n) {
+            if (!(r instanceof $Reader))
+                r = $Reader.create(r);
+            if (n === undefined)
+                n = 0;
+            if (n > $Reader.recursionLimit)
+                throw Error("maximum nesting depth exceeded");
+            var c = l === undefined ? r.len : r.pos + l, m = new $root.proto.WasaPairingSuiteOffer();
+            while (r.pos < c) {
+                var t = r.uint32();
+                if (t === e)
+                    break;
+                switch (t >>> 3) {
+                case 1: {
+                        m.suite = r.int32();
+                        break;
+                    }
+                case 2: {
+                        m.classicalPublicKey = r.bytes();
+                        break;
+                    }
+                case 3: {
+                        m.pqPublicKey = r.bytes();
+                        break;
+                    }
+                case 4: {
+                        m.pqKeyHash = r.bytes();
+                        break;
+                    }
+                default:
+                    r.skipType(t & 7, n);
+                    break;
+                }
+            }
+            return m;
+        };
+
+        WasaPairingSuiteOffer.fromObject = function fromObject(d, n) {
+            if (d instanceof $root.proto.WasaPairingSuiteOffer)
+                return d;
+            if (n === undefined)
+                n = 0;
+            if (n > $util.recursionLimit)
+                throw Error("maximum nesting depth exceeded");
+            var m = new $root.proto.WasaPairingSuiteOffer();
+            if (d.suite != null) {
+                m.suite = d.suite >>> 0;
+            }
+            if (d.classicalPublicKey != null) {
+                if (typeof d.classicalPublicKey === "string")
+                    $util.base64.decode(d.classicalPublicKey, m.classicalPublicKey = $util.newBuffer($util.base64.length(d.classicalPublicKey)), 0);
+                else if (d.classicalPublicKey.length >= 0)
+                    m.classicalPublicKey = d.classicalPublicKey;
+            }
+            if (d.pqPublicKey != null) {
+                if (typeof d.pqPublicKey === "string")
+                    $util.base64.decode(d.pqPublicKey, m.pqPublicKey = $util.newBuffer($util.base64.length(d.pqPublicKey)), 0);
+                else if (d.pqPublicKey.length >= 0)
+                    m.pqPublicKey = d.pqPublicKey;
+            }
+            if (d.pqKeyHash != null) {
+                if (typeof d.pqKeyHash === "string")
+                    $util.base64.decode(d.pqKeyHash, m.pqKeyHash = $util.newBuffer($util.base64.length(d.pqKeyHash)), 0);
+                else if (d.pqKeyHash.length >= 0)
+                    m.pqKeyHash = d.pqKeyHash;
+            }
+            return m;
+        };
+
+        WasaPairingSuiteOffer.toObject = function toObject(m, o) {
+            if (!o)
+                o = {};
+            var d = {};
+            if (m.suite != null && m.hasOwnProperty("suite")) {
+                d.suite = m.suite;
+                if (o.oneofs)
+                    d._suite = "suite";
+            }
+            if (m.classicalPublicKey != null && m.hasOwnProperty("classicalPublicKey")) {
+                d.classicalPublicKey = o.bytes === String ? $util.base64.encode(m.classicalPublicKey, 0, m.classicalPublicKey.length) : o.bytes === Array ? Array.prototype.slice.call(m.classicalPublicKey) : m.classicalPublicKey;
+                if (o.oneofs)
+                    d._classicalPublicKey = "classicalPublicKey";
+            }
+            if (m.pqPublicKey != null && m.hasOwnProperty("pqPublicKey")) {
+                d.pqPublicKey = o.bytes === String ? $util.base64.encode(m.pqPublicKey, 0, m.pqPublicKey.length) : o.bytes === Array ? Array.prototype.slice.call(m.pqPublicKey) : m.pqPublicKey;
+                if (o.oneofs)
+                    d._pqPublicKey = "pqPublicKey";
+            }
+            if (m.pqKeyHash != null && m.hasOwnProperty("pqKeyHash")) {
+                d.pqKeyHash = o.bytes === String ? $util.base64.encode(m.pqKeyHash, 0, m.pqKeyHash.length) : o.bytes === Array ? Array.prototype.slice.call(m.pqKeyHash) : m.pqKeyHash;
+                if (o.oneofs)
+                    d._pqKeyHash = "pqKeyHash";
+            }
+            return d;
+        };
+
+        WasaPairingSuiteOffer.prototype.toJSON = function toJSON() {
+            return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        };
+
+        WasaPairingSuiteOffer.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+            if (typeUrlPrefix === undefined) {
+                typeUrlPrefix = "type.googleapis.com";
+            }
+            return typeUrlPrefix + "/proto.WasaPairingSuiteOffer";
+        };
+
+        return WasaPairingSuiteOffer;
+    })();
+
+    proto.AttestPolicy = {};
+    proto.AttestPolicy.NodeIdentity = (function() {
+
+        function NodeIdentity(p) {
+            if (p)
+                for (var ks = Object.keys(p), i = 0; i < ks.length; ++i)
+                    if (p[ks[i]] != null && ks[i] !== "__proto__")
+                        this[ks[i]] = p[ks[i]];
+        }
+
+        NodeIdentity.prototype.nodeIdentityType = null;
+        NodeIdentity.prototype.nodeIdentity = null;
+
+        let $oneOfFields;
+
+        Object.defineProperty(NodeIdentity.prototype, "_nodeIdentityType", {
+            get: $util.oneOfGetter($oneOfFields = ["nodeIdentityType"]),
+            set: $util.oneOfSetter($oneOfFields)
+        });
+
+        Object.defineProperty(NodeIdentity.prototype, "_nodeIdentity", {
+            get: $util.oneOfGetter($oneOfFields = ["nodeIdentity"]),
+            set: $util.oneOfSetter($oneOfFields)
+        });
+
+        NodeIdentity.create = function create(properties) {
+            return new NodeIdentity(properties);
+        };
+
+        NodeIdentity.encode = function encode(m, w) {
+            if (!w)
+                w = $Writer.create();
+            if (m.nodeIdentityType != null && Object.hasOwnProperty.call(m, "nodeIdentityType"))
+                w.uint32(8).int32(m.nodeIdentityType);
+            if (m.nodeIdentity != null && Object.hasOwnProperty.call(m, "nodeIdentity"))
+                w.uint32(18).bytes(m.nodeIdentity);
+            return w;
+        };
+
+        NodeIdentity.decode = function decode(r, l, e, n) {
+            if (!(r instanceof $Reader))
+                r = $Reader.create(r);
+            if (n === undefined)
+                n = 0;
+            if (n > $Reader.recursionLimit)
+                throw Error("maximum nesting depth exceeded");
+            var c = l === undefined ? r.len : r.pos + l, m = new $root.proto.AttestPolicy.NodeIdentity();
+            while (r.pos < c) {
+                var t = r.uint32();
+                if (t === e)
+                    break;
+                switch (t >>> 3) {
+                case 1: {
+                        m.nodeIdentityType = r.int32();
+                        break;
+                    }
+                case 2: {
+                        m.nodeIdentity = r.bytes();
+                        break;
+                    }
+                default:
+                    r.skipType(t & 7, n);
+                    break;
+                }
+            }
+            return m;
+        };
+
+        NodeIdentity.fromObject = function fromObject(d, n) {
+            if (d instanceof $root.proto.AttestPolicy.NodeIdentity)
+                return d;
+            if (n === undefined)
+                n = 0;
+            if (n > $util.recursionLimit)
+                throw Error("maximum nesting depth exceeded");
+            var m = new $root.proto.AttestPolicy.NodeIdentity();
+            if (d.nodeIdentityType != null) {
+                m.nodeIdentityType = d.nodeIdentityType | 0;
+            }
+            if (d.nodeIdentity != null) {
+                if (typeof d.nodeIdentity === "string")
+                    $util.base64.decode(d.nodeIdentity, m.nodeIdentity = $util.newBuffer($util.base64.length(d.nodeIdentity)), 0);
+                else if (d.nodeIdentity.length >= 0)
+                    m.nodeIdentity = d.nodeIdentity;
+            }
+            return m;
+        };
+
+        NodeIdentity.toObject = function toObject(m, o) {
+            if (!o)
+                o = {};
+            var d = {};
+            if (m.nodeIdentityType != null && m.hasOwnProperty("nodeIdentityType")) {
+                d.nodeIdentityType = m.nodeIdentityType;
+                if (o.oneofs)
+                    d._nodeIdentityType = "nodeIdentityType";
+            }
+            if (m.nodeIdentity != null && m.hasOwnProperty("nodeIdentity")) {
+                d.nodeIdentity = o.bytes === String ? $util.base64.encode(m.nodeIdentity, 0, m.nodeIdentity.length) : o.bytes === Array ? Array.prototype.slice.call(m.nodeIdentity) : m.nodeIdentity;
+                if (o.oneofs)
+                    d._nodeIdentity = "nodeIdentity";
+            }
+            return d;
+        };
+
+        NodeIdentity.prototype.toJSON = function toJSON() {
+            return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        };
+
+        NodeIdentity.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+            if (typeUrlPrefix === undefined) {
+                typeUrlPrefix = "type.googleapis.com";
+            }
+            return typeUrlPrefix + "/proto.AttestPolicy.NodeIdentity";
+        };
+
+        return NodeIdentity;
+    })();
+
+    proto.AttestPolicy.NodeToken = (function() {
+
+        function NodeToken(p) {
+            if (p)
+                for (var ks = Object.keys(p), i = 0; i < ks.length; ++i)
+                    if (p[ks[i]] != null && ks[i] !== "__proto__")
+                        this[ks[i]] = p[ks[i]];
+        }
+
+        NodeToken.prototype.nodeToken = null;
+
+        let $oneOfFields;
+
+        Object.defineProperty(NodeToken.prototype, "_nodeToken", {
+            get: $util.oneOfGetter($oneOfFields = ["nodeToken"]),
+            set: $util.oneOfSetter($oneOfFields)
+        });
+
+        NodeToken.create = function create(properties) {
+            return new NodeToken(properties);
+        };
+
+        NodeToken.encode = function encode(m, w) {
+            if (!w)
+                w = $Writer.create();
+            if (m.nodeToken != null && Object.hasOwnProperty.call(m, "nodeToken"))
+                w.uint32(10).bytes(m.nodeToken);
+            return w;
+        };
+
+        NodeToken.decode = function decode(r, l, e, n) {
+            if (!(r instanceof $Reader))
+                r = $Reader.create(r);
+            if (n === undefined)
+                n = 0;
+            if (n > $Reader.recursionLimit)
+                throw Error("maximum nesting depth exceeded");
+            var c = l === undefined ? r.len : r.pos + l, m = new $root.proto.AttestPolicy.NodeToken();
+            while (r.pos < c) {
+                var t = r.uint32();
+                if (t === e)
+                    break;
+                switch (t >>> 3) {
+                case 1: {
+                        m.nodeToken = r.bytes();
+                        break;
+                    }
+                default:
+                    r.skipType(t & 7, n);
+                    break;
+                }
+            }
+            return m;
+        };
+
+        NodeToken.fromObject = function fromObject(d, n) {
+            if (d instanceof $root.proto.AttestPolicy.NodeToken)
+                return d;
+            if (n === undefined)
+                n = 0;
+            if (n > $util.recursionLimit)
+                throw Error("maximum nesting depth exceeded");
+            var m = new $root.proto.AttestPolicy.NodeToken();
+            if (d.nodeToken != null) {
+                if (typeof d.nodeToken === "string")
+                    $util.base64.decode(d.nodeToken, m.nodeToken = $util.newBuffer($util.base64.length(d.nodeToken)), 0);
+                else if (d.nodeToken.length >= 0)
+                    m.nodeToken = d.nodeToken;
+            }
+            return m;
+        };
+
+        NodeToken.toObject = function toObject(m, o) {
+            if (!o)
+                o = {};
+            var d = {};
+            if (m.nodeToken != null && m.hasOwnProperty("nodeToken")) {
+                d.nodeToken = o.bytes === String ? $util.base64.encode(m.nodeToken, 0, m.nodeToken.length) : o.bytes === Array ? Array.prototype.slice.call(m.nodeToken) : m.nodeToken;
+                if (o.oneofs)
+                    d._nodeToken = "nodeToken";
+            }
+            return d;
+        };
+
+        NodeToken.prototype.toJSON = function toJSON() {
+            return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        };
+
+        NodeToken.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+            if (typeUrlPrefix === undefined) {
+                typeUrlPrefix = "type.googleapis.com";
+            }
+            return typeUrlPrefix + "/proto.AttestPolicy.NodeToken";
+        };
+
+        return NodeToken;
+    })();
+
+    proto.AttestPolicy.TrustedNode = (function() {
+
+        function TrustedNode(p) {
+            if (p)
+                for (var ks = Object.keys(p), i = 0; i < ks.length; ++i)
+                    if (p[ks[i]] != null && ks[i] !== "__proto__")
+                        this[ks[i]] = p[ks[i]];
+        }
+
+        TrustedNode.prototype.nodeServiceName = null;
+        TrustedNode.prototype.nodeIdentity = null;
+        TrustedNode.prototype.nodeToken = null;
+
+        let $oneOfFields;
+
+        Object.defineProperty(TrustedNode.prototype, "_nodeServiceName", {
+            get: $util.oneOfGetter($oneOfFields = ["nodeServiceName"]),
+            set: $util.oneOfSetter($oneOfFields)
+        });
+
+        Object.defineProperty(TrustedNode.prototype, "_nodeIdentity", {
+            get: $util.oneOfGetter($oneOfFields = ["nodeIdentity"]),
+            set: $util.oneOfSetter($oneOfFields)
+        });
+
+        Object.defineProperty(TrustedNode.prototype, "_nodeToken", {
+            get: $util.oneOfGetter($oneOfFields = ["nodeToken"]),
+            set: $util.oneOfSetter($oneOfFields)
+        });
+
+        TrustedNode.create = function create(properties) {
+            return new TrustedNode(properties);
+        };
+
+        TrustedNode.encode = function encode(m, w) {
+            if (!w)
+                w = $Writer.create();
+            if (m.nodeServiceName != null && Object.hasOwnProperty.call(m, "nodeServiceName"))
+                w.uint32(10).string(m.nodeServiceName);
+            if (m.nodeIdentity != null && Object.hasOwnProperty.call(m, "nodeIdentity"))
+                $root.proto.AttestPolicy.NodeIdentity.encode(m.nodeIdentity, w.uint32(18).fork()).ldelim();
+            if (m.nodeToken != null && Object.hasOwnProperty.call(m, "nodeToken"))
+                $root.proto.AttestPolicy.NodeToken.encode(m.nodeToken, w.uint32(26).fork()).ldelim();
+            return w;
+        };
+
+        TrustedNode.decode = function decode(r, l, e, n) {
+            if (!(r instanceof $Reader))
+                r = $Reader.create(r);
+            if (n === undefined)
+                n = 0;
+            if (n > $Reader.recursionLimit)
+                throw Error("maximum nesting depth exceeded");
+            var c = l === undefined ? r.len : r.pos + l, m = new $root.proto.AttestPolicy.TrustedNode();
+            while (r.pos < c) {
+                var t = r.uint32();
+                if (t === e)
+                    break;
+                switch (t >>> 3) {
+                case 1: {
+                        m.nodeServiceName = r.string();
+                        break;
+                    }
+                case 2: {
+                        m.nodeIdentity = $root.proto.AttestPolicy.NodeIdentity.decode(r, r.uint32(), undefined, n + 1);
+                        break;
+                    }
+                case 3: {
+                        m.nodeToken = $root.proto.AttestPolicy.NodeToken.decode(r, r.uint32(), undefined, n + 1);
+                        break;
+                    }
+                default:
+                    r.skipType(t & 7, n);
+                    break;
+                }
+            }
+            return m;
+        };
+
+        TrustedNode.fromObject = function fromObject(d, n) {
+            if (d instanceof $root.proto.AttestPolicy.TrustedNode)
+                return d;
+            if (n === undefined)
+                n = 0;
+            if (n > $util.recursionLimit)
+                throw Error("maximum nesting depth exceeded");
+            var m = new $root.proto.AttestPolicy.TrustedNode();
+            if (d.nodeServiceName != null) {
+                m.nodeServiceName = String(d.nodeServiceName);
+            }
+            if (d.nodeIdentity != null) {
+                if (typeof d.nodeIdentity !== "object")
+                    throw TypeError(".proto.nodeIdentity: object expected");
+                m.nodeIdentity = $root.proto.AttestPolicy.NodeIdentity.fromObject(d.nodeIdentity, n + 1);
+            }
+            if (d.nodeToken != null) {
+                if (typeof d.nodeToken !== "object")
+                    throw TypeError(".proto.nodeToken: object expected");
+                m.nodeToken = $root.proto.AttestPolicy.NodeToken.fromObject(d.nodeToken, n + 1);
+            }
+            return m;
+        };
+
+        TrustedNode.toObject = function toObject(m, o) {
+            if (!o)
+                o = {};
+            var d = {};
+            if (m.nodeServiceName != null && m.hasOwnProperty("nodeServiceName")) {
+                d.nodeServiceName = m.nodeServiceName;
+                if (o.oneofs)
+                    d._nodeServiceName = "nodeServiceName";
+            }
+            if (m.nodeIdentity != null && m.hasOwnProperty("nodeIdentity")) {
+                d.nodeIdentity = $root.proto.AttestPolicy.NodeIdentity.toObject(m.nodeIdentity, o);
+                if (o.oneofs)
+                    d._nodeIdentity = "nodeIdentity";
+            }
+            if (m.nodeToken != null && m.hasOwnProperty("nodeToken")) {
+                d.nodeToken = $root.proto.AttestPolicy.NodeToken.toObject(m.nodeToken, o);
+                if (o.oneofs)
+                    d._nodeToken = "nodeToken";
+            }
+            return d;
+        };
+
+        TrustedNode.prototype.toJSON = function toJSON() {
+            return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        };
+
+        TrustedNode.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+            if (typeUrlPrefix === undefined) {
+                typeUrlPrefix = "type.googleapis.com";
+            }
+            return typeUrlPrefix + "/proto.AttestPolicy.TrustedNode";
+        };
+
+        return TrustedNode;
     })();
 
     proto.ReportingTokenInfo = (function() {

@@ -1273,6 +1273,7 @@ test('future-proof-unwrap', async () => {
 
     assert.equal(FUTURE_PROOF_MESSAGE_KEYS.includes('audioStickerMessage'), true, 'field 134, added in revision 1047376727');
     assert.equal(FUTURE_PROOF_MESSAGE_KEYS.includes('acp2SettingMessage'), true, 'field 133, a wrapper that used to be left wrapped');
+    assert.equal(FUTURE_PROOF_MESSAGE_KEYS.includes('forwardedInteractiveA2UiMessage'), true, 'field 144, added in revision 1060846557');
 
     const wrapped = { audioStickerMessage: { message: { stickerMessage: { url: 'https://x/y.webp' } } } };
     assert.equal(getContentType(wrapped), 'audioStickerMessage');

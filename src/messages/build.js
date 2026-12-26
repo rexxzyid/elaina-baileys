@@ -1949,6 +1949,7 @@ export const FUTURE_PROOF_MESSAGE_KEYS = [
     'editedMessage',
     'ephemeralMessage',
     'eventCoverImage',
+    'forwardedInteractiveA2UiMessage',
     'groupMentionedMessage',
     'groupStatusMentionMessage',
     'groupStatusMessage',

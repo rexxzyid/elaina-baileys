@@ -2809,7 +2809,6 @@ export namespace proto {
 
             interface IDetails {
                 altKey?: (Uint8Array|null);
-                keyExtra?: (Uint8Array|null);
                 certificateProfile?: (number|null);
                 serial?: (number|null);
                 issuerSerial?: (number|null);
@@ -2825,6 +2824,8 @@ export namespace proto {
                 public key?: (Uint8Array|null);
                 public notBefore?: (number|Long|null);
                 public notAfter?: (number|Long|null);
+                public altKey?: (Uint8Array|null);
+                public certificateProfile?: (number|null);
                 public static create(properties?: proto.CertChain.NoiseCertificate.IDetails): proto.CertChain.NoiseCertificate.Details;
                 public static encode(m: proto.CertChain.NoiseCertificate.IDetails, w?: $protobuf.Writer): $protobuf.Writer;
                 public static decode(r: ($protobuf.Reader|Uint8Array), l?: number): proto.CertChain.NoiseCertificate.Details;
@@ -3889,10 +3890,12 @@ export namespace proto {
         }
 
         interface IBusinessMessageForwardInfo {
+            originalMessageId?: (string|null);
             businessOwnerJid?: (string|null);
         }
 
         class BusinessMessageForwardInfo implements IBusinessMessageForwardInfo {
+            public originalMessageId?: (string|null);
             constructor(p?: proto.ContextInfo.IBusinessMessageForwardInfo);
             public businessOwnerJid?: (string|null);
             public static create(properties?: proto.ContextInfo.IBusinessMessageForwardInfo): proto.ContextInfo.BusinessMessageForwardInfo;
@@ -6348,6 +6351,7 @@ export namespace proto {
     }
 
     interface IMessage {
+        forwardedInteractiveA2UiMessage?: (proto.Message.IFutureProofMessage|null);
         upiQrImageMessage?: (proto.Message.IUpiQrImageMessage|null);
         audioStickerPackMessage?: (proto.Message.IFutureProofMessage|null);
         instantVideoMessage?: (proto.Message.IVideoMessage|null);
@@ -6475,6 +6479,7 @@ export namespace proto {
     }
 
     class Message implements IMessage {
+        public forwardedInteractiveA2UiMessage?: (proto.Message.IFutureProofMessage|null);
         public upiQrImageMessage?: (proto.Message.IUpiQrImageMessage|null);
         public audioStickerPackMessage?: (proto.Message.IFutureProofMessage|null);
         public instantVideoMessage?: (proto.Message.IVideoMessage|null);
@@ -17858,6 +17863,7 @@ export namespace proto {
     }
 
     interface ITEEMessage {
+        senderPrimaryIk?: (Uint8Array|null);
         type?: (number|null);
         text?: (string|null);
         senderName?: (string|null);
@@ -17880,6 +17886,7 @@ export namespace proto {
     }
 
     class TEEMessage implements ITEEMessage {
+        public senderPrimaryIk?: (Uint8Array|null);
         constructor(p?: proto.ITEEMessage);
         public type?: (number|null);
         public text?: (string|null);
@@ -18304,6 +18311,7 @@ export namespace proto {
     }
 
     interface ITEEServerInitiatedSendRequest {
+        senderPrimaryIk?: (Uint8Array|null);
         senderJid?: (string|null);
         chatJid?: (string|null);
         threadKey?: (string|null);
@@ -18312,6 +18320,7 @@ export namespace proto {
     }
 
     class TEEServerInitiatedSendRequest implements ITEEServerInitiatedSendRequest {
+        public senderPrimaryIk?: (Uint8Array|null);
         constructor(p?: proto.ITEEServerInitiatedSendRequest);
         public senderJid?: (string|null);
         public chatJid?: (string|null);
@@ -19439,6 +19448,469 @@ export namespace proto {
 
     }
 
+
+    interface IAmdSevSnpPolicy {
+        vmpl?: (number|null);
+        guestPolicy?: (proto.IGuestPolicy|null);
+        minimumTcbPolicies?: (number|null);
+        platformPolicy?: (proto.IPlatformPolicy|null);
+    }
+
+    class AmdSevSnpPolicy implements IAmdSevSnpPolicy {
+        constructor(p?: proto.IAmdSevSnpPolicy);
+        public vmpl?: (number|null);
+        public guestPolicy?: (proto.IGuestPolicy|null);
+        public minimumTcbPolicies?: (number|null);
+        public platformPolicy?: (proto.IPlatformPolicy|null);
+        public _vmpl?: "vmpl";
+        public _guestPolicy?: "guestPolicy";
+        public _minimumTcbPolicies?: "minimumTcbPolicies";
+        public _platformPolicy?: "platformPolicy";
+        public static create(properties?: proto.IAmdSevSnpPolicy): proto.AmdSevSnpPolicy;
+        public static encode(m: proto.IAmdSevSnpPolicy, w?: $protobuf.Writer): $protobuf.Writer;
+        public static decode(r: ($protobuf.Reader|Uint8Array), l?: number): proto.AmdSevSnpPolicy;
+        public static fromObject(d: { [k: string]: any }): proto.AmdSevSnpPolicy;
+        public static toObject(m: proto.AmdSevSnpPolicy, o?: $protobuf.IConversionOptions): { [k: string]: any };
+        public toJSON(): { [k: string]: any };
+        public static getTypeUrl(typeUrlPrefix?: string): string;
+    }
+
+    interface IAppraisalPolicy {
+        tcbs?: (proto.ITeePlatformTcb[]|null);
+        artifactPolicies?: (number|null);
+        allowUnknownArtifacts?: (boolean|null);
+    }
+
+    class AppraisalPolicy implements IAppraisalPolicy {
+        constructor(p?: proto.IAppraisalPolicy);
+        public tcbs?: (proto.ITeePlatformTcb[]|null);
+        public artifactPolicies?: (number|null);
+        public allowUnknownArtifacts?: (boolean|null);
+        public _artifactPolicies?: "artifactPolicies";
+        public _allowUnknownArtifacts?: "allowUnknownArtifacts";
+        public static create(properties?: proto.IAppraisalPolicy): proto.AppraisalPolicy;
+        public static encode(m: proto.IAppraisalPolicy, w?: $protobuf.Writer): $protobuf.Writer;
+        public static decode(r: ($protobuf.Reader|Uint8Array), l?: number): proto.AppraisalPolicy;
+        public static fromObject(d: { [k: string]: any }): proto.AppraisalPolicy;
+        public static toObject(m: proto.AppraisalPolicy, o?: $protobuf.IConversionOptions): { [k: string]: any };
+        public toJSON(): { [k: string]: any };
+        public static getTypeUrl(typeUrlPrefix?: string): string;
+    }
+
+    interface IArtifactPolicy {
+        namespaces?: (string[]|null);
+        validityTimeS?: (number|Long|null);
+        isOptional?: (boolean|null);
+        validatorCtx?: (Uint8Array|null);
+    }
+
+    class ArtifactPolicy implements IArtifactPolicy {
+        constructor(p?: proto.IArtifactPolicy);
+        public namespaces?: (string[]|null);
+        public validityTimeS?: (number|Long|null);
+        public isOptional?: (boolean|null);
+        public validatorCtx?: (Uint8Array|null);
+        public _validityTimeS?: "validityTimeS";
+        public _isOptional?: "isOptional";
+        public _validatorCtx?: "validatorCtx";
+        public static create(properties?: proto.IArtifactPolicy): proto.ArtifactPolicy;
+        public static encode(m: proto.IArtifactPolicy, w?: $protobuf.Writer): $protobuf.Writer;
+        public static decode(r: ($protobuf.Reader|Uint8Array), l?: number): proto.ArtifactPolicy;
+        public static fromObject(d: { [k: string]: any }): proto.ArtifactPolicy;
+        public static toObject(m: proto.ArtifactPolicy, o?: $protobuf.IConversionOptions): { [k: string]: any };
+        public toJSON(): { [k: string]: any };
+        public static getTypeUrl(typeUrlPrefix?: string): string;
+    }
+
+    interface IGuestPolicy {
+        debugAllowed?: (boolean|null);
+        smtAllowed?: (boolean|null);
+        migrateMaAllowed?: (boolean|null);
+        pageSwapDisable?: (boolean|null);
+    }
+
+    class GuestPolicy implements IGuestPolicy {
+        constructor(p?: proto.IGuestPolicy);
+        public debugAllowed?: (boolean|null);
+        public smtAllowed?: (boolean|null);
+        public migrateMaAllowed?: (boolean|null);
+        public pageSwapDisable?: (boolean|null);
+        public _debugAllowed?: "debugAllowed";
+        public _smtAllowed?: "smtAllowed";
+        public _migrateMaAllowed?: "migrateMaAllowed";
+        public _pageSwapDisable?: "pageSwapDisable";
+        public static create(properties?: proto.IGuestPolicy): proto.GuestPolicy;
+        public static encode(m: proto.IGuestPolicy, w?: $protobuf.Writer): $protobuf.Writer;
+        public static decode(r: ($protobuf.Reader|Uint8Array), l?: number): proto.GuestPolicy;
+        public static fromObject(d: { [k: string]: any }): proto.GuestPolicy;
+        public static toObject(m: proto.GuestPolicy, o?: $protobuf.IConversionOptions): { [k: string]: any };
+        public toJSON(): { [k: string]: any };
+        public static getTypeUrl(typeUrlPrefix?: string): string;
+    }
+
+    interface ILocalServiceStream {
+        streamId?: (string|null);
+        payloadEgress?: (Uint8Array|null);
+        payloadIngress?: (Uint8Array|null);
+    }
+
+    class LocalServiceStream implements ILocalServiceStream {
+        constructor(p?: proto.ILocalServiceStream);
+        public streamId?: (string|null);
+        public payloadEgress?: (Uint8Array|null);
+        public payloadIngress?: (Uint8Array|null);
+        public _streamId?: "streamId";
+        public _payloadEgress?: "payloadEgress";
+        public _payloadIngress?: "payloadIngress";
+        public static create(properties?: proto.ILocalServiceStream): proto.LocalServiceStream;
+        public static encode(m: proto.ILocalServiceStream, w?: $protobuf.Writer): $protobuf.Writer;
+        public static decode(r: ($protobuf.Reader|Uint8Array), l?: number): proto.LocalServiceStream;
+        public static fromObject(d: { [k: string]: any }): proto.LocalServiceStream;
+        public static toObject(m: proto.LocalServiceStream, o?: $protobuf.IConversionOptions): { [k: string]: any };
+        public toJSON(): { [k: string]: any };
+        public static getTypeUrl(typeUrlPrefix?: string): string;
+    }
+
+    interface IMinimumTcbPolicy {
+        minimumBootLoader?: (number|null);
+        minimumTee?: (number|null);
+        minimumSnp?: (number|null);
+        minimumMicrocode?: (number|null);
+        minimumFmc?: (number|null);
+    }
+
+    class MinimumTcbPolicy implements IMinimumTcbPolicy {
+        constructor(p?: proto.IMinimumTcbPolicy);
+        public minimumBootLoader?: (number|null);
+        public minimumTee?: (number|null);
+        public minimumSnp?: (number|null);
+        public minimumMicrocode?: (number|null);
+        public minimumFmc?: (number|null);
+        public _minimumBootLoader?: "minimumBootLoader";
+        public _minimumTee?: "minimumTee";
+        public _minimumSnp?: "minimumSnp";
+        public _minimumMicrocode?: "minimumMicrocode";
+        public _minimumFmc?: "minimumFmc";
+        public static create(properties?: proto.IMinimumTcbPolicy): proto.MinimumTcbPolicy;
+        public static encode(m: proto.IMinimumTcbPolicy, w?: $protobuf.Writer): $protobuf.Writer;
+        public static decode(r: ($protobuf.Reader|Uint8Array), l?: number): proto.MinimumTcbPolicy;
+        public static fromObject(d: { [k: string]: any }): proto.MinimumTcbPolicy;
+        public static toObject(m: proto.MinimumTcbPolicy, o?: $protobuf.IConversionOptions): { [k: string]: any };
+        public toJSON(): { [k: string]: any };
+        public static getTypeUrl(typeUrlPrefix?: string): string;
+    }
+
+    interface INodeIdentity {
+        nodeIdentityType?: (number|null);
+        nodeIdentity?: (Uint8Array|null);
+    }
+
+    class NodeIdentity implements INodeIdentity {
+        constructor(p?: proto.INodeIdentity);
+        public nodeIdentityType?: (number|null);
+        public nodeIdentity?: (Uint8Array|null);
+        public _nodeIdentityType?: "nodeIdentityType";
+        public _nodeIdentity?: "nodeIdentity";
+        public static create(properties?: proto.INodeIdentity): proto.NodeIdentity;
+        public static encode(m: proto.INodeIdentity, w?: $protobuf.Writer): $protobuf.Writer;
+        public static decode(r: ($protobuf.Reader|Uint8Array), l?: number): proto.NodeIdentity;
+        public static fromObject(d: { [k: string]: any }): proto.NodeIdentity;
+        public static toObject(m: proto.NodeIdentity, o?: $protobuf.IConversionOptions): { [k: string]: any };
+        public toJSON(): { [k: string]: any };
+        public static getTypeUrl(typeUrlPrefix?: string): string;
+    }
+
+    interface INodeToken {
+        nodeToken?: (Uint8Array|null);
+    }
+
+    class NodeToken implements INodeToken {
+        constructor(p?: proto.INodeToken);
+        public nodeToken?: (Uint8Array|null);
+        public _nodeToken?: "nodeToken";
+        public static create(properties?: proto.INodeToken): proto.NodeToken;
+        public static encode(m: proto.INodeToken, w?: $protobuf.Writer): $protobuf.Writer;
+        public static decode(r: ($protobuf.Reader|Uint8Array), l?: number): proto.NodeToken;
+        public static fromObject(d: { [k: string]: any }): proto.NodeToken;
+        public static toObject(m: proto.NodeToken, o?: $protobuf.IConversionOptions): { [k: string]: any };
+        public toJSON(): { [k: string]: any };
+        public static getTypeUrl(typeUrlPrefix?: string): string;
+    }
+
+    interface IPlatformPolicy {
+        aliasCheckComplete?: (boolean|null);
+    }
+
+    class PlatformPolicy implements IPlatformPolicy {
+        constructor(p?: proto.IPlatformPolicy);
+        public aliasCheckComplete?: (boolean|null);
+        public _aliasCheckComplete?: "aliasCheckComplete";
+        public static create(properties?: proto.IPlatformPolicy): proto.PlatformPolicy;
+        public static encode(m: proto.IPlatformPolicy, w?: $protobuf.Writer): $protobuf.Writer;
+        public static decode(r: ($protobuf.Reader|Uint8Array), l?: number): proto.PlatformPolicy;
+        public static fromObject(d: { [k: string]: any }): proto.PlatformPolicy;
+        public static toObject(m: proto.PlatformPolicy, o?: $protobuf.IConversionOptions): { [k: string]: any };
+        public toJSON(): { [k: string]: any };
+        public static getTypeUrl(typeUrlPrefix?: string): string;
+    }
+
+    interface IPolicy {
+        sevSnpPolicy?: (proto.IAmdSevSnpPolicy|null);
+        transparencyPolicy?: (proto.ITransparencyPolicy|null);
+        currentTime?: (number|Long|null);
+        trustedNodePolicy?: (proto.ITrustedNodePolicy|null);
+        requestTransparencyReport?: (boolean|null);
+        requestTransparencyReportLocalServices?: (boolean|null);
+    }
+
+    class Policy implements IPolicy {
+        constructor(p?: proto.IPolicy);
+        public sevSnpPolicy?: (proto.IAmdSevSnpPolicy|null);
+        public transparencyPolicy?: (proto.ITransparencyPolicy|null);
+        public currentTime?: (number|Long|null);
+        public trustedNodePolicy?: (proto.ITrustedNodePolicy|null);
+        public requestTransparencyReport?: (boolean|null);
+        public requestTransparencyReportLocalServices?: (boolean|null);
+        public _sevSnpPolicy?: "sevSnpPolicy";
+        public _transparencyPolicy?: "transparencyPolicy";
+        public _currentTime?: "currentTime";
+        public _trustedNodePolicy?: "trustedNodePolicy";
+        public _requestTransparencyReport?: "requestTransparencyReport";
+        public _requestTransparencyReportLocalServices?: "requestTransparencyReportLocalServices";
+        public static create(properties?: proto.IPolicy): proto.Policy;
+        public static encode(m: proto.IPolicy, w?: $protobuf.Writer): $protobuf.Writer;
+        public static decode(r: ($protobuf.Reader|Uint8Array), l?: number): proto.Policy;
+        public static fromObject(d: { [k: string]: any }): proto.Policy;
+        public static toObject(m: proto.Policy, o?: $protobuf.IConversionOptions): { [k: string]: any };
+        public toJSON(): { [k: string]: any };
+        public static getTypeUrl(typeUrlPrefix?: string): string;
+    }
+
+    interface IRevocationPolicy {
+        transparencyPolicy?: (proto.ITransparencyPolicy|null);
+    }
+
+    class RevocationPolicy implements IRevocationPolicy {
+        constructor(p?: proto.IRevocationPolicy);
+        public transparencyPolicy?: (proto.ITransparencyPolicy|null);
+        public _transparencyPolicy?: "transparencyPolicy";
+        public static create(properties?: proto.IRevocationPolicy): proto.RevocationPolicy;
+        public static encode(m: proto.IRevocationPolicy, w?: $protobuf.Writer): $protobuf.Writer;
+        public static decode(r: ($protobuf.Reader|Uint8Array), l?: number): proto.RevocationPolicy;
+        public static fromObject(d: { [k: string]: any }): proto.RevocationPolicy;
+        public static toObject(m: proto.RevocationPolicy, o?: $protobuf.IConversionOptions): { [k: string]: any };
+        public toJSON(): { [k: string]: any };
+        public static getTypeUrl(typeUrlPrefix?: string): string;
+    }
+
+    interface ITeePlatformTcb {
+        amdSevSnp?: (proto.IAmdSevSnpPolicy|null);
+    }
+
+    class TeePlatformTcb implements ITeePlatformTcb {
+        constructor(p?: proto.ITeePlatformTcb);
+        public amdSevSnp?: (proto.IAmdSevSnpPolicy|null);
+        public _amdSevSnp?: "amdSevSnp";
+        public static create(properties?: proto.ITeePlatformTcb): proto.TeePlatformTcb;
+        public static encode(m: proto.ITeePlatformTcb, w?: $protobuf.Writer): $protobuf.Writer;
+        public static decode(r: ($protobuf.Reader|Uint8Array), l?: number): proto.TeePlatformTcb;
+        public static fromObject(d: { [k: string]: any }): proto.TeePlatformTcb;
+        public static toObject(m: proto.TeePlatformTcb, o?: $protobuf.IConversionOptions): { [k: string]: any };
+        public toJSON(): { [k: string]: any };
+        public static getTypeUrl(typeUrlPrefix?: string): string;
+    }
+
+    interface ITransparencyPolicy {
+        trustedKeys?: (Uint8Array[]|null);
+    }
+
+    class TransparencyPolicy implements ITransparencyPolicy {
+        constructor(p?: proto.ITransparencyPolicy);
+        public trustedKeys?: (Uint8Array[]|null);
+        public static create(properties?: proto.ITransparencyPolicy): proto.TransparencyPolicy;
+        public static encode(m: proto.ITransparencyPolicy, w?: $protobuf.Writer): $protobuf.Writer;
+        public static decode(r: ($protobuf.Reader|Uint8Array), l?: number): proto.TransparencyPolicy;
+        public static fromObject(d: { [k: string]: any }): proto.TransparencyPolicy;
+        public static toObject(m: proto.TransparencyPolicy, o?: $protobuf.IConversionOptions): { [k: string]: any };
+        public toJSON(): { [k: string]: any };
+        public static getTypeUrl(typeUrlPrefix?: string): string;
+    }
+
+    interface ITransparencyReport {
+        attestationBundles?: (Uint8Array[]|null);
+        localServiceStreams?: (proto.ILocalServiceStream[]|null);
+    }
+
+    class TransparencyReport implements ITransparencyReport {
+        constructor(p?: proto.ITransparencyReport);
+        public attestationBundles?: (Uint8Array[]|null);
+        public localServiceStreams?: (proto.ILocalServiceStream[]|null);
+        public static create(properties?: proto.ITransparencyReport): proto.TransparencyReport;
+        public static encode(m: proto.ITransparencyReport, w?: $protobuf.Writer): $protobuf.Writer;
+        public static decode(r: ($protobuf.Reader|Uint8Array), l?: number): proto.TransparencyReport;
+        public static fromObject(d: { [k: string]: any }): proto.TransparencyReport;
+        public static toObject(m: proto.TransparencyReport, o?: $protobuf.IConversionOptions): { [k: string]: any };
+        public toJSON(): { [k: string]: any };
+        public static getTypeUrl(typeUrlPrefix?: string): string;
+    }
+
+    interface ITrustedNode {
+        nodeServiceName?: (string|null);
+        nodeIdentity?: (proto.INodeIdentity|null);
+        nodeToken?: (proto.INodeToken|null);
+        trustedNodes?: (proto.ITrustedNode[]|null);
+    }
+
+    class TrustedNode implements ITrustedNode {
+        constructor(p?: proto.ITrustedNode);
+        public nodeServiceName?: (string|null);
+        public nodeIdentity?: (proto.INodeIdentity|null);
+        public nodeToken?: (proto.INodeToken|null);
+        public trustedNodes?: (proto.ITrustedNode[]|null);
+        public _nodeServiceName?: "nodeServiceName";
+        public _nodeIdentity?: "nodeIdentity";
+        public _nodeToken?: "nodeToken";
+        public static create(properties?: proto.ITrustedNode): proto.TrustedNode;
+        public static encode(m: proto.ITrustedNode, w?: $protobuf.Writer): $protobuf.Writer;
+        public static decode(r: ($protobuf.Reader|Uint8Array), l?: number): proto.TrustedNode;
+        public static fromObject(d: { [k: string]: any }): proto.TrustedNode;
+        public static toObject(m: proto.TrustedNode, o?: $protobuf.IConversionOptions): { [k: string]: any };
+        public toJSON(): { [k: string]: any };
+        public static getTypeUrl(typeUrlPrefix?: string): string;
+    }
+
+    interface ITrustedNodePolicy {
+        requestName?: (string|null);
+        trustedNodes?: (proto.ITrustedNode[]|null);
+    }
+
+    class TrustedNodePolicy implements ITrustedNodePolicy {
+        constructor(p?: proto.ITrustedNodePolicy);
+        public requestName?: (string|null);
+        public trustedNodes?: (proto.ITrustedNode[]|null);
+        public _requestName?: "requestName";
+        public static create(properties?: proto.ITrustedNodePolicy): proto.TrustedNodePolicy;
+        public static encode(m: proto.ITrustedNodePolicy, w?: $protobuf.Writer): $protobuf.Writer;
+        public static decode(r: ($protobuf.Reader|Uint8Array), l?: number): proto.TrustedNodePolicy;
+        public static fromObject(d: { [k: string]: any }): proto.TrustedNodePolicy;
+        public static toObject(m: proto.TrustedNodePolicy, o?: $protobuf.IConversionOptions): { [k: string]: any };
+        public toJSON(): { [k: string]: any };
+        public static getTypeUrl(typeUrlPrefix?: string): string;
+    }
+
+    interface IWasaPairingOffer {
+        version?: (number|null);
+        pairingRoutingToken?: (string|null);
+        suites?: (proto.IWasaPairingSuiteOffer[]|null);
+    }
+
+    class WasaPairingOffer implements IWasaPairingOffer {
+        constructor(p?: proto.IWasaPairingOffer);
+        public version?: (number|null);
+        public pairingRoutingToken?: (string|null);
+        public suites?: (proto.IWasaPairingSuiteOffer[]|null);
+        public _version?: "version";
+        public _pairingRoutingToken?: "pairingRoutingToken";
+        public static create(properties?: proto.IWasaPairingOffer): proto.WasaPairingOffer;
+        public static encode(m: proto.IWasaPairingOffer, w?: $protobuf.Writer): $protobuf.Writer;
+        public static decode(r: ($protobuf.Reader|Uint8Array), l?: number): proto.WasaPairingOffer;
+        public static fromObject(d: { [k: string]: any }): proto.WasaPairingOffer;
+        public static toObject(m: proto.WasaPairingOffer, o?: $protobuf.IConversionOptions): { [k: string]: any };
+        public toJSON(): { [k: string]: any };
+        public static getTypeUrl(typeUrlPrefix?: string): string;
+    }
+
+    interface IWasaPairingSuiteOffer {
+        suite?: (number|null);
+        classicalPublicKey?: (Uint8Array|null);
+        pqPublicKey?: (Uint8Array|null);
+        pqKeyHash?: (Uint8Array|null);
+    }
+
+    class WasaPairingSuiteOffer implements IWasaPairingSuiteOffer {
+        constructor(p?: proto.IWasaPairingSuiteOffer);
+        public suite?: (number|null);
+        public classicalPublicKey?: (Uint8Array|null);
+        public pqPublicKey?: (Uint8Array|null);
+        public pqKeyHash?: (Uint8Array|null);
+        public _suite?: "suite";
+        public _classicalPublicKey?: "classicalPublicKey";
+        public _pqPublicKey?: "pqPublicKey";
+        public _pqKeyHash?: "pqKeyHash";
+        public static create(properties?: proto.IWasaPairingSuiteOffer): proto.WasaPairingSuiteOffer;
+        public static encode(m: proto.IWasaPairingSuiteOffer, w?: $protobuf.Writer): $protobuf.Writer;
+        public static decode(r: ($protobuf.Reader|Uint8Array), l?: number): proto.WasaPairingSuiteOffer;
+        public static fromObject(d: { [k: string]: any }): proto.WasaPairingSuiteOffer;
+        public static toObject(m: proto.WasaPairingSuiteOffer, o?: $protobuf.IConversionOptions): { [k: string]: any };
+        public toJSON(): { [k: string]: any };
+        public static getTypeUrl(typeUrlPrefix?: string): string;
+    }
+
+    namespace AttestPolicy {
+        interface ITrustedNode {
+            nodeServiceName?: (string|null);
+            nodeIdentity?: (proto.AttestPolicy.INodeIdentity|null);
+            nodeToken?: (proto.AttestPolicy.INodeToken|null);
+        }
+
+        class TrustedNode implements ITrustedNode {
+            constructor(p?: proto.AttestPolicy.ITrustedNode);
+            public nodeServiceName?: (string|null);
+            public nodeIdentity?: (proto.AttestPolicy.INodeIdentity|null);
+            public nodeToken?: (proto.AttestPolicy.INodeToken|null);
+            public _nodeServiceName?: "nodeServiceName";
+            public _nodeIdentity?: "nodeIdentity";
+            public _nodeToken?: "nodeToken";
+            public static create(properties?: proto.AttestPolicy.ITrustedNode): proto.AttestPolicy.TrustedNode;
+            public static encode(m: proto.AttestPolicy.ITrustedNode, w?: $protobuf.Writer): $protobuf.Writer;
+            public static decode(r: ($protobuf.Reader|Uint8Array), l?: number): proto.AttestPolicy.TrustedNode;
+            public static fromObject(d: { [k: string]: any }): proto.AttestPolicy.TrustedNode;
+            public static toObject(m: proto.AttestPolicy.TrustedNode, o?: $protobuf.IConversionOptions): { [k: string]: any };
+            public toJSON(): { [k: string]: any };
+            public static getTypeUrl(typeUrlPrefix?: string): string;
+        }
+
+
+        interface INodeToken {
+            nodeToken?: (Uint8Array|null);
+        }
+
+        class NodeToken implements INodeToken {
+            constructor(p?: proto.AttestPolicy.INodeToken);
+            public nodeToken?: (Uint8Array|null);
+            public _nodeToken?: "nodeToken";
+            public static create(properties?: proto.AttestPolicy.INodeToken): proto.AttestPolicy.NodeToken;
+            public static encode(m: proto.AttestPolicy.INodeToken, w?: $protobuf.Writer): $protobuf.Writer;
+            public static decode(r: ($protobuf.Reader|Uint8Array), l?: number): proto.AttestPolicy.NodeToken;
+            public static fromObject(d: { [k: string]: any }): proto.AttestPolicy.NodeToken;
+            public static toObject(m: proto.AttestPolicy.NodeToken, o?: $protobuf.IConversionOptions): { [k: string]: any };
+            public toJSON(): { [k: string]: any };
+            public static getTypeUrl(typeUrlPrefix?: string): string;
+        }
+
+
+        interface INodeIdentity {
+            nodeIdentityType?: (number|null);
+            nodeIdentity?: (Uint8Array|null);
+        }
+
+        class NodeIdentity implements INodeIdentity {
+            constructor(p?: proto.AttestPolicy.INodeIdentity);
+            public nodeIdentityType?: (number|null);
+            public nodeIdentity?: (Uint8Array|null);
+            public _nodeIdentityType?: "nodeIdentityType";
+            public _nodeIdentity?: "nodeIdentity";
+            public static create(properties?: proto.AttestPolicy.INodeIdentity): proto.AttestPolicy.NodeIdentity;
+            public static encode(m: proto.AttestPolicy.INodeIdentity, w?: $protobuf.Writer): $protobuf.Writer;
+            public static decode(r: ($protobuf.Reader|Uint8Array), l?: number): proto.AttestPolicy.NodeIdentity;
+            public static fromObject(d: { [k: string]: any }): proto.AttestPolicy.NodeIdentity;
+            public static toObject(m: proto.AttestPolicy.NodeIdentity, o?: $protobuf.IConversionOptions): { [k: string]: any };
+            public toJSON(): { [k: string]: any };
+            public static getTypeUrl(typeUrlPrefix?: string): string;
+        }
+
+
+    }
 
     interface IReportingTokenInfo {
         reportingTagTimestamp?: (number|Long|null);
