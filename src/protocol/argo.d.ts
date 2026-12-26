@@ -88,6 +88,7 @@ export interface ArgoSlicedMessage {
 
 export interface ArgoDecodeOptions {
     strict?: boolean;
+    maxDepth?: number;
 }
 
 export declare const ArgoLabel: {
