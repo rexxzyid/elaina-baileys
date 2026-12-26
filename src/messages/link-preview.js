@@ -44,7 +44,9 @@ export const getUrlInfo = async (text, opts = {
             headers: opts.fetchOpts?.headers
         });
         if (info && 'title' in info && info.title) {
-            const image = Array.isArray(info.images) ? info.images[0] : undefined;
+            const image = Array.isArray(info.images)
+                ? info.images.find(item => typeof item === 'string' && item.trim())
+                : undefined;
             const urlInfo = {
                 'canonical-url': info.url,
                 'matched-text': text,

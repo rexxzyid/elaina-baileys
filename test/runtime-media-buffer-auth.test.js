@@ -130,6 +130,14 @@ test('libsignal deleteSession resolves PN JIDs to their LID wire session address
     await repo.deleteSession(['777666@lid']);
     assert.equal(store.has('session:777666_1.0'), false);
     repo.close();
+
+    const offlineRepo = makeLibSignalRepository({ creds, keys }, silentLogger, async () => {
+        throw new Error('Connection Closed');
+    });
+    await keys.set({ session: { '628222.0': { dummy: 'offline-pn-session' } } });
+    await offlineRepo.deleteSession(['628222@s.whatsapp.net']);
+    assert.equal(store.has('session:628222.0'), false);
+    offlineRepo.close();
 });
 
 test('useRedisAuthState uses non-blocking SCAN or scanIterator when available', async () => {

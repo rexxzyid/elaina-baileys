@@ -110,6 +110,7 @@ export async function useRedisAuthState(opts = {}) {
             }
             if (commands.scan) {
                 let cursor = '0';
+                const visitedCursors = new Set(['0']);
                 const seen = new Set();
                 do {
                     const reply = isNodeRedis
@@ -122,11 +123,16 @@ export async function useRedisAuthState(opts = {}) {
                             seen.add(key);
                         }
                     }
-                    if (nextCursor === cursor) {
+                    if (nextCursor === undefined || nextCursor === null) {
                         break;
                     }
+                    const nextKey = String(nextCursor);
+                    if (nextKey === '0' || visitedCursors.has(nextKey)) {
+                        break;
+                    }
+                    visitedCursors.add(nextKey);
                     cursor = nextCursor;
-                } while (cursor !== undefined && cursor !== null && String(cursor) !== '0');
+                } while (true);
                 if (seen.size) {
                     await client[commands.del]([...seen]);
                 }
