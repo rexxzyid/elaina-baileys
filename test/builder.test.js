@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { proto } from '../WAProto/index.js';
-import { A2UI_BASIC_CATALOG, A2UI_VERSION, A2UI_FORM_LIMITS, A2UI_FORM_NATIVE_FLOW, A2UI_FORM_PAYLOAD_TYPE, A2UI_FORM_ROOT_ID, A2UI_FORM_VERSION, AI_RICH_SUBMESSAGE_CODE, AI_RICH_SUBMESSAGE_CONTENT_ITEMS, AI_RICH_SUBMESSAGE_DYNAMIC, AI_RICH_SUBMESSAGE_GRID_IMAGE, AI_RICH_SUBMESSAGE_INLINE_IMAGE, AI_RICH_SUBMESSAGE_KINDS, AI_RICH_SUBMESSAGE_LATEX, AI_RICH_SUBMESSAGE_MAP, AI_RICH_SUBMESSAGE_TABLE, AI_RICH_SUBMESSAGE_TEXT, AIRichMessage, aiRichCode, aiRichDynamic, aiRichGridImage, aiRichInlineImage, aiRichLatex, aiRichMap, aiRichSubmessage, aiRichTable, BLOKS_A2UI_TYPE, a2uiCard, a2uiChoices, a2uiChoicePicker, a2uiColumn, a2uiCompositePillWithChoicePicker, a2uiConfirmation, a2uiFallback, a2uiForm, a2uiFormNativeFlow, a2uiFormPayload, a2uiImage, a2uiInfoCard, a2uiInputFields, a2uiListCard, a2uiRow, a2uiSurface, a2uiText, a2uiWidget, buildA2UISection, decodeBloksWidget, parseA2UIFormAnswers, sendA2UI, sendA2UIBloks, sendA2UIForm, sendAIRichMessage, autoHeight, HTML_APP_BRIDGE, AI_RICH_PRIMITIVES, BLOKS_A2UI_REPLY_ACTION, BLOKS_A2UI_SUPPORTED_ELEMENTS, bloksSection, bloksWidget, decodeAIRich, sendBloksWidget, AI_RICH_INLINE_ENTITIES, AI_RICH_SECTION_TYPENAME, EMBEDDED_SCREEN_PRESENTATION, EMBEDDED_SCREEN_TABBED_TYPENAME, SourceProvider, botSourcesMetadata, embeddedScreen, embeddedTab, embeddedTabbedContent, htmlSection, readEmbeddedSections, readEmbeddedTabs, readRichMessage, HTML_MIME_TYPE, fileLinkSection, fileSection, sendHtmlDocument, FooterActionType, footerActionSection, AI_RICH_HTML_PRIMITIVE, AI_RICH_PRIMITIVES_WEB_RENDERED, lockHeight, sendHtmlApp, AI_RICH_ITEMS, AI_RICH_LAYOUTS } from '../src/MessageBuilder/extras.js';
+import { A2UI_BASIC_CATALOG, A2UI_VERSION, A2UI_FORM_LIMITS, A2UI_FORM_NATIVE_FLOW, A2UI_FORM_PAYLOAD_TYPE, A2UI_FORM_ROOT_ID, A2UI_FORM_VERSION, AI_RICH_SUBMESSAGE_CODE, AI_RICH_SUBMESSAGE_CONTENT_ITEMS, AI_RICH_SUBMESSAGE_DYNAMIC, AI_RICH_SUBMESSAGE_GRID_IMAGE, AI_RICH_SUBMESSAGE_INLINE_IMAGE, AI_RICH_SUBMESSAGE_KINDS, AI_RICH_SUBMESSAGE_LATEX, AI_RICH_SUBMESSAGE_MAP, AI_RICH_SUBMESSAGE_TABLE, AI_RICH_SUBMESSAGE_TEXT, AIRichMessage, aiRichCode, aiRichDynamic, aiRichGridImage, aiRichInlineImage, aiRichLatex, aiRichMap, aiRichSubmessage, aiRichTable, BLOKS_A2UI_TYPE, a2uiCard, a2uiChoices, a2uiChoicePicker, a2uiColumn, a2uiCompositePillWithChoicePicker, a2uiConfirmation, a2uiFallback, a2uiForm, a2uiFormNativeFlow, a2uiFormPayload, a2uiImage, a2uiInfoCard, a2uiInputFields, a2uiListCard, a2uiRow, a2uiSurface, a2uiText, a2uiWidget, buildA2UISection, decodeBloksWidget, parseA2UIFormAnswers, sendA2UI, sendA2UIBloks, sendA2UIForm, sendAIRichMessage, autoHeight, HTML_APP_BRIDGE, AI_RICH_PRIMITIVES, AI_RICH_HTML_CARD_PRIMITIVE, BrowserTaskState, MuseConnectorAction, SpaceCardSource, SpaceCardStatus, SecureCredentialRequestStatus, ClientResolvedValueType, EventDetailsItemType, encryptedMediaItem, adsReferenceItem, clientResolvedValueItem, eventDetailsItem, eventEntityItem, p13nTransparencySectionContent, selectableTextItem, weatherWidgetForecastItem, browserTaskSection, museConnectorActionCardSection, secureCredentialRequestSection, spaceCardSection, htmlCardSection, labelSection, listSection, selectableTextSection, weatherWidgetSection, writingBlockSection, nativeWidgetSection, declarativeUISection, localMediaSection, readAloudSection, sportsScheduleWidgetSection, BLOKS_A2UI_REPLY_ACTION, BLOKS_A2UI_SUPPORTED_ELEMENTS, bloksSection, bloksWidget, decodeAIRich, sendBloksWidget, AI_RICH_INLINE_ENTITIES, AI_RICH_SECTION_TYPENAME, EMBEDDED_SCREEN_PRESENTATION, EMBEDDED_SCREEN_TABBED_TYPENAME, SourceProvider, botSourcesMetadata, embeddedScreen, embeddedTab, embeddedTabbedContent, htmlSection, readEmbeddedSections, readEmbeddedTabs, readRichMessage, HTML_MIME_TYPE, fileLinkSection, fileSection, sendHtmlDocument, FooterActionType, footerActionSection, AI_RICH_HTML_PRIMITIVE, AI_RICH_PRIMITIVES_WEB_RENDERED, lockHeight, sendHtmlApp, AI_RICH_ITEMS, AI_RICH_LAYOUTS } from '../src/MessageBuilder/extras.js';
 import { AIRich, Button, Toolkit, ContentValidationError } from '../src/MessageBuilder/index.js';
 import { checkHtmlApp } from '../src/features/html-app.js';
 import { accountLinkingApp, accountLinkingSection, actionListRow, actionListSection, addonActionSection, calendarEvent, calendarWidgetSection, chainOfThoughtSection, chainingSuggestionSection, commentSection, compactEntitySection, contextualSourcesSection, customSection, locationPermissionSection, mapSection, mediaGridSection, mediaItem, multipleResponseSection, placeItem, plannerSnippetSection, plannerStep, productEntityItem, reminderSection, searchAdSection, searchPlannerSection, searchResultV2Section, sideBySideSurveyItem, socialEntityItem, sportsSection, threadSurfingItem, timestampPlaceholderSection, transparencySection, transparencySignal, videoSection, ActionListRowType, CompactEntityType, MapQueryStatus, MultipleResponseLayoutType, SearchPlannerStepStatus, SportsGameStatus, SportsLeague, forwardRichResponse, readSignedRichResponse, verifyRichResponseSignature } from '../src/MessageBuilder/metaai.js';
@@ -334,6 +334,199 @@ test('a2ui-form', async () => {
     await assert.rejects(() => sendA2UIForm(null, '2@s.whatsapp.net', payload), TypeError);
     await assert.rejects(() => sendA2UIForm(sock, '', payload), TypeError);
     await assert.rejects(() => sendA2UIForm(sock, '2@s.whatsapp.net', payload, { body: 1 }), TypeError);
+});
+
+test('genai-new-primitives', async () => {
+    const primitive = section => section.view_model.primitive;
+
+    assert.equal(BrowserTaskState.WORKING, 'WORKING');
+    assert.equal(MuseConnectorAction.CONNECT, 'CONNECT');
+    assert.equal(SpaceCardSource.LOCAL, 'LOCAL');
+    assert.equal(SpaceCardStatus.READY, 'READY');
+    assert.equal(SecureCredentialRequestStatus.PENDING, 'PENDING');
+    assert.equal(ClientResolvedValueType.VIEWER_NAME, 'VIEWER_NAME');
+    assert.equal(EventDetailsItemType.WEB_EVENT, 'WEB_EVENT');
+    assert.equal(AI_RICH_HTML_CARD_PRIMITIVE, 'GenAIHtmlCardPrimitive');
+
+    const screenshot = encryptedMediaItem({
+        directPath: '/v/t62.7118-24/abc',
+        mediaKey: 'a2V5',
+        fileSha256: 'c2hh',
+        fileEncSha256: 'ZW5j'
+    });
+    assert.deepEqual(screenshot, {
+        __typename: 'GenAIEncryptedMediaItem',
+        direct_path: '/v/t62.7118-24/abc',
+        media_key: 'a2V5',
+        file_sha256: 'c2hh',
+        file_enc_sha256: 'ZW5j'
+    });
+    assert.equal(AI_RICH_ITEMS.includes('GenAIEncryptedMediaItem'), true);
+
+    const browser = primitive(browserTaskSection({
+        browserTaskId: 'task-1',
+        title: 'Cari harga',
+        activityTitle: 'Membuka situs',
+        statusLabel: 'Berjalan',
+        state: BrowserTaskState.WORKING,
+        previewAvailable: true,
+        currentSite: { domain: 'example.com' },
+        encryptedScreenshot: screenshot,
+        updatedAtMs: 1700000000000,
+        version: 2
+    }));
+    assert.equal(browser.__typename, 'GenAIBrowserTaskPrimitive');
+    assert.equal(browser.browser_task_id, 'task-1');
+    assert.equal(browser.state, 'WORKING');
+    assert.equal(browser.preview_available, true);
+    assert.deepEqual(browser.current_site, { domain: 'example.com' });
+    assert.deepEqual(browser.encrypted_screenshot, screenshot);
+    assert.equal(browser.updated_at_ms, 1700000000000);
+    assert.equal(AI_RICH_PRIMITIVES.includes('GenAIBrowserTaskPrimitive'), true);
+    assert.equal(AI_RICH_PRIMITIVES_WEB_RENDERED.includes('GenAIBrowserTaskPrimitive'), true);
+
+    const connector = primitive(museConnectorActionCardSection({
+        title: 'Hubungkan Kalender',
+        subtitle: 'Google Calendar',
+        ctaLabel: 'Hubungkan',
+        action: MuseConnectorAction.CONNECT,
+        actionUrl: 'https://accounts.example.com/connect',
+        connectorId: 'calendar',
+        accountId: 'acc-1',
+        cardId: 'card-1',
+        imageUrl: 'https://cdn.example.com/icon.png',
+        scopeKey: 'scope-1',
+        status: 'READY'
+    }));
+    assert.equal(connector.__typename, 'GenAIMuseConnectorActionCardPrimitive');
+    assert.equal(connector.action, 'CONNECT');
+    assert.equal(connector.action_url, 'https://accounts.example.com/connect');
+    assert.equal(connector.connector_id, 'calendar');
+    assert.equal(AI_RICH_PRIMITIVES_WEB_RENDERED.includes('GenAIMuseConnectorActionCardPrimitive'), true);
+
+    const credential = primitive(secureCredentialRequestSection({
+        requestId: 'req-1',
+        title: 'Masuk ke akun',
+        subtitle: 'Diperlukan untuk melanjutkan',
+        host: 'example.com',
+        pageUrl: 'https://example.com/login',
+        fields: [{ id: 'username', name: 'username', label: 'Nama pengguna' }]
+    }));
+    assert.equal(credential.__typename, 'GenAISecureCredentialRequestPrimitive');
+    assert.equal(credential.request_id, 'req-1');
+    assert.equal(credential.page_url, 'https://example.com/login');
+    assert.equal(credential.status, 'PENDING');
+    assert.deepEqual(credential.fields, [{ id: 'username', name: 'username', label: 'Nama pengguna' }]);
+    assert.equal(AI_RICH_PRIMITIVES_WEB_RENDERED.includes('GenAISecureCredentialRequestPrimitive'), true);
+
+    const space = primitive(spaceCardSection({
+        displayName: 'Rencana Solo',
+        source: SpaceCardSource.SAVED,
+        artifactRef: 'artifact-1',
+        canOpen: true,
+        icon: encryptedMediaItem({ directPath: '/icon', mediaKey: 'k', fileSha256: 's', fileEncSha256: 'e', mimeType: 'image/png' }),
+        shareUrl: 'https://example.com/share',
+        slug: 'rencana-solo',
+        sourceUrl: 'https://example.com/source',
+        status: SpaceCardStatus.READY,
+        thumbnail: screenshot,
+        xmdsIcon: 'icon-name'
+    }));
+    assert.equal(space.__typename, 'GenAISpaceCardPrimitive');
+    assert.equal(space.display_name, 'Rencana Solo');
+    assert.equal(space.source, 'SAVED');
+    assert.equal(space.can_open, true);
+    assert.equal(space.icon.mime_type, 'image/png');
+    assert.equal(space.share_url, 'https://example.com/share');
+    assert.equal(space.xmds_icon, 'icon-name');
+    assert.equal(AI_RICH_PRIMITIVES_WEB_RENDERED.includes('GenAISpaceCardPrimitive'), true);
+
+    const htmlCard = primitive(htmlCardSection('<b>Halo</b>', { trustedSources: ['https://example.com'], title: 'Kartu' }));
+    assert.equal(htmlCard.__typename, 'GenAIHtmlCardPrimitive');
+    assert.equal(htmlCard.html_content, '<b>Halo</b>');
+    assert.deepEqual(htmlCard.trusted_sources, ['https://example.com']);
+    assert.equal(AI_RICH_PRIMITIVES.includes('GenAIHtmlCardPrimitive'), true);
+    assert.equal(AI_RICH_PRIMITIVES.includes(AI_RICH_HTML_PRIMITIVE), true);
+
+    const sections = [
+        labelSection('Label', { icon: 'star' }),
+        listSection(['Satu', { id: 'dua', text: 'Dua' }], { title: 'Daftar' }),
+        selectableTextSection('Pilih teks', { label: 'Teks', items: ['Opsi A', selectableTextItem({ id: 'b', text: 'Opsi B' })] }),
+        weatherWidgetSection({
+            title: 'Jakarta',
+            temperature: 30,
+            temperatureUnit: 'C',
+            weatherIcon: 'sun',
+            description: 'Cerah',
+            forecast: [weatherWidgetForecastItem({ id: '1', day: 'Senin', temperature: 30, temperatureUnit: 'C', weatherIcon: 'sun' })]
+        }),
+        writingBlockSection('Isi tulisan', { title: 'Tulisan' }),
+        nativeWidgetSection({ native_widget: { type: 'x' }, title: 'Native' }),
+        declarativeUISection({ title: 'Deklaratif', spec: { version: 1 } }),
+        localMediaSection({ url: '/data/user/0/file.jpg', mimetype: 'image/jpeg', title: 'Lokal' }),
+        readAloudSection('Bacakan teks ini', { label: 'Baca' }),
+        sportsScheduleWidgetSection({ title: 'Jadwal', league: 'NFL', matches: [{ id: 'm1' }] })
+    ];
+    for (const section of sections) {
+        assert.equal('__typename' in section, false);
+        assert.equal(section.view_model.__typename, 'GenAISingleLayoutViewModel');
+        assert.ok(AI_RICH_PRIMITIVES.includes(primitive(section).__typename), primitive(section).__typename);
+    }
+    assert.equal(primitive(sections[0]).label, 'Label');
+    assert.equal(primitive(sections[1]).items[0].text, 'Satu');
+    assert.equal(primitive(sections[2]).items[0].__typename, 'GenAISelectableTextItem');
+    assert.equal(primitive(sections[3]).temperature_unit, 'C');
+    assert.equal(primitive(sections[3]).forecast[0].__typename, 'GenAIWeatherWidgetForecastItem');
+    assert.equal(primitive(sections[7]).url, '/data/user/0/file.jpg');
+    assert.equal(primitive(sections[9]).matches.length, 1);
+
+    const items = [
+        adsReferenceItem({ displayName: 'Iklan' }),
+        clientResolvedValueItem({ value: 'Nama Viewer' }),
+        eventDetailsItem({ id: 'evt-1', title: 'Rapat', type: EventDetailsItemType.WEB_EVENT }),
+        eventEntityItem({ name: 'Rapat' }),
+        p13nTransparencySectionContent({ annotation: 'a', signals: [] }),
+        selectableTextItem({ id: '1', text: 'Opsi' }),
+        weatherWidgetForecastItem({ id: '1', day: 'Senin', temperature: 30 })
+    ];
+    for (const entry of items) {
+        assert.ok(AI_RICH_ITEMS.includes(entry.__typename), entry.__typename);
+    }
+    assert.equal(items[0].display_name, 'Iklan');
+    assert.equal(items[1].type, 'VIEWER_NAME');
+    assert.equal(items[2].type, 'WEB_EVENT');
+    assert.equal(items[3].name, 'Rapat');
+
+    assert.throws(() => browserTaskSection({ browserTaskId: '' }), TypeError);
+    assert.throws(() => browserTaskSection({ browserTaskId: 'x', state: 'UNKNOWN' }), TypeError);
+    assert.throws(() => museConnectorActionCardSection({
+        title: 'x',
+        connectorId: 'c',
+        action: 'CONNECT',
+        actionUrl: 'http://insecure.test'
+    }), TypeError);
+    assert.throws(() => museConnectorActionCardSection({
+        title: 'x',
+        connectorId: 'c',
+        action: 'UNKNOWN',
+        actionUrl: 'https://x.test'
+    }), TypeError);
+    assert.throws(() => secureCredentialRequestSection({
+        requestId: 'r',
+        title: 't',
+        host: 'h',
+        pageUrl: 'https://h.test',
+        fields: []
+    }), TypeError);
+    assert.throws(() => spaceCardSection({ displayName: 'x', source: 'UNKNOWN' }), TypeError);
+    assert.throws(() => htmlCardSection(''), TypeError);
+    assert.throws(() => labelSection(''), TypeError);
+    assert.throws(() => listSection('x'), TypeError);
+    assert.throws(() => selectableTextSection(''), TypeError);
+    assert.throws(() => weatherWidgetSection({ forecast: 'x' }), TypeError);
+    assert.throws(() => writingBlockSection(''), TypeError);
+    assert.throws(() => readAloudSection(''), TypeError);
+    assert.throws(() => sportsScheduleWidgetSection({ matches: 'x' }), TypeError);
 });
 
 test('airich-map', async () => {
@@ -1094,7 +1287,7 @@ test('metaai-sections', async () => {
         assert.equal(new Set(AI_RICH_PRIMITIVES).size, AI_RICH_PRIMITIVES.length, 'no duplicate primitives');
         assert.equal(new Set(AI_RICH_LAYOUTS).size, AI_RICH_LAYOUTS.length, 'no duplicate layouts');
         assert.equal(AI_RICH_PRIMITIVES.includes(AI_RICH_HTML_PRIMITIVE), true, 'the html primitive is part of the catalog');
-        assert.equal(new Set(AI_RICH_PRIMITIVES_WEB_RENDERED).size, 18, 'the web-rendered subset is eighteen');
+        assert.equal(new Set(AI_RICH_PRIMITIVES_WEB_RENDERED).size, 22, 'the web-rendered subset is twenty-two');
         for (const name of AI_RICH_PRIMITIVES_WEB_RENDERED) {
             assert.ok(AI_RICH_PRIMITIVES.includes(name), `${name} has to be in the full catalog too`);
         }

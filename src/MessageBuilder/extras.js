@@ -66,7 +66,22 @@ export const AI_RICH_PRIMITIVES = Object.freeze([
     'GenAIaeacdsnwHtmlPrimitive',
     'GenAIQuizPrimitive',
     'GenAIActionGroupPrimitive',
-    'GenAIFusedComparisonTablePrimitive'
+    'GenAIFusedComparisonTablePrimitive',
+    'GenAIBrowserTaskPrimitive',
+    'GenAIDeclarativeUIPrimitive',
+    'GenAIHtmlCardPrimitive',
+    'GenAILabelPrimitive',
+    'GenAIListPrimitive',
+    'GenAILocalMediaPrimitive',
+    'GenAIMuseConnectorActionCardPrimitive',
+    'GenAINativeWidgetPrimitive',
+    'GenAIReadAloudPrimitive',
+    'GenAISecureCredentialRequestPrimitive',
+    'GenAISelectableTextPrimitive',
+    'GenAISpaceCardPrimitive',
+    'GenAISportsScheduleWidgetPrimitive',
+    'GenAIWeatherWidgetPrimitive',
+    'GenAIWritingBlockPrimitive'
 ])
 
 export const AI_RICH_PRIMITIVE_INTERFACE = 'GenAIUXPrimitive'
@@ -93,11 +108,20 @@ export const AI_RICH_ITEMS = Object.freeze([
     'GenAISportsTeam',
     'GenAISportsVenue',
     'GenAISportsGroup',
-    'GenAIContextualSourcesViewModel'
+    'GenAIContextualSourcesViewModel',
+    'GenAIAdsReferenceItem',
+    'GenAIClientResolvedValueItem',
+    'GenAIEncryptedMediaItem',
+    'GenAIEventDetailsItem',
+    'GenAIEventEntityItem',
+    'GenAIP13NTransparencySectionContent',
+    'GenAISelectableTextItem',
+    'GenAIWeatherWidgetForecastItem'
 ])
 
 export const AI_RICH_HTML_PRIMITIVE = 'GenAIaeacdsnwHtmlPrimitive'
 export const AI_RICH_HTML_PRIMITIVE_CLASS = 'FOAHtmlPrimitive'
+export const AI_RICH_HTML_CARD_PRIMITIVE = 'GenAIHtmlCardPrimitive'
 
 export const AI_RICH_INLINE_ENTITIES = Object.freeze([
     'GenAIInlineLinkItem',
@@ -123,6 +147,10 @@ export const AI_RICH_PRIMITIVES_WEB_RENDERED = Object.freeze([
     'GenAIBotThinkingStatusPrimitive',
     'GenAIBotProgressStatusPrimitive',
     'GenAIMetaSubsQuotaUpsellPrimitive',
+    'GenAIBrowserTaskPrimitive',
+    'GenAIMuseConnectorActionCardPrimitive',
+    'GenAISecureCredentialRequestPrimitive',
+    'GenAISpaceCardPrimitive',
     'FOATextPrimitive',
     'FOABloksPrimitive'
 ])
@@ -757,6 +785,383 @@ export const footerActionSection = (actionType, { buttonText = '', url } = {}) =
         ...(url ? { cta_url: String(url) } : {}),
         __typename: 'GenAIFooterActionPrimitive'
     })
+}
+
+export const BrowserTaskState = Object.freeze({
+    COMPLETED: 'COMPLETED',
+    FAILED: 'FAILED',
+    NEEDS_USER: 'NEEDS_USER',
+    PAUSED: 'PAUSED',
+    QUEUED: 'QUEUED',
+    STARTING: 'STARTING',
+    STOPPED: 'STOPPED',
+    WAITING: 'WAITING',
+    WORKING: 'WORKING'
+})
+export const MuseConnectorAction = Object.freeze({ ADD_ACCOUNT: 'ADD_ACCOUNT', ADD_SCOPE: 'ADD_SCOPE', CONNECT: 'CONNECT' })
+export const SpaceCardSource = Object.freeze({ LOCAL: 'LOCAL', SAVED: 'SAVED' })
+export const SpaceCardStatus = Object.freeze({ CONSTRUCTING: 'CONSTRUCTING', READY: 'READY' })
+export const SecureCredentialRequestStatus = Object.freeze({ PENDING: 'PENDING' })
+export const ClientResolvedValueType = Object.freeze({ VIEWER_NAME: 'VIEWER_NAME' })
+export const EventDetailsItemType = Object.freeze({ FACEBOOK_EVENT: 'FACEBOOK_EVENT', WEB_EVENT: 'WEB_EVENT' })
+
+const nonEmptyText = (value, what) => {
+    if (typeof value !== 'string' || value.trim() === '') {
+        throw new TypeError(what + ' must be a non-empty string')
+    }
+    return value
+}
+
+const httpsUrl = (value, what) => {
+    if (typeof value !== 'string') {
+        throw new TypeError(what + ' must be an https url')
+    }
+    let parsed
+    try {
+        parsed = new URL(value)
+    }
+    catch {
+        throw new TypeError(what + ' must be an https url')
+    }
+    if (parsed.protocol !== 'https:' || !parsed.hostname) {
+        throw new TypeError(what + ' must be an https url')
+    }
+    return value
+}
+
+const primitiveSection = (typename, fields) => AIRich.newLayout('Single', { ...trimEmpty(fields), __typename: typename })
+const richItem = (typename, fields) => trimEmpty({ ...fields, __typename: typename })
+
+export const encryptedMediaItem = ({ directPath, mediaKey, fileSha256, fileEncSha256, mimeType, ...extra } = {}) =>
+    richItem('GenAIEncryptedMediaItem', {
+        direct_path: directPath,
+        media_key: mediaKey,
+        file_sha256: fileSha256,
+        file_enc_sha256: fileEncSha256,
+        mime_type: mimeType,
+        ...extra
+    })
+
+export const adsReferenceItem = ({ displayName, ...extra } = {}) => {
+    nonEmptyText(displayName, 'adsReferenceItem displayName')
+    return richItem('GenAIAdsReferenceItem', { display_name: displayName, ...extra })
+}
+
+export const clientResolvedValueItem = ({ type = ClientResolvedValueType.VIEWER_NAME, value, ...extra } = {}) => {
+    if (!Object.values(ClientResolvedValueType).includes(type)) {
+        throw new TypeError('clientResolvedValueItem type must be one of ' + Object.values(ClientResolvedValueType).join(', '))
+    }
+    nonEmptyText(value, 'clientResolvedValueItem value')
+    return richItem('GenAIClientResolvedValueItem', { type, value, ...extra })
+}
+
+export const eventDetailsItem = ({ id, title, type = EventDetailsItemType.WEB_EVENT, startTime, endTime, ...extra } = {}) => {
+    if (!Object.values(EventDetailsItemType).includes(type)) {
+        throw new TypeError('eventDetailsItem type must be one of ' + Object.values(EventDetailsItemType).join(', '))
+    }
+    return richItem('GenAIEventDetailsItem', {
+        ...(id !== undefined ? { id: String(id) } : {}),
+        title,
+        type,
+        start_time: startTime,
+        end_time: endTime,
+        ...extra
+    })
+}
+
+export const eventEntityItem = ({ name, ...extra } = {}) => {
+    nonEmptyText(name, 'eventEntityItem name')
+    return richItem('GenAIEventEntityItem', { name, ...extra })
+}
+
+export const p13nTransparencySectionContent = ({ annotation, signals = [], responseId, ...extra } = {}) => {
+    if (!Array.isArray(signals)) {
+        throw new TypeError('p13nTransparencySectionContent signals must be an array')
+    }
+    return richItem('GenAIP13NTransparencySectionContent', {
+        annotation,
+        signals,
+        response_id: responseId,
+        ...extra
+    })
+}
+
+export const selectableTextItem = ({ id, text, label, ...extra } = {}) => {
+    nonEmptyText(text, 'selectableTextItem text')
+    return richItem('GenAISelectableTextItem', {
+        ...(id !== undefined ? { id: String(id) } : {}),
+        text,
+        label,
+        ...extra
+    })
+}
+
+export const weatherWidgetForecastItem = ({ id, day, temperature, temperatureUnit, weatherIcon, ...extra } = {}) =>
+    richItem('GenAIWeatherWidgetForecastItem', {
+        ...(id !== undefined ? { id: String(id) } : {}),
+        day,
+        temperature,
+        temperature_unit: temperatureUnit,
+        weather_icon: weatherIcon,
+        ...extra
+    })
+
+export const browserTaskSection = ({
+    browserTaskId,
+    title,
+    activityTitle,
+    statusLabel,
+    terminalReason,
+    state,
+    status,
+    previewAvailable,
+    currentSite,
+    encryptedScreenshot,
+    updatedAtMs,
+    version,
+    ...extra
+} = {}) => {
+    nonEmptyText(browserTaskId, 'browserTaskSection browserTaskId')
+    if (state !== undefined && !Object.values(BrowserTaskState).includes(state)) {
+        throw new TypeError('browserTaskSection state must be one of ' + Object.values(BrowserTaskState).join(', '))
+    }
+    return primitiveSection('GenAIBrowserTaskPrimitive', {
+        browser_task_id: browserTaskId,
+        title,
+        activity_title: activityTitle,
+        status_label: statusLabel,
+        terminal_reason: terminalReason,
+        state,
+        status,
+        preview_available: previewAvailable,
+        current_site: currentSite,
+        encrypted_screenshot: encryptedScreenshot,
+        updated_at_ms: updatedAtMs,
+        version,
+        ...extra
+    })
+}
+
+export const museConnectorActionCardSection = ({
+    title,
+    subtitle,
+    ctaLabel,
+    action,
+    actionUrl,
+    connectorId,
+    accountId,
+    cardId,
+    imageUrl,
+    scopeKey,
+    status,
+    ...extra
+} = {}) => {
+    nonEmptyText(title, 'museConnectorActionCardSection title')
+    nonEmptyText(connectorId, 'museConnectorActionCardSection connectorId')
+    if (!Object.values(MuseConnectorAction).includes(action)) {
+        throw new TypeError('museConnectorActionCardSection action must be one of ' + Object.values(MuseConnectorAction).join(', '))
+    }
+    httpsUrl(actionUrl, 'museConnectorActionCardSection actionUrl')
+    return primitiveSection('GenAIMuseConnectorActionCardPrimitive', {
+        account_id: accountId,
+        action,
+        action_url: actionUrl,
+        card_id: cardId,
+        connector_id: connectorId,
+        cta_label: ctaLabel,
+        image_url: imageUrl,
+        scope_key: scopeKey,
+        status,
+        subtitle,
+        title,
+        ...extra
+    })
+}
+
+export const secureCredentialRequestSection = ({
+    requestId,
+    title,
+    subtitle,
+    host,
+    pageUrl,
+    fields,
+    status = SecureCredentialRequestStatus.PENDING,
+    ...extra
+} = {}) => {
+    nonEmptyText(requestId, 'secureCredentialRequestSection requestId')
+    nonEmptyText(title, 'secureCredentialRequestSection title')
+    nonEmptyText(host, 'secureCredentialRequestSection host')
+    httpsUrl(pageUrl, 'secureCredentialRequestSection pageUrl')
+    if (!Object.values(SecureCredentialRequestStatus).includes(status)) {
+        throw new TypeError('secureCredentialRequestSection status must be PENDING')
+    }
+    if (!Array.isArray(fields) || fields.length === 0) {
+        throw new TypeError('secureCredentialRequestSection fields must be a non-empty array')
+    }
+    const normalized = fields.map(field => {
+        if (field === null || typeof field !== 'object' || Array.isArray(field)) {
+            throw new TypeError('secureCredentialRequestSection field must be an object')
+        }
+        nonEmptyText(field.label, 'secureCredentialRequestSection field label')
+        return {
+            ...field,
+            name: field.name ?? field.id ?? field.label
+        }
+    })
+    return primitiveSection('GenAISecureCredentialRequestPrimitive', {
+        request_id: requestId,
+        title,
+        subtitle,
+        host,
+        page_url: pageUrl,
+        fields: normalized,
+        status,
+        ...extra
+    })
+}
+
+export const spaceCardSection = ({
+    displayName,
+    source,
+    artifactRef,
+    canOpen,
+    icon,
+    shareUrl,
+    slug,
+    sourceUrl,
+    status,
+    thumbnail,
+    xmdsIcon,
+    ...extra
+} = {}) => {
+    nonEmptyText(displayName, 'spaceCardSection displayName')
+    if (!Object.values(SpaceCardSource).includes(source)) {
+        throw new TypeError('spaceCardSection source must be one of ' + Object.values(SpaceCardSource).join(', '))
+    }
+    if (status !== undefined && !Object.values(SpaceCardStatus).includes(status)) {
+        throw new TypeError('spaceCardSection status must be one of ' + Object.values(SpaceCardStatus).join(', '))
+    }
+    if (shareUrl !== undefined) {
+        httpsUrl(shareUrl, 'spaceCardSection shareUrl')
+    }
+    if (sourceUrl !== undefined) {
+        httpsUrl(sourceUrl, 'spaceCardSection sourceUrl')
+    }
+    return primitiveSection('GenAISpaceCardPrimitive', {
+        artifact_ref: artifactRef,
+        can_open: canOpen === undefined ? undefined : Boolean(canOpen),
+        display_name: displayName,
+        icon,
+        share_url: shareUrl,
+        slug,
+        source,
+        source_url: sourceUrl,
+        status,
+        thumbnail,
+        xmds_icon: xmdsIcon,
+        ...extra
+    })
+}
+
+export const htmlCardSection = (html, { trustedSources = [], title, ...extra } = {}) => {
+    nonEmptyText(html, 'htmlCardSection html')
+    if (!Array.isArray(trustedSources)) {
+        throw new TypeError('htmlCardSection trustedSources must be an array')
+    }
+    return primitiveSection(AI_RICH_HTML_CARD_PRIMITIVE, {
+        html_content: html,
+        trusted_sources: trustedSources.map(String),
+        title,
+        ...extra
+    })
+}
+
+export const labelSection = (label, { icon, ...extra } = {}) => {
+    nonEmptyText(label, 'labelSection label')
+    return primitiveSection('GenAILabelPrimitive', { label, icon, ...extra })
+}
+
+export const listSection = (items = [], { title, ...extra } = {}) => {
+    if (!Array.isArray(items)) {
+        throw new TypeError('listSection items must be an array')
+    }
+    return primitiveSection('GenAIListPrimitive', {
+        title,
+        items: items.map(item => (typeof item === 'string' ? { text: item } : item)),
+        ...extra
+    })
+}
+
+export const selectableTextSection = (text, { label, items, ...extra } = {}) => {
+    nonEmptyText(text, 'selectableTextSection text')
+    if (items !== undefined && !Array.isArray(items)) {
+        throw new TypeError('selectableTextSection items must be an array')
+    }
+    return primitiveSection('GenAISelectableTextPrimitive', {
+        text,
+        label,
+        items: items === undefined ? undefined : items.map(item => (typeof item === 'string' ? selectableTextItem({ text: item }) : item)),
+        ...extra
+    })
+}
+
+export const weatherWidgetSection = ({
+    title,
+    temperature,
+    temperatureUnit,
+    weatherIcon,
+    description,
+    forecast = [],
+    ...extra
+} = {}) => {
+    if (!Array.isArray(forecast)) {
+        throw new TypeError('weatherWidgetSection forecast must be an array')
+    }
+    return primitiveSection('GenAIWeatherWidgetPrimitive', {
+        title,
+        temperature,
+        temperature_unit: temperatureUnit,
+        weather_icon: weatherIcon,
+        description,
+        forecast,
+        ...extra
+    })
+}
+
+export const writingBlockSection = (text, { title, ...extra } = {}) => {
+    nonEmptyText(text, 'writingBlockSection text')
+    return primitiveSection('GenAIWritingBlockPrimitive', { text, title, ...extra })
+}
+
+export const nativeWidgetSection = (fields = {}) => {
+    if (fields === null || typeof fields !== 'object' || Array.isArray(fields)) {
+        throw new TypeError('nativeWidgetSection fields must be an object')
+    }
+    return primitiveSection('GenAINativeWidgetPrimitive', fields)
+}
+
+export const declarativeUISection = (fields = {}) => {
+    if (fields === null || typeof fields !== 'object' || Array.isArray(fields)) {
+        throw new TypeError('declarativeUISection fields must be an object')
+    }
+    return primitiveSection('GenAIDeclarativeUIPrimitive', fields)
+}
+
+export const localMediaSection = ({ url, mimetype, title, ...extra } = {}) => {
+    nonEmptyText(url, 'localMediaSection url')
+    return primitiveSection('GenAILocalMediaPrimitive', { url, mimetype, title, ...extra })
+}
+
+export const readAloudSection = (text, { label, ...extra } = {}) => {
+    nonEmptyText(text, 'readAloudSection text')
+    return primitiveSection('GenAIReadAloudPrimitive', { text, label, ...extra })
+}
+
+export const sportsScheduleWidgetSection = ({ title, league, matches = [], ...extra } = {}) => {
+    if (!Array.isArray(matches)) {
+        throw new TypeError('sportsScheduleWidgetSection matches must be an array')
+    }
+    return primitiveSection('GenAISportsScheduleWidgetPrimitive', { title, league, matches, ...extra })
 }
 
 export const BLOKS_A2UI_TYPE = 'im_a2ui'

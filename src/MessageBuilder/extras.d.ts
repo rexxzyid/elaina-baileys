@@ -6,6 +6,7 @@ export declare const AI_RICH_PRIMITIVES_WEB_RENDERED: readonly string[];
 export declare const AI_RICH_PRIMITIVE_INTERFACE: 'GenAIUXPrimitive';
 export declare const AI_RICH_PRIMITIVES_WITHOUT_SCHEMA: readonly string[];
 export declare const AI_RICH_HTML_PRIMITIVE: 'GenAIaeacdsnwHtmlPrimitive';
+export declare const AI_RICH_HTML_CARD_PRIMITIVE: 'GenAIHtmlCardPrimitive';
 
 export declare const DividerType: Readonly<{ DOT: 'DOT'; HORIZONTAL_LINE: 'HORIZONTAL_LINE' }>;
 export declare const ImagineType: Readonly<{ IMAGE: 'IMAGE'; IMAGINE: 'IMAGINE'; ANIMATE: 'ANIMATE'; MEMU: 'MEMU' }>;
@@ -230,6 +231,145 @@ export declare function readEmbeddedSections(screen: any): any[];
 export declare function footerActionSection(actionType: string, options?: {
     buttonText?: string;
     url?: string;
+}): any;
+
+export declare const BrowserTaskState: Readonly<{
+    COMPLETED: 'COMPLETED';
+    FAILED: 'FAILED';
+    NEEDS_USER: 'NEEDS_USER';
+    PAUSED: 'PAUSED';
+    QUEUED: 'QUEUED';
+    STARTING: 'STARTING';
+    STOPPED: 'STOPPED';
+    WAITING: 'WAITING';
+    WORKING: 'WORKING';
+}>;
+export declare const MuseConnectorAction: Readonly<{ ADD_ACCOUNT: 'ADD_ACCOUNT'; ADD_SCOPE: 'ADD_SCOPE'; CONNECT: 'CONNECT' }>;
+export declare const SpaceCardSource: Readonly<{ LOCAL: 'LOCAL'; SAVED: 'SAVED' }>;
+export declare const SpaceCardStatus: Readonly<{ CONSTRUCTING: 'CONSTRUCTING'; READY: 'READY' }>;
+export declare const SecureCredentialRequestStatus: Readonly<{ PENDING: 'PENDING' }>;
+export declare const ClientResolvedValueType: Readonly<{ VIEWER_NAME: 'VIEWER_NAME' }>;
+export declare const EventDetailsItemType: Readonly<{ FACEBOOK_EVENT: 'FACEBOOK_EVENT'; WEB_EVENT: 'WEB_EVENT' }>;
+
+export declare function encryptedMediaItem(options?: {
+    directPath?: string;
+    mediaKey?: string;
+    fileSha256?: string;
+    fileEncSha256?: string;
+    mimeType?: string;
+    [key: string]: any;
+}): any;
+export declare function adsReferenceItem(options: { displayName: string; [key: string]: any }): any;
+export declare function clientResolvedValueItem(options: { type?: 'VIEWER_NAME'; value: string; [key: string]: any }): any;
+export declare function eventDetailsItem(options?: {
+    id?: string | number;
+    title?: string;
+    type?: 'FACEBOOK_EVENT' | 'WEB_EVENT';
+    startTime?: any;
+    endTime?: any;
+    [key: string]: any;
+}): any;
+export declare function eventEntityItem(options: { name: string; [key: string]: any }): any;
+export declare function p13nTransparencySectionContent(options?: {
+    annotation?: string;
+    signals?: any[];
+    responseId?: string;
+    [key: string]: any;
+}): any;
+export declare function selectableTextItem(options: { id?: string | number; text: string; label?: string; [key: string]: any }): any;
+export declare function weatherWidgetForecastItem(options?: {
+    id?: string | number;
+    day?: string;
+    temperature?: string | number;
+    temperatureUnit?: string;
+    weatherIcon?: string;
+    [key: string]: any;
+}): any;
+
+export declare function browserTaskSection(options: {
+    browserTaskId: string;
+    title?: string;
+    activityTitle?: string;
+    statusLabel?: string;
+    terminalReason?: string;
+    state?: string;
+    status?: string;
+    previewAvailable?: boolean;
+    currentSite?: Record<string, any>;
+    encryptedScreenshot?: Record<string, any>;
+    updatedAtMs?: number;
+    version?: number;
+    [key: string]: any;
+}): any;
+export declare function museConnectorActionCardSection(options: {
+    title: string;
+    subtitle?: string;
+    ctaLabel?: string;
+    action: 'ADD_ACCOUNT' | 'ADD_SCOPE' | 'CONNECT';
+    actionUrl: string;
+    connectorId: string;
+    accountId?: string;
+    cardId?: string;
+    imageUrl?: string;
+    scopeKey?: string;
+    status?: string;
+    [key: string]: any;
+}): any;
+export declare function secureCredentialRequestSection(options: {
+    requestId: string;
+    title: string;
+    subtitle?: string;
+    host: string;
+    pageUrl: string;
+    fields: Array<{ id?: string; name?: string; label: string; [key: string]: any }>;
+    status?: 'PENDING';
+    [key: string]: any;
+}): any;
+export declare function spaceCardSection(options: {
+    displayName: string;
+    source: 'LOCAL' | 'SAVED';
+    artifactRef?: string;
+    canOpen?: boolean;
+    icon?: Record<string, any>;
+    shareUrl?: string;
+    slug?: string;
+    sourceUrl?: string;
+    status?: 'CONSTRUCTING' | 'READY';
+    thumbnail?: Record<string, any>;
+    xmdsIcon?: string;
+    [key: string]: any;
+}): any;
+export declare function htmlCardSection(html: string, options?: {
+    trustedSources?: string[];
+    title?: string;
+    [key: string]: any;
+}): any;
+export declare function labelSection(label: string, options?: { icon?: string; [key: string]: any }): any;
+export declare function listSection(items?: Array<string | Record<string, any>>, options?: { title?: string; [key: string]: any }): any;
+export declare function selectableTextSection(text: string, options?: {
+    label?: string;
+    items?: Array<string | Record<string, any>>;
+    [key: string]: any;
+}): any;
+export declare function weatherWidgetSection(options?: {
+    title?: string;
+    temperature?: string | number;
+    temperatureUnit?: string;
+    weatherIcon?: string;
+    description?: string;
+    forecast?: any[];
+    [key: string]: any;
+}): any;
+export declare function writingBlockSection(text: string, options?: { title?: string; [key: string]: any }): any;
+export declare function nativeWidgetSection(fields?: Record<string, any>): any;
+export declare function declarativeUISection(fields?: Record<string, any>): any;
+export declare function localMediaSection(options: { url: string; mimetype?: string; title?: string; [key: string]: any }): any;
+export declare function readAloudSection(text: string, options?: { label?: string; [key: string]: any }): any;
+export declare function sportsScheduleWidgetSection(options?: {
+    title?: string;
+    league?: string;
+    matches?: any[];
+    [key: string]: any;
 }): any;
 
 export declare const A2UI_VERSION: 'v0.9';
