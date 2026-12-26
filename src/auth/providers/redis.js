@@ -1,10 +1,18 @@
 /* Elaina Baileys maintained distribution. Upstream notices and license are preserved in LICENSE and NOTICE.md. */
 import { loadOptionalModule, makeAuthStateFromStore } from '../store.js';
-const resolveCommand = (client, names) => {
+const escapeRedisGlob = (value) => String(value).replace(/[*?[\]\\]/g, '\\$&');
+const resolveOptionalCommand = (client, names) => {
     for (const name of names) {
         if (typeof client[name] === 'function') {
             return name;
         }
+    }
+    return null;
+};
+const resolveCommand = (client, names) => {
+    const found = resolveOptionalCommand(client, names);
+    if (found) {
+        return found;
     }
     throw new Error(`redis client exposes none of: ${names.join(', ')}`);
 };
@@ -30,8 +38,13 @@ export async function useRedisAuthState(opts = {}) {
         hset: resolveCommand(client, ['hSet', 'hset']),
         hdel: resolveCommand(client, ['hDel', 'hdel']),
         del: resolveCommand(client, ['del', 'DEL']),
-        keys: resolveCommand(client, ['keys', 'KEYS'])
+        scan: resolveOptionalCommand(client, ['scan', 'SCAN']),
+        keys: resolveOptionalCommand(client, ['keys', 'KEYS'])
     };
+    const isNodeRedis = commands.hget === 'hGet';
+    if (!commands.scan && !commands.keys && typeof client.scanIterator !== 'function') {
+        throw new Error('redis client exposes none of: scan, SCAN, scanIterator, keys, KEYS');
+    }
     const hashKey = (type) => `${prefix}:${session}:${type}`;
     const store = {
         read: async (type, id) => {
@@ -75,7 +88,57 @@ export async function useRedisAuthState(opts = {}) {
             }
         },
         clear: async () => {
-            const found = await client[commands.keys](`${prefix}:${session}:*`);
+            const pattern = `${escapeRedisGlob(prefix)}:${escapeRedisGlob(session)}:*`;
+            if (typeof client.scanIterator === 'function') {
+                const seen = new Set();
+                for await (const entry of client.scanIterator({ MATCH: pattern, COUNT: 200 })) {
+                    if (Array.isArray(entry)) {
+                        for (const key of entry) {
+                            if (key) {
+                                seen.add(key);
+                            }
+                        }
+                    }
+                    else if (entry) {
+                        seen.add(entry);
+                    }
+                }
+                if (seen.size) {
+                    await client[commands.del]([...seen]);
+                }
+                return;
+            }
+            if (commands.scan) {
+                let cursor = '0';
+                const visitedCursors = new Set(['0']);
+                const seen = new Set();
+                do {
+                    const reply = isNodeRedis
+                        ? await client[commands.scan](cursor, { MATCH: pattern, COUNT: 200 })
+                        : await client[commands.scan](cursor, 'MATCH', pattern, 'COUNT', 200);
+                    const nextCursor = Array.isArray(reply) ? reply[0] : reply?.cursor;
+                    const batch = Array.isArray(reply) ? reply[1] : reply?.keys;
+                    if (Array.isArray(batch)) {
+                        for (const key of batch) {
+                            seen.add(key);
+                        }
+                    }
+                    if (nextCursor === undefined || nextCursor === null) {
+                        break;
+                    }
+                    const nextKey = String(nextCursor);
+                    if (nextKey === '0' || visitedCursors.has(nextKey)) {
+                        break;
+                    }
+                    visitedCursors.add(nextKey);
+                    cursor = nextCursor;
+                } while (true);
+                if (seen.size) {
+                    await client[commands.del]([...seen]);
+                }
+                return;
+            }
+            const found = await client[commands.keys](pattern);
             if (found?.length) {
                 await client[commands.del](found);
             }

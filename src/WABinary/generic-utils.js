@@ -4,26 +4,51 @@ import { proto } from '../../WAProto/index.js';
 import { getNativeFlowEnvelope, getNativeFlowNode, unwrapMessageContent } from '../messages/interactive.js';
 
 const indexCache = new WeakMap();
-export const getBinaryNodeChildren = (node, childTag) => {
-    if (!node || !Array.isArray(node.content))
-        return [];
-    let index = indexCache.get(node);
-
-    if (!index) {
-        index = new Map();
+const SMALL_CHILDREN_THRESHOLD = 16;
+const getNodeIndex = (node) => {
+    let cached = indexCache.get(node);
+    if (!cached || cached.content !== node.content || cached.length !== node.content.length) {
+        const index = new Map();
         for (const child of node.content) {
+            if (!child || typeof child !== 'object')
+                continue;
             let arr = index.get(child.tag);
             if (!arr)
                 index.set(child.tag, (arr = []));
             arr.push(child);
         }
-        indexCache.set(node, index);
+        cached = { content: node.content, length: node.content.length, index };
+        indexCache.set(node, cached);
     }
-
-    return index.get(childTag) || [];
+    return cached.index;
+};
+export const getBinaryNodeChildren = (node, childTag) => {
+    if (!node || !Array.isArray(node.content))
+        return [];
+    if (node.content.length <= SMALL_CHILDREN_THRESHOLD) {
+        const matched = [];
+        for (const child of node.content) {
+            if (child && typeof child === 'object' && child.tag === childTag) {
+                matched.push(child);
+            }
+        }
+        return matched;
+    }
+    const matched = getNodeIndex(node).get(childTag);
+    return matched ? matched.slice() : [];
 };
 export const getBinaryNodeChild = (node, childTag) => {
-    return getBinaryNodeChildren(node, childTag)[0];
+    if (!node || !Array.isArray(node.content))
+        return undefined;
+    if (node.content.length <= SMALL_CHILDREN_THRESHOLD) {
+        for (const child of node.content) {
+            if (child && typeof child === 'object' && child.tag === childTag) {
+                return child;
+            }
+        }
+        return undefined;
+    }
+    return getNodeIndex(node).get(childTag)?.[0];
 };
 export const getAllBinaryNodeChildren = ({ content }) => {
     if (Array.isArray(content)) {
