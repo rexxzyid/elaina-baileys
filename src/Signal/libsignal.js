@@ -563,14 +563,24 @@ export function makeLibSignalRepository(auth, logger, pnToLIDFunc) {
             }
         },
         async deleteSession(jids) {
-            if (!jids.length)
+            if (!jids?.length)
                 return;
 
             const sessionUpdates = {};
-            jids.forEach(jid => {
-                const addr = jidToSignalProtocolAddress(jid);
-                sessionUpdates[addr.toString()] = null;
-            });
+            for (const jid of jids) {
+                const addr = jidToSignalProtocolAddress(jid).toString();
+                let wireJid = addr;
+                try {
+                    wireJid = await storage.resolveAddress(addr);
+                }
+                catch (error) {
+                    logger.debug({ error, jid }, 'failed to resolve LID address during deleteSession; deleting raw address');
+                }
+                sessionUpdates[wireJid] = null;
+                if (wireJid !== addr) {
+                    sessionUpdates[addr] = null;
+                }
+            }
 
             return parsedKeys.transaction(async () => {
                 await auth.keys.set({ session: sessionUpdates });
