@@ -4,10 +4,61 @@ import assert from 'node:assert/strict';
 import { generateWAMessageContent, shouldIncludeBizBinaryNode } from '../src/messages/build.js';
 import { extractCtaCopyAiRich, getBizNodeForMessage, getInteractiveResponse } from '../src/messages/interactive.js';
 import { getBizBinaryNode } from '../src/WABinary/generic-utils.js';
+import { ctaAppLinkButton, nativeFlowButton, otpButton, psiNuxOptInButton } from '../src/messages/native-flow.js';
+import { Button } from '../src/MessageBuilder/index.js';
 
 const build = (content, options = {}) => generateWAMessageContent(content, options);
 
 const params = button => JSON.parse(button.buttonParamsJson);
+
+test('native flow button helpers for the new Android flows', async () => {
+    const appLink = ctaAppLinkButton({
+        displayText: 'Open app',
+        url: 'https://example.com/app',
+        androidAppMetadata: { package_name: 'com.example.app' },
+        consentedUsersUrl: 'https://example.com/consent'
+    });
+    assert.equal(appLink.name, 'cta_app_link');
+    assert.deepEqual(JSON.parse(appLink.buttonParamsJson), {
+        display_text: 'Open app',
+        url: 'https://example.com/app',
+        android_app_metadata: { package_name: 'com.example.app' },
+        consented_users_url: 'https://example.com/consent'
+    });
+    assert.equal(otpButton({ text: 'Copy OTP', otp: '123456', ctaDisplayName: 'OTP' }).name, 'otp');
+    assert.deepEqual(JSON.parse(otpButton({ text: 'Copy OTP', otp: '123456', ctaDisplayName: 'OTP' }).buttonParamsJson), {
+        display_text: 'Copy OTP',
+        otp: '123456',
+        cta_display_name: 'OTP'
+    });
+    assert.deepEqual(JSON.parse(psiNuxOptInButton({ text: 'Setuju', psiTargetMessageRowId: 'row-1' }).buttonParamsJson), {
+        display_text: 'Setuju',
+        psi_target_message_row_id: 'row-1'
+    });
+    assert.equal(nativeFlowButton('cta_reminder', { text: 'Ingatkan', id: 'r1' }).name, 'cta_reminder');
+    assert.throws(() => nativeFlowButton('not_a_flow'), TypeError);
+    assert.throws(() => nativeFlowButton('cta_app_link', []), TypeError);
+
+    const content = await build({
+        interactive: {
+            body: 'Pilih',
+            nativeFlow: {
+                buttons: [
+                    appLink,
+                    { type: 'cta_pix_code_copy', text: 'Copy PIX', copyCode: '123' }
+                ]
+            }
+        }
+    });
+    const buttons = content.interactiveMessage.nativeFlowMessage.buttons;
+    assert.deepEqual(buttons.map(button => button.name), ['cta_app_link', 'cta_pix_code_copy']);
+    assert.deepEqual(params(buttons[0]), JSON.parse(appLink.buttonParamsJson));
+    assert.deepEqual(params(buttons[1]), { display_text: 'Copy PIX', copy_code: '123' });
+
+    const card = await new Button({}).setBody('x').addButton(appLink).toCard();
+    assert.equal(card.nativeFlowMessage.buttons[0].name, 'cta_app_link');
+    assert.equal(card.nativeFlowMessage.buttons[0].buttonParamsJson, appLink.buttonParamsJson);
+});
 
 test('interactive native flow quick replies build like the documented shape', async () => {
     const content = await build({

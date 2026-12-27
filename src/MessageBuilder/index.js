@@ -821,6 +821,18 @@ class Button extends BaseBuilder {
 	}
 
 	addButton(name, params) {
+		if (name !== null && typeof name === 'object') {
+			if (typeof name.name !== 'string' || !name.name) {
+				throw new TypeError('Native flow button needs a name');
+			}
+			this._buttons.push({
+				name: name.name,
+				buttonParamsJson: typeof name.buttonParamsJson === 'string'
+					? name.buttonParamsJson
+					: JSON.stringify(name.params ?? name.buttonParamsJson ?? {}),
+			});
+			return this;
+		}
 		this._buttons.push({
 			name,
 			buttonParamsJson: typeof params === 'string' ? params : JSON.stringify(params),

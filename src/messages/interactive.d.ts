@@ -8,7 +8,8 @@ export type InteractiveButton =
     | { type: 'cta_copy'; text: string; code: string }
     | { type: 'single_select'; title: string; sections: InteractiveSection[] }
     | { type: 'send_location'; text?: string }
-    | { name: string; buttonParamsJson?: string; params?: Record<string, unknown> };
+    | { name: string; buttonParamsJson?: string; params?: Record<string, unknown> }
+    | { type: string; text?: string; [key: string]: any };
 
 export type InteractiveSection = {
     title: string;

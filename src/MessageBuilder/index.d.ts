@@ -63,6 +63,7 @@ export declare class Button extends BaseBuilder {
   clearButtons(): this;
   setParams(obj: Record<string, any>): this;
   addButton(name: string, params: Record<string, any> | string): this;
+  addButton(button: { name: string; buttonParamsJson?: string; params?: Record<string, any> }): this;
   makeRow(header?: string, title?: string, description?: string, id?: string): this;
   makeSection(title?: string, highlightLabel?: string): this;
   addSelection(title: string, options?: Record<string, any>): this;

@@ -181,6 +181,57 @@ export const accountAuthenticationResponse = ({ businessScopedPasskeyHash, statu
     }
 }
 
+const wireButtonParams = (options = {}) => {
+    if (options === null || typeof options !== 'object' || Array.isArray(options)) {
+        throw new TypeError('native flow button params must be an object')
+    }
+    const params = {}
+    for (const [key, value] of Object.entries(options)) {
+        if (value === undefined) continue
+        const wireKey = key.includes('_') ? key : key.replace(/[A-Z]/g, letter => '_' + letter.toLowerCase())
+        params[wireKey] = value
+    }
+    if (Object.hasOwn(params, 'text') && !Object.hasOwn(params, 'display_text')) {
+        params.display_text = params.text
+        delete params.text
+    }
+    return params
+}
+
+export const nativeFlowButton = (name, params = {}) => {
+    if (typeof name !== 'string' || (!NATIVE_FLOW_NAMES.includes(name) && !Object.hasOwn(BUTTON_NAME_TO_FLOW, name))) {
+        throw new TypeError('unknown native flow button: ' + name)
+    }
+    if (typeof params === 'string') {
+        return { name, buttonParamsJson: params }
+    }
+    return { name, buttonParamsJson: JSON.stringify(wireButtonParams(params)) }
+}
+
+export const ctaReminderButton = (params = {}) => nativeFlowButton('cta_reminder', params)
+export const ctaAppLinkButton = (params = {}) => nativeFlowButton('cta_app_link', params)
+export const ctaPixCodeCopyButton = (params = {}) => nativeFlowButton('cta_pix_code_copy', params)
+export const reviewAndPayV2Button = (params = {}) => nativeFlowButton('review_and_pay_v2', params)
+export const sendPaymentButton = (params = {}) => nativeFlowButton('send_payment', params)
+export const landlineCallButton = (params = {}) => nativeFlowButton('landline_call', params)
+export const videoCallButton = (params = {}) => nativeFlowButton('video_call', params)
+export const voiceCallButton = (params = {}) => nativeFlowButton('voice_call', params)
+export const viewProductButton = (params = {}) => nativeFlowButton('view_product', params)
+export const appointmentButton = (params = {}) => nativeFlowButton('appointment', params)
+export const agentApiKeyButton = (params = {}) => nativeFlowButton('agent_api_key', params)
+export const psiNuxOptInButton = (params = {}) => nativeFlowButton('psi_nux_opt_in', params)
+export const psiTosOptInButton = (params = {}) => nativeFlowButton('psi_tos_opt_in', params)
+export const psiOptOutsButton = (params = {}) => nativeFlowButton('psi_opt_outs', params)
+export const requestContactInfoButton = (params = {}) => nativeFlowButton('request_contact_info', params)
+export const otpButton = (params = {}) => nativeFlowButton('otp', params)
+export const paymentKeyInfoButton = (params = {}) => nativeFlowButton('payment_key_info', params)
+export const waPaymentFbpinResetButton = (params = {}) => nativeFlowButton('wa_payment_fbpin_reset', params)
+export const paymentsCareCsatButton = (params = {}) => nativeFlowButton('payments_care_csat', params)
+export const waPaymentLearnMoreButton = (params = {}) => nativeFlowButton('wa_payment_learn_more', params)
+export const offsiteCardPayButton = (params = {}) => nativeFlowButton('offsite_card_pay', params)
+export const locationRequestMessageButton = (params = {}) => nativeFlowButton('location_request_message', params)
+export const ctwaLightweightConversationFeedbackButton = (params = {}) => nativeFlowButton('ctwa_lightweight_conversation_feedback', params)
+
 export const getNativeFlowNameByButtonName = (name) => Object.hasOwn(BUTTON_NAME_TO_FLOW, name) ? BUTTON_NAME_TO_FLOW[name] : undefined
 
 export const isWebSupportedButtonName = (name) => {

@@ -1,7 +1,7 @@
 /* Elaina Baileys maintained distribution. Upstream notices and license are preserved in LICENSE and NOTICE.md. */
 import { Boom } from '@hapi/boom';
 import { proto } from '../../WAProto/index.js';
-import { WEB_SUPPORTED_INTERACTIVE_FLOWS, getNativeFlowNameByButtonName } from './native-flow.js';
+import { WEB_SUPPORTED_INTERACTIVE_FLOWS, getNativeFlowNameByButtonName, nativeFlowButton } from './native-flow.js';
 
 const MIXED_NATIVE_FLOW = 'mixed';
 const CTA_COPY_NATIVE_FLOW = 'cta_copy';
@@ -62,6 +62,10 @@ export const buildNativeFlowButton = button => {
                 name: 'send_location',
                 buttonParamsJson: JSON.stringify(button.text ? { display_text: button.text } : {})
             };
+    }
+    if (getNativeFlowNameByButtonName(button.type)) {
+        const { type, ...params } = button;
+        return nativeFlowButton(type, params);
     }
 };
 
