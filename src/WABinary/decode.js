@@ -4,9 +4,15 @@ import { inflate } from 'zlib';
 import * as constants from './constants.js';
 import { jidEncode, WAJIDDomains } from './jid-utils.js';
 const inflatePromise = promisify(inflate);
-export const decompressingIfRequired = async (buffer) => {
+const DEFAULT_MAX_INFLATE_BYTES = 32 * 1024 * 1024;
+const MAX_BINARY_NODE_DEPTH = 64;
+export const decompressingIfRequired = async (buffer, maxOutputLength = DEFAULT_MAX_INFLATE_BYTES) => {
+    if (!buffer?.length) {
+        throw new Error('empty binary frame');
+    }
     if (2 & buffer.readUInt8()) {
-        buffer = await inflatePromise(buffer.slice(1));
+        const limit = Number.isInteger(maxOutputLength) && maxOutputLength > 0 ? maxOutputLength : DEFAULT_MAX_INFLATE_BYTES;
+        buffer = await inflatePromise(buffer.slice(1), { maxOutputLength: limit });
     }
     else {
 
@@ -14,7 +20,10 @@ export const decompressingIfRequired = async (buffer) => {
     }
     return buffer;
 };
-export const decodeDecompressedBinaryNode = (buffer, opts, indexRef = { index: 0 }) => {
+export const decodeDecompressedBinaryNode = (buffer, opts, indexRef = { index: 0 }, depth = 0) => {
+    if (depth > MAX_BINARY_NODE_DEPTH) {
+        throw new Error(`maximum binary node depth exceeded (${MAX_BINARY_NODE_DEPTH})`);
+    }
     const { DOUBLE_BYTE_TOKENS, SINGLE_BYTE_TOKENS, TAGS } = opts;
     const checkEOS = (length) => {
         if (indexRef.index + length > buffer.length) {
@@ -194,7 +203,7 @@ export const decodeDecompressedBinaryNode = (buffer, opts, indexRef = { index: 0
         const items = [];
         const size = readListSize(tag);
         for (let i = 0; i < size; i++) {
-            items.push(decodeDecompressedBinaryNode(buffer, opts, indexRef));
+            items.push(decodeDecompressedBinaryNode(buffer, opts, indexRef, depth + 1));
         }
         return items;
     };
@@ -256,7 +265,7 @@ export const decodeDecompressedBinaryNode = (buffer, opts, indexRef = { index: 0
         content: data
     };
 };
-export const decodeBinaryNode = async (buff) => {
-    const decompBuff = await decompressingIfRequired(buff);
+export const decodeBinaryNode = async (buff, maxOutputLength = DEFAULT_MAX_INFLATE_BYTES) => {
+    const decompBuff = await decompressingIfRequired(buff, maxOutputLength);
     return decodeDecompressedBinaryNode(decompBuff, constants);
 };

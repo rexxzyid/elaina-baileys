@@ -1,4 +1,5 @@
 /* Elaina Baileys maintained distribution. Upstream notices and license are preserved in LICENSE and NOTICE.md. */
+import { timingSafeEqual } from 'node:crypto';
 import { Boom } from '@hapi/boom';
 import { proto } from '../../WAProto/index.js';
 import { NOISE_MODE, WA_CERT_DETAILS } from '../Defaults/index.js';
@@ -47,8 +48,12 @@ export const makeNoiseHandler = ({ keyPair: { private: privateKey, public: publi
     let sentIntro = false;
     let inBytes = Buffer.alloc(0);
     let transport = null;
-    let isWaitingForTransport = false;
-    let pendingOnFrame = null;
+    let frameQueue = Promise.resolve();
+    const enqueue = (task) => {
+        const run = frameQueue.then(task, task);
+        frameQueue = run.catch(() => {});
+        return run;
+    };
     let introHeader;
     if (routingInfo) {
         introHeader = Buffer.alloc(7 + routingInfo.byteLength + NOISE_HEADER.length);
@@ -95,18 +100,11 @@ export const makeNoiseHandler = ({ keyPair: { private: privateKey, public: publi
         decKey = read;
         counter = 0;
     };
-    const finishInit = async () => {
-        isWaitingForTransport = true;
+    const finishInit = () => enqueue(async () => {
         const [write, read] = localHKDF(new Uint8Array(0));
         transport = new TransportState(write, read);
-        isWaitingForTransport = false;
         logger.trace('Noise handler transitioned to Transport state');
-        if (pendingOnFrame) {
-            logger.trace({ length: inBytes.length }, 'Flushing buffered frames after transport ready');
-            await processData(pendingOnFrame);
-            pendingOnFrame = null;
-        }
-    };
+    });
     const processData = async (onFrame) => {
         let size;
         while (true) {
@@ -116,7 +114,7 @@ export const makeNoiseHandler = ({ keyPair: { private: privateKey, public: publi
             if (inBytes.length < size + 3)
                 return;
             let frame = inBytes.subarray(3, size + 3);
-            inBytes = inBytes.subarray(size + 3);
+            inBytes = inBytes.length === size + 3 ? EMPTY_BUFFER : inBytes.subarray(size + 3);
             if (transport) {
                 const result = transport.decrypt(frame);
                 frame = await decodeBinaryNode(result);
@@ -136,6 +134,9 @@ export const makeNoiseHandler = ({ keyPair: { private: privateKey, public: publi
         mixIntoKey,
         finishInit,
         processHandshake: ({ serverHello }, noiseKey) => {
+            if (!serverHello?.ephemeral || !serverHello?.static || !serverHello?.payload) {
+                throw new Boom('invalid noise server hello', { statusCode: 400 });
+            }
             authenticate(serverHello.ephemeral);
             mixIntoKey(Curve.sharedKey(privateKey, serverHello.ephemeral));
             const decStaticContent = decrypt(serverHello.static);
@@ -150,6 +151,13 @@ export const makeNoiseHandler = ({ keyPair: { private: privateKey, public: publi
                 throw new Boom('invalid noise intermediate certificate', { statusCode: 400 });
             }
             const details = proto.CertChain.NoiseCertificate.Details.decode(certIntermediate.details);
+            const leafDetails = proto.CertChain.NoiseCertificate.Details.decode(leaf.details);
+            if (!details.key?.length) {
+                throw new Boom('invalid noise intermediate certificate key', { statusCode: 400 });
+            }
+            if (!leafDetails.key?.length) {
+                throw new Boom('invalid noise leaf certificate key', { statusCode: 400 });
+            }
             const { issuerSerial } = details;
             const verify = Curve.verify(details.key, leaf.details, leaf.signature);
             const verifyIntermediate = Curve.verify(WA_CERT_DETAILS.PUBLIC_KEY, certIntermediate.details, certIntermediate.signature);
@@ -161,6 +169,11 @@ export const makeNoiseHandler = ({ keyPair: { private: privateKey, public: publi
             }
             if (issuerSerial !== WA_CERT_DETAILS.SERIAL) {
                 throw new Boom('certification match failed', { statusCode: 400 });
+            }
+            const leafKey = Buffer.from(leafDetails.key);
+            const serverStaticKey = Buffer.from(decStaticContent);
+            if (leafKey.length !== serverStaticKey.length || !timingSafeEqual(leafKey, serverStaticKey)) {
+                throw new Boom('noise leaf certificate key mismatch', { statusCode: 400 });
             }
             const keyEnc = encrypt(noiseKey.public);
             mixIntoKey(Curve.sharedKey(noiseKey.private, serverHello.ephemeral));
@@ -183,12 +196,7 @@ export const makeNoiseHandler = ({ keyPair: { private: privateKey, public: publi
             frame.set(data, introSize + 3);
             return frame;
         },
-        decodeFrame: async (newData, onFrame) => {
-            if (isWaitingForTransport) {
-                inBytes = Buffer.concat([inBytes, newData]);
-                pendingOnFrame = onFrame;
-                return;
-            }
+        decodeFrame: (newData, onFrame) => enqueue(async () => {
             if (inBytes.length === 0) {
                 inBytes = Buffer.from(newData);
             }
@@ -196,6 +204,6 @@ export const makeNoiseHandler = ({ keyPair: { private: privateKey, public: publi
                 inBytes = Buffer.concat([inBytes, newData]);
             }
             await processData(onFrame);
-        }
+        })
     };
 };
