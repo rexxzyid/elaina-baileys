@@ -8,14 +8,21 @@ import { INITIAL_PREKEY_COUNT, MIN_PREKEY_COUNT, NOISE_WA_HEADER, PROCESSABLE_HI
 import { QueryIds } from '../Types/index.js';
 import { DisconnectReason, XWAPaths } from '../Types/index.js';
 import { addTransactionCapability, aesEncryptCTR, bindWaitForConnectionUpdate, buildPairingQRData, bytesToCrockford, configureSuccessfulPairing, Curve, derivePairingCodeKey, generateLoginNode, generateMdTagPrefix, generateRegistrationNode, getCodeFromWSError, getErrorCodeFromStreamError, getNextPreKeysNode, getPairingCodePlatform, makeEventBuffer, makeNoiseHandler, promiseTimeout, sanitizeBrowser, signedKeyPair, stripUsernamePrefix, USERNAME_MAX_LENGTH, USERNAME_MIN_LENGTH, xmppSignedPreKey } from '../public-api.js';
-import { assertNodeErrorFree, binaryNodeToString, encodeBinaryNode, getAllBinaryNodeChildren, getBinaryNodeChild, getBinaryNodeChildren, isHostedLidUser, isLidUser, jidDecode, jidEncode, jidNormalizedUser, S_WHATSAPP_NET } from '../WABinary/index.js';
+import { assertNodeErrorFree, binaryNodeToString, encodeBinaryNode, getAllBinaryNodeChildren, getBinaryNodeChild, getBinaryNodeChildBuffer, getBinaryNodeChildren, isHostedLidUser, isLidUser, jidDecode, jidEncode, jidNormalizedUser, S_WHATSAPP_NET } from '../WABinary/index.js';
 import { BinaryInfo } from '../WAM/BinaryInfo.js';
 import { USyncQuery, USyncUser } from '../WAUSync/index.js';
-import { WebSocketClient } from './Client/index.js';
+import { TcpClient, WebSocketClient } from './Client/index.js';
+import { getDeviceProfile, resolveDeviceProfile, withFirmware, ANDROID_VERSION_FALLBACK, IOS_VERSION_FALLBACK } from '../native/device-profiles.js';
+import { buildMobileClientPayload, NOISE_MOBILE_HEADER } from '../protocol/mobile-handshake.js';
 import { executeWMexQuery } from './mex.js';
 import { isAndroidBrowser } from '../internal/android-browser.js';
 import { emitFrameCallbacks } from './frame-callbacks.js';
 import { buildAccountStatus, parseAccountFailure, parseNewChatMessageCap, parseReachoutTimelock } from './account-health.js';
+import { getPlatformType } from '../auth/companion-reg.js';
+import * as PasskeyPairing from '../auth/passkey-pairing.js';
+import { PrimaryLinking } from '../primary/linking.js';
+import { PrimaryMessageStore } from '../primary/message-store.js';
+import { buildHistoryExport } from '../primary/history-export.js';
 
 export const makeSocket = (config) => {
     const { waWebSocketUrl, connectTimeoutMs, logger, keepAliveIntervalMs, browser: configuredBrowser, auth: authState, printQRInTerminal, defaultQueryTimeoutMs, transactionOpts, qrTimeout, pairingCodeTimeoutMs, makeSignalRepository } = config;
@@ -39,24 +46,24 @@ export const makeSocket = (config) => {
     if (syncDisabled) {
         logger.warn('⚠️ DANGER: DISABLING ALL SYNC BY shouldSyncHistoryMsg PREVENTS BAILEYS FROM ACCESSING INITIAL LID MAPPINGS, LEADING TO INSTABILIY AND SESSION ERRORS');
     }
-    const url = new URL(waWebSocketUrl);
-    if (config.mobile || url.protocol === 'tcp:') {
-        throw new Boom('Mobile API is not supported anymore', { statusCode: DisconnectReason.loggedOut });
-    }
+    const parsedUrl = new URL(waWebSocketUrl);
+    const isMobile = Boolean(config.mobile || parsedUrl.protocol === 'tcp:');
+    const url = isMobile
+        ? (parsedUrl.protocol === 'tcp:' ? parsedUrl : new URL('tcp://g.whatsapp.net:443'))
+        : parsedUrl;
     const route = authState?.creds?.routingInfo;
-    if (url.href === 'wss://web.whatsapp.com/ws/chat' && Buffer.isBuffer(route) && route.length) {
+    if (!isMobile && url.href === 'wss://web.whatsapp.com/ws/chat' && Buffer.isBuffer(route) && route.length) {
         url.searchParams.set('ED', route.toString('base64url'));
     }
 
     const ephemeralKeyPair = Curve.generateKeyPair();
-
     const noise = makeNoiseHandler({
         keyPair: ephemeralKeyPair,
-        NOISE_HEADER: NOISE_WA_HEADER,
+        NOISE_HEADER: isMobile ? NOISE_MOBILE_HEADER : NOISE_WA_HEADER,
         logger,
-        routingInfo: authState?.creds?.routingInfo
+        routingInfo: isMobile ? undefined : authState?.creds?.routingInfo
     });
-    const ws = new WebSocketClient(url, config);
+    const ws = isMobile ? new TcpClient(url, config) : new WebSocketClient(url, config);
     ws.connect();
     const sendPromise = promisify(ws.send);
 
@@ -442,23 +449,62 @@ export const makeSocket = (config) => {
             clientHello: { ephemeral: ephemeralKeyPair.public }
         };
         helloMsg = proto.HandshakeMessage.fromObject(helloMsg);
-        logger.info({ browser, helloMsg }, 'connected to WA');
+        logger.info({ browser, helloMsg, mobile: isMobile }, 'connected to WA');
         const init = proto.HandshakeMessage.encode(helloMsg).finish();
         const result = await awaitNextMessage(init);
         const handshake = proto.HandshakeMessage.decode(result);
         logger.trace({ handshake }, 'handshake recv from WA');
         const keyEnc = noise.processHandshake(handshake, creds.noiseKey);
         let node;
-        // requestPairingCode persists me + pairingCode before the server accepts it.
-        // Reconnecting after a failed attempt must register again, not log in.
-        const pendingPairingCode = !creds.registered && Boolean(creds.me && creds.pairingCode);
-        if (!creds.me || pendingPairingCode) {
-            node = generateRegistrationNode(creds, config);
-            logger.info({ node }, 'not logged in, attempting registration...');
+        if (isMobile) {
+            const storedDevice = creds.additionalData?.device;
+            const device = withFirmware(resolveDeviceProfile(config.mobileDevice || storedDevice || getDeviceProfile()));
+            const meta = creds.additionalData?.meta || config.mobileMeta;
+            let version = config.mobileVersion || creds.additionalData?.version ||
+                (device.os === 'android' ? ANDROID_VERSION_FALLBACK : IOS_VERSION_FALLBACK);
+            if (config.refreshVersion !== false && !config.mobileVersion) {
+                try {
+                    const registration = await import('../native/registration.js');
+                    const fresh = await registration.fetchWaVersion(device);
+                    const current = creds.additionalData?.version;
+                    if (fresh && (!current || registration.compareVersions(fresh, current) >= 0)) {
+                        version = fresh;
+                        if (creds.additionalData) creds.additionalData.version = fresh;
+                    }
+                }
+                catch {
+                    // keep the stored version when the lookup fails
+                }
+            }
+            const phoneNumber = creds.additionalData?.phoneNumber || creds.me?.id?.split('@')[0]?.split(':')[0];
+            node = buildMobileClientPayload({
+                phoneNumber,
+                device,
+                version,
+                meta,
+                pushName: creds.me?.name || creds.additionalData?.name,
+                registered: creds.registered !== false,
+                reconnect: config.mobileReconnect !== false && Boolean(creds.additionalData?.reconnect),
+                connectionLc: creds.additionalData?.connectionLc || 0,
+                connectAttemptCount: creds.additionalData?.connectAttemptCount || 0,
+                deviceId: creds.additionalData?.deviceId,
+                phoneId: creds.additionalData?.fdid,
+                codename: device.codename
+            });
+            logger.info({ node }, 'logging in over mobile TCP...');
         }
         else {
-            node = generateLoginNode(creds.me.id, config);
-            logger.info({ node }, 'logging in...');
+            // requestPairingCode persists me + pairingCode before the server accepts it.
+            // Reconnecting after a failed attempt must register again, not log in.
+            const pendingPairingCode = !creds.registered && Boolean(creds.me && creds.pairingCode);
+            if (!creds.me || pendingPairingCode) {
+                node = generateRegistrationNode(creds, config);
+                logger.info({ node }, 'not logged in, attempting registration...');
+            }
+            else {
+                node = generateLoginNode(creds.me.id, config);
+                logger.info({ node }, 'logging in...');
+            }
         }
         const payloadEnc = noise.encrypt(proto.ClientPayload.encode(node).finish());
         await sendRawMessage(proto.HandshakeMessage.encode({
@@ -724,6 +770,234 @@ export const makeSocket = (config) => {
         void end(new Boom(msg || 'Intentional Logout', { statusCode: DisconnectReason.loggedOut }));
     };
 
+    let primaryLinking = null;
+    let primaryMessageStore = null;
+    const getPrimaryLinking = () => {
+        if (primaryLinking) {
+            return primaryLinking;
+        }
+        if (!creds.me?.id || !creds.signedIdentityKey) {
+            throw new Boom('primary linking needs an authenticated primary session', { statusCode: 401 });
+        }
+        primaryLinking = new PrimaryLinking({
+            sendIq: (node) => query(node),
+            emit: (event, data) => ev.emit(event, data),
+            identity: creds.signedIdentityKey,
+            ownPhone: creds.me.id,
+            ownLid: creds.me.lid || null,
+            journalPath: config.primaryLinkJournalPath || null,
+            timeoutMs: config.primaryLinkTimeoutMs
+        });
+        return primaryLinking;
+    };
+    const handlePrimaryLinkNotification = async (node) => {
+        try {
+            return getPrimaryLinking().handleNotification(node);
+        }
+        catch (error) {
+            ev.emit('primary_link_error', {
+                code: typeof error?.code === 'string' && error.code.startsWith('PRIMARY_LINK_') ? error.code : 'PRIMARY_LINK_NOTIFICATION_REJECTED',
+                message: error?.message || String(error)
+            });
+            return false;
+        }
+    };
+    const approveCompanionCode = async (code, options = {}) => getPrimaryLinking().approve(code, options);
+    const approveCompanionQr = async (qrInput, options = {}) => getPrimaryLinking().approveQr(qrInput, options);
+    const getPrimaryLinkInvitations = () => getPrimaryLinking().pendingInvitations();
+    const getPrimaryMessageStore = () => primaryMessageStore;
+    const getPrimaryHistoryBlob = (options = {}) => {
+        if (!primaryMessageStore) {
+            throw new Boom('primaryMessageStore is not enabled for this socket', { statusCode: 400 });
+        }
+        return buildHistoryExport(primaryMessageStore, options);
+    };
+    if (config.primaryMessageStore) {
+        const storeOpts = typeof config.primaryMessageStore === 'object' ? config.primaryMessageStore : {};
+        const storePath = typeof config.primaryMessageStore === 'string'
+            ? config.primaryMessageStore
+            : storeOpts.filePath || null;
+        primaryMessageStore = new PrimaryMessageStore(storePath, storeOpts);
+    }
+    socketEndHandlers.push(() => {
+        if (primaryLinking) {
+            primaryLinking.close();
+            primaryLinking = null;
+        }
+        primaryMessageStore?.flush();
+    });
+    let passkeyLinking = null;
+    let passkeyHandoff = null;
+    let passkeySkipHandoffUx = false;
+    const passkeyAutoConfirm = config.passkeyAutoConfirm !== false;
+    const passkeyError = (message, code, statusCode = 400) => {
+        const err = new Boom(message, { statusCode });
+        err.code = code;
+        return err;
+    };
+    const mdQuery = async (type, children, what) => {
+        if (!ws.isOpen) {
+            throw passkeyError(`${what}: not connected`, 'PASSKEY_NOT_CONNECTED', 428);
+        }
+        let response;
+        try {
+            response = await query({
+                tag: 'iq',
+                attrs: { to: S_WHATSAPP_NET, type, xmlns: 'md' },
+                content: children
+            });
+        }
+        catch (err) {
+            if (err instanceof Boom && err.output?.statusCode === 500) {
+                throw passkeyError(`${what}: the server did not answer`, 'PASSKEY_NO_RESPONSE', 504);
+            }
+            throw passkeyError(`${what}: refused by the server (${err?.message || 'error'})`, 'PASSKEY_REFUSED', 400);
+        }
+        if (!response) {
+            throw passkeyError(`${what}: the server did not answer`, 'PASSKEY_NO_RESPONSE', 504);
+        }
+        if (response.attrs?.type === 'error') {
+            const errNode = getBinaryNodeChild(response, 'error');
+            const code = errNode?.attrs?.code != null ? String(errNode.attrs.code) : null;
+            const text = errNode?.attrs?.text ? String(errNode.attrs.text) : null;
+            const err = passkeyError(`${what}: refused by the server${code ? ` (${code}${text ? ` ${text}` : ''})` : ''}`, 'PASSKEY_REFUSED', 400);
+            err.serverCode = code;
+            err.serverText = text;
+            throw err;
+        }
+        return response;
+    };
+    const rotateAdvSecret = () => {
+        creds.advSecretKey = randomBytes(32).toString('base64');
+        ev.emit('creds.update', { advSecretKey: creds.advSecretKey });
+        refreshPairingQR?.();
+    };
+    const handlePasskeyNotification = async (node, kind) => {
+        if (creds.registered) {
+            return;
+        }
+        try {
+            if (kind === 'request') {
+                let publicKey;
+                try {
+                    publicKey = PasskeyPairing.parseRequestOptions(getBinaryNodeChildBuffer(node, 'passkey_request_options'));
+                }
+                catch {
+                    const resp = await mdQuery('get', [{ tag: 'passkey_request_options', attrs: {} }], 'passkey request options');
+                    publicKey = PasskeyPairing.parseRequestOptions(getBinaryNodeChildBuffer(resp, 'passkey_request_options'));
+                }
+                if (creds.advSecretKey) {
+                    passkeyHandoff = {
+                        key: PasskeyPairing.deriveHandoffKey(Buffer.from(creds.advSecretKey, 'base64')),
+                        at: Date.now()
+                    };
+                }
+                rotateAdvSecret();
+                ev.emit('passkey_request', { publicKey });
+                return;
+            }
+            if (kind === 'continuation') {
+                const cache = passkeyLinking;
+                if (!cache) {
+                    throw passkeyError('passkey continuation without a pending passkey response', 'PASSKEY_NOT_PENDING', 409);
+                }
+                const identityBuf = getBinaryNodeChildBuffer(node, 'primary_ephemeral_identity');
+                if (!identityBuf) {
+                    throw passkeyError('passkey continuation carries no primary identity', 'PASSKEY_BAD_CONTINUATION', 400);
+                }
+                const primary = PasskeyPairing.decodePrimaryEphemeralIdentity(identityBuf);
+                await mdQuery('set', [{ tag: 'companion_nonce', attrs: {}, content: cache.companionNonce }], 'passkey companion nonce');
+                const derived = PasskeyPairing.deriveContinuation({
+                    ephemeralPrivate: cache.keyPair.private,
+                    primaryPublicKey: primary.publicKey,
+                    primaryNonce: primary.nonce,
+                    companionNonce: cache.companionNonce,
+                    deviceType: cache.deviceType,
+                    ref: cache.ref
+                });
+                if (passkeyLinking !== cache) {
+                    return;
+                }
+                cache.encryptionKey = derived.encryptionKey;
+                const skipHandoffUx = passkeySkipHandoffUx;
+                const auto = skipHandoffUx && passkeyAutoConfirm;
+                ev.emit('passkey_confirmation', { code: derived.code, skipHandoffUx, autoConfirmed: auto });
+                if (auto) {
+                    await sendPasskeyConfirmation();
+                }
+            }
+        }
+        catch (err) {
+            ev.emit('passkey_error', { err, continuation: kind === 'continuation' });
+        }
+    };
+    const sendPasskeyResponse = async (response) => {
+        if (config.mobile) {
+            throw passkeyError('sendPasskeyResponse is only available for companion (web) sessions', 'PASSKEY_WRONG_MODE', 400);
+        }
+        if (!ws.isOpen) {
+            throw passkeyError('Not connected — connect as a companion before answering a passkey request', 'PASSKEY_NOT_CONNECTED', 428);
+        }
+        if (creds.registered) {
+            throw passkeyError('This session is already linked', 'PASSKEY_ALREADY_LINKED', 409);
+        }
+        const { credentialId, json } = PasskeyPairing.encodeWebAuthnResponse(response);
+        const refResp = await mdQuery('get', [{ tag: 'ref', attrs: {} }], 'passkey companion ref');
+        const refBuf = getBinaryNodeChildBuffer(refResp, 'ref');
+        if (!refBuf?.length) {
+            throw passkeyError('passkey companion ref: the answer carried no ref', 'PASSKEY_NO_REF', 502);
+        }
+        const ref = refBuf.toString('utf8');
+        const deviceType = getPlatformType(browser[1]);
+        const prologue = PasskeyPairing.buildPrologue({ ref, deviceType });
+        passkeyLinking = {
+            keyPair: prologue.keyPair,
+            companionNonce: prologue.companionNonce,
+            ref,
+            deviceType,
+            encryptionKey: null
+        };
+        const children = [
+            { tag: 'credential_id', attrs: {}, content: credentialId },
+            { tag: 'webauthn_assertion', attrs: {}, content: json },
+            { tag: 'prologue_payload', attrs: {}, content: prologue.prologuePayload }
+        ];
+        if (passkeyHandoff && Date.now() - passkeyHandoff.at < PasskeyPairing.HANDOFF_TTL_MS) {
+            children.push({
+                tag: 'pairing_handoff_proof',
+                attrs: {},
+                content: PasskeyPairing.handoffProof(passkeyHandoff.key, prologue.prologuePayload)
+            });
+            passkeySkipHandoffUx = true;
+        }
+        else {
+            passkeySkipHandoffUx = false;
+        }
+        await mdQuery('set', [{ tag: 'passkey_prologue', attrs: {}, content: children }], 'passkey prologue');
+        passkeyHandoff = null;
+    };
+    const sendPasskeyConfirmation = async () => {
+        const cache = passkeyLinking;
+        if (!cache) {
+            throw passkeyError('No passkey link is in progress', 'PASSKEY_NOT_PENDING', 409);
+        }
+        if (!cache.encryptionKey) {
+            throw passkeyError('The passkey link has no encryption key yet — wait for passkey_confirmation', 'PASSKEY_NOT_READY', 409);
+        }
+        const request = PasskeyPairing.buildEncryptedPairingRequest({
+            encryptionKey: cache.encryptionKey,
+            noisePublicKey: creds.noiseKey.public,
+            identityPublicKey: creds.signedIdentityKey.public,
+            advSecret: Buffer.from(creds.advSecretKey, 'base64')
+        });
+        await mdQuery('set', [{ tag: 'encrypted_pairing_request', attrs: {}, content: request }], 'passkey pairing request');
+        passkeyLinking = null;
+    };
+    socketEndHandlers.push(() => {
+        passkeyLinking = null;
+        passkeyHandoff = null;
+        passkeySkipHandoffUx = false;
+    });
     let pendingPairing;
     const clearPendingPairing = () => {
         if (pendingPairing?.timer) {
@@ -955,10 +1229,8 @@ export const makeSocket = (config) => {
             logger.debug('ignoring companion_reg_refresh: pairing already completed or in progress');
             return;
         }
-        creds.advSecretKey = randomBytes(32).toString('base64');
-        ev.emit('creds.update', { advSecretKey: creds.advSecretKey });
+        rotateAdvSecret();
         logger.info('rotated adv secret on companion_reg_refresh');
-        refreshPairingQR?.();
     });
 
     ws.on('CB:iq,,pair-success', async (stanza) => {
@@ -966,6 +1238,8 @@ export const makeSocket = (config) => {
         try {
             updateServerTimeOffset(stanza);
             clearPendingPairing();
+            passkeyLinking = null;
+            passkeyHandoff = null;
             const { reply, creds: updatedCreds, canonical } = configureSuccessfulPairing(stanza, creds);
             if (canonical?.present) {
                 if (canonical.decrypted) {
@@ -1016,6 +1290,31 @@ export const makeSocket = (config) => {
         logger.info('opened connection to WA');
         clearTimeout(qrTimer);
         ev.emit('creds.update', { me: { ...authState.creds.me, lid: node.attrs.lid } });
+        if (isMobile) {
+            const deviceIdentityNode = getBinaryNodeChild(node, 'device-identity');
+            if (deviceIdentityNode?.content?.length) {
+                try {
+                    const account = proto.ADVSignedDeviceIdentity.decode(deviceIdentityNode.content);
+                    creds.account = account;
+                    ev.emit('creds.update', { account });
+                }
+                catch (error) {
+                    logger.warn({ error }, 'failed to decode mobile device identity');
+                }
+            }
+            if (creds.additionalData?.device?.os === 'android' && process.env.WA_NO_ACS_PRIVATESTATS !== '1') {
+                for (const [version, project] of [['1', null], ['2', 'WA_StatusMusic']]) {
+                    const blinded = Curve.generateKeyPair().public;
+                    const inner = [{ tag: 'blinded_credential', attrs: {}, content: blinded }];
+                    if (project) inner.push({ tag: 'project_name', attrs: {}, content: Buffer.from(project, 'utf8') });
+                    query({
+                        tag: 'iq',
+                        attrs: { to: S_WHATSAPP_NET, type: 'get', xmlns: 'privatestats' },
+                        content: [{ tag: 'sign_credential', attrs: { version }, content: inner }]
+                    }).catch(error => logger.debug({ error }, `ACS privatestats v${version} failed`));
+                }
+            }
+        }
         lastAccountFailure = null;
         ev.emit('connection.update', { connection: 'open' });
         void sendUnifiedSession();
@@ -1041,6 +1340,89 @@ export const makeSocket = (config) => {
                     logger.error({ error, lid: myLID }, 'Failed to create own LID session');
                 }
             });
+        }
+    });
+    ws.on('CB:ib', async (node) => {
+        if (!isMobile) {
+            return;
+        }
+        const children = Array.isArray(node.content) ? node.content : [];
+        const safetynet = children.find(c => c?.tag === 'safetynet');
+        const integrity = safetynet && Array.isArray(safetynet.content)
+            ? safetynet.content.find(c => c?.tag === 'integrity') : null;
+        if (integrity?.attrs?.nonce && process.env.WA_NO_INTEGRITY_PAYLOAD !== '1' && creds.additionalData?.device?.os === 'android') {
+            try {
+                const registration = await import('../native/registration.js');
+                const attestation = await import('../native/attestation.js');
+                const material = await (async () => {
+                    try {
+                        return await registration.ensureAndroidMaterial({
+                            device: creds.additionalData.device,
+                            apkMaterial: creds.additionalData.apkMaterial
+                        }, { autoDownloadApk: config.autoDownloadApk });
+                    }
+                    catch {
+                        return null;
+                    }
+                })();
+                if (material) {
+                    creds.additionalData.apkMaterial = material;
+                    const blob = attestation.generateIntegrityPayload({
+                        authKeyRaw: creds.noiseKey.public?.length === 32 ? Buffer.from(creds.noiseKey.public) : Buffer.from(creds.noiseKey.public).subarray(-32),
+                        material,
+                        aid: registration.deviceAid({ identityKeyPair: creds.signedIdentityKey }),
+                        serverNonce: String(integrity.attrs.nonce)
+                    });
+                    if (blob) {
+                        await sendNode({
+                            tag: 'ib',
+                            attrs: {},
+                            content: [{ tag: 'integrity_payload', attrs: {}, content: blob }]
+                        });
+                    }
+                }
+            }
+            catch (error) {
+                logger.debug({ error }, 'failed to answer integrity_payload probe');
+            }
+        }
+        const gpia = children.find(c => c?.tag === 'gpia');
+        const request = gpia && Array.isArray(gpia.content)
+            ? gpia.content.find(c => c?.tag === 'request') : null;
+        if (request?.attrs?.nonce && process.env.WA_NO_GPIA_JWS !== '1' && creds.additionalData?.device?.os === 'android') {
+            try {
+                const attestation = await import('../native/attestation.js');
+                if (!attestation.isAttestationEnabled()) {
+                    return;
+                }
+                const registration = await import('../native/registration.js');
+                const material = creds.additionalData.apkMaterial || await registration.ensureAndroidMaterial({
+                    device: creds.additionalData.device,
+                    apkMaterial: creds.additionalData.apkMaterial
+                }, { autoDownloadApk: config.autoDownloadApk });
+                const gotten = await attestation.fetchGpiaJwsToken(String(request.attrs.nonce), creds.additionalData.device);
+                if (!gotten?.token) {
+                    return;
+                }
+                const blob = attestation.generateGpiaJws({
+                    authKeyRaw: Buffer.from(creds.noiseKey.public),
+                    material,
+                    token: gotten.token,
+                    code: gotten.code,
+                    retries: gotten.retries,
+                    serverNonce: String(request.attrs.nonce)
+                });
+                if (blob) {
+                    await sendNode({
+                        tag: 'ib',
+                        attrs: {},
+                        content: [{ tag: 'gpia', attrs: {}, content: [{ tag: 'jws', attrs: {}, content: blob }] }]
+                    });
+                }
+            }
+            catch (error) {
+                logger.debug({ error }, 'failed to answer gpia jws probe');
+            }
         }
     });
     ws.on('CB:stream:error', (node) => {
@@ -1104,6 +1486,29 @@ export const makeSocket = (config) => {
         ev.emit('connection.update', { receivedPendingNotifications: true });
     });
 
+    if (primaryMessageStore) {
+        ev.on('messages.upsert', (event) => {
+            for (const msg of event?.messages || []) {
+                const key = msg.key || {};
+                if (!key.remoteJid) continue;
+                try {
+                    primaryMessageStore.append({
+                        chatId: key.remoteJid,
+                        id: key.id,
+                        fromMe: key.fromMe,
+                        participant: key.participant,
+                        messageTimestamp: msg.messageTimestamp,
+                        pushName: msg.pushName,
+                        message: msg.message,
+                        raw: undefined
+                    });
+                }
+                catch {
+                    // capture must not interfere with message handling
+                }
+            }
+        });
+    }
     ev.on('creds.update', update => {
         const name = update.me?.name;
 
@@ -1233,6 +1638,16 @@ export const makeSocket = (config) => {
         rotateSignedPreKey,
         requestPairingCode,
         cancelPairingCode,
+        handlePasskeyNotification,
+        sendPasskeyResponse,
+        sendPasskeyConfirmation,
+        handlePrimaryLinkNotification,
+        approveCompanionCode,
+        approveCompanionQr,
+        getPrimaryLinkInvitations,
+        getPrimaryLinking,
+        getPrimaryMessageStore,
+        getPrimaryHistoryBlob,
         updateServerTimeOffset,
         sendUnifiedSession,
         wamBuffer: publicWAMBuffer,

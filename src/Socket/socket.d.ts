@@ -42,6 +42,16 @@ export function makeSocket(config: any): {
     rotateSignedPreKey: () => Promise<void>;
     requestPairingCode: (phoneNumber: any, customPairingCode: any) => Promise<any>;
     cancelPairingCode: () => boolean;
+    handlePasskeyNotification: (node: any, kind: 'request' | 'continuation') => Promise<void>;
+    sendPasskeyResponse: (response: any) => Promise<void>;
+    sendPasskeyConfirmation: () => Promise<void>;
+    handlePrimaryLinkNotification: (node: any) => Promise<boolean>;
+    approveCompanionCode: (code: string, options?: Record<string, any>) => Promise<Record<string, any>>;
+    approveCompanionQr: (qrInput: string, options?: Record<string, any>) => Promise<Record<string, any>>;
+    getPrimaryLinkInvitations: () => Array<{ id: string; expiresAt: number; companion: string }>;
+    getPrimaryLinking: () => any;
+    getPrimaryMessageStore: () => any;
+    getPrimaryHistoryBlob: (options?: Record<string, any>) => any;
     updateServerTimeOffset: ({ attrs }: {
         attrs: any;
     }) => void;

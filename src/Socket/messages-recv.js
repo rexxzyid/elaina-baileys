@@ -1064,6 +1064,9 @@ export const makeMessagesRecvSocket = (config) => {
             case 'link_code_companion_reg':
                 const linkCodeCompanionReg = getBinaryNodeChild(node, 'link_code_companion_reg');
                 if (linkCodeCompanionReg?.attrs.stage !== 'primary_hello') {
+                    if (typeof sock.handlePrimaryLinkNotification === 'function') {
+                        await sock.handlePrimaryLinkNotification(node);
+                    }
                     break;
                 }
                 logger.info({
@@ -1133,6 +1136,16 @@ export const makeMessagesRecvSocket = (config) => {
                 break;
             case 'privacy_token':
                 await handlePrivacyTokenNotification(node);
+                break;
+            case 'passkey_prologue_request':
+                if (!authState.creds.registered && typeof sock.handlePasskeyNotification === 'function') {
+                    await sock.handlePasskeyNotification(node, 'request');
+                }
+                break;
+            case 'crsc_continuation':
+                if (!authState.creds.registered && typeof sock.handlePasskeyNotification === 'function') {
+                    await sock.handlePasskeyNotification(node, 'continuation');
+                }
                 break;
         }
         if (Object.keys(result).length) {

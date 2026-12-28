@@ -40,10 +40,26 @@ export type SocketConfig = {
     defaultQueryTimeoutMs: number | undefined;
     /** ping-pong interval for WS connection */
     keepAliveIntervalMs: number;
-    /** should baileys use the mobile api instead of the multi device api
-     * @deprecated This feature has been removed
-     */
+    /** connect over the native mobile TCP transport (primary device) instead of the WebSocket companion transport */
     mobile?: boolean;
+    /** device profile key or object used by mobile TCP mode */
+    mobileDevice?: string | Record<string, any>;
+    /** mobile app version string, e.g. "2.26.49.75" */
+    mobileVersion?: string;
+    /** carrier/locale override for the mobile ClientPayload */
+    mobileMeta?: { mcc?: string; mnc?: string; lg?: string; lc?: string };
+    /** fetch the live Play Store / App Store version before a mobile handshake (default true) */
+    refreshVersion?: boolean;
+    /** auto-confirm passkey linking when the QR handoff proof is valid (default true) */
+    passkeyAutoConfirm?: boolean;
+    /** JSON file holding the primary companion link journal */
+    primaryLinkJournalPath?: string;
+    /** timeout for code-based companion approval */
+    primaryLinkTimeoutMs?: number;
+    /** enable and optionally configure the primary message store for history export */
+    primaryMessageStore?: boolean | string | { filePath?: string; maxPerChat?: number; maxTotal?: number; origin?: string };
+    /** allow downloading APK token material from Google Play when registration needs it */
+    autoDownloadApk?: boolean;
     /** proxy agent */
     agent?: Agent;
     /** logger */

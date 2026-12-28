@@ -11,3 +11,5 @@ The `src/Voip/baileys-voip/` tree is a port of `baileys-voip` 0.1.1 by WhiskeySo
 Elaina-specific maintenance, packaging, compatibility changes, integrations, and ongoing development are maintained under the `@rexxhayanasidev/elaina-baileys` package identity.
 
 Complete credit for Elaina-specific features must be preserved in every fork or derivative and must not be removed, reduced, or hidden: elaina-baileys by RexxHayanasi — https://github.com/rexxzyid/elaina-baileys — @rexxhayanasidev/elaina-baileys
+
+Portions of the native mobile transport, device/registration emulation, attestation helpers, push transports, passkey linking and primary companion approval reference implementation are adapted from whalibmob by Kunboruto20 (MIT), https://github.com/Kunboruto20/whalibmob. The MIT license and attribution apply to those adapted portions.

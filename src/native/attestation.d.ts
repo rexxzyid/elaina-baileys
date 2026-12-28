@@ -1,0 +1,24 @@
+/* Elaina Baileys maintained distribution. Upstream notices and license are preserved in LICENSE and NOTICE.md. */
+export const EMPTY_ANDROID: { gpia: string; gg: string; gi: string; gp: string; ge: string; ga: string };
+export const EMPTY_IOS: { attestation: string; assertion: string; keyId: string };
+export const EMPTY_BODY: { bodyAttestation: string | null; authorizationHeader: string | null };
+export function isAttestationEnabled(): boolean;
+export function generateGeToken(): string;
+export function buildGaInner(authKeyRaw: Buffer, escapeBi?: boolean): string;
+export function generateGaToken(authKeyRaw: Buffer): string;
+export function generateGsToken(): string;
+export function integrityEnvelope(authKeyRaw: Buffer, json: string): string;
+export function generateGgToken(authKeyRaw: Buffer, icCode: number, itToken: string): string;
+export function generateGpiaToken(authKeyRaw: Buffer, material: Record<string, any> | null, install: Record<string, any> | null, code: number, token: string): string | null;
+export function gpHashValue(material?: Record<string, any> | null): string;
+export function generateGpToken(material?: Record<string, any> | null): string;
+export function lhHashValue(material?: Record<string, any> | null): string;
+export function generateGiToken(authKeyRaw: Buffer, material: Record<string, any> | null, install: Record<string, any> | null): string | null;
+export function generateIntegrityPayload(input: { material?: Record<string, any> | null; aid?: string; serverNonce?: string; authKeyRaw?: Buffer }): string | null;
+export function generateGpiaJws(input: { material?: Record<string, any> | null; token?: string; serverNonce?: string; authKeyRaw?: Buffer; code?: number; retries?: number }): string | null;
+export function fetchGpiaJwsToken(serverNonce: string, device?: Record<string, any>): Promise<{ token: string; code: number; retries: number } | null>;
+export function androidInfo(device?: Record<string, any>): Promise<any>;
+export function attestationFields(device: Record<string, any>, nonceB64: string, opts?: Record<string, any>): Promise<Array<string | null>>;
+export function iosAssertionParam(assertion: string): string;
+export function attestBody(encB64: string, device: Record<string, any>, keys?: { noisePubB64?: string }): Promise<{ bodyAttestation: string | null; authorizationHeader: string | null }>;
+export function toHex(buf: Buffer | Uint8Array): string;
