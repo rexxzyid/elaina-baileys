@@ -813,7 +813,17 @@ export const generateWAMessageContent = async (message, options) => {
             statusCode: 400
         });
     }
-    if (hasNonNullishProperty(message, 'interactive')) {
+    if (hasNonNullishProperty(message, 'botForwardedMessage')) {
+        m.botForwardedMessage = message.botForwardedMessage;
+    }
+    else if (hasNonNullishProperty(message, 'richResponseMessage')) {
+        m.botForwardedMessage = { message: { richResponseMessage: message.richResponseMessage } };
+    }
+    else if (hasNonNullishProperty(message, 'aiRich') || hasNonNullishProperty(message, 'genAI')) {
+        const rich = message.aiRich ?? message.genAI;
+        m.botForwardedMessage = rich?.botForwardedMessage ?? { message: { richResponseMessage: rich?.richResponseMessage ?? rich } };
+    }
+    else if (hasNonNullishProperty(message, 'interactive')) {
         m.interactiveMessage = await buildInteractiveMessage(message.interactive, prepareInteractiveMedia, options.logger);
     }
     else if (hasNonNullishProperty(message, 'replyButtons')) {

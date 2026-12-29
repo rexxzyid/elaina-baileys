@@ -470,27 +470,32 @@ const getNativeFlowMetadata = (flowMessage, options) => {
     return metadata;
 };
 
+const NAMED_NATIVE_FLOWS = new Set(['form_message']);
+
 export const getNativeFlowEnvelope = (content, options) => {
     const flowMessage = unwrapMessageContent(content)?.interactiveMessage?.nativeFlowMessage;
     const override = options?.nativeFlowName;
     const isCtaCopy = flowMessage?.buttons?.[0]?.name === CTA_COPY_NATIVE_FLOW;
-    const name = override ?? (isCtaCopy ? CTA_COPY_NATIVE_FLOW : getNativeFlowName(content));
+    const buttonName = flowMessage?.buttons?.[0]?.name;
+    const name = override ?? (NAMED_NATIVE_FLOWS.has(buttonName) ? buttonName : MIXED_NATIVE_FLOW);
     const metadata = getNativeFlowMetadata(flowMessage, options);
     if (name === MIXED_NATIVE_FLOW) {
         return { name, version: '9', ctaCopy: isCtaCopy, metadata };
     }
     return {
         name,
-        version: metadata.flow_message_version ?? (isCtaCopy ? String(flowMessage.messageVersion ?? 1) : '2'),
+        version: metadata.flow_message_version ?? (name === 'form_message' ? undefined : isCtaCopy ? String(flowMessage.messageVersion ?? 1) : '2'),
         ctaCopy: isCtaCopy,
         metadata
     };
 };
 
 export const getNativeFlowNode = envelope => {
-    const attrs = envelope.ctaCopy
-        ? { name: envelope.name, v: envelope.version }
-        : { v: envelope.version, name: envelope.name };
+    const attrs = envelope.version === undefined
+        ? { name: envelope.name }
+        : envelope.ctaCopy && envelope.name !== MIXED_NATIVE_FLOW
+            ? { name: envelope.name, v: envelope.version }
+            : { v: envelope.version, name: envelope.name };
     const metadata = envelope.metadata ?? {};
     if (!Object.keys(metadata).length) {
         return { tag: 'native_flow', attrs };
@@ -519,7 +524,7 @@ export const getBizNodeForMessage = (message, options) => {
     const envelope = getNativeFlowEnvelope(content, options);
     return {
         tag: 'biz',
-        attrs: envelope.ctaCopy ? {} : { native_flow_name: envelope.name },
+        attrs: {},
         content: [
             {
                 tag: 'interactive',

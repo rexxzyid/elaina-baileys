@@ -1516,6 +1516,11 @@ export const makeMessagesSocket = (config) => {
         sendMessage: async (jid, content, options = {}) => {
             const userJid = authState.creds.me.id;
 
+            const richBuilder = !Array.isArray(jid) && (content?.aiRich ?? content?.genAI);
+            if (richBuilder && typeof richBuilder.send === 'function' && typeof richBuilder.build === 'function') {
+                return richBuilder.send(jid, options);
+            }
+
             const ctaCopy = Array.isArray(jid) ? null : extractCtaCopyAiRich(content);
             if (ctaCopy) {
                 const rich = new AIRich({ ...sock, relayMessage }, { unsupportedTypeAlert: false });

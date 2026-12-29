@@ -107,15 +107,15 @@ test('interactive cta buttons map phone numbers and copy codes', async () => {
     assert.equal(content.interactiveMessage.header, undefined);
 });
 
-test('interactive biz nodes name the flow of the first button', async () => {
+test('interactive biz nodes use compat mixed envelope', async () => {
     const copy = await build({
         interactive: {
             body: 'Kode kamu',
             nativeFlow: { buttons: [{ type: 'cta_copy', text: 'Copy', code: 'SAVE10' }] }
         }
     });
-    assert.deepEqual(getBizNodeForMessage(copy).content[0].content[0].attrs, { name: 'cta_copy', v: '1' });
-    assert.equal(getBizBinaryNode(copy).content.find(node => node.tag === 'interactive').content[0].attrs.name, 'cta_copy');
+    assert.deepEqual(getBizNodeForMessage(copy).content[0].content[0].attrs, { v: '9', name: 'mixed' });
+    assert.equal(getBizBinaryNode(copy).content.find(node => node.tag === 'interactive').content[0].attrs.name, 'mixed');
 
     const mixed = await build({
         interactive: {
@@ -137,7 +137,7 @@ test('interactive biz nodes name the flow of the first button', async () => {
             nativeFlow: { buttons: [{ name: 'review_and_pay' }] }
         }
     });
-    assert.equal(getBizNodeForMessage(mapped).content[0].content[0].attrs.name, 'order_details');
+    assert.equal(getBizNodeForMessage(mapped).content[0].content[0].attrs.name, 'mixed');
 
     const unknown = await build({
         interactive: {
@@ -171,7 +171,7 @@ test('interactive native flow biz node memakai versi sesuai flow dan membuka wra
         }
     });
     const copyAttrs = getBizBinaryNode(copy).content.find(node => node.tag === 'interactive').content[0].attrs;
-    assert.deepEqual(copyAttrs, { name: 'cta_copy', v: '1' });
+    assert.deepEqual(copyAttrs, { v: '9', name: 'mixed' });
     const copyInteractive = getBizBinaryNode(copy).content.find(node => node.tag === 'interactive');
     assert.deepEqual(copyInteractive.attrs, { type: 'native_flow', v: '1' });
     assert.equal(getBizBinaryNode(copy).content.some(node => node.tag === 'quality_control'), false);
@@ -183,7 +183,7 @@ test('interactive native flow biz node memakai versi sesuai flow dan membuka wra
         }
     });
     const mappedAttrs = getBizBinaryNode(mapped).content.find(node => node.tag === 'interactive').content[0].attrs;
-    assert.deepEqual(mappedAttrs, { v: '2', name: 'order_details' });
+    assert.deepEqual(mappedAttrs, { v: '9', name: 'mixed' });
     const quickReply = await build({
         interactive: {
             body: 'Pilih',
@@ -199,18 +199,18 @@ test('interactive native flow biz node memakai versi sesuai flow dan membuka wra
     });
     assert.deepEqual(
         legacyLocation.content.find(node => node.tag === 'interactive').content[0].attrs,
-        { v: '2', name: 'send_location' }
+        { v: '9', name: 'mixed' }
     );
     const wrapped = { viewOnceMessage: { message: copy } };
     assert.equal(shouldIncludeBizBinaryNode(wrapped), true);
-    assert.deepEqual(getBizNodeForMessage(wrapped).content[0].content[0].attrs, { name: 'cta_copy', v: '1' });
+    assert.deepEqual(getBizNodeForMessage(wrapped).content[0].content[0].attrs, { v: '9', name: 'mixed' });
     assert.deepEqual(
         getBizBinaryNode(wrapped).content.find(node => node.tag === 'interactive').content[0].attrs,
-        { name: 'cta_copy', v: '1' }
+        { v: '9', name: 'mixed' }
     );
 });
 
-test('biz node cta_copy memakai nama flow cta_copy seperti WA Web', async () => {
+test('biz node cta_copy memakai envelope compat mixed', async () => {
     const copy = await build({
         interactive: {
             body: 'Kode kamu',
@@ -228,7 +228,7 @@ test('biz node cta_copy memakai nama flow cta_copy seperti WA Web', async () => 
     });
     assert.deepEqual(
         getBizBinaryNode(messageVersion).content.find(node => node.tag === 'interactive').content[0].attrs,
-        { name: 'cta_copy', v: '3' }
+        { v: '9', name: 'mixed' }
     );
     assert.deepEqual(
         getBizBinaryNode(messageVersion, { nativeFlowName: 'mixed' }).content.find(node => node.tag === 'interactive').content[0].attrs,
@@ -245,12 +245,12 @@ test('biz node cta_copy memakai nama flow cta_copy seperti WA Web', async () => 
             }
         }
     });
-    assert.equal(getBizBinaryNode(mixed).attrs.native_flow_name, 'mixed');
+    assert.deepEqual(getBizBinaryNode(mixed).attrs, {});
     const template = getBizBinaryNode({ templateMessage: { hydratedTemplate: {} } });
-    assert.equal(template.attrs.native_flow_name, 'mixed');
+    assert.deepEqual(template.attrs, {});
 });
 
-test('biz node memakai nama tombol sebagai nama flow, bukan mixed', async () => {
+test('biz node memakai envelope compat mixed, nama flow hanya bila override', async () => {
     const url = await build({
         interactive: {
             body: 'Buka',
@@ -259,9 +259,9 @@ test('biz node memakai nama tombol sebagai nama flow, bukan mixed', async () => 
     });
     assert.deepEqual(
         getBizBinaryNode(url).content.find(node => node.tag === 'interactive').content[0].attrs,
-        { v: '2', name: 'cta_url' }
+        { v: '9', name: 'mixed' }
     );
-    assert.equal(getBizNodeForMessage(url).content[0].content[0].attrs.name, 'cta_url');
+    assert.equal(getBizNodeForMessage(url).content[0].content[0].attrs.name, 'mixed');
     const forced = getBizBinaryNode(url, { nativeFlowName: 'mixed' });
     assert.deepEqual(forced.content.find(node => node.tag === 'interactive').content[0].attrs, { name: 'mixed', v: '9' });
 });
@@ -274,7 +274,7 @@ test('native_flow membawa well_version dan flow_message_version hanya bila param
         }
     });
     const plainNode = getBizBinaryNode(plain).content.find(node => node.tag === 'interactive').content[0];
-    assert.deepEqual(plainNode, { tag: 'native_flow', attrs: { name: 'cta_copy', v: '1' } });
+    assert.deepEqual(plainNode, { tag: 'native_flow', attrs: { v: '9', name: 'mixed' } });
 
     const withParams = await build({
         interactive: {
@@ -292,7 +292,7 @@ test('native_flow membawa well_version dan flow_message_version hanya bila param
     const flowNode = getBizBinaryNode(withParams).content.find(node => node.tag === 'interactive').content[0];
     assert.deepEqual(flowNode, {
         tag: 'native_flow',
-        attrs: { name: 'cta_copy', v: '3', well_version: '7', flow_message_version: '3' },
+        attrs: { v: '9', name: 'mixed', well_version: '7', flow_message_version: '3' },
         content: [{ tag: 'extensions_metadata', attrs: {} }]
     });
     assert.deepEqual(
@@ -311,7 +311,7 @@ test('native_flow membawa well_version dan flow_message_version hanya bila param
     });
     assert.deepEqual(
         getBizBinaryNode(malformed).content.find(node => node.tag === 'interactive').content[0].attrs,
-        { name: 'cta_copy', v: '1' }
+        { v: '9', name: 'mixed' }
     );
 });
 
@@ -328,7 +328,7 @@ test('native_flow membuang well_version non digit dan mencatat peringatan', asyn
         }
     });
     const node = getBizBinaryNode(content, { logger }).content.find(item => item.tag === 'interactive').content[0];
-    assert.deepEqual(node, { tag: 'native_flow', attrs: { name: 'cta_copy', v: '1' } });
+    assert.deepEqual(node, { tag: 'native_flow', attrs: { v: '9', name: 'mixed' } });
     assert.equal(warnings.length, 2);
     assert.deepEqual(warnings.map(item => item.context.key), ['well_version', 'flow_message_version']);
     assert.deepEqual(warnings.map(item => item.context.value), ['abc', '3o']);
@@ -347,7 +347,7 @@ test('native_flow memakai flow_message_version numerik sebagai v', async () => {
     const node = getBizNodeForMessage(content).content[0].content[0];
     assert.deepEqual(node, {
         tag: 'native_flow',
-        attrs: { name: 'cta_copy', v: '4', well_version: '6', flow_message_version: '4' },
+        attrs: { v: '9', name: 'mixed', well_version: '6', flow_message_version: '4' },
         content: [{ tag: 'extensions_metadata', attrs: {} }]
     });
 });
@@ -366,7 +366,7 @@ test('native_flow menerima metadata eksplisit yang menimpa params', async () => 
         .content.find(item => item.tag === 'interactive').content[0];
     assert.deepEqual(node, {
         tag: 'native_flow',
-        attrs: { name: 'cta_copy', v: '4', well_version: '9', flow_message_version: '4' },
+        attrs: { v: '9', name: 'mixed', well_version: '9', flow_message_version: '4' },
         content: [{ tag: 'extensions_metadata', attrs: {} }]
     });
 
@@ -379,7 +379,7 @@ test('native_flow menerima metadata eksplisit yang menimpa params', async () => 
     const filled = getBizNodeForMessage(withoutParams, { nativeFlowMetadata: { well_version: '5' } }).content[0].content[0];
     assert.deepEqual(filled, {
         tag: 'native_flow',
-        attrs: { name: 'cta_copy', v: '1', well_version: '5' },
+        attrs: { v: '9', name: 'mixed', well_version: '5' },
         content: [{ tag: 'extensions_metadata', attrs: {} }]
     });
 });
@@ -402,7 +402,7 @@ test('native_flow membuang metadata eksplisit non digit dan kembali ke params', 
     }).content.find(item => item.tag === 'interactive').content[0];
     assert.deepEqual(node, {
         tag: 'native_flow',
-        attrs: { name: 'cta_copy', v: '2', well_version: '8', flow_message_version: '2' },
+        attrs: { v: '9', name: 'mixed', well_version: '8', flow_message_version: '2' },
         content: [{ tag: 'extensions_metadata', attrs: {} }]
     });
     assert.equal(warnings.length, 1);
@@ -671,4 +671,25 @@ test('interactive nativeFlow cta_copy tetap diekstrak sebagai fallback', () => {
             aiFlow: { buttons: [{ name: 'cta_copy', display_text: 'Salin', copy_code: 'SAVE10' }, { name: 'cta_url', display_text: 'Buka', url: 'https://example.com' }] }
         }
     }), null);
+});
+
+test('rich response content dibungkus botForwardedMessage untuk sendMessage', async () => {
+    const rich = { messageType: 1, submessages: [{ messageType: 2, messageText: 'halo' }] };
+    assert.deepEqual(await build({ richResponseMessage: rich }), {
+        botForwardedMessage: { message: { richResponseMessage: rich } }
+    });
+    assert.deepEqual(await build({ aiRich: rich }), {
+        botForwardedMessage: { message: { richResponseMessage: rich } }
+    });
+    assert.deepEqual(await build({ genAI: { richResponseMessage: rich } }), {
+        botForwardedMessage: { message: { richResponseMessage: rich } }
+    });
+});
+
+test('form_message memakai nama flow tanpa v', () => {
+    const biz = getBizNodeForMessage({
+        interactiveMessage: { nativeFlowMessage: { buttons: [{ name: 'form_message' }] } }
+    });
+    assert.deepEqual(biz.attrs, {});
+    assert.deepEqual(biz.content[0].content[0], { tag: 'native_flow', attrs: { name: 'form_message' } });
 });

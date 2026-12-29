@@ -165,16 +165,9 @@ export const getBizBinaryNode = (message, options) => {
             attrs: NATIVE_FLOW_ATTRIBUTE,
             content: [getNativeFlowNode(envelope)]
         };
-        if (envelope.ctaCopy) {
-            return {
-                tag: 'biz',
-                attrs: {},
-                content: [interactiveNode]
-            };
-        }
         return {
             tag: 'biz',
-            attrs: { native_flow_name: envelope.name },
+            attrs: {},
             content: [interactiveNode]
         };
     }
@@ -182,7 +175,7 @@ export const getBizBinaryNode = (message, options) => {
     if (carouselFlow || content.buttonsMessage || content.templateMessage) {
         return {
             tag: 'biz',
-            attrs: { native_flow_name: 'mixed' },
+            attrs: {},
             content: [MIXED_NATIVE_FLOW]
         };
     }
