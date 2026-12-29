@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { generateWAMessageContent, shouldIncludeBizBinaryNode } from '../src/messages/build.js';
-import { extractCtaCopyAiRich, getBizNodeForMessage, getInteractiveResponse } from '../src/messages/interactive.js';
+import { getBizNodeForMessage, getInteractiveResponse, patchInteractiveMessageForDevice } from '../src/messages/interactive.js';
 import { getBizBinaryNode } from '../src/WABinary/generic-utils.js';
 import { ctaAppLinkButton, nativeFlowButton, otpButton, psiNuxOptInButton } from '../src/messages/native-flow.js';
 import { Button } from '../src/MessageBuilder/index.js';
@@ -644,45 +644,106 @@ test('malformed native flow params do not throw', () => {
     assert.equal(res.params, undefined);
 });
 
-test('interactive aiFlow cta_copy diekstrak untuk AiRich COPY_LINK', () => {
-    assert.deepEqual(extractCtaCopyAiRich({
+test('cta_copy aiFlow dibangun sebagai interactive native flow', async () => {
+    const content = await build({
         interactive: {
             body: 'Gunakan kode berikut',
             footer: 'Elaina Baileys',
             aiFlow: { buttons: [{ name: 'cta_copy', display_text: 'Salin kode', copy_code: 'SAVE10' }] }
         }
-    }), { body: 'Gunakan kode berikut', footer: 'Elaina Baileys', displayText: 'Salin kode', copyCode: 'SAVE10' });
+    });
+    assert.ok(!content.botForwardedMessage);
+    assert.equal(content.interactiveMessage.body.text, 'Gunakan kode berikut');
+    assert.equal(content.interactiveMessage.footer.text, 'Elaina Baileys');
+    assert.deepEqual(params(content.interactiveMessage.nativeFlowMessage.buttons[0]), {
+        display_text: 'Salin kode',
+        copy_code: 'SAVE10'
+    });
 });
 
-test('interactive nativeFlow cta_copy tetap diekstrak sebagai fallback', () => {
-    assert.deepEqual(extractCtaCopyAiRich({
+test('cta_copy auto menjadi offer card di HP dan tetap interactive di linked device', async () => {
+    const content = await build({
         interactive: {
             body: 'Gunakan kode berikut',
-            footer: { text: 'Elaina Baileys' },
-            nativeFlow: { buttons: [{ name: 'cta_copy', buttonParamsJson: JSON.stringify({ display_text: 'Salin kode', copy_code: 'SAVE10' }) }] }
+            footer: 'Elaina Baileys',
+            nativeFlow: { buttons: [{ type: 'cta_copy', text: 'Salin kode', code: 'SAVE10' }] }
         }
-    }), { body: 'Gunakan kode berikut', footer: 'Elaina Baileys', displayText: 'Salin kode', copyCode: 'SAVE10' });
-    assert.equal(extractCtaCopyAiRich({
-        interactive: { body: 'x', aiFlow: { buttons: [{ name: 'cta_copy', display_text: 'Salin' }] } }
-    }), null);
-    assert.equal(extractCtaCopyAiRich({
+    });
+    const phone = patchInteractiveMessageForDevice(content, '6281234567890@s.whatsapp.net');
+    assert.deepEqual(phone.interactiveMessage.nativeFlowMessage.buttons, []);
+    assert.deepEqual(JSON.parse(phone.interactiveMessage.nativeFlowMessage.messageParamsJson), {
+        limited_time_offer: { text: 'Salin kode', url: '', copy_code: 'SAVE10' }
+    });
+    assert.equal(phone.interactiveMessage.body.text, 'Gunakan kode berikut');
+    const linked = patchInteractiveMessageForDevice(content, '6281234567890:2@s.whatsapp.net');
+    assert.equal(linked, content);
+    const linkedOffer = patchInteractiveMessageForDevice(phone, '6281234567890:2@s.whatsapp.net');
+    assert.equal(linkedOffer.interactiveMessage.nativeFlowMessage.messageParamsJson, undefined);
+    assert.deepEqual(params(linkedOffer.interactiveMessage.nativeFlowMessage.buttons[0]), {
+        display_text: 'Salin kode: SAVE10',
+        copy_code: 'SAVE10'
+    });
+});
+
+test('cta_copy auto dengan header media dibungkus untuk HP', async () => {
+    const content = await build({
         interactive: {
-            body: 'x',
-            aiFlow: { buttons: [{ name: 'cta_copy', display_text: 'Salin', copy_code: 'SAVE10' }, { name: 'cta_url', display_text: 'Buka', url: 'https://example.com' }] }
+            header: { location: { degreesLatitude: 0, degreesLongitude: 0 } },
+            body: 'Gunakan kode berikut',
+            nativeFlow: { buttons: [{ type: 'cta_copy', text: 'Salin kode', code: 'SAVE10' }] }
         }
-    }), null);
+    });
+    const phone = patchInteractiveMessageForDevice(content, '6281234567890@s.whatsapp.net');
+    assert.equal(phone.documentWithCaptionMessage.message.interactiveMessage.body.text, 'Gunakan kode berikut');
+    assert.equal(patchInteractiveMessageForDevice(content, '6281234567890:2@s.whatsapp.net'), content);
+});
+
+test('copyButtonFormat interactive offer dan wrapped', async () => {
+    const make = copyButtonFormat => build({
+        interactive: {
+            body: 'Gunakan kode berikut',
+            nativeFlow: {
+                copyButtonFormat,
+                buttons: [{ type: 'cta_copy', text: 'Salin kode', code: 'SAVE10' }]
+            }
+        }
+    });
+    const interactive = await make('interactive');
+    assert.equal(patchInteractiveMessageForDevice(interactive, '6281234567890@s.whatsapp.net'), interactive);
+    const offer = await make('offer');
+    assert.deepEqual(offer.interactiveMessage.nativeFlowMessage.buttons, []);
+    assert.equal(patchInteractiveMessageForDevice(offer, '6281234567890:2@s.whatsapp.net'), offer);
+    const wrapped = await make('wrapped');
+    assert.equal(wrapped.documentWithCaptionMessage.message.interactiveMessage.body.text, 'Gunakan kode berikut');
+});
+
+test('limitedTimeOffer digabung ke messageParamsJson', async () => {
+    const content = await build({
+        interactive: {
+            body: 'Promo',
+            nativeFlow: {
+                buttons: [{ type: 'cta_url', text: 'Buka', url: 'https://example.com' }],
+                messageParamsJson: JSON.stringify({ bottom_sheet: { list_title: 'Menu' } }),
+                limitedTimeOffer: { text: 'Salin kode', copyCode: 'SAVE10', expirationTime: 123456789 }
+            }
+        }
+    });
+    assert.deepEqual(JSON.parse(content.interactiveMessage.nativeFlowMessage.messageParamsJson), {
+        bottom_sheet: { list_title: 'Menu' },
+        limited_time_offer: { text: 'Salin kode', url: '', copy_code: 'SAVE10', expiration_time: 123456789 }
+    });
 });
 
 test('rich response content dibungkus botForwardedMessage untuk sendMessage', async () => {
     const rich = { messageType: 1, submessages: [{ messageType: 2, messageText: 'halo' }] };
-    assert.deepEqual(await build({ richResponseMessage: rich }), {
-        botForwardedMessage: { message: { richResponseMessage: rich } }
+    assert.deepEqual((await build({ richResponseMessage: rich })).botForwardedMessage, {
+        message: { richResponseMessage: rich }
     });
-    assert.deepEqual(await build({ aiRich: rich }), {
-        botForwardedMessage: { message: { richResponseMessage: rich } }
+    assert.deepEqual((await build({ aiRich: rich })).botForwardedMessage, {
+        message: { richResponseMessage: rich }
     });
-    assert.deepEqual(await build({ genAI: { richResponseMessage: rich } }), {
-        botForwardedMessage: { message: { richResponseMessage: rich } }
+    assert.deepEqual((await build({ genAI: { richResponseMessage: rich } })).botForwardedMessage, {
+        message: { richResponseMessage: rich }
     });
 });
 

@@ -18,8 +18,7 @@ import { prepareAudioStickerMessage } from '../messages/features/audio-sticker.j
 import { getChatThemeExamples, isChatThemeExample, prepareChatThemeMessages } from '../chat/theme.js';
 import { USyncQuery, USyncUser } from '../WAUSync/index.js';
 import { makeNewsletterSocket } from './newsletter.js';
-import { AIRich } from '../MessageBuilder/index.js';
-import { extractCtaCopyAiRich } from '../messages/interactive.js';
+import { patchInteractiveMessageForDevice } from '../messages/interactive.js';
 export const buildMemberLabelMessage = (jid, memberLabel, options = {}) => {
     if (!isJidGroup(jid)) {
         throw new Boom('a member label belongs to a group, so jid must be a group jid', { statusCode: 400, data: { jid } });
@@ -418,12 +417,13 @@ export const makeMessagesSocket = (config) => {
         });
         return msgId;
     };
-    const createParticipantNodes = async (recipientJids, message, extraAttrs, dsmMessage) => {
+    const createParticipantNodes = async (recipientJids, message, extraAttrs, dsmMessage, patchInteractive = false) => {
         if (!recipientJids.length) {
             return { nodes: [], shouldIncludeDeviceIdentity: false };
         }
         const patched = await patchMessageBeforeSending(message, recipientJids);
-        const patchedMessages = Array.isArray(patched)
+        const perRecipient = Array.isArray(patched);
+        const patchedMessages = perRecipient
             ? patched
             : recipientJids.map(jid => ({ recipientJid: jid, message: patched }));
         let shouldIncludeDeviceIdentity = false;
@@ -445,6 +445,9 @@ export const makeMessagesSocket = (config) => {
                         msgToEncrypt = dsmMessage;
                         logger.debug({ jid, targetUser }, 'Using DSM for own device');
                     }
+                }
+                if (patchInteractive && !perRecipient) {
+                    msgToEncrypt = patchInteractiveMessageForDevice(msgToEncrypt, jid);
                 }
                 const bytes = encodeWAMessage(msgToEncrypt);
                 const mutexKey = jid;
@@ -478,9 +481,9 @@ export const makeMessagesSocket = (config) => {
         }
         return { nodes, shouldIncludeDeviceIdentity };
     };
-    const createOwnParticipantNodes = async (recipientJids, message, extraAttrs, isDestination) => {
+    const createOwnParticipantNodes = async (recipientJids, message, extraAttrs, isDestination, patchInteractive = false) => {
         try {
-            return await createParticipantNodes(recipientJids, message, extraAttrs);
+            return await createParticipantNodes(recipientJids, message, extraAttrs, undefined, patchInteractive);
         }
         catch (err) {
             if (isDestination) {
@@ -851,7 +854,7 @@ export const makeMessagesSocket = (config) => {
                     const patchedForReporting = await patchMessageBeforeSending(message, [jid]);
                     reportingMessage = Array.isArray(patchedForReporting)
                         ? patchedForReporting.find(item => item.recipientJid === jid) || patchedForReporting[0]
-                        : patchedForReporting;
+                        : patchInteractiveMessageForDevice(patchedForReporting, jid);
                 }
                 if (!isRetryResend) {
                     const targetUserServer = isLid ? 'lid' : 's.whatsapp.net';
@@ -907,9 +910,13 @@ export const makeMessagesSocket = (config) => {
                     allRecipients.push(jid);
                 }
                 await assertSessions(allRecipients);
+                const firstButtonName = normalizeMessageContent(message)?.interactiveMessage?.nativeFlowMessage?.buttons?.[0]?.name;
+                const patchInteractive = additionalAttributes?.['category'] !== 'peer'
+                    && (!nativeFlowName || nativeFlowName === 'mixed')
+                    && firstButtonName !== 'form_message';
                 const [{ nodes: meNodes, shouldIncludeDeviceIdentity: s1 }, { nodes: otherNodes, shouldIncludeDeviceIdentity: s2 }] = await Promise.all([
-                    createOwnParticipantNodes(meRecipients, meMsg || message, extraAttrs, !otherRecipients.length),
-                    createParticipantNodes(otherRecipients, message, extraAttrs, meMsg)
+                    createOwnParticipantNodes(meRecipients, meMsg || message, extraAttrs, !otherRecipients.length, patchInteractive),
+                    createParticipantNodes(otherRecipients, message, extraAttrs, meMsg, patchInteractive)
                 ]);
                 participants.push(...meNodes);
                 participants.push(...otherNodes);
@@ -949,14 +956,18 @@ export const makeMessagesSocket = (config) => {
                         }
                     }
                 }
-                const encodedMessageToSend = isMe
-                    ? encodeWAMessage({
+                const retryMessage = isMe
+                    ? {
                         deviceSentMessage: {
                             destinationJid,
                             message: messageToSend
-                        }
-                    })
-                    : encodeWAMessage(messageToSend);
+                        },
+                        messageContextInfo: messageToSend.messageContextInfo
+                    }
+                    : messageToSend;
+                const encodedMessageToSend = encodeWAMessage(isGroupOrStatus
+                    ? retryMessage
+                    : patchInteractiveMessageForDevice(retryMessage, participant.jid));
                 const { type, ciphertext: encryptedContent } = await signalRepository.encryptMessage({
                     data: encodedMessageToSend,
                     jid: participant.jid
@@ -1519,17 +1530,6 @@ export const makeMessagesSocket = (config) => {
             const richBuilder = !Array.isArray(jid) && (content?.aiRich ?? content?.genAI);
             if (richBuilder && typeof richBuilder.send === 'function' && typeof richBuilder.build === 'function') {
                 return richBuilder.send(jid, options);
-            }
-
-            const ctaCopy = Array.isArray(jid) ? null : extractCtaCopyAiRich(content);
-            if (ctaCopy) {
-                const rich = new AIRich({ ...sock, relayMessage }, { unsupportedTypeAlert: false });
-                rich.addText(ctaCopy.body);
-                if (ctaCopy.footer) {
-                    rich.addMetadata(ctaCopy.footer);
-                }
-                rich.addFooterAction({ type: 'COPY_LINK', text: ctaCopy.displayText, url: ctaCopy.copyCode });
-                return rich.send(jid, { forwarded: true, bypassDownload: false });
             }
 
             if (content?.hd && (content.image || content.video) && !Array.isArray(jid)) {

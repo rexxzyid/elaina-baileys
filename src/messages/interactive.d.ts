@@ -29,11 +29,27 @@ export type InteractiveHeader = {
     fileName?: string;
 };
 
+export type LimitedTimeOfferContent = {
+    text: string;
+    url?: string;
+    copyCode?: string;
+    expirationTime?: number | Date;
+};
+
+export type NativeFlowContent = {
+    buttons: InteractiveButton[];
+    messageParamsJson?: string;
+    messageVersion?: number;
+    limitedTimeOffer?: LimitedTimeOfferContent;
+    copyButtonFormat?: 'auto' | 'offer' | 'wrapped' | 'interactive';
+};
+
 export type InteractiveContent = {
-    header?: InteractiveHeader;
-    body?: string;
-    footer?: string;
-    nativeFlow?: { buttons: InteractiveButton[]; messageParamsJson?: string; messageVersion?: number };
+    header?: InteractiveHeader | string;
+    body?: string | { text?: string };
+    footer?: string | { text?: string };
+    nativeFlow?: NativeFlowContent;
+    aiFlow?: NativeFlowContent;
     carousel?: {
         cards: Array<{
             header: InteractiveHeader;
@@ -112,6 +128,12 @@ export declare const buildInteractiveMessage: (
     prepareMedia: (media: unknown) => Promise<Record<string, unknown>>,
     logger?: { warn?: (obj: unknown, message: string) => void }
 ) => Promise<proto.Message.IInteractiveMessage>;
+export declare const buildInteractiveContent: (
+    options: InteractiveContent,
+    prepareMedia: (media: unknown) => Promise<Record<string, unknown>>,
+    logger?: { warn?: (...args: any[]) => void }
+) => Promise<Record<string, unknown>>;
+export declare const patchInteractiveMessageForDevice: (message: any, recipientJid: string) => any;
 export declare const buildButtonsMessage: (
     options: ReplyButtonsContent,
     prepareMedia: (media: unknown) => Promise<Record<string, unknown>>

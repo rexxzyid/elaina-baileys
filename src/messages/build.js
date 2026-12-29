@@ -16,7 +16,7 @@ import { buildMusicMessage, normalizeStickers } from './status-stickers.js';
 import { buildSocialPreview } from './link-preview-metadata.js';
 import { buildPaymentReminder, buildSplitPayment, buildSplitPaymentUpdate } from './payments.js';
 import { NATIVE_FLOW_BUTTON_LIMIT, WEB_SUPPORTED_INTERACTIVE_FLOWS, getNativeFlowNameByButtonName } from './native-flow.js';
-import { buildInteractiveMessage, buildListMessage, buildNativeFlowResponse, buildTemplateMessage, replyButtonsToInteractive, unwrapMessageContent } from './interactive.js';
+import { buildInteractiveContent, buildListMessage, buildNativeFlowResponse, buildTemplateMessage, replyButtonsToInteractive, unwrapMessageContent } from './interactive.js';
 
 const trimEmptyValues = (object) => {
     for (const key of Object.keys(object)) {
@@ -824,10 +824,10 @@ export const generateWAMessageContent = async (message, options) => {
         m.botForwardedMessage = rich?.botForwardedMessage ?? { message: { richResponseMessage: rich?.richResponseMessage ?? rich } };
     }
     else if (hasNonNullishProperty(message, 'interactive')) {
-        m.interactiveMessage = await buildInteractiveMessage(message.interactive, prepareInteractiveMedia, options.logger);
+        m = await buildInteractiveContent(message.interactive, prepareInteractiveMedia, options.logger);
     }
     else if (hasNonNullishProperty(message, 'replyButtons')) {
-        m.interactiveMessage = await buildInteractiveMessage(replyButtonsToInteractive(message.replyButtons), prepareInteractiveMedia, options.logger);
+        m = await buildInteractiveContent(replyButtonsToInteractive(message.replyButtons), prepareInteractiveMedia, options.logger);
     }
     else if (hasNonNullishProperty(message, 'template')) {
         m.templateMessage = await buildTemplateMessage(message.template, prepareInteractiveMedia);

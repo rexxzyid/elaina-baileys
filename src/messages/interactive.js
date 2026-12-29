@@ -2,6 +2,7 @@
 import { Boom } from '@hapi/boom';
 import { proto } from '../../WAProto/index.js';
 import { WEB_SUPPORTED_INTERACTIVE_FLOWS, getNativeFlowNameByButtonName, nativeFlowButton } from './native-flow.js';
+import { jidDecode } from '../WABinary/jid-utils.js';
 
 const MIXED_NATIVE_FLOW = 'mixed';
 const CTA_COPY_NATIVE_FLOW = 'cta_copy';
@@ -10,9 +11,10 @@ const MAX_CTA_BUTTONS = 3;
 
 export const buildNativeFlowButton = button => {
     if (!('type' in button)) {
+        const { name, buttonParamsJson, params, ...rest } = button;
         return {
-            name: button.name,
-            buttonParamsJson: button.buttonParamsJson ?? JSON.stringify(button.params ?? {})
+            name,
+            buttonParamsJson: buttonParamsJson ?? JSON.stringify(params ?? rest)
         };
     }
     switch (button.type) {
@@ -119,27 +121,59 @@ const buildInteractiveHeader = async (header = {}, prepareMedia) => {
     return result;
 };
 
+const mergeLimitedTimeOfferParams = (offer, existingParamsJson) => {
+    if (!offer) {
+        return existingParamsJson;
+    }
+    let baseParams = {};
+    if (existingParamsJson) {
+        try {
+            const parsed = JSON.parse(existingParamsJson);
+            if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+                baseParams = parsed;
+            }
+        }
+        catch {
+            baseParams = {};
+        }
+    }
+    const expirationTime = offer.expirationTime instanceof Date ? offer.expirationTime.getTime() : offer.expirationTime;
+    return JSON.stringify({
+        ...baseParams,
+        limited_time_offer: {
+            text: offer.text,
+            url: offer.url ?? '',
+            ...(offer.copyCode !== undefined ? { copy_code: offer.copyCode } : {}),
+            ...(expirationTime !== undefined ? { expiration_time: expirationTime } : {})
+        }
+    });
+};
+
 export const buildInteractiveMessage = async (options, prepareMedia, logger) => {
-    if (!!options.nativeFlow === !!options.carousel) {
+    const nativeFlow = options.nativeFlow ?? options.aiFlow;
+    if (!!nativeFlow === !!options.carousel) {
         throw new Boom('Set exactly one of interactive.nativeFlow or interactive.carousel', { statusCode: 400 });
     }
     const message = {};
-    if (options.header) {
-        message.header = await buildInteractiveHeader(options.header, prepareMedia);
+    const header = typeof options.header === 'string' ? { title: options.header } : options.header;
+    const body = typeof options.body === 'string' ? options.body : options.body?.text;
+    const footer = typeof options.footer === 'string' ? options.footer : options.footer?.text;
+    if (header) {
+        message.header = await buildInteractiveHeader(header, prepareMedia);
     }
-    if (options.body !== undefined) {
-        message.body = { text: options.body };
+    if (body !== undefined) {
+        message.body = { text: body };
     }
-    if (options.footer !== undefined) {
-        message.footer = { text: options.footer };
+    if (footer !== undefined) {
+        message.footer = { text: footer };
     }
-    if (options.nativeFlow) {
-        const buttons = options.nativeFlow.buttons.map(buildNativeFlowButton);
+    if (nativeFlow) {
+        const buttons = nativeFlow.buttons.map(buildNativeFlowButton);
         checkNativeFlowButtonGrouping(buttons, logger);
         message.nativeFlowMessage = {
             buttons,
-            messageParamsJson: options.nativeFlow.messageParamsJson,
-            messageVersion: options.nativeFlow.messageVersion ?? 1
+            messageParamsJson: mergeLimitedTimeOfferParams(nativeFlow.limitedTimeOffer, nativeFlow.messageParamsJson),
+            messageVersion: nativeFlow.messageVersion ?? 1
         };
     }
     else if (options.carousel) {
@@ -310,46 +344,223 @@ const getNativeFlowNameForButtons = buttons => {
     return getNativeFlowNameByButtonName(first?.name) ?? MIXED_NATIVE_FLOW;
 };
 
-export const extractCtaCopyAiRich = content => {
-    const interactive = content?.interactive;
-    const buttons = interactive?.aiFlow?.buttons ?? interactive?.nativeFlow?.buttons;
-    if (!interactive || !Array.isArray(buttons) || buttons.length !== 1) {
-        return null;
-    }
-    const button = buttons[0];
-    if (!button || (button.name !== 'cta_copy' && button.type !== 'cta_copy')) {
-        return null;
-    }
-    let displayText = button.text ?? button.display_text;
-    let copyCode = button.code ?? button.copy_code;
-    if (button.buttonParamsJson !== undefined) {
-        try {
-            const params = typeof button.buttonParamsJson === 'string' ? JSON.parse(button.buttonParamsJson) : button.buttonParamsJson;
-            if (!params || typeof params !== 'object' || Array.isArray(params)) {
-                return null;
-            }
-            displayText = params.display_text ?? displayText;
-            copyCode = params.copy_code ?? copyCode;
+const noCopyButtonPatch = new WeakSet();
+
+const hasCopyButton = message => !!message?.nativeFlowMessage?.buttons?.some(button => button.name === CTA_COPY_NATIVE_FLOW);
+
+const hasHeaderMedia = header => !!(header?.imageMessage || header?.videoMessage || header?.documentMessage || header?.locationMessage);
+
+const parseCopyButtonParams = button => {
+    try {
+        const parsed = JSON.parse(button?.buttonParamsJson ?? '');
+        if (typeof parsed?.copy_code !== 'string' || !parsed.copy_code) {
+            return undefined;
         }
-        catch {
-            return null;
-        }
+        return {
+            displayText: typeof parsed.display_text === 'string' ? parsed.display_text : undefined,
+            copyCode: parsed.copy_code
+        };
     }
-    if (typeof copyCode !== 'string' || !copyCode) {
-        return null;
+    catch {
+        return undefined;
     }
-    const header = typeof interactive.header === 'string'
-        ? interactive.header
-        : [interactive.header?.title, interactive.header?.subtitle].filter(value => typeof value === 'string' && value).join('\n');
-    const bodyText = typeof interactive.body === 'string' ? interactive.body : interactive.body?.text;
-    const body = [header, bodyText].filter(value => typeof value === 'string' && value).join('\n\n');
-    const footer = typeof interactive.footer === 'string' ? interactive.footer : interactive.footer?.text;
+};
+
+const toCopyOfferMessage = message => {
+    const buttons = message.nativeFlowMessage?.buttons ?? [];
+    if (hasHeaderMedia(message.header) || message.nativeFlowMessage?.messageParamsJson) {
+        return undefined;
+    }
+    const copyIndex = buttons.findIndex(button => button.name === CTA_COPY_NATIVE_FLOW);
+    if (copyIndex < 0) {
+        return undefined;
+    }
+    const parsed = parseCopyButtonParams(buttons[copyIndex]);
+    if (!parsed) {
+        return undefined;
+    }
     return {
-        body: body || copyCode,
-        footer: typeof footer === 'string' && footer ? footer : undefined,
-        displayText: typeof displayText === 'string' && displayText ? displayText : 'Salin kode',
-        copyCode
+        ...message,
+        ...(message.header ? { header: { ...message.header, title: undefined } } : {}),
+        nativeFlowMessage: {
+            ...message.nativeFlowMessage,
+            buttons: buttons.filter((_, index) => index !== copyIndex),
+            messageParamsJson: JSON.stringify({
+                limited_time_offer: {
+                    text: message.header?.title || parsed.displayText || 'Copy code',
+                    url: '',
+                    copy_code: parsed.copyCode
+                }
+            })
+        }
     };
+};
+
+const escapeRegExp = value => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+const containsWholeValue = (text, value, extraChars) => new RegExp(`(?<![A-Za-z0-9_${extraChars}])${escapeRegExp(value)}(?![A-Za-z0-9_${extraChars}])`).test(text);
+
+const withoutOfferCard = (message, buttons, paramsJson, bodyText) => {
+    let remainingParams;
+    try {
+        const parsed = JSON.parse(paramsJson);
+        if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+            const { limited_time_offer, ...rest } = parsed;
+            remainingParams = Object.keys(rest).length ? JSON.stringify(rest) : undefined;
+        }
+    }
+    catch {
+        remainingParams = undefined;
+    }
+    const nativeFlowMessage = { ...message.nativeFlowMessage, buttons };
+    if (remainingParams !== undefined) {
+        nativeFlowMessage.messageParamsJson = remainingParams;
+    }
+    else {
+        delete nativeFlowMessage.messageParamsJson;
+    }
+    return {
+        ...message,
+        ...(bodyText !== undefined ? { body: { ...message.body, text: bodyText } } : {}),
+        nativeFlowMessage
+    };
+};
+
+const toLinkedDeviceOfferMessage = message => {
+    const paramsJson = message.nativeFlowMessage?.messageParamsJson;
+    if (!paramsJson) {
+        return undefined;
+    }
+    let offer;
+    try {
+        const parsed = JSON.parse(paramsJson);
+        if (parsed?.limited_time_offer && typeof parsed.limited_time_offer === 'object') {
+            offer = parsed.limited_time_offer;
+        }
+    }
+    catch {
+        return undefined;
+    }
+    if (!offer) {
+        return undefined;
+    }
+    const buttons = message.nativeFlowMessage?.buttons ?? [];
+    const canAddButton = buttons.length < MAX_CTA_BUTTONS && !buttons.some(button => button.name === 'quick_reply');
+    const displayText = typeof offer.text === 'string' && offer.text ? offer.text : 'Copy code';
+    const copyCode = typeof offer.copy_code === 'string' && offer.copy_code ? offer.copy_code : undefined;
+    const offerUrl = typeof offer.url === 'string' && offer.url ? offer.url : undefined;
+    if (copyCode) {
+        const sameCopy = buttons.some(button => parseCopyButtonParams(button)?.copyCode === copyCode);
+        if (sameCopy) {
+            return withoutOfferCard(message, buttons, paramsJson);
+        }
+        const label = displayText.includes(copyCode) ? displayText : `${displayText}: ${copyCode}`;
+        if (canAddButton) {
+            return withoutOfferCard(message, [...buttons, {
+                name: CTA_COPY_NATIVE_FLOW,
+                buttonParamsJson: JSON.stringify({ display_text: label, copy_code: copyCode })
+            }], paramsJson);
+        }
+        const body = message.body?.text ?? '';
+        const nextBody = containsWholeValue(body, copyCode, '-') ? undefined : body ? `${body}\n\n${label}` : label;
+        if (buttons.some(button => button.name === CTA_COPY_NATIVE_FLOW)) {
+            return withoutOfferCard(message, buttons, paramsJson, nextBody);
+        }
+        return nextBody === undefined ? undefined : { ...message, body: { ...message.body, text: nextBody } };
+    }
+    if (offerUrl) {
+        const sameUrl = buttons.some(button => {
+            if (button.name !== 'cta_url') {
+                return false;
+            }
+            try {
+                return JSON.parse(button.buttonParamsJson ?? '')?.url === offerUrl;
+            }
+            catch {
+                return false;
+            }
+        });
+        if (sameUrl) {
+            return undefined;
+        }
+        if (canAddButton) {
+            return {
+                ...message,
+                nativeFlowMessage: {
+                    ...message.nativeFlowMessage,
+                    buttons: [...buttons, {
+                        name: 'cta_url',
+                        buttonParamsJson: JSON.stringify({ display_text: displayText, url: offerUrl, merchant_url: offerUrl })
+                    }]
+                }
+            };
+        }
+        const body = message.body?.text ?? '';
+        if (containsWholeValue(body, offerUrl, '/:.?#&=%~+-')) {
+            return undefined;
+        }
+        const line = `${displayText}: ${offerUrl}`;
+        return { ...message, body: { ...message.body, text: body ? `${body}\n\n${line}` : line } };
+    }
+    return undefined;
+};
+
+export const patchInteractiveMessageForDevice = (message, recipientJid) => {
+    if (message.deviceSentMessage?.message) {
+        const patchedInner = patchInteractiveMessageForDevice(message.deviceSentMessage.message, recipientJid);
+        return patchedInner === message.deviceSentMessage.message
+            ? message
+            : { ...message, deviceSentMessage: { ...message.deviceSentMessage, message: patchedInner } };
+    }
+    const interactive = message.interactiveMessage;
+    if (!interactive || noCopyButtonPatch.has(interactive)) {
+        return message;
+    }
+    if ((jidDecode(recipientJid)?.device ?? 0) > 0) {
+        const forLinked = toLinkedDeviceOfferMessage(interactive);
+        return forLinked ? { ...message, interactiveMessage: forLinked } : message;
+    }
+    if (!hasCopyButton(interactive)) {
+        return message;
+    }
+    const asOffer = toCopyOfferMessage(interactive);
+    if (asOffer) {
+        return { ...message, interactiveMessage: asOffer };
+    }
+    const { messageContextInfo, ...inner } = message;
+    return {
+        documentWithCaptionMessage: { message: inner },
+        ...(messageContextInfo ? { messageContextInfo } : {})
+    };
+};
+
+export const buildInteractiveContent = async (options, prepareMedia, logger) => {
+    const interactiveMessage = await buildInteractiveMessage(options, prepareMedia, logger);
+    const nativeFlow = options.nativeFlow ?? options.aiFlow;
+    const format = nativeFlow?.copyButtonFormat ?? 'auto';
+    if (nativeFlow && hasCopyButton(interactiveMessage)) {
+        if (format === 'interactive') {
+            noCopyButtonPatch.add(interactiveMessage);
+            return { interactiveMessage };
+        }
+        if (format === 'offer') {
+            const asOffer = toCopyOfferMessage(interactiveMessage);
+            if (asOffer) {
+                noCopyButtonPatch.add(asOffer);
+                return { interactiveMessage: asOffer };
+            }
+            logger?.warn('copyButtonFormat "offer" applies only to a text-only cta_copy message without custom messageParamsJson');
+            noCopyButtonPatch.add(interactiveMessage);
+            return { interactiveMessage };
+        }
+        if (format === 'wrapped') {
+            if (!hasHeaderMedia(interactiveMessage.header)) {
+                logger?.warn('a wrapped text-only cta_copy message is hidden on consumer Android in 1:1 chats from non-enterprise accounts; add header media or use copyButtonFormat "auto" / "offer"');
+            }
+            return { documentWithCaptionMessage: { message: { interactiveMessage } } };
+        }
+    }
+    return { interactiveMessage };
 };
 
 export const getNativeFlowName = content => {
