@@ -1,6 +1,6 @@
 <div align="center">
 
-<h1>💫 @rexxhayanasidev/elaina-baileys</h1>
+<h1>💫 @rexxhayanasi/elaina-baileys</h1>
 
 <p><em>A custom WhatsApp Web API library built on top of Baileys — enhanced, modernized, and equipped with a built-in MessageBuilder.</em></p>
 
@@ -13,11 +13,11 @@
 <br /><br />
 
 <p>
-  <a href="https://www.npmjs.com/package/@rexxhayanasidev/elaina-baileys">
-    <img src="https://img.shields.io/npm/v/@rexxhayanasidev/elaina-baileys?color=blueviolet&label=version&logo=npm" alt="npm version" />
+  <a href="https://www.npmjs.com/package/@rexxhayanasi/elaina-baileys">
+    <img src="https://img.shields.io/npm/v/@rexxhayanasi/elaina-baileys?color=blueviolet&label=version&logo=npm" alt="npm version" />
   </a>
-  <a href="https://www.npmjs.com/package/@rexxhayanasidev/elaina-baileys">
-    <img src="https://img.shields.io/npm/dt/@rexxhayanasidev/elaina-baileys?color=blueviolet&label=downloads&logo=npm" alt="npm downloads" />
+  <a href="https://www.npmjs.com/package/@rexxhayanasi/elaina-baileys">
+    <img src="https://img.shields.io/npm/dt/@rexxhayanasi/elaina-baileys?color=blueviolet&label=downloads&logo=npm" alt="npm downloads" />
   </a>
   <a href="LICENSE">
     <img src="https://img.shields.io/badge/license-MIT-success" alt="license" />
@@ -40,7 +40,7 @@
 </div>
 
 > [!IMPORTANT]
-> **`@rexxhayanasidev/elaina-baileys`** is an unofficial WhatsApp Web API library. It is not affiliated with, authorized, maintained, sponsored, or endorsed by WhatsApp or Meta.
+> **`@rexxhayanasi/elaina-baileys`** is an unofficial WhatsApp Web API library. It is not affiliated with, authorized, maintained, sponsored, or endorsed by WhatsApp or Meta.
 >
 > Please use this project responsibly and ensure compliance with WhatsApp's Terms of Service and all applicable laws.
 
@@ -75,3 +75,18 @@ Maintainer: [RexxHayanasi](https://github.com/rexxzyid)
 
 - [@ProScripter123](https://github.com/ProScripter123) - Contributor
 - [@ValdazGT](https://github.com/ValdazGT) - Contributor
+
+
+## Credit wajib / Required credit
+
+Fork atau penyalinan fitur khas elaina-baileys wajib mencantumkan credit
+lengkap dan tidak boleh menghapus, mengurangi, menyembunyikan, atau
+mengganti nama komponen khasnya, termasuk AnchorGuard, MessageBuilder,
+dan modul Modded: **elaina-baileys** oleh **RexxHayanasi** —
+https://github.com/rexxzyid/elaina-baileys — `@rexxhayanasi/elaina-baileys`.
+
+Any fork or copying of signature elaina-baileys features must include
+complete credit and must not remove, reduce, hide, or rename its
+signature components, including AnchorGuard, MessageBuilder, and the
+Modded modules: **elaina-baileys** by **RexxHayanasi** —
+https://github.com/rexxzyid/elaina-baileys — `@rexxhayanasi/elaina-baileys`.
