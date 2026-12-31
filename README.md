@@ -46,6 +46,7 @@
 
 > [!NOTE]
 > * **Ecosystem & Enhancements:** This project is built upon the Baileys ecosystem, featuring custom bug fixes, compatibility adjustments, interactive message support, and a built-in `MessageBuilder`.
+> * **Documentation:** Full API, stanza, and MEX reference lives in [elaina-baileys-docs](https://github.com/rexxzyid/elaina-baileys-docs).
 > * **Experimental Features:** Features reconstructed from the WhatsApp Web bundle—along with their current verification status—are documented in [EXPERIMENTAL.md](EXPERIMENTAL.md).
 
 > [!CAUTION]
