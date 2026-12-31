@@ -131,8 +131,6 @@ const runFfmpegImagePipe = async (args) => {
     }
     return buffer;
 };
-const extractVideoThumbAtMaxEdge = (path, time, maxEdge) =>
-    runFfmpegImagePipe(videoThumbArgs(path, time, `scale=${maxEdge}:${maxEdge}:force_original_aspect_ratio=decrease`));
 const probeVideo = async (path) => {
     const ffprobe = spawn('ffprobe', [
         '-v', 'error',
@@ -456,7 +454,7 @@ export async function generateThumbnail(file, mediaType, options) {
     }
     else if (mediaType === 'video') {
         try {
-            const buff = await extractVideoThumbAtMaxEdge(file, '00:00:00', 480);
+            const buff = await extractVideoThumb(file, '00:00:00', { width: 32, height: 32 });
             thumbnail = buff.toString('base64');
         }
         catch (err) {
