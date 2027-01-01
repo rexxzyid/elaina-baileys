@@ -130,11 +130,24 @@ export const makeBusinessSocket = (config) => {
         });
     };
     const catalogJid = (jid) => jidNormalizedUser(jid || authState.creds.me?.lid || authState.creds.me?.id);
-    const getCatalog = async ({ jid, limit, cursor }) => {
+    const withCatalogFallback = async (jid, run) => {
+        try {
+            return await run(catalogJid(jid));
+        }
+        catch (error) {
+            const pn = authState.creds.me?.id ? jidNormalizedUser(authState.creds.me.id) : undefined;
+            const status = error?.output?.statusCode || error?.statusCode || error?.status;
+            if (!jid && pn && pn !== catalogJid(jid) && (!status || status === 400)) {
+                return run(pn);
+            }
+            throw error;
+        }
+    };
+    const getCatalog = async ({ jid, limit, cursor }) => withCatalogFallback(jid, async (resolvedJid) => {
         const response = await executeWMexQuery({
             request: {
                 product_catalog: {
-                    jid: catalogJid(jid),
+                    jid: resolvedJid,
                     allow_shop_source: 'ALLOWSHOPSOURCE_TRUE',
                     width: '100',
                     height: '100',
@@ -144,12 +157,12 @@ export const makeBusinessSocket = (config) => {
             }
         }, QueryIds.CATALOG, XWAPaths.xwa_product_catalog_get_product_catalog, query, generateMessageTag);
         return parseCatalogGraphQL(response);
-    };
-    const getCollections = async (jid, limit = 51) => {
+    });
+    const getCollections = async (jid, limit = 51) => withCatalogFallback(jid, async (resolvedJid) => {
         const response = await executeWMexQuery({
             request: {
                 collections: {
-                    biz_jid: catalogJid(jid),
+                    biz_jid: resolvedJid,
                     collection_limit: String(limit),
                     item_limit: String(limit),
                     width: '100',
@@ -158,7 +171,7 @@ export const makeBusinessSocket = (config) => {
             }
         }, QueryIds.CATALOG_COLLECTIONS, XWAPaths.xwa_product_catalog_get_collections, query, generateMessageTag);
         return parseCollectionsGraphQL(response);
-    };
+    });
     const getOrderDetails = async (orderId, tokenBase64) => {
         const result = await query({
             tag: 'iq',

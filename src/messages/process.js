@@ -7,6 +7,7 @@ import { areJidsSameUser, isHostedLidUser, isHostedPnUser, isJidBroadcast, isJid
 import { aesDecryptGCM, hmacSign } from '../crypto/index.js';
 import { getKeyAuthor, toNumber } from '../internal/generics.js';
 import { downloadAndProcessHistorySyncNotification } from '../chat/history.js';
+import { hasProcessedHistoryMessage } from '../chat/sync-progress.js';
 import { decryptAddon } from '@rexxhayanasidev/wangcap-id-bridge';
 import { buildMergedTcTokenIndexWrite, resolveTcTokenJid } from '../protocol/tc-token.js';
 const REAL_MSG_STUB_TYPES = new Set([
@@ -297,16 +298,11 @@ const processMessage = async (message, { shouldProcessHistoryMsg, placeholderRes
                     id: message.key.id,
                     isLatest
                 }, 'got history notification');
-                if (process) {
-
-                    if (histNotification.syncType !== proto.HistorySync.HistorySyncType.ON_DEMAND) {
-                        ev.emit('creds.update', {
-                            processedHistoryMessages: [
-                                ...(creds.processedHistoryMessages || []),
-                                { key: message.key, messageTimestamp: message.messageTimestamp }
-                            ]
-                        });
-                    }
+                if (process && histNotification.syncType !== proto.HistorySync.HistorySyncType.ON_DEMAND &&
+                    hasProcessedHistoryMessage(creds.processedHistoryMessages, message.key)) {
+                    logger?.info({ id: message.key.id, syncType: histNotification.syncType, chunkOrder: histNotification.chunkOrder }, 'history chunk already processed, skipping');
+                }
+                else if (process) {
                     const data = await downloadAndProcessHistorySyncNotification(histNotification, options, logger);
                     if (data.lidPnMappings?.length) {
                         logger?.debug({ count: data.lidPnMappings.length }, 'processing LID-PN mappings from history sync');
@@ -321,6 +317,14 @@ const processMessage = async (message, { shouldProcessHistoryMsg, placeholderRes
                         chunkOrder: histNotification.chunkOrder,
                         peerDataRequestSessionId: histNotification.peerDataRequestSessionId
                     });
+                    if (histNotification.syncType !== proto.HistorySync.HistorySyncType.ON_DEMAND) {
+                        ev.emit('creds.update', {
+                            processedHistoryMessages: [
+                                ...(creds.processedHistoryMessages || []),
+                                { key: message.key, messageTimestamp: message.messageTimestamp }
+                            ]
+                        });
+                    }
                 }
                 break;
             case proto.Message.ProtocolMessage.Type.APP_STATE_SYNC_KEY_SHARE:

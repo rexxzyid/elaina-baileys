@@ -1434,6 +1434,31 @@ export const makeMessagesSocket = (config) => {
         }
         return fullMsg;
     };
+    const resetGroupSenderKey = async (jid) => {
+        if (!isJidGroup(jid)) {
+            throw new Boom('resetGroupSenderKey needs a group jid', { statusCode: 400 });
+        }
+        const stored = await authState.keys.get('sender-key-memory', [jid]);
+        const summary = senderKeyResetSummary(stored, jid);
+        const meIds = [authState.creds.me?.id, authState.creds.me?.lid].filter(Boolean);
+        const rotation = signalRepository.rotateGroupSenderKey
+            ? await signalRepository.rotateGroupSenderKey({ group: jid, meIds })
+            : { rotated: 0 };
+        await authState.keys.set({ 'sender-key-memory': { [jid]: null } });
+        const result = { ...summary, rotated: rotation.rotated };
+        logger.info(result, 'rotated group sender key, the next send creates and distributes a fresh key');
+        return result;
+    };
+    const pendingSenderKeyRotations = new Set();
+    ev.on('group-participants.update', ({ id, action }) => {
+        if (!isJidGroup(id) || !['remove', 'modify'].includes(action) || pendingSenderKeyRotations.has(id)) {
+            return;
+        }
+        pendingSenderKeyRotations.add(id);
+        resetGroupSenderKey(id)
+            .catch(err => logger.warn({ err, jid: id }, 'failed to rotate group sender key after participant change'))
+            .finally(() => pendingSenderKeyRotations.delete(id));
+    });
     return {
         ...sock,
         userDevicesCache,
@@ -1460,16 +1485,7 @@ export const makeMessagesSocket = (config) => {
         createParticipantNodes,
         getUSyncDevices,
         messageRetryManager,
-        resetGroupSenderKey: async (jid) => {
-            if (!isJidGroup(jid)) {
-                throw new Boom('resetGroupSenderKey needs a group jid', { statusCode: 400 });
-            }
-            const stored = await authState.keys.get('sender-key-memory', [jid]);
-            const summary = senderKeyResetSummary(stored, jid);
-            await authState.keys.set({ 'sender-key-memory': { [jid]: null } });
-            logger.info(summary, 'cleared sender key memory, the next send redistributes the key');
-            return summary;
-        },
+        resetGroupSenderKey,
         updateMemberLabel,
         removeMemberLabel,
         updateMediaMessage: async (message) => {

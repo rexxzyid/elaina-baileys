@@ -44,6 +44,17 @@ export type AccountSettings = {
     /** the default mode to start new conversations with */
     defaultDisappearingMode?: Pick<proto.IConversation, 'ephemeralExpiration' | 'ephemeralSettingTimestamp'>;
 };
+export type HistorySyncStageProgress = {
+    progress: number;
+    complete: boolean;
+    paused?: boolean;
+    chunks: number[];
+};
+export type HistorySyncProgress = {
+    stages: {
+        [syncType: string]: HistorySyncStageProgress;
+    };
+};
 export type AuthenticationCreds = SignalCreds & {
     readonly noiseKey: KeyPair;
     readonly pairingEphemeralKeyPair: KeyPair;
@@ -57,6 +68,7 @@ export type AuthenticationCreds = SignalCreds & {
     lastAccountSyncTimestamp?: number;
     platform?: string;
     processedHistoryMessages: MinimalMessage[];
+    historySyncProgress?: HistorySyncProgress;
     /** number of times history & app state has been synced */
     accountSyncCounter: number;
     accountSettings: AccountSettings;

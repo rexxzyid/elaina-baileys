@@ -72,7 +72,7 @@ const fromField = (field, indent) => {
         return `${p}if (d.${name} != null) {\n${p}    if (typeof d.${name} !== "object")\n${p}        throw TypeError(".proto.${name}: object expected");\n${p}    m.${name} = ${qualify(field.ref)}.fromObject(d.${name}, n + 1);\n${p}}\n`
     }
     if (field.kind === 'BYTES') {
-        return `${p}if (d.${name} != null) {\n${p}    if (typeof d.${name} === "string")\n${p}        $util.base64.decode(d.${name}, m.${name} = $util.newBuffer($util.base64.length(d.${name})), 0);\n${p}    else if (d.${name}.length >= 0)\n${p}        m.${name} = d.${name};\n${p}}\n`
+        return `${p}if (d.${name} != null) {\n${p}    if (typeof d.${name} === "string")\n${p}        m.${name} = $bytesFromBase64(d.${name});\n${p}    else if (d.${name}.length >= 0)\n${p}        m.${name} = d.${name};\n${p}}\n`
     }
     if (LONG_KINDS.has(field.kind)) {
         const unsigned = UNSIGNED_KINDS.has(field.kind)

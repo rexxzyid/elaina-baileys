@@ -328,6 +328,7 @@ export const initAuthCreds = () => {
         registrationId: generateRegistrationId(),
         advSecretKey: randomBytes(32).toString('base64'),
         processedHistoryMessages: [],
+        historySyncProgress: { stages: {} },
         nextPreKeyId: 1,
         firstUnuploadedPreKeyId: 1,
         accountSyncCounter: 0,

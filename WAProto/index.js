@@ -4,6 +4,12 @@ import $protobuf from "protobufjs/minimal.js";
 
 const $Reader = $protobuf.Reader, $Writer = $protobuf.Writer, $util = $protobuf.util;
 
+function $bytesFromBase64(value) {
+	const buffer = $util.newBuffer($util.base64.length(value));
+	const written = $util.base64.decode(value, buffer, 0);
+	return written === buffer.length ? buffer : buffer.subarray(0, written);
+}
+
 const $root = $protobuf.roots["default"] || ($protobuf.roots["default"] = {});
 
 function longToString(value, unsigned) {
@@ -610,25 +616,25 @@ export const proto = $root.proto = (() => {
             var m = new $root.proto.ADVSignedDeviceIdentity();
             if (d.details != null) {
                 if (typeof d.details === "string")
-                    $util.base64.decode(d.details, m.details = $util.newBuffer($util.base64.length(d.details)), 0);
+                    m.details = $bytesFromBase64(d.details);
                 else if (d.details.length >= 0)
                     m.details = d.details;
             }
             if (d.accountSignatureKey != null) {
                 if (typeof d.accountSignatureKey === "string")
-                    $util.base64.decode(d.accountSignatureKey, m.accountSignatureKey = $util.newBuffer($util.base64.length(d.accountSignatureKey)), 0);
+                    m.accountSignatureKey = $bytesFromBase64(d.accountSignatureKey);
                 else if (d.accountSignatureKey.length >= 0)
                     m.accountSignatureKey = d.accountSignatureKey;
             }
             if (d.accountSignature != null) {
                 if (typeof d.accountSignature === "string")
-                    $util.base64.decode(d.accountSignature, m.accountSignature = $util.newBuffer($util.base64.length(d.accountSignature)), 0);
+                    m.accountSignature = $bytesFromBase64(d.accountSignature);
                 else if (d.accountSignature.length >= 0)
                     m.accountSignature = d.accountSignature;
             }
             if (d.deviceSignature != null) {
                 if (typeof d.deviceSignature === "string")
-                    $util.base64.decode(d.deviceSignature, m.deviceSignature = $util.newBuffer($util.base64.length(d.deviceSignature)), 0);
+                    m.deviceSignature = $bytesFromBase64(d.deviceSignature);
                 else if (d.deviceSignature.length >= 0)
                     m.deviceSignature = d.deviceSignature;
             }
@@ -768,13 +774,13 @@ export const proto = $root.proto = (() => {
             var m = new $root.proto.ADVSignedDeviceIdentityHMAC();
             if (d.details != null) {
                 if (typeof d.details === "string")
-                    $util.base64.decode(d.details, m.details = $util.newBuffer($util.base64.length(d.details)), 0);
+                    m.details = $bytesFromBase64(d.details);
                 else if (d.details.length >= 0)
                     m.details = d.details;
             }
             if (d.hmac != null) {
                 if (typeof d.hmac === "string")
-                    $util.base64.decode(d.hmac, m.hmac = $util.newBuffer($util.base64.length(d.hmac)), 0);
+                    m.hmac = $bytesFromBase64(d.hmac);
                 else if (d.hmac.length >= 0)
                     m.hmac = d.hmac;
             }
@@ -929,19 +935,19 @@ export const proto = $root.proto = (() => {
             var m = new $root.proto.ADVSignedKeyIndexList();
             if (d.details != null) {
                 if (typeof d.details === "string")
-                    $util.base64.decode(d.details, m.details = $util.newBuffer($util.base64.length(d.details)), 0);
+                    m.details = $bytesFromBase64(d.details);
                 else if (d.details.length >= 0)
                     m.details = d.details;
             }
             if (d.accountSignature != null) {
                 if (typeof d.accountSignature === "string")
-                    $util.base64.decode(d.accountSignature, m.accountSignature = $util.newBuffer($util.base64.length(d.accountSignature)), 0);
+                    m.accountSignature = $bytesFromBase64(d.accountSignature);
                 else if (d.accountSignature.length >= 0)
                     m.accountSignature = d.accountSignature;
             }
             if (d.accountSignatureKey != null) {
                 if (typeof d.accountSignatureKey === "string")
-                    $util.base64.decode(d.accountSignatureKey, m.accountSignatureKey = $util.newBuffer($util.base64.length(d.accountSignatureKey)), 0);
+                    m.accountSignatureKey = $bytesFromBase64(d.accountSignatureKey);
                 else if (d.accountSignatureKey.length >= 0)
                     m.accountSignatureKey = d.accountSignatureKey;
             }
@@ -5111,13 +5117,13 @@ export const proto = $root.proto = (() => {
             var m = new $root.proto.AIRichResponseUnifiedResponse();
             if (d.data != null) {
                 if (typeof d.data === "string")
-                    $util.base64.decode(d.data, m.data = $util.newBuffer($util.base64.length(d.data)), 0);
+                    m.data = $bytesFromBase64(d.data);
                 else if (d.data.length >= 0)
                     m.data = d.data;
             }
             if (d.gzipData != null) {
                 if (typeof d.gzipData === "string")
-                    $util.base64.decode(d.gzipData, m.gzipData = $util.newBuffer($util.base64.length(d.gzipData)), 0);
+                    m.gzipData = $bytesFromBase64(d.gzipData);
                 else if (d.gzipData.length >= 0)
                     m.gzipData = d.gzipData;
             }
@@ -6556,7 +6562,7 @@ export const proto = $root.proto = (() => {
             }
             if (d.bizAcctLinkInfo != null) {
                 if (typeof d.bizAcctLinkInfo === "string")
-                    $util.base64.decode(d.bizAcctLinkInfo, m.bizAcctLinkInfo = $util.newBuffer($util.base64.length(d.bizAcctLinkInfo)), 0);
+                    m.bizAcctLinkInfo = $bytesFromBase64(d.bizAcctLinkInfo);
                 else if (d.bizAcctLinkInfo.length >= 0)
                     m.bizAcctLinkInfo = d.bizAcctLinkInfo;
             }
@@ -7187,13 +7193,13 @@ export const proto = $root.proto = (() => {
             }
             if (d.clientPublicKey != null) {
                 if (typeof d.clientPublicKey === "string")
-                    $util.base64.decode(d.clientPublicKey, m.clientPublicKey = $util.newBuffer($util.base64.length(d.clientPublicKey)), 0);
+                    m.clientPublicKey = $bytesFromBase64(d.clientPublicKey);
                 else if (d.clientPublicKey.length >= 0)
                     m.clientPublicKey = d.clientPublicKey;
             }
             if (d.pqPairingCiphertext != null) {
                 if (typeof d.pqPairingCiphertext === "string")
-                    $util.base64.decode(d.pqPairingCiphertext, m.pqPairingCiphertext = $util.newBuffer($util.base64.length(d.pqPairingCiphertext)), 0);
+                    m.pqPairingCiphertext = $bytesFromBase64(d.pqPairingCiphertext);
                 else if (d.pqPairingCiphertext.length >= 0)
                     m.pqPairingCiphertext = d.pqPairingCiphertext;
             }
@@ -10321,7 +10327,7 @@ export const proto = $root.proto = (() => {
             }
             if (d.acAuthTokens != null) {
                 if (typeof d.acAuthTokens === "string")
-                    $util.base64.decode(d.acAuthTokens, m.acAuthTokens = $util.newBuffer($util.base64.length(d.acAuthTokens)), 0);
+                    m.acAuthTokens = $bytesFromBase64(d.acAuthTokens);
                 else if (d.acAuthTokens.length >= 0)
                     m.acAuthTokens = d.acAuthTokens;
             }
@@ -12319,7 +12325,7 @@ export const proto = $root.proto = (() => {
             }
             if (d.aiConversationContext != null) {
                 if (typeof d.aiConversationContext === "string")
-                    $util.base64.decode(d.aiConversationContext, m.aiConversationContext = $util.newBuffer($util.base64.length(d.aiConversationContext)), 0);
+                    m.aiConversationContext = $bytesFromBase64(d.aiConversationContext);
                 else if (d.aiConversationContext.length >= 0)
                     m.aiConversationContext = d.aiConversationContext;
             }
@@ -12431,7 +12437,7 @@ export const proto = $root.proto = (() => {
             }
             if (d.internalMetadata != null) {
                 if (typeof d.internalMetadata === "string")
-                    $util.base64.decode(d.internalMetadata, m.internalMetadata = $util.newBuffer($util.base64.length(d.internalMetadata)), 0);
+                    m.internalMetadata = $bytesFromBase64(d.internalMetadata);
                 else if (d.internalMetadata.length >= 0)
                     m.internalMetadata = d.internalMetadata;
             }
@@ -16737,7 +16743,7 @@ export const proto = $root.proto = (() => {
             }
             if (d.signature != null) {
                 if (typeof d.signature === "string")
-                    $util.base64.decode(d.signature, m.signature = $util.newBuffer($util.base64.length(d.signature)), 0);
+                    m.signature = $bytesFromBase64(d.signature);
                 else if (d.signature.length >= 0)
                     m.signature = d.signature;
             }
@@ -16747,7 +16753,7 @@ export const proto = $root.proto = (() => {
                 m.certificateChain = [];
                 for (var i = 0; i < d.certificateChain.length; ++i) {
                     if (typeof d.certificateChain[i] === "string")
-                        $util.base64.decode(d.certificateChain[i], m.certificateChain[i] = $util.newBuffer($util.base64.length(d.certificateChain[i])), 0);
+                        m.certificateChain[i] = $bytesFromBase64(d.certificateChain[i]);
                     else if (d.certificateChain[i].length >= 0)
                         m.certificateChain[i] = d.certificateChain[i];
                 }
@@ -16902,7 +16908,7 @@ export const proto = $root.proto = (() => {
                 }
                 if (d.ski != null) {
                     if (typeof d.ski === "string")
-                        $util.base64.decode(d.ski, m.ski = $util.newBuffer($util.base64.length(d.ski)), 0);
+                        m.ski = $bytesFromBase64(d.ski);
                     else if (d.ski.length >= 0)
                         m.ski = d.ski;
                 }
@@ -18881,13 +18887,13 @@ export const proto = $root.proto = (() => {
                 var m = new $root.proto.CertChain.NoiseCertificate();
                 if (d.details != null) {
                     if (typeof d.details === "string")
-                        $util.base64.decode(d.details, m.details = $util.newBuffer($util.base64.length(d.details)), 0);
+                        m.details = $bytesFromBase64(d.details);
                     else if (d.details.length >= 0)
                         m.details = d.details;
                 }
                 if (d.signature != null) {
                     if (typeof d.signature === "string")
-                        $util.base64.decode(d.signature, m.signature = $util.newBuffer($util.base64.length(d.signature)), 0);
+                        m.signature = $bytesFromBase64(d.signature);
                     else if (d.signature.length >= 0)
                         m.signature = d.signature;
                 }
@@ -19072,7 +19078,7 @@ export const proto = $root.proto = (() => {
                     }
                     if (d.key != null) {
                         if (typeof d.key === "string")
-                            $util.base64.decode(d.key, m.key = $util.newBuffer($util.base64.length(d.key)), 0);
+                            m.key = $bytesFromBase64(d.key);
                         else if (d.key.length >= 0)
                             m.key = d.key;
                     }
@@ -19098,7 +19104,7 @@ export const proto = $root.proto = (() => {
                     }
                     if (d.altKey != null) {
                         if (typeof d.altKey === "string")
-                            $util.base64.decode(d.altKey, m.altKey = $util.newBuffer($util.base64.length(d.altKey)), 0);
+                            m.altKey = $bytesFromBase64(d.altKey);
                         else if (d.altKey.length >= 0)
                             m.altKey = d.altKey;
                     }
@@ -19793,7 +19799,7 @@ export const proto = $root.proto = (() => {
                     }
                     if (d.conversionData != null) {
                         if (typeof d.conversionData === "string")
-                            $util.base64.decode(d.conversionData, m.conversionData = $util.newBuffer($util.base64.length(d.conversionData)), 0);
+                            m.conversionData = $bytesFromBase64(d.conversionData);
                         else if (d.conversionData.length >= 0)
                             m.conversionData = d.conversionData;
                     }
@@ -20410,7 +20416,7 @@ export const proto = $root.proto = (() => {
             }
             if (d.subscriptionSyncPayload != null) {
                 if (typeof d.subscriptionSyncPayload === "string")
-                    $util.base64.decode(d.subscriptionSyncPayload, m.subscriptionSyncPayload = $util.newBuffer($util.base64.length(d.subscriptionSyncPayload)), 0);
+                    m.subscriptionSyncPayload = $bytesFromBase64(d.subscriptionSyncPayload);
                 else if (d.subscriptionSyncPayload.length >= 0)
                     m.subscriptionSyncPayload = d.subscriptionSyncPayload;
             }
@@ -20419,7 +20425,7 @@ export const proto = $root.proto = (() => {
             }
             if (d.companionAddPeerPayload != null) {
                 if (typeof d.companionAddPeerPayload === "string")
-                    $util.base64.decode(d.companionAddPeerPayload, m.companionAddPeerPayload = $util.newBuffer($util.base64.length(d.companionAddPeerPayload)), 0);
+                    m.companionAddPeerPayload = $bytesFromBase64(d.companionAddPeerPayload);
                 else if (d.companionAddPeerPayload.length >= 0)
                     m.companionAddPeerPayload = d.companionAddPeerPayload;
             }
@@ -21236,13 +21242,13 @@ export const proto = $root.proto = (() => {
             }
             if (d.fbCat != null) {
                 if (typeof d.fbCat === "string")
-                    $util.base64.decode(d.fbCat, m.fbCat = $util.newBuffer($util.base64.length(d.fbCat)), 0);
+                    m.fbCat = $bytesFromBase64(d.fbCat);
                 else if (d.fbCat.length >= 0)
                     m.fbCat = d.fbCat;
             }
             if (d.fbUserAgent != null) {
                 if (typeof d.fbUserAgent === "string")
-                    $util.base64.decode(d.fbUserAgent, m.fbUserAgent = $util.newBuffer($util.base64.length(d.fbUserAgent)), 0);
+                    m.fbUserAgent = $bytesFromBase64(d.fbUserAgent);
                 else if (d.fbUserAgent.length >= 0)
                     m.fbUserAgent = d.fbUserAgent;
             }
@@ -21284,7 +21290,7 @@ export const proto = $root.proto = (() => {
             }
             if (d.fbDeviceId != null) {
                 if (typeof d.fbDeviceId === "string")
-                    $util.base64.decode(d.fbDeviceId, m.fbDeviceId = $util.newBuffer($util.base64.length(d.fbDeviceId)), 0);
+                    m.fbDeviceId = $bytesFromBase64(d.fbDeviceId);
                 else if (d.fbDeviceId.length >= 0)
                     m.fbDeviceId = d.fbDeviceId;
             }
@@ -21293,7 +21299,7 @@ export const proto = $root.proto = (() => {
             }
             if (d.paddingBytes != null) {
                 if (typeof d.paddingBytes === "string")
-                    $util.base64.decode(d.paddingBytes, m.paddingBytes = $util.newBuffer($util.base64.length(d.paddingBytes)), 0);
+                    m.paddingBytes = $bytesFromBase64(d.paddingBytes);
                 else if (d.paddingBytes.length >= 0)
                     m.paddingBytes = d.paddingBytes;
             }
@@ -21365,7 +21371,7 @@ export const proto = $root.proto = (() => {
             }
             if (d.testIsolationId != null) {
                 if (typeof d.testIsolationId === "string")
-                    $util.base64.decode(d.testIsolationId, m.testIsolationId = $util.newBuffer($util.base64.length(d.testIsolationId)), 0);
+                    m.testIsolationId = $bytesFromBase64(d.testIsolationId);
                 else if (d.testIsolationId.length >= 0)
                     m.testIsolationId = d.testIsolationId;
             }
@@ -21973,49 +21979,49 @@ export const proto = $root.proto = (() => {
                 var m = new $root.proto.ClientPayload.DevicePairingRegistrationData();
                 if (d.eRegid != null) {
                     if (typeof d.eRegid === "string")
-                        $util.base64.decode(d.eRegid, m.eRegid = $util.newBuffer($util.base64.length(d.eRegid)), 0);
+                        m.eRegid = $bytesFromBase64(d.eRegid);
                     else if (d.eRegid.length >= 0)
                         m.eRegid = d.eRegid;
                 }
                 if (d.eKeytype != null) {
                     if (typeof d.eKeytype === "string")
-                        $util.base64.decode(d.eKeytype, m.eKeytype = $util.newBuffer($util.base64.length(d.eKeytype)), 0);
+                        m.eKeytype = $bytesFromBase64(d.eKeytype);
                     else if (d.eKeytype.length >= 0)
                         m.eKeytype = d.eKeytype;
                 }
                 if (d.eIdent != null) {
                     if (typeof d.eIdent === "string")
-                        $util.base64.decode(d.eIdent, m.eIdent = $util.newBuffer($util.base64.length(d.eIdent)), 0);
+                        m.eIdent = $bytesFromBase64(d.eIdent);
                     else if (d.eIdent.length >= 0)
                         m.eIdent = d.eIdent;
                 }
                 if (d.eSkeyId != null) {
                     if (typeof d.eSkeyId === "string")
-                        $util.base64.decode(d.eSkeyId, m.eSkeyId = $util.newBuffer($util.base64.length(d.eSkeyId)), 0);
+                        m.eSkeyId = $bytesFromBase64(d.eSkeyId);
                     else if (d.eSkeyId.length >= 0)
                         m.eSkeyId = d.eSkeyId;
                 }
                 if (d.eSkeyVal != null) {
                     if (typeof d.eSkeyVal === "string")
-                        $util.base64.decode(d.eSkeyVal, m.eSkeyVal = $util.newBuffer($util.base64.length(d.eSkeyVal)), 0);
+                        m.eSkeyVal = $bytesFromBase64(d.eSkeyVal);
                     else if (d.eSkeyVal.length >= 0)
                         m.eSkeyVal = d.eSkeyVal;
                 }
                 if (d.eSkeySig != null) {
                     if (typeof d.eSkeySig === "string")
-                        $util.base64.decode(d.eSkeySig, m.eSkeySig = $util.newBuffer($util.base64.length(d.eSkeySig)), 0);
+                        m.eSkeySig = $bytesFromBase64(d.eSkeySig);
                     else if (d.eSkeySig.length >= 0)
                         m.eSkeySig = d.eSkeySig;
                 }
                 if (d.buildHash != null) {
                     if (typeof d.buildHash === "string")
-                        $util.base64.decode(d.buildHash, m.buildHash = $util.newBuffer($util.base64.length(d.buildHash)), 0);
+                        m.buildHash = $bytesFromBase64(d.buildHash);
                     else if (d.buildHash.length >= 0)
                         m.buildHash = d.buildHash;
                 }
                 if (d.deviceProps != null) {
                     if (typeof d.deviceProps === "string")
-                        $util.base64.decode(d.deviceProps, m.deviceProps = $util.newBuffer($util.base64.length(d.deviceProps)), 0);
+                        m.deviceProps = $bytesFromBase64(d.deviceProps);
                     else if (d.deviceProps.length >= 0)
                         m.deviceProps = d.deviceProps;
                 }
@@ -22193,7 +22199,7 @@ export const proto = $root.proto = (() => {
                 }
                 if (d.token != null) {
                     if (typeof d.token === "string")
-                        $util.base64.decode(d.token, m.token = $util.newBuffer($util.base64.length(d.token)), 0);
+                        m.token = $bytesFromBase64(d.token);
                     else if (d.token.length >= 0)
                         m.token = d.token;
                 }
@@ -23634,7 +23640,7 @@ export const proto = $root.proto = (() => {
                     }
                     if (d.features != null) {
                         if (typeof d.features === "string")
-                            $util.base64.decode(d.features, m.features = $util.newBuffer($util.base64.length(d.features)), 0);
+                            m.features = $bytesFromBase64(d.features);
                         else if (d.features.length >= 0)
                             m.features = d.features;
                     }
@@ -24034,7 +24040,7 @@ export const proto = $root.proto = (() => {
             var m = new $root.proto.CompanionCommitment();
             if (d.hash != null) {
                 if (typeof d.hash === "string")
-                    $util.base64.decode(d.hash, m.hash = $util.newBuffer($util.base64.length(d.hash)), 0);
+                    m.hash = $bytesFromBase64(d.hash);
                 else if (d.hash.length >= 0)
                     m.hash = d.hash;
             }
@@ -24171,7 +24177,7 @@ export const proto = $root.proto = (() => {
             var m = new $root.proto.CompanionEphemeralIdentity();
             if (d.publicKey != null) {
                 if (typeof d.publicKey === "string")
-                    $util.base64.decode(d.publicKey, m.publicKey = $util.newBuffer($util.base64.length(d.publicKey)), 0);
+                    m.publicKey = $bytesFromBase64(d.publicKey);
                 else if (d.publicKey.length >= 0)
                     m.publicKey = d.publicKey;
             }
@@ -25466,7 +25472,7 @@ export const proto = $root.proto = (() => {
             }
             if (d.conversionData != null) {
                 if (typeof d.conversionData === "string")
-                    $util.base64.decode(d.conversionData, m.conversionData = $util.newBuffer($util.base64.length(d.conversionData)), 0);
+                    m.conversionData = $bytesFromBase64(d.conversionData);
                 else if (d.conversionData.length >= 0)
                     m.conversionData = d.conversionData;
             }
@@ -25504,7 +25510,7 @@ export const proto = $root.proto = (() => {
             }
             if (d.ephemeralSharedSecret != null) {
                 if (typeof d.ephemeralSharedSecret === "string")
-                    $util.base64.decode(d.ephemeralSharedSecret, m.ephemeralSharedSecret = $util.newBuffer($util.base64.length(d.ephemeralSharedSecret)), 0);
+                    m.ephemeralSharedSecret = $bytesFromBase64(d.ephemeralSharedSecret);
                 else if (d.ephemeralSharedSecret.length >= 0)
                     m.ephemeralSharedSecret = d.ephemeralSharedSecret;
             }
@@ -25602,7 +25608,7 @@ export const proto = $root.proto = (() => {
             }
             if (d.ctwaPayload != null) {
                 if (typeof d.ctwaPayload === "string")
-                    $util.base64.decode(d.ctwaPayload, m.ctwaPayload = $util.newBuffer($util.base64.length(d.ctwaPayload)), 0);
+                    m.ctwaPayload = $bytesFromBase64(d.ctwaPayload);
                 else if (d.ctwaPayload.length >= 0)
                     m.ctwaPayload = d.ctwaPayload;
             }
@@ -25887,7 +25893,7 @@ export const proto = $root.proto = (() => {
             }
             if (d.foaMutualsSignature != null) {
                 if (typeof d.foaMutualsSignature === "string")
-                    $util.base64.decode(d.foaMutualsSignature, m.foaMutualsSignature = $util.newBuffer($util.base64.length(d.foaMutualsSignature)), 0);
+                    m.foaMutualsSignature = $bytesFromBase64(d.foaMutualsSignature);
                 else if (d.foaMutualsSignature.length >= 0)
                     m.foaMutualsSignature = d.foaMutualsSignature;
             }
@@ -26406,7 +26412,7 @@ export const proto = $root.proto = (() => {
                 }
                 if (d.jpegThumbnail != null) {
                     if (typeof d.jpegThumbnail === "string")
-                        $util.base64.decode(d.jpegThumbnail, m.jpegThumbnail = $util.newBuffer($util.base64.length(d.jpegThumbnail)), 0);
+                        m.jpegThumbnail = $bytesFromBase64(d.jpegThumbnail);
                     else if (d.jpegThumbnail.length >= 0)
                         m.jpegThumbnail = d.jpegThumbnail;
                 }
@@ -26639,7 +26645,7 @@ export const proto = $root.proto = (() => {
                 }
                 if (d.signedPayload != null) {
                     if (typeof d.signedPayload === "string")
-                        $util.base64.decode(d.signedPayload, m.signedPayload = $util.newBuffer($util.base64.length(d.signedPayload)), 0);
+                        m.signedPayload = $bytesFromBase64(d.signedPayload);
                     else if (d.signedPayload.length >= 0)
                         m.signedPayload = d.signedPayload;
                 }
@@ -28307,7 +28313,7 @@ export const proto = $root.proto = (() => {
                 }
                 if (d.thumbnail != null) {
                     if (typeof d.thumbnail === "string")
-                        $util.base64.decode(d.thumbnail, m.thumbnail = $util.newBuffer($util.base64.length(d.thumbnail)), 0);
+                        m.thumbnail = $bytesFromBase64(d.thumbnail);
                     else if (d.thumbnail.length >= 0)
                         m.thumbnail = d.thumbnail;
                 }
@@ -30869,7 +30875,7 @@ export const proto = $root.proto = (() => {
             }
             if (d.tcToken != null) {
                 if (typeof d.tcToken === "string")
-                    $util.base64.decode(d.tcToken, m.tcToken = $util.newBuffer($util.base64.length(d.tcToken)), 0);
+                    m.tcToken = $bytesFromBase64(d.tcToken);
                 else if (d.tcToken.length >= 0)
                     m.tcToken = d.tcToken;
             }
@@ -30885,7 +30891,7 @@ export const proto = $root.proto = (() => {
             }
             if (d.contactPrimaryIdentityKey != null) {
                 if (typeof d.contactPrimaryIdentityKey === "string")
-                    $util.base64.decode(d.contactPrimaryIdentityKey, m.contactPrimaryIdentityKey = $util.newBuffer($util.base64.length(d.contactPrimaryIdentityKey)), 0);
+                    m.contactPrimaryIdentityKey = $bytesFromBase64(d.contactPrimaryIdentityKey);
                 else if (d.contactPrimaryIdentityKey.length >= 0)
                     m.contactPrimaryIdentityKey = d.contactPrimaryIdentityKey;
             }
@@ -33858,7 +33864,7 @@ export const proto = $root.proto = (() => {
             }
             if (d.signature != null) {
                 if (typeof d.signature === "string")
-                    $util.base64.decode(d.signature, m.signature = $util.newBuffer($util.base64.length(d.signature)), 0);
+                    m.signature = $bytesFromBase64(d.signature);
                 else if (d.signature.length >= 0)
                     m.signature = d.signature;
             }
@@ -34065,7 +34071,7 @@ export const proto = $root.proto = (() => {
             var m = new $root.proto.DeviceListMetadata();
             if (d.senderKeyHash != null) {
                 if (typeof d.senderKeyHash === "string")
-                    $util.base64.decode(d.senderKeyHash, m.senderKeyHash = $util.newBuffer($util.base64.length(d.senderKeyHash)), 0);
+                    m.senderKeyHash = $bytesFromBase64(d.senderKeyHash);
                 else if (d.senderKeyHash.length >= 0)
                     m.senderKeyHash = d.senderKeyHash;
             }
@@ -34129,7 +34135,7 @@ export const proto = $root.proto = (() => {
             }
             if (d.recipientKeyHash != null) {
                 if (typeof d.recipientKeyHash === "string")
-                    $util.base64.decode(d.recipientKeyHash, m.recipientKeyHash = $util.newBuffer($util.base64.length(d.recipientKeyHash)), 0);
+                    m.recipientKeyHash = $bytesFromBase64(d.recipientKeyHash);
                 else if (d.recipientKeyHash.length >= 0)
                     m.recipientKeyHash = d.recipientKeyHash;
             }
@@ -36152,13 +36158,13 @@ export const proto = $root.proto = (() => {
             }
             if (d.artworkSha256 != null) {
                 if (typeof d.artworkSha256 === "string")
-                    $util.base64.decode(d.artworkSha256, m.artworkSha256 = $util.newBuffer($util.base64.length(d.artworkSha256)), 0);
+                    m.artworkSha256 = $bytesFromBase64(d.artworkSha256);
                 else if (d.artworkSha256.length >= 0)
                     m.artworkSha256 = d.artworkSha256;
             }
             if (d.artworkEncSha256 != null) {
                 if (typeof d.artworkEncSha256 === "string")
-                    $util.base64.decode(d.artworkEncSha256, m.artworkEncSha256 = $util.newBuffer($util.base64.length(d.artworkEncSha256)), 0);
+                    m.artworkEncSha256 = $bytesFromBase64(d.artworkEncSha256);
                 else if (d.artworkEncSha256.length >= 0)
                     m.artworkEncSha256 = d.artworkEncSha256;
             }
@@ -36167,7 +36173,7 @@ export const proto = $root.proto = (() => {
             }
             if (d.countryBlocklist != null) {
                 if (typeof d.countryBlocklist === "string")
-                    $util.base64.decode(d.countryBlocklist, m.countryBlocklist = $util.newBuffer($util.base64.length(d.countryBlocklist)), 0);
+                    m.countryBlocklist = $bytesFromBase64(d.countryBlocklist);
                 else if (d.countryBlocklist.length >= 0)
                     m.countryBlocklist = d.countryBlocklist;
             }
@@ -36176,7 +36182,7 @@ export const proto = $root.proto = (() => {
             }
             if (d.artworkMediaKey != null) {
                 if (typeof d.artworkMediaKey === "string")
-                    $util.base64.decode(d.artworkMediaKey, m.artworkMediaKey = $util.newBuffer($util.base64.length(d.artworkMediaKey)), 0);
+                    m.artworkMediaKey = $bytesFromBase64(d.artworkMediaKey);
                 else if (d.artworkMediaKey.length >= 0)
                     m.artworkMediaKey = d.artworkMediaKey;
             }
@@ -36405,13 +36411,13 @@ export const proto = $root.proto = (() => {
             var m = new $root.proto.EncryptedPairingRequest();
             if (d.encryptedPayload != null) {
                 if (typeof d.encryptedPayload === "string")
-                    $util.base64.decode(d.encryptedPayload, m.encryptedPayload = $util.newBuffer($util.base64.length(d.encryptedPayload)), 0);
+                    m.encryptedPayload = $bytesFromBase64(d.encryptedPayload);
                 else if (d.encryptedPayload.length >= 0)
                     m.encryptedPayload = d.encryptedPayload;
             }
             if (d.iv != null) {
                 if (typeof d.iv === "string")
-                    $util.base64.decode(d.iv, m.iv = $util.newBuffer($util.base64.length(d.iv)), 0);
+                    m.iv = $bytesFromBase64(d.iv);
                 else if (d.iv.length >= 0)
                     m.iv = d.iv;
             }
@@ -37103,7 +37109,7 @@ export const proto = $root.proto = (() => {
             var m = new $root.proto.ExternalBlobReference();
             if (d.mediaKey != null) {
                 if (typeof d.mediaKey === "string")
-                    $util.base64.decode(d.mediaKey, m.mediaKey = $util.newBuffer($util.base64.length(d.mediaKey)), 0);
+                    m.mediaKey = $bytesFromBase64(d.mediaKey);
                 else if (d.mediaKey.length >= 0)
                     m.mediaKey = d.mediaKey;
             }
@@ -37125,13 +37131,13 @@ export const proto = $root.proto = (() => {
             }
             if (d.fileSha256 != null) {
                 if (typeof d.fileSha256 === "string")
-                    $util.base64.decode(d.fileSha256, m.fileSha256 = $util.newBuffer($util.base64.length(d.fileSha256)), 0);
+                    m.fileSha256 = $bytesFromBase64(d.fileSha256);
                 else if (d.fileSha256.length >= 0)
                     m.fileSha256 = d.fileSha256;
             }
             if (d.fileEncSha256 != null) {
                 if (typeof d.fileEncSha256 === "string")
-                    $util.base64.decode(d.fileEncSha256, m.fileEncSha256 = $util.newBuffer($util.base64.length(d.fileEncSha256)), 0);
+                    m.fileEncSha256 = $bytesFromBase64(d.fileEncSha256);
                 else if (d.fileEncSha256.length >= 0)
                     m.fileEncSha256 = d.fileEncSha256;
             }
@@ -38858,7 +38864,7 @@ export const proto = $root.proto = (() => {
             var m = new $root.proto.GroupRootKeyShareEntry();
             if (d.groupRootKey != null) {
                 if (typeof d.groupRootKey === "string")
-                    $util.base64.decode(d.groupRootKey, m.groupRootKey = $util.newBuffer($util.base64.length(d.groupRootKey)), 0);
+                    m.groupRootKey = $bytesFromBase64(d.groupRootKey);
                 else if (d.groupRootKey.length >= 0)
                     m.groupRootKey = d.groupRootKey;
             }
@@ -39194,25 +39200,25 @@ export const proto = $root.proto = (() => {
                 var m = new $root.proto.HandshakeMessage.ClientFinish();
                 if (d["static"] != null) {
                     if (typeof d["static"] === "string")
-                        $util.base64.decode(d["static"], m["static"] = $util.newBuffer($util.base64.length(d["static"])), 0);
+                        m["static"] = $bytesFromBase64(d["static"]);
                     else if (d["static"].length >= 0)
                         m["static"] = d["static"];
                 }
                 if (d.payload != null) {
                     if (typeof d.payload === "string")
-                        $util.base64.decode(d.payload, m.payload = $util.newBuffer($util.base64.length(d.payload)), 0);
+                        m.payload = $bytesFromBase64(d.payload);
                     else if (d.payload.length >= 0)
                         m.payload = d.payload;
                 }
                 if (d.extendedCiphertext != null) {
                     if (typeof d.extendedCiphertext === "string")
-                        $util.base64.decode(d.extendedCiphertext, m.extendedCiphertext = $util.newBuffer($util.base64.length(d.extendedCiphertext)), 0);
+                        m.extendedCiphertext = $bytesFromBase64(d.extendedCiphertext);
                     else if (d.extendedCiphertext.length >= 0)
                         m.extendedCiphertext = d.extendedCiphertext;
                 }
                 if (d.paddedBytes != null) {
                     if (typeof d.paddedBytes === "string")
-                        $util.base64.decode(d.paddedBytes, m.paddedBytes = $util.newBuffer($util.base64.length(d.paddedBytes)), 0);
+                        m.paddedBytes = $bytesFromBase64(d.paddedBytes);
                     else if (d.paddedBytes.length >= 0)
                         m.paddedBytes = d.paddedBytes;
                 }
@@ -39463,19 +39469,19 @@ export const proto = $root.proto = (() => {
                 var m = new $root.proto.HandshakeMessage.ClientHello();
                 if (d.ephemeral != null) {
                     if (typeof d.ephemeral === "string")
-                        $util.base64.decode(d.ephemeral, m.ephemeral = $util.newBuffer($util.base64.length(d.ephemeral)), 0);
+                        m.ephemeral = $bytesFromBase64(d.ephemeral);
                     else if (d.ephemeral.length >= 0)
                         m.ephemeral = d.ephemeral;
                 }
                 if (d["static"] != null) {
                     if (typeof d["static"] === "string")
-                        $util.base64.decode(d["static"], m["static"] = $util.newBuffer($util.base64.length(d["static"])), 0);
+                        m["static"] = $bytesFromBase64(d["static"]);
                     else if (d["static"].length >= 0)
                         m["static"] = d["static"];
                 }
                 if (d.payload != null) {
                     if (typeof d.payload === "string")
-                        $util.base64.decode(d.payload, m.payload = $util.newBuffer($util.base64.length(d.payload)), 0);
+                        m.payload = $bytesFromBase64(d.payload);
                     else if (d.payload.length >= 0)
                         m.payload = d.payload;
                 }
@@ -39484,13 +39490,13 @@ export const proto = $root.proto = (() => {
                 }
                 if (d.extendedCiphertext != null) {
                     if (typeof d.extendedCiphertext === "string")
-                        $util.base64.decode(d.extendedCiphertext, m.extendedCiphertext = $util.newBuffer($util.base64.length(d.extendedCiphertext)), 0);
+                        m.extendedCiphertext = $bytesFromBase64(d.extendedCiphertext);
                     else if (d.extendedCiphertext.length >= 0)
                         m.extendedCiphertext = d.extendedCiphertext;
                 }
                 if (d.paddedBytes != null) {
                     if (typeof d.paddedBytes === "string")
-                        $util.base64.decode(d.paddedBytes, m.paddedBytes = $util.newBuffer($util.base64.length(d.paddedBytes)), 0);
+                        m.paddedBytes = $bytesFromBase64(d.paddedBytes);
                     else if (d.paddedBytes.length >= 0)
                         m.paddedBytes = d.paddedBytes;
                 }
@@ -39546,7 +39552,7 @@ export const proto = $root.proto = (() => {
                 }
                 if (d.extendedEphemeral != null) {
                     if (typeof d.extendedEphemeral === "string")
-                        $util.base64.decode(d.extendedEphemeral, m.extendedEphemeral = $util.newBuffer($util.base64.length(d.extendedEphemeral)), 0);
+                        m.extendedEphemeral = $bytesFromBase64(d.extendedEphemeral);
                     else if (d.extendedEphemeral.length >= 0)
                         m.extendedEphemeral = d.extendedEphemeral;
                 }
@@ -39777,37 +39783,37 @@ export const proto = $root.proto = (() => {
                 var m = new $root.proto.HandshakeMessage.ServerHello();
                 if (d.ephemeral != null) {
                     if (typeof d.ephemeral === "string")
-                        $util.base64.decode(d.ephemeral, m.ephemeral = $util.newBuffer($util.base64.length(d.ephemeral)), 0);
+                        m.ephemeral = $bytesFromBase64(d.ephemeral);
                     else if (d.ephemeral.length >= 0)
                         m.ephemeral = d.ephemeral;
                 }
                 if (d["static"] != null) {
                     if (typeof d["static"] === "string")
-                        $util.base64.decode(d["static"], m["static"] = $util.newBuffer($util.base64.length(d["static"])), 0);
+                        m["static"] = $bytesFromBase64(d["static"]);
                     else if (d["static"].length >= 0)
                         m["static"] = d["static"];
                 }
                 if (d.payload != null) {
                     if (typeof d.payload === "string")
-                        $util.base64.decode(d.payload, m.payload = $util.newBuffer($util.base64.length(d.payload)), 0);
+                        m.payload = $bytesFromBase64(d.payload);
                     else if (d.payload.length >= 0)
                         m.payload = d.payload;
                 }
                 if (d.extendedStatic != null) {
                     if (typeof d.extendedStatic === "string")
-                        $util.base64.decode(d.extendedStatic, m.extendedStatic = $util.newBuffer($util.base64.length(d.extendedStatic)), 0);
+                        m.extendedStatic = $bytesFromBase64(d.extendedStatic);
                     else if (d.extendedStatic.length >= 0)
                         m.extendedStatic = d.extendedStatic;
                 }
                 if (d.paddingBytes != null) {
                     if (typeof d.paddingBytes === "string")
-                        $util.base64.decode(d.paddingBytes, m.paddingBytes = $util.newBuffer($util.base64.length(d.paddingBytes)), 0);
+                        m.paddingBytes = $bytesFromBase64(d.paddingBytes);
                     else if (d.paddingBytes.length >= 0)
                         m.paddingBytes = d.paddingBytes;
                 }
                 if (d.extendedCiphertext != null) {
                     if (typeof d.extendedCiphertext === "string")
-                        $util.base64.decode(d.extendedCiphertext, m.extendedCiphertext = $util.newBuffer($util.base64.length(d.extendedCiphertext)), 0);
+                        m.extendedCiphertext = $bytesFromBase64(d.extendedCiphertext);
                     else if (d.extendedCiphertext.length >= 0)
                         m.extendedCiphertext = d.extendedCiphertext;
                 }
@@ -39960,7 +39966,7 @@ export const proto = $root.proto = (() => {
             var m = new $root.proto.HatchMetadataSync();
             if (d.data != null) {
                 if (typeof d.data === "string")
-                    $util.base64.decode(d.data, m.data = $util.newBuffer($util.base64.length(d.data)), 0);
+                    m.data = $bytesFromBase64(d.data);
                 else if (d.data.length >= 0)
                     m.data = d.data;
             }
@@ -40475,7 +40481,7 @@ export const proto = $root.proto = (() => {
             }
             if (d.threadIdUserSecret != null) {
                 if (typeof d.threadIdUserSecret === "string")
-                    $util.base64.decode(d.threadIdUserSecret, m.threadIdUserSecret = $util.newBuffer($util.base64.length(d.threadIdUserSecret)), 0);
+                    m.threadIdUserSecret = $bytesFromBase64(d.threadIdUserSecret);
                 else if (d.threadIdUserSecret.length >= 0)
                     m.threadIdUserSecret = d.threadIdUserSecret;
             }
@@ -40543,7 +40549,7 @@ export const proto = $root.proto = (() => {
             }
             if (d.shareableChatIdentifierEncryptionKey != null) {
                 if (typeof d.shareableChatIdentifierEncryptionKey === "string")
-                    $util.base64.decode(d.shareableChatIdentifierEncryptionKey, m.shareableChatIdentifierEncryptionKey = $util.newBuffer($util.base64.length(d.shareableChatIdentifierEncryptionKey)), 0);
+                    m.shareableChatIdentifierEncryptionKey = $bytesFromBase64(d.shareableChatIdentifierEncryptionKey);
                 else if (d.shareableChatIdentifierEncryptionKey.length >= 0)
                     m.shareableChatIdentifierEncryptionKey = d.shareableChatIdentifierEncryptionKey;
             }
@@ -40559,7 +40565,7 @@ export const proto = $root.proto = (() => {
             }
             if (d.nctSalt != null) {
                 if (typeof d.nctSalt === "string")
-                    $util.base64.decode(d.nctSalt, m.nctSalt = $util.newBuffer($util.base64.length(d.nctSalt)), 0);
+                    m.nctSalt = $bytesFromBase64(d.nctSalt);
                 else if (d.nctSalt.length >= 0)
                     m.nctSalt = d.nctSalt;
             }
@@ -40609,7 +40615,7 @@ export const proto = $root.proto = (() => {
             }
             if (d.spieKey != null) {
                 if (typeof d.spieKey === "string")
-                    $util.base64.decode(d.spieKey, m.spieKey = $util.newBuffer($util.base64.length(d.spieKey)), 0);
+                    m.spieKey = $bytesFromBase64(d.spieKey);
                 else if (d.spieKey.length >= 0)
                     m.spieKey = d.spieKey;
             }
@@ -41623,13 +41629,13 @@ export const proto = $root.proto = (() => {
             var m = new $root.proto.IdentityKeyPairStructure();
             if (d.publicKey != null) {
                 if (typeof d.publicKey === "string")
-                    $util.base64.decode(d.publicKey, m.publicKey = $util.newBuffer($util.base64.length(d.publicKey)), 0);
+                    m.publicKey = $bytesFromBase64(d.publicKey);
                 else if (d.publicKey.length >= 0)
                     m.publicKey = d.publicKey;
             }
             if (d.privateKey != null) {
                 if (typeof d.privateKey === "string")
-                    $util.base64.decode(d.privateKey, m.privateKey = $util.newBuffer($util.base64.length(d.privateKey)), 0);
+                    m.privateKey = $bytesFromBase64(d.privateKey);
                 else if (d.privateKey.length >= 0)
                     m.privateKey = d.privateKey;
             }
@@ -43507,25 +43513,25 @@ export const proto = $root.proto = (() => {
             }
             if (d.baseKey != null) {
                 if (typeof d.baseKey === "string")
-                    $util.base64.decode(d.baseKey, m.baseKey = $util.newBuffer($util.base64.length(d.baseKey)), 0);
+                    m.baseKey = $bytesFromBase64(d.baseKey);
                 else if (d.baseKey.length >= 0)
                     m.baseKey = d.baseKey;
             }
             if (d.ratchetKey != null) {
                 if (typeof d.ratchetKey === "string")
-                    $util.base64.decode(d.ratchetKey, m.ratchetKey = $util.newBuffer($util.base64.length(d.ratchetKey)), 0);
+                    m.ratchetKey = $bytesFromBase64(d.ratchetKey);
                 else if (d.ratchetKey.length >= 0)
                     m.ratchetKey = d.ratchetKey;
             }
             if (d.identityKey != null) {
                 if (typeof d.identityKey === "string")
-                    $util.base64.decode(d.identityKey, m.identityKey = $util.newBuffer($util.base64.length(d.identityKey)), 0);
+                    m.identityKey = $bytesFromBase64(d.identityKey);
                 else if (d.identityKey.length >= 0)
                     m.identityKey = d.identityKey;
             }
             if (d.baseKeySignature != null) {
                 if (typeof d.baseKeySignature === "string")
-                    $util.base64.decode(d.baseKeySignature, m.baseKeySignature = $util.newBuffer($util.base64.length(d.baseKeySignature)), 0);
+                    m.baseKeySignature = $bytesFromBase64(d.baseKeySignature);
                 else if (d.baseKeySignature.length >= 0)
                     m.baseKeySignature = d.baseKeySignature;
             }
@@ -43644,7 +43650,7 @@ export const proto = $root.proto = (() => {
             var m = new $root.proto.KeyId();
             if (d.id != null) {
                 if (typeof d.id === "string")
-                    $util.base64.decode(d.id, m.id = $util.newBuffer($util.base64.length(d.id)), 0);
+                    m.id = $bytesFromBase64(d.id);
                 else if (d.id.length >= 0)
                     m.id = d.id;
             }
@@ -43907,7 +43913,7 @@ export const proto = $root.proto = (() => {
             var m = new $root.proto.LIDMigrationMappingSyncMessage();
             if (d.encodedMappingPayload != null) {
                 if (typeof d.encodedMappingPayload === "string")
-                    $util.base64.decode(d.encodedMappingPayload, m.encodedMappingPayload = $util.newBuffer($util.base64.length(d.encodedMappingPayload)), 0);
+                    m.encodedMappingPayload = $bytesFromBase64(d.encodedMappingPayload);
                 else if (d.encodedMappingPayload.length >= 0)
                     m.encodedMappingPayload = d.encodedMappingPayload;
             }
@@ -44868,7 +44874,7 @@ export const proto = $root.proto = (() => {
             }
             if (d.e2EeMediaKey != null) {
                 if (typeof d.e2EeMediaKey === "string")
-                    $util.base64.decode(d.e2EeMediaKey, m.e2EeMediaKey = $util.newBuffer($util.base64.length(d.e2EeMediaKey)), 0);
+                    m.e2EeMediaKey = $bytesFromBase64(d.e2EeMediaKey);
                 else if (d.e2EeMediaKey.length >= 0)
                     m.e2EeMediaKey = d.e2EeMediaKey;
             }
@@ -45009,7 +45015,7 @@ export const proto = $root.proto = (() => {
             }
             if (d.fileEncSha256 != null) {
                 if (typeof d.fileEncSha256 === "string")
-                    $util.base64.decode(d.fileEncSha256, m.fileEncSha256 = $util.newBuffer($util.base64.length(d.fileEncSha256)), 0);
+                    m.fileEncSha256 = $bytesFromBase64(d.fileEncSha256);
                 else if (d.fileEncSha256.length >= 0)
                     m.fileEncSha256 = d.fileEncSha256;
             }
@@ -45200,7 +45206,7 @@ export const proto = $root.proto = (() => {
             }
             if (d.messageSecret != null) {
                 if (typeof d.messageSecret === "string")
-                    $util.base64.decode(d.messageSecret, m.messageSecret = $util.newBuffer($util.base64.length(d.messageSecret)), 0);
+                    m.messageSecret = $bytesFromBase64(d.messageSecret);
                 else if (d.messageSecret.length >= 0)
                     m.messageSecret = d.messageSecret;
             }
@@ -48850,7 +48856,7 @@ export const proto = $root.proto = (() => {
                 var m = new $root.proto.Message.AppStateSyncKeyData();
                 if (d.keyData != null) {
                     if (typeof d.keyData === "string")
-                        $util.base64.decode(d.keyData, m.keyData = $util.newBuffer($util.base64.length(d.keyData)), 0);
+                        m.keyData = $bytesFromBase64(d.keyData);
                     else if (d.keyData.length >= 0)
                         m.keyData = d.keyData;
                 }
@@ -49130,7 +49136,7 @@ export const proto = $root.proto = (() => {
                 var m = new $root.proto.Message.AppStateSyncKeyId();
                 if (d.keyId != null) {
                     if (typeof d.keyId === "string")
-                        $util.base64.decode(d.keyId, m.keyId = $util.newBuffer($util.base64.length(d.keyId)), 0);
+                        m.keyId = $bytesFromBase64(d.keyId);
                     else if (d.keyId.length >= 0)
                         m.keyId = d.keyId;
                 }
@@ -49650,7 +49656,7 @@ export const proto = $root.proto = (() => {
                 }
                 if (d.fileSha256 != null) {
                     if (typeof d.fileSha256 === "string")
-                        $util.base64.decode(d.fileSha256, m.fileSha256 = $util.newBuffer($util.base64.length(d.fileSha256)), 0);
+                        m.fileSha256 = $bytesFromBase64(d.fileSha256);
                     else if (d.fileSha256.length >= 0)
                         m.fileSha256 = d.fileSha256;
                 }
@@ -49672,13 +49678,13 @@ export const proto = $root.proto = (() => {
                 }
                 if (d.mediaKey != null) {
                     if (typeof d.mediaKey === "string")
-                        $util.base64.decode(d.mediaKey, m.mediaKey = $util.newBuffer($util.base64.length(d.mediaKey)), 0);
+                        m.mediaKey = $bytesFromBase64(d.mediaKey);
                     else if (d.mediaKey.length >= 0)
                         m.mediaKey = d.mediaKey;
                 }
                 if (d.fileEncSha256 != null) {
                     if (typeof d.fileEncSha256 === "string")
-                        $util.base64.decode(d.fileEncSha256, m.fileEncSha256 = $util.newBuffer($util.base64.length(d.fileEncSha256)), 0);
+                        m.fileEncSha256 = $bytesFromBase64(d.fileEncSha256);
                     else if (d.fileEncSha256.length >= 0)
                         m.fileEncSha256 = d.fileEncSha256;
                 }
@@ -49702,13 +49708,13 @@ export const proto = $root.proto = (() => {
                 }
                 if (d.streamingSidecar != null) {
                     if (typeof d.streamingSidecar === "string")
-                        $util.base64.decode(d.streamingSidecar, m.streamingSidecar = $util.newBuffer($util.base64.length(d.streamingSidecar)), 0);
+                        m.streamingSidecar = $bytesFromBase64(d.streamingSidecar);
                     else if (d.streamingSidecar.length >= 0)
                         m.streamingSidecar = d.streamingSidecar;
                 }
                 if (d.waveform != null) {
                     if (typeof d.waveform === "string")
-                        $util.base64.decode(d.waveform, m.waveform = $util.newBuffer($util.base64.length(d.waveform)), 0);
+                        m.waveform = $bytesFromBase64(d.waveform);
                     else if (d.waveform.length >= 0)
                         m.waveform = d.waveform;
                 }
@@ -49967,7 +49973,7 @@ export const proto = $root.proto = (() => {
                 }
                 if (d.masterKey != null) {
                     if (typeof d.masterKey === "string")
-                        $util.base64.decode(d.masterKey, m.masterKey = $util.newBuffer($util.base64.length(d.masterKey)), 0);
+                        m.masterKey = $bytesFromBase64(d.masterKey);
                     else if (d.masterKey.length >= 0)
                         m.masterKey = d.masterKey;
                 }
@@ -51164,7 +51170,7 @@ export const proto = $root.proto = (() => {
                 var m = new $root.proto.Message.Call();
                 if (d.callKey != null) {
                     if (typeof d.callKey === "string")
-                        $util.base64.decode(d.callKey, m.callKey = $util.newBuffer($util.base64.length(d.callKey)), 0);
+                        m.callKey = $bytesFromBase64(d.callKey);
                     else if (d.callKey.length >= 0)
                         m.callKey = d.callKey;
                 }
@@ -51173,7 +51179,7 @@ export const proto = $root.proto = (() => {
                 }
                 if (d.conversionData != null) {
                     if (typeof d.conversionData === "string")
-                        $util.base64.decode(d.conversionData, m.conversionData = $util.newBuffer($util.base64.length(d.conversionData)), 0);
+                        m.conversionData = $bytesFromBase64(d.conversionData);
                     else if (d.conversionData.length >= 0)
                         m.conversionData = d.conversionData;
                 }
@@ -51185,7 +51191,7 @@ export const proto = $root.proto = (() => {
                 }
                 if (d.ctwaPayload != null) {
                     if (typeof d.ctwaPayload === "string")
-                        $util.base64.decode(d.ctwaPayload, m.ctwaPayload = $util.newBuffer($util.base64.length(d.ctwaPayload)), 0);
+                        m.ctwaPayload = $bytesFromBase64(d.ctwaPayload);
                     else if (d.ctwaPayload.length >= 0)
                         m.ctwaPayload = d.ctwaPayload;
                 }
@@ -52370,19 +52376,19 @@ export const proto = $root.proto = (() => {
                 }
                 if (d.mediaKey != null) {
                     if (typeof d.mediaKey === "string")
-                        $util.base64.decode(d.mediaKey, m.mediaKey = $util.newBuffer($util.base64.length(d.mediaKey)), 0);
+                        m.mediaKey = $bytesFromBase64(d.mediaKey);
                     else if (d.mediaKey.length >= 0)
                         m.mediaKey = d.mediaKey;
                 }
                 if (d.fileEncSha256 != null) {
                     if (typeof d.fileEncSha256 === "string")
-                        $util.base64.decode(d.fileEncSha256, m.fileEncSha256 = $util.newBuffer($util.base64.length(d.fileEncSha256)), 0);
+                        m.fileEncSha256 = $bytesFromBase64(d.fileEncSha256);
                     else if (d.fileEncSha256.length >= 0)
                         m.fileEncSha256 = d.fileEncSha256;
                 }
                 if (d.fileSha256 != null) {
                     if (typeof d.fileSha256 === "string")
-                        $util.base64.decode(d.fileSha256, m.fileSha256 = $util.newBuffer($util.base64.length(d.fileSha256)), 0);
+                        m.fileSha256 = $bytesFromBase64(d.fileSha256);
                     else if (d.fileSha256.length >= 0)
                         m.fileSha256 = d.fileSha256;
                 }
@@ -53656,13 +53662,13 @@ export const proto = $root.proto = (() => {
                 var m = new $root.proto.Message.ConditionalRevealMessage();
                 if (d.encPayload != null) {
                     if (typeof d.encPayload === "string")
-                        $util.base64.decode(d.encPayload, m.encPayload = $util.newBuffer($util.base64.length(d.encPayload)), 0);
+                        m.encPayload = $bytesFromBase64(d.encPayload);
                     else if (d.encPayload.length >= 0)
                         m.encPayload = d.encPayload;
                 }
                 if (d.encIv != null) {
                     if (typeof d.encIv === "string")
-                        $util.base64.decode(d.encIv, m.encIv = $util.newBuffer($util.base64.length(d.encIv)), 0);
+                        m.encIv = $bytesFromBase64(d.encIv);
                     else if (d.encIv.length >= 0)
                         m.encIv = d.encIv;
                 }
@@ -54632,7 +54638,7 @@ export const proto = $root.proto = (() => {
                 }
                 if (d.fileSha256 != null) {
                     if (typeof d.fileSha256 === "string")
-                        $util.base64.decode(d.fileSha256, m.fileSha256 = $util.newBuffer($util.base64.length(d.fileSha256)), 0);
+                        m.fileSha256 = $bytesFromBase64(d.fileSha256);
                     else if (d.fileSha256.length >= 0)
                         m.fileSha256 = d.fileSha256;
                 }
@@ -54651,7 +54657,7 @@ export const proto = $root.proto = (() => {
                 }
                 if (d.mediaKey != null) {
                     if (typeof d.mediaKey === "string")
-                        $util.base64.decode(d.mediaKey, m.mediaKey = $util.newBuffer($util.base64.length(d.mediaKey)), 0);
+                        m.mediaKey = $bytesFromBase64(d.mediaKey);
                     else if (d.mediaKey.length >= 0)
                         m.mediaKey = d.mediaKey;
                 }
@@ -54660,7 +54666,7 @@ export const proto = $root.proto = (() => {
                 }
                 if (d.fileEncSha256 != null) {
                     if (typeof d.fileEncSha256 === "string")
-                        $util.base64.decode(d.fileEncSha256, m.fileEncSha256 = $util.newBuffer($util.base64.length(d.fileEncSha256)), 0);
+                        m.fileEncSha256 = $bytesFromBase64(d.fileEncSha256);
                     else if (d.fileEncSha256.length >= 0)
                         m.fileEncSha256 = d.fileEncSha256;
                 }
@@ -54685,19 +54691,19 @@ export const proto = $root.proto = (() => {
                 }
                 if (d.thumbnailSha256 != null) {
                     if (typeof d.thumbnailSha256 === "string")
-                        $util.base64.decode(d.thumbnailSha256, m.thumbnailSha256 = $util.newBuffer($util.base64.length(d.thumbnailSha256)), 0);
+                        m.thumbnailSha256 = $bytesFromBase64(d.thumbnailSha256);
                     else if (d.thumbnailSha256.length >= 0)
                         m.thumbnailSha256 = d.thumbnailSha256;
                 }
                 if (d.thumbnailEncSha256 != null) {
                     if (typeof d.thumbnailEncSha256 === "string")
-                        $util.base64.decode(d.thumbnailEncSha256, m.thumbnailEncSha256 = $util.newBuffer($util.base64.length(d.thumbnailEncSha256)), 0);
+                        m.thumbnailEncSha256 = $bytesFromBase64(d.thumbnailEncSha256);
                     else if (d.thumbnailEncSha256.length >= 0)
                         m.thumbnailEncSha256 = d.thumbnailEncSha256;
                 }
                 if (d.jpegThumbnail != null) {
                     if (typeof d.jpegThumbnail === "string")
-                        $util.base64.decode(d.jpegThumbnail, m.jpegThumbnail = $util.newBuffer($util.base64.length(d.jpegThumbnail)), 0);
+                        m.jpegThumbnail = $bytesFromBase64(d.jpegThumbnail);
                     else if (d.jpegThumbnail.length >= 0)
                         m.jpegThumbnail = d.jpegThumbnail;
                 }
@@ -54958,13 +54964,13 @@ export const proto = $root.proto = (() => {
                 }
                 if (d.encPayload != null) {
                     if (typeof d.encPayload === "string")
-                        $util.base64.decode(d.encPayload, m.encPayload = $util.newBuffer($util.base64.length(d.encPayload)), 0);
+                        m.encPayload = $bytesFromBase64(d.encPayload);
                     else if (d.encPayload.length >= 0)
                         m.encPayload = d.encPayload;
                 }
                 if (d.encIv != null) {
                     if (typeof d.encIv === "string")
-                        $util.base64.decode(d.encIv, m.encIv = $util.newBuffer($util.base64.length(d.encIv)), 0);
+                        m.encIv = $bytesFromBase64(d.encIv);
                     else if (d.encIv.length >= 0)
                         m.encIv = d.encIv;
                 }
@@ -55104,13 +55110,13 @@ export const proto = $root.proto = (() => {
                 }
                 if (d.encPayload != null) {
                     if (typeof d.encPayload === "string")
-                        $util.base64.decode(d.encPayload, m.encPayload = $util.newBuffer($util.base64.length(d.encPayload)), 0);
+                        m.encPayload = $bytesFromBase64(d.encPayload);
                     else if (d.encPayload.length >= 0)
                         m.encPayload = d.encPayload;
                 }
                 if (d.encIv != null) {
                     if (typeof d.encIv === "string")
-                        $util.base64.decode(d.encIv, m.encIv = $util.newBuffer($util.base64.length(d.encIv)), 0);
+                        m.encIv = $bytesFromBase64(d.encIv);
                     else if (d.encIv.length >= 0)
                         m.encIv = d.encIv;
                 }
@@ -55250,13 +55256,13 @@ export const proto = $root.proto = (() => {
                 }
                 if (d.encPayload != null) {
                     if (typeof d.encPayload === "string")
-                        $util.base64.decode(d.encPayload, m.encPayload = $util.newBuffer($util.base64.length(d.encPayload)), 0);
+                        m.encPayload = $bytesFromBase64(d.encPayload);
                     else if (d.encPayload.length >= 0)
                         m.encPayload = d.encPayload;
                 }
                 if (d.encIv != null) {
                     if (typeof d.encIv === "string")
-                        $util.base64.decode(d.encIv, m.encIv = $util.newBuffer($util.base64.length(d.encIv)), 0);
+                        m.encIv = $bytesFromBase64(d.encIv);
                     else if (d.encIv.length >= 0)
                         m.encIv = d.encIv;
                 }
@@ -55540,7 +55546,7 @@ export const proto = $root.proto = (() => {
                 }
                 if (d.jpegThumbnail != null) {
                     if (typeof d.jpegThumbnail === "string")
-                        $util.base64.decode(d.jpegThumbnail, m.jpegThumbnail = $util.newBuffer($util.base64.length(d.jpegThumbnail)), 0);
+                        m.jpegThumbnail = $bytesFromBase64(d.jpegThumbnail);
                     else if (d.jpegThumbnail.length >= 0)
                         m.jpegThumbnail = d.jpegThumbnail;
                 }
@@ -56807,7 +56813,7 @@ export const proto = $root.proto = (() => {
                 }
                 if (d.jpegThumbnail != null) {
                     if (typeof d.jpegThumbnail === "string")
-                        $util.base64.decode(d.jpegThumbnail, m.jpegThumbnail = $util.newBuffer($util.base64.length(d.jpegThumbnail)), 0);
+                        m.jpegThumbnail = $bytesFromBase64(d.jpegThumbnail);
                     else if (d.jpegThumbnail.length >= 0)
                         m.jpegThumbnail = d.jpegThumbnail;
                 }
@@ -56824,19 +56830,19 @@ export const proto = $root.proto = (() => {
                 }
                 if (d.thumbnailSha256 != null) {
                     if (typeof d.thumbnailSha256 === "string")
-                        $util.base64.decode(d.thumbnailSha256, m.thumbnailSha256 = $util.newBuffer($util.base64.length(d.thumbnailSha256)), 0);
+                        m.thumbnailSha256 = $bytesFromBase64(d.thumbnailSha256);
                     else if (d.thumbnailSha256.length >= 0)
                         m.thumbnailSha256 = d.thumbnailSha256;
                 }
                 if (d.thumbnailEncSha256 != null) {
                     if (typeof d.thumbnailEncSha256 === "string")
-                        $util.base64.decode(d.thumbnailEncSha256, m.thumbnailEncSha256 = $util.newBuffer($util.base64.length(d.thumbnailEncSha256)), 0);
+                        m.thumbnailEncSha256 = $bytesFromBase64(d.thumbnailEncSha256);
                     else if (d.thumbnailEncSha256.length >= 0)
                         m.thumbnailEncSha256 = d.thumbnailEncSha256;
                 }
                 if (d.mediaKey != null) {
                     if (typeof d.mediaKey === "string")
-                        $util.base64.decode(d.mediaKey, m.mediaKey = $util.newBuffer($util.base64.length(d.mediaKey)), 0);
+                        m.mediaKey = $bytesFromBase64(d.mediaKey);
                     else if (d.mediaKey.length >= 0)
                         m.mediaKey = d.mediaKey;
                 }
@@ -56885,7 +56891,7 @@ export const proto = $root.proto = (() => {
                 }
                 if (d.inviteLinkParentGroupThumbnailV2 != null) {
                     if (typeof d.inviteLinkParentGroupThumbnailV2 === "string")
-                        $util.base64.decode(d.inviteLinkParentGroupThumbnailV2, m.inviteLinkParentGroupThumbnailV2 = $util.newBuffer($util.base64.length(d.inviteLinkParentGroupThumbnailV2)), 0);
+                        m.inviteLinkParentGroupThumbnailV2 = $bytesFromBase64(d.inviteLinkParentGroupThumbnailV2);
                     else if (d.inviteLinkParentGroupThumbnailV2.length >= 0)
                         m.inviteLinkParentGroupThumbnailV2 = d.inviteLinkParentGroupThumbnailV2;
                 }
@@ -57429,7 +57435,7 @@ export const proto = $root.proto = (() => {
                 }
                 if (d.opaqueClientData != null) {
                     if (typeof d.opaqueClientData === "string")
-                        $util.base64.decode(d.opaqueClientData, m.opaqueClientData = $util.newBuffer($util.base64.length(d.opaqueClientData)), 0);
+                        m.opaqueClientData = $bytesFromBase64(d.opaqueClientData);
                     else if (d.opaqueClientData.length >= 0)
                         m.opaqueClientData = d.opaqueClientData;
                 }
@@ -57756,7 +57762,7 @@ export const proto = $root.proto = (() => {
                 }
                 if (d.jpegThumbnail != null) {
                     if (typeof d.jpegThumbnail === "string")
-                        $util.base64.decode(d.jpegThumbnail, m.jpegThumbnail = $util.newBuffer($util.base64.length(d.jpegThumbnail)), 0);
+                        m.jpegThumbnail = $bytesFromBase64(d.jpegThumbnail);
                     else if (d.jpegThumbnail.length >= 0)
                         m.jpegThumbnail = d.jpegThumbnail;
                 }
@@ -59253,7 +59259,7 @@ export const proto = $root.proto = (() => {
                 var m = new $root.proto.Message.HistorySyncNotification();
                 if (d.fileSha256 != null) {
                     if (typeof d.fileSha256 === "string")
-                        $util.base64.decode(d.fileSha256, m.fileSha256 = $util.newBuffer($util.base64.length(d.fileSha256)), 0);
+                        m.fileSha256 = $bytesFromBase64(d.fileSha256);
                     else if (d.fileSha256.length >= 0)
                         m.fileSha256 = d.fileSha256;
                 }
@@ -59269,13 +59275,13 @@ export const proto = $root.proto = (() => {
                 }
                 if (d.mediaKey != null) {
                     if (typeof d.mediaKey === "string")
-                        $util.base64.decode(d.mediaKey, m.mediaKey = $util.newBuffer($util.base64.length(d.mediaKey)), 0);
+                        m.mediaKey = $bytesFromBase64(d.mediaKey);
                     else if (d.mediaKey.length >= 0)
                         m.mediaKey = d.mediaKey;
                 }
                 if (d.fileEncSha256 != null) {
                     if (typeof d.fileEncSha256 === "string")
-                        $util.base64.decode(d.fileEncSha256, m.fileEncSha256 = $util.newBuffer($util.base64.length(d.fileEncSha256)), 0);
+                        m.fileEncSha256 = $bytesFromBase64(d.fileEncSha256);
                     else if (d.fileEncSha256.length >= 0)
                         m.fileEncSha256 = d.fileEncSha256;
                 }
@@ -59347,7 +59353,7 @@ export const proto = $root.proto = (() => {
                 }
                 if (d.initialHistBootstrapInlinePayload != null) {
                     if (typeof d.initialHistBootstrapInlinePayload === "string")
-                        $util.base64.decode(d.initialHistBootstrapInlinePayload, m.initialHistBootstrapInlinePayload = $util.newBuffer($util.base64.length(d.initialHistBootstrapInlinePayload)), 0);
+                        m.initialHistBootstrapInlinePayload = $bytesFromBase64(d.initialHistBootstrapInlinePayload);
                     else if (d.initialHistBootstrapInlinePayload.length >= 0)
                         m.initialHistBootstrapInlinePayload = d.initialHistBootstrapInlinePayload;
                 }
@@ -59942,7 +59948,7 @@ export const proto = $root.proto = (() => {
                 }
                 if (d.fileSha256 != null) {
                     if (typeof d.fileSha256 === "string")
-                        $util.base64.decode(d.fileSha256, m.fileSha256 = $util.newBuffer($util.base64.length(d.fileSha256)), 0);
+                        m.fileSha256 = $bytesFromBase64(d.fileSha256);
                     else if (d.fileSha256.length >= 0)
                         m.fileSha256 = d.fileSha256;
                 }
@@ -59964,13 +59970,13 @@ export const proto = $root.proto = (() => {
                 }
                 if (d.mediaKey != null) {
                     if (typeof d.mediaKey === "string")
-                        $util.base64.decode(d.mediaKey, m.mediaKey = $util.newBuffer($util.base64.length(d.mediaKey)), 0);
+                        m.mediaKey = $bytesFromBase64(d.mediaKey);
                     else if (d.mediaKey.length >= 0)
                         m.mediaKey = d.mediaKey;
                 }
                 if (d.fileEncSha256 != null) {
                     if (typeof d.fileEncSha256 === "string")
-                        $util.base64.decode(d.fileEncSha256, m.fileEncSha256 = $util.newBuffer($util.base64.length(d.fileEncSha256)), 0);
+                        m.fileEncSha256 = $bytesFromBase64(d.fileEncSha256);
                     else if (d.fileEncSha256.length >= 0)
                         m.fileEncSha256 = d.fileEncSha256;
                 }
@@ -59999,7 +60005,7 @@ export const proto = $root.proto = (() => {
                 }
                 if (d.jpegThumbnail != null) {
                     if (typeof d.jpegThumbnail === "string")
-                        $util.base64.decode(d.jpegThumbnail, m.jpegThumbnail = $util.newBuffer($util.base64.length(d.jpegThumbnail)), 0);
+                        m.jpegThumbnail = $bytesFromBase64(d.jpegThumbnail);
                     else if (d.jpegThumbnail.length >= 0)
                         m.jpegThumbnail = d.jpegThumbnail;
                 }
@@ -60010,7 +60016,7 @@ export const proto = $root.proto = (() => {
                 }
                 if (d.firstScanSidecar != null) {
                     if (typeof d.firstScanSidecar === "string")
-                        $util.base64.decode(d.firstScanSidecar, m.firstScanSidecar = $util.newBuffer($util.base64.length(d.firstScanSidecar)), 0);
+                        m.firstScanSidecar = $bytesFromBase64(d.firstScanSidecar);
                     else if (d.firstScanSidecar.length >= 0)
                         m.firstScanSidecar = d.firstScanSidecar;
                 }
@@ -60022,7 +60028,7 @@ export const proto = $root.proto = (() => {
                 }
                 if (d.scansSidecar != null) {
                     if (typeof d.scansSidecar === "string")
-                        $util.base64.decode(d.scansSidecar, m.scansSidecar = $util.newBuffer($util.base64.length(d.scansSidecar)), 0);
+                        m.scansSidecar = $bytesFromBase64(d.scansSidecar);
                     else if (d.scansSidecar.length >= 0)
                         m.scansSidecar = d.scansSidecar;
                 }
@@ -60036,13 +60042,13 @@ export const proto = $root.proto = (() => {
                 }
                 if (d.midQualityFileSha256 != null) {
                     if (typeof d.midQualityFileSha256 === "string")
-                        $util.base64.decode(d.midQualityFileSha256, m.midQualityFileSha256 = $util.newBuffer($util.base64.length(d.midQualityFileSha256)), 0);
+                        m.midQualityFileSha256 = $bytesFromBase64(d.midQualityFileSha256);
                     else if (d.midQualityFileSha256.length >= 0)
                         m.midQualityFileSha256 = d.midQualityFileSha256;
                 }
                 if (d.midQualityFileEncSha256 != null) {
                     if (typeof d.midQualityFileEncSha256 === "string")
-                        $util.base64.decode(d.midQualityFileEncSha256, m.midQualityFileEncSha256 = $util.newBuffer($util.base64.length(d.midQualityFileEncSha256)), 0);
+                        m.midQualityFileEncSha256 = $bytesFromBase64(d.midQualityFileEncSha256);
                     else if (d.midQualityFileEncSha256.length >= 0)
                         m.midQualityFileEncSha256 = d.midQualityFileEncSha256;
                 }
@@ -60054,13 +60060,13 @@ export const proto = $root.proto = (() => {
                 }
                 if (d.thumbnailSha256 != null) {
                     if (typeof d.thumbnailSha256 === "string")
-                        $util.base64.decode(d.thumbnailSha256, m.thumbnailSha256 = $util.newBuffer($util.base64.length(d.thumbnailSha256)), 0);
+                        m.thumbnailSha256 = $bytesFromBase64(d.thumbnailSha256);
                     else if (d.thumbnailSha256.length >= 0)
                         m.thumbnailSha256 = d.thumbnailSha256;
                 }
                 if (d.thumbnailEncSha256 != null) {
                     if (typeof d.thumbnailEncSha256 === "string")
-                        $util.base64.decode(d.thumbnailEncSha256, m.thumbnailEncSha256 = $util.newBuffer($util.base64.length(d.thumbnailEncSha256)), 0);
+                        m.thumbnailEncSha256 = $bytesFromBase64(d.thumbnailEncSha256);
                     else if (d.thumbnailEncSha256.length >= 0)
                         m.thumbnailEncSha256 = d.thumbnailEncSha256;
                 }
@@ -61594,7 +61600,7 @@ export const proto = $root.proto = (() => {
                     }
                     if (d.jpegThumbnail != null) {
                         if (typeof d.jpegThumbnail === "string")
-                            $util.base64.decode(d.jpegThumbnail, m.jpegThumbnail = $util.newBuffer($util.base64.length(d.jpegThumbnail)), 0);
+                            m.jpegThumbnail = $bytesFromBase64(d.jpegThumbnail);
                         else if (d.jpegThumbnail.length >= 0)
                             m.jpegThumbnail = d.jpegThumbnail;
                     }
@@ -62749,7 +62755,7 @@ export const proto = $root.proto = (() => {
                 }
                 if (d.attachmentMediaKey != null) {
                     if (typeof d.attachmentMediaKey === "string")
-                        $util.base64.decode(d.attachmentMediaKey, m.attachmentMediaKey = $util.newBuffer($util.base64.length(d.attachmentMediaKey)), 0);
+                        m.attachmentMediaKey = $bytesFromBase64(d.attachmentMediaKey);
                     else if (d.attachmentMediaKey.length >= 0)
                         m.attachmentMediaKey = d.attachmentMediaKey;
                 }
@@ -62765,13 +62771,13 @@ export const proto = $root.proto = (() => {
                 }
                 if (d.attachmentFileSha256 != null) {
                     if (typeof d.attachmentFileSha256 === "string")
-                        $util.base64.decode(d.attachmentFileSha256, m.attachmentFileSha256 = $util.newBuffer($util.base64.length(d.attachmentFileSha256)), 0);
+                        m.attachmentFileSha256 = $bytesFromBase64(d.attachmentFileSha256);
                     else if (d.attachmentFileSha256.length >= 0)
                         m.attachmentFileSha256 = d.attachmentFileSha256;
                 }
                 if (d.attachmentFileEncSha256 != null) {
                     if (typeof d.attachmentFileEncSha256 === "string")
-                        $util.base64.decode(d.attachmentFileEncSha256, m.attachmentFileEncSha256 = $util.newBuffer($util.base64.length(d.attachmentFileEncSha256)), 0);
+                        m.attachmentFileEncSha256 = $bytesFromBase64(d.attachmentFileEncSha256);
                     else if (d.attachmentFileEncSha256.length >= 0)
                         m.attachmentFileEncSha256 = d.attachmentFileEncSha256;
                 }
@@ -62780,7 +62786,7 @@ export const proto = $root.proto = (() => {
                 }
                 if (d.attachmentJpegThumbnail != null) {
                     if (typeof d.attachmentJpegThumbnail === "string")
-                        $util.base64.decode(d.attachmentJpegThumbnail, m.attachmentJpegThumbnail = $util.newBuffer($util.base64.length(d.attachmentJpegThumbnail)), 0);
+                        m.attachmentJpegThumbnail = $bytesFromBase64(d.attachmentJpegThumbnail);
                     else if (d.attachmentJpegThumbnail.length >= 0)
                         m.attachmentJpegThumbnail = d.attachmentJpegThumbnail;
                 }
@@ -63822,7 +63828,7 @@ export const proto = $root.proto = (() => {
                     }
                     if (d.jpegThumbnail != null) {
                         if (typeof d.jpegThumbnail === "string")
-                            $util.base64.decode(d.jpegThumbnail, m.jpegThumbnail = $util.newBuffer($util.base64.length(d.jpegThumbnail)), 0);
+                            m.jpegThumbnail = $bytesFromBase64(d.jpegThumbnail);
                         else if (d.jpegThumbnail.length >= 0)
                             m.jpegThumbnail = d.jpegThumbnail;
                     }
@@ -64919,7 +64925,7 @@ export const proto = $root.proto = (() => {
                 }
                 if (d.jpegThumbnail != null) {
                     if (typeof d.jpegThumbnail === "string")
-                        $util.base64.decode(d.jpegThumbnail, m.jpegThumbnail = $util.newBuffer($util.base64.length(d.jpegThumbnail)), 0);
+                        m.jpegThumbnail = $bytesFromBase64(d.jpegThumbnail);
                     else if (d.jpegThumbnail.length >= 0)
                         m.jpegThumbnail = d.jpegThumbnail;
                 }
@@ -65244,7 +65250,7 @@ export const proto = $root.proto = (() => {
                 }
                 if (d.jpegThumbnail != null) {
                     if (typeof d.jpegThumbnail === "string")
-                        $util.base64.decode(d.jpegThumbnail, m.jpegThumbnail = $util.newBuffer($util.base64.length(d.jpegThumbnail)), 0);
+                        m.jpegThumbnail = $bytesFromBase64(d.jpegThumbnail);
                     else if (d.jpegThumbnail.length >= 0)
                         m.jpegThumbnail = d.jpegThumbnail;
                 }
@@ -65484,19 +65490,19 @@ export const proto = $root.proto = (() => {
                 }
                 if (d.thumbnailSha256 != null) {
                     if (typeof d.thumbnailSha256 === "string")
-                        $util.base64.decode(d.thumbnailSha256, m.thumbnailSha256 = $util.newBuffer($util.base64.length(d.thumbnailSha256)), 0);
+                        m.thumbnailSha256 = $bytesFromBase64(d.thumbnailSha256);
                     else if (d.thumbnailSha256.length >= 0)
                         m.thumbnailSha256 = d.thumbnailSha256;
                 }
                 if (d.thumbnailEncSha256 != null) {
                     if (typeof d.thumbnailEncSha256 === "string")
-                        $util.base64.decode(d.thumbnailEncSha256, m.thumbnailEncSha256 = $util.newBuffer($util.base64.length(d.thumbnailEncSha256)), 0);
+                        m.thumbnailEncSha256 = $bytesFromBase64(d.thumbnailEncSha256);
                     else if (d.thumbnailEncSha256.length >= 0)
                         m.thumbnailEncSha256 = d.thumbnailEncSha256;
                 }
                 if (d.mediaKey != null) {
                     if (typeof d.mediaKey === "string")
-                        $util.base64.decode(d.mediaKey, m.mediaKey = $util.newBuffer($util.base64.length(d.mediaKey)), 0);
+                        m.mediaKey = $bytesFromBase64(d.mediaKey);
                     else if (d.mediaKey.length >= 0)
                         m.mediaKey = d.mediaKey;
                 }
@@ -65738,19 +65744,19 @@ export const proto = $root.proto = (() => {
                 }
                 if (d.fileSha256 != null) {
                     if (typeof d.fileSha256 === "string")
-                        $util.base64.decode(d.fileSha256, m.fileSha256 = $util.newBuffer($util.base64.length(d.fileSha256)), 0);
+                        m.fileSha256 = $bytesFromBase64(d.fileSha256);
                     else if (d.fileSha256.length >= 0)
                         m.fileSha256 = d.fileSha256;
                 }
                 if (d.mediaKey != null) {
                     if (typeof d.mediaKey === "string")
-                        $util.base64.decode(d.mediaKey, m.mediaKey = $util.newBuffer($util.base64.length(d.mediaKey)), 0);
+                        m.mediaKey = $bytesFromBase64(d.mediaKey);
                     else if (d.mediaKey.length >= 0)
                         m.mediaKey = d.mediaKey;
                 }
                 if (d.fileEncSha256 != null) {
                     if (typeof d.fileEncSha256 === "string")
-                        $util.base64.decode(d.fileEncSha256, m.fileEncSha256 = $util.newBuffer($util.base64.length(d.fileEncSha256)), 0);
+                        m.fileEncSha256 = $bytesFromBase64(d.fileEncSha256);
                     else if (d.fileEncSha256.length >= 0)
                         m.fileEncSha256 = d.fileEncSha256;
                 }
@@ -66368,7 +66374,7 @@ export const proto = $root.proto = (() => {
                 }
                 if (d.jpegThumbnail != null) {
                     if (typeof d.jpegThumbnail === "string")
-                        $util.base64.decode(d.jpegThumbnail, m.jpegThumbnail = $util.newBuffer($util.base64.length(d.jpegThumbnail)), 0);
+                        m.jpegThumbnail = $bytesFromBase64(d.jpegThumbnail);
                     else if (d.jpegThumbnail.length >= 0)
                         m.jpegThumbnail = d.jpegThumbnail;
                 }
@@ -66571,7 +66577,7 @@ export const proto = $root.proto = (() => {
                 }
                 if (d.jpegThumbnail != null) {
                     if (typeof d.jpegThumbnail === "string")
-                        $util.base64.decode(d.jpegThumbnail, m.jpegThumbnail = $util.newBuffer($util.base64.length(d.jpegThumbnail)), 0);
+                        m.jpegThumbnail = $bytesFromBase64(d.jpegThumbnail);
                     else if (d.jpegThumbnail.length >= 0)
                         m.jpegThumbnail = d.jpegThumbnail;
                 }
@@ -66883,7 +66889,7 @@ export const proto = $root.proto = (() => {
                 }
                 if (d.thumbnail != null) {
                     if (typeof d.thumbnail === "string")
-                        $util.base64.decode(d.thumbnail, m.thumbnail = $util.newBuffer($util.base64.length(d.thumbnail)), 0);
+                        m.thumbnail = $bytesFromBase64(d.thumbnail);
                     else if (d.thumbnail.length >= 0)
                         m.thumbnail = d.thumbnail;
                 }
@@ -71662,19 +71668,19 @@ export const proto = $root.proto = (() => {
                         }
                         if (d.fileSha256 != null) {
                             if (typeof d.fileSha256 === "string")
-                                $util.base64.decode(d.fileSha256, m.fileSha256 = $util.newBuffer($util.base64.length(d.fileSha256)), 0);
+                                m.fileSha256 = $bytesFromBase64(d.fileSha256);
                             else if (d.fileSha256.length >= 0)
                                 m.fileSha256 = d.fileSha256;
                         }
                         if (d.mediaKey != null) {
                             if (typeof d.mediaKey === "string")
-                                $util.base64.decode(d.mediaKey, m.mediaKey = $util.newBuffer($util.base64.length(d.mediaKey)), 0);
+                                m.mediaKey = $bytesFromBase64(d.mediaKey);
                             else if (d.mediaKey.length >= 0)
                                 m.mediaKey = d.mediaKey;
                         }
                         if (d.fileEncSha256 != null) {
                             if (typeof d.fileEncSha256 === "string")
-                                $util.base64.decode(d.fileEncSha256, m.fileEncSha256 = $util.newBuffer($util.base64.length(d.fileEncSha256)), 0);
+                                m.fileEncSha256 = $bytesFromBase64(d.fileEncSha256);
                             else if (d.fileEncSha256.length >= 0)
                                 m.fileEncSha256 = d.fileEncSha256;
                         }
@@ -72377,7 +72383,7 @@ export const proto = $root.proto = (() => {
                         }
                         if (d.thumbData != null) {
                             if (typeof d.thumbData === "string")
-                                $util.base64.decode(d.thumbData, m.thumbData = $util.newBuffer($util.base64.length(d.thumbData)), 0);
+                                m.thumbData = $bytesFromBase64(d.thumbData);
                             else if (d.thumbData.length >= 0)
                                 m.thumbData = d.thumbData;
                         }
@@ -72611,7 +72617,7 @@ export const proto = $root.proto = (() => {
                             }
                             if (d.mediaKey != null) {
                                 if (typeof d.mediaKey === "string")
-                                    $util.base64.decode(d.mediaKey, m.mediaKey = $util.newBuffer($util.base64.length(d.mediaKey)), 0);
+                                    m.mediaKey = $bytesFromBase64(d.mediaKey);
                                 else if (d.mediaKey.length >= 0)
                                     m.mediaKey = d.mediaKey;
                             }
@@ -72942,7 +72948,7 @@ export const proto = $root.proto = (() => {
                         var m = new $root.proto.Message.PeerDataOperationRequestResponseMessage.PeerDataOperationResult.PlaceholderMessageResendResponse();
                         if (d.webMessageInfoBytes != null) {
                             if (typeof d.webMessageInfoBytes === "string")
-                                $util.base64.decode(d.webMessageInfoBytes, m.webMessageInfoBytes = $util.newBuffer($util.base64.length(d.webMessageInfoBytes)), 0);
+                                m.webMessageInfoBytes = $bytesFromBase64(d.webMessageInfoBytes);
                             else if (d.webMessageInfoBytes.length >= 0)
                                 m.webMessageInfoBytes = d.webMessageInfoBytes;
                         }
@@ -73054,7 +73060,7 @@ export const proto = $root.proto = (() => {
                         var m = new $root.proto.Message.PeerDataOperationRequestResponseMessage.PeerDataOperationResult.SyncDSnapshotFatalRecoveryResponse();
                         if (d.collectionSnapshot != null) {
                             if (typeof d.collectionSnapshot === "string")
-                                $util.base64.decode(d.collectionSnapshot, m.collectionSnapshot = $util.newBuffer($util.base64.length(d.collectionSnapshot)), 0);
+                                m.collectionSnapshot = $bytesFromBase64(d.collectionSnapshot);
                             else if (d.collectionSnapshot.length >= 0)
                                 m.collectionSnapshot = d.collectionSnapshot;
                         }
@@ -74065,7 +74071,7 @@ export const proto = $root.proto = (() => {
                 var m = new $root.proto.Message.PollCreationMessage();
                 if (d.encKey != null) {
                     if (typeof d.encKey === "string")
-                        $util.base64.decode(d.encKey, m.encKey = $util.newBuffer($util.base64.length(d.encKey)), 0);
+                        m.encKey = $bytesFromBase64(d.encKey);
                     else if (d.encKey.length >= 0)
                         m.encKey = d.encKey;
                 }
@@ -74467,13 +74473,13 @@ export const proto = $root.proto = (() => {
                 var m = new $root.proto.Message.PollEncValue();
                 if (d.encPayload != null) {
                     if (typeof d.encPayload === "string")
-                        $util.base64.decode(d.encPayload, m.encPayload = $util.newBuffer($util.base64.length(d.encPayload)), 0);
+                        m.encPayload = $bytesFromBase64(d.encPayload);
                     else if (d.encPayload.length >= 0)
                         m.encPayload = d.encPayload;
                 }
                 if (d.encIv != null) {
                     if (typeof d.encIv === "string")
-                        $util.base64.decode(d.encIv, m.encIv = $util.newBuffer($util.base64.length(d.encIv)), 0);
+                        m.encIv = $bytesFromBase64(d.encIv);
                     else if (d.encIv.length >= 0)
                         m.encIv = d.encIv;
                 }
@@ -75083,7 +75089,7 @@ export const proto = $root.proto = (() => {
                 var m = new $root.proto.Message.PollUpdateMessageMetadata();
                 if (d.pollNameHash != null) {
                     if (typeof d.pollNameHash === "string")
-                        $util.base64.decode(d.pollNameHash, m.pollNameHash = $util.newBuffer($util.base64.length(d.pollNameHash)), 0);
+                        m.pollNameHash = $bytesFromBase64(d.pollNameHash);
                     else if (d.pollNameHash.length >= 0)
                         m.pollNameHash = d.pollNameHash;
                 }
@@ -75191,7 +75197,7 @@ export const proto = $root.proto = (() => {
                     m.selectedOptions = [];
                     for (var i = 0; i < d.selectedOptions.length; ++i) {
                         if (typeof d.selectedOptions[i] === "string")
-                            $util.base64.decode(d.selectedOptions[i], m.selectedOptions[i] = $util.newBuffer($util.base64.length(d.selectedOptions[i])), 0);
+                            m.selectedOptions[i] = $bytesFromBase64(d.selectedOptions[i]);
                         else if (d.selectedOptions[i].length >= 0)
                             m.selectedOptions[i] = d.selectedOptions[i];
                     }
@@ -76743,7 +76749,7 @@ export const proto = $root.proto = (() => {
                 }
                 if (d.aiPsiMetadata != null) {
                     if (typeof d.aiPsiMetadata === "string")
-                        $util.base64.decode(d.aiPsiMetadata, m.aiPsiMetadata = $util.newBuffer($util.base64.length(d.aiPsiMetadata)), 0);
+                        m.aiPsiMetadata = $bytesFromBase64(d.aiPsiMetadata);
                     else if (d.aiPsiMetadata.length >= 0)
                         m.aiPsiMetadata = d.aiPsiMetadata;
                 }
@@ -78612,13 +78618,13 @@ export const proto = $root.proto = (() => {
                 }
                 if (d.encPayload != null) {
                     if (typeof d.encPayload === "string")
-                        $util.base64.decode(d.encPayload, m.encPayload = $util.newBuffer($util.base64.length(d.encPayload)), 0);
+                        m.encPayload = $bytesFromBase64(d.encPayload);
                     else if (d.encPayload.length >= 0)
                         m.encPayload = d.encPayload;
                 }
                 if (d.encIv != null) {
                     if (typeof d.encIv === "string")
-                        $util.base64.decode(d.encIv, m.encIv = $util.newBuffer($util.base64.length(d.encIv)), 0);
+                        m.encIv = $bytesFromBase64(d.encIv);
                     else if (d.encIv.length >= 0)
                         m.encIv = d.encIv;
                 }
@@ -78986,7 +78992,7 @@ export const proto = $root.proto = (() => {
                 }
                 if (d.axolotlSenderKeyDistributionMessage != null) {
                     if (typeof d.axolotlSenderKeyDistributionMessage === "string")
-                        $util.base64.decode(d.axolotlSenderKeyDistributionMessage, m.axolotlSenderKeyDistributionMessage = $util.newBuffer($util.base64.length(d.axolotlSenderKeyDistributionMessage)), 0);
+                        m.axolotlSenderKeyDistributionMessage = $bytesFromBase64(d.axolotlSenderKeyDistributionMessage);
                     else if (d.axolotlSenderKeyDistributionMessage.length >= 0)
                         m.axolotlSenderKeyDistributionMessage = d.axolotlSenderKeyDistributionMessage;
                 }
@@ -79841,7 +79847,7 @@ export const proto = $root.proto = (() => {
                 }
                 if (d.thumbnail != null) {
                     if (typeof d.thumbnail === "string")
-                        $util.base64.decode(d.thumbnail, m.thumbnail = $util.newBuffer($util.base64.length(d.thumbnail)), 0);
+                        m.thumbnail = $bytesFromBase64(d.thumbnail);
                     else if (d.thumbnail.length >= 0)
                         m.thumbnail = d.thumbnail;
                 }
@@ -80414,19 +80420,19 @@ export const proto = $root.proto = (() => {
                 }
                 if (d.fileSha256 != null) {
                     if (typeof d.fileSha256 === "string")
-                        $util.base64.decode(d.fileSha256, m.fileSha256 = $util.newBuffer($util.base64.length(d.fileSha256)), 0);
+                        m.fileSha256 = $bytesFromBase64(d.fileSha256);
                     else if (d.fileSha256.length >= 0)
                         m.fileSha256 = d.fileSha256;
                 }
                 if (d.fileEncSha256 != null) {
                     if (typeof d.fileEncSha256 === "string")
-                        $util.base64.decode(d.fileEncSha256, m.fileEncSha256 = $util.newBuffer($util.base64.length(d.fileEncSha256)), 0);
+                        m.fileEncSha256 = $bytesFromBase64(d.fileEncSha256);
                     else if (d.fileEncSha256.length >= 0)
                         m.fileEncSha256 = d.fileEncSha256;
                 }
                 if (d.mediaKey != null) {
                     if (typeof d.mediaKey === "string")
-                        $util.base64.decode(d.mediaKey, m.mediaKey = $util.newBuffer($util.base64.length(d.mediaKey)), 0);
+                        m.mediaKey = $bytesFromBase64(d.mediaKey);
                     else if (d.mediaKey.length >= 0)
                         m.mediaKey = d.mediaKey;
                 }
@@ -80467,7 +80473,7 @@ export const proto = $root.proto = (() => {
                 }
                 if (d.firstFrameSidecar != null) {
                     if (typeof d.firstFrameSidecar === "string")
-                        $util.base64.decode(d.firstFrameSidecar, m.firstFrameSidecar = $util.newBuffer($util.base64.length(d.firstFrameSidecar)), 0);
+                        m.firstFrameSidecar = $bytesFromBase64(d.firstFrameSidecar);
                     else if (d.firstFrameSidecar.length >= 0)
                         m.firstFrameSidecar = d.firstFrameSidecar;
                 }
@@ -80476,7 +80482,7 @@ export const proto = $root.proto = (() => {
                 }
                 if (d.pngThumbnail != null) {
                     if (typeof d.pngThumbnail === "string")
-                        $util.base64.decode(d.pngThumbnail, m.pngThumbnail = $util.newBuffer($util.base64.length(d.pngThumbnail)), 0);
+                        m.pngThumbnail = $bytesFromBase64(d.pngThumbnail);
                     else if (d.pngThumbnail.length >= 0)
                         m.pngThumbnail = d.pngThumbnail;
                 }
@@ -81033,19 +81039,19 @@ export const proto = $root.proto = (() => {
                 }
                 if (d.fileSha256 != null) {
                     if (typeof d.fileSha256 === "string")
-                        $util.base64.decode(d.fileSha256, m.fileSha256 = $util.newBuffer($util.base64.length(d.fileSha256)), 0);
+                        m.fileSha256 = $bytesFromBase64(d.fileSha256);
                     else if (d.fileSha256.length >= 0)
                         m.fileSha256 = d.fileSha256;
                 }
                 if (d.fileEncSha256 != null) {
                     if (typeof d.fileEncSha256 === "string")
-                        $util.base64.decode(d.fileEncSha256, m.fileEncSha256 = $util.newBuffer($util.base64.length(d.fileEncSha256)), 0);
+                        m.fileEncSha256 = $bytesFromBase64(d.fileEncSha256);
                     else if (d.fileEncSha256.length >= 0)
                         m.fileEncSha256 = d.fileEncSha256;
                 }
                 if (d.mediaKey != null) {
                     if (typeof d.mediaKey === "string")
-                        $util.base64.decode(d.mediaKey, m.mediaKey = $util.newBuffer($util.base64.length(d.mediaKey)), 0);
+                        m.mediaKey = $bytesFromBase64(d.mediaKey);
                     else if (d.mediaKey.length >= 0)
                         m.mediaKey = d.mediaKey;
                 }
@@ -81081,13 +81087,13 @@ export const proto = $root.proto = (() => {
                 }
                 if (d.thumbnailSha256 != null) {
                     if (typeof d.thumbnailSha256 === "string")
-                        $util.base64.decode(d.thumbnailSha256, m.thumbnailSha256 = $util.newBuffer($util.base64.length(d.thumbnailSha256)), 0);
+                        m.thumbnailSha256 = $bytesFromBase64(d.thumbnailSha256);
                     else if (d.thumbnailSha256.length >= 0)
                         m.thumbnailSha256 = d.thumbnailSha256;
                 }
                 if (d.thumbnailEncSha256 != null) {
                     if (typeof d.thumbnailEncSha256 === "string")
-                        $util.base64.decode(d.thumbnailEncSha256, m.thumbnailEncSha256 = $util.newBuffer($util.base64.length(d.thumbnailEncSha256)), 0);
+                        m.thumbnailEncSha256 = $bytesFromBase64(d.thumbnailEncSha256);
                     else if (d.thumbnailEncSha256.length >= 0)
                         m.thumbnailEncSha256 = d.thumbnailEncSha256;
                 }
@@ -81627,7 +81633,7 @@ export const proto = $root.proto = (() => {
                         }
                         if (d.fileSha256 != null) {
                             if (typeof d.fileSha256 === "string")
-                                $util.base64.decode(d.fileSha256, m.fileSha256 = $util.newBuffer($util.base64.length(d.fileSha256)), 0);
+                                m.fileSha256 = $bytesFromBase64(d.fileSha256);
                             else if (d.fileSha256.length >= 0)
                                 m.fileSha256 = d.fileSha256;
                         }
@@ -81636,7 +81642,7 @@ export const proto = $root.proto = (() => {
                         }
                         if (d.waveform != null) {
                             if (typeof d.waveform === "string")
-                                $util.base64.decode(d.waveform, m.waveform = $util.newBuffer($util.base64.length(d.waveform)), 0);
+                                m.waveform = $bytesFromBase64(d.waveform);
                             else if (d.waveform.length >= 0)
                                 m.waveform = d.waveform;
                         }
@@ -83451,7 +83457,7 @@ export const proto = $root.proto = (() => {
                 }
                 if (d.fileSha256 != null) {
                     if (typeof d.fileSha256 === "string")
-                        $util.base64.decode(d.fileSha256, m.fileSha256 = $util.newBuffer($util.base64.length(d.fileSha256)), 0);
+                        m.fileSha256 = $bytesFromBase64(d.fileSha256);
                     else if (d.fileSha256.length >= 0)
                         m.fileSha256 = d.fileSha256;
                 }
@@ -83470,7 +83476,7 @@ export const proto = $root.proto = (() => {
                 }
                 if (d.mediaKey != null) {
                     if (typeof d.mediaKey === "string")
-                        $util.base64.decode(d.mediaKey, m.mediaKey = $util.newBuffer($util.base64.length(d.mediaKey)), 0);
+                        m.mediaKey = $bytesFromBase64(d.mediaKey);
                     else if (d.mediaKey.length >= 0)
                         m.mediaKey = d.mediaKey;
                 }
@@ -83488,7 +83494,7 @@ export const proto = $root.proto = (() => {
                 }
                 if (d.fileEncSha256 != null) {
                     if (typeof d.fileEncSha256 === "string")
-                        $util.base64.decode(d.fileEncSha256, m.fileEncSha256 = $util.newBuffer($util.base64.length(d.fileEncSha256)), 0);
+                        m.fileEncSha256 = $bytesFromBase64(d.fileEncSha256);
                     else if (d.fileEncSha256.length >= 0)
                         m.fileEncSha256 = d.fileEncSha256;
                 }
@@ -83517,7 +83523,7 @@ export const proto = $root.proto = (() => {
                 }
                 if (d.jpegThumbnail != null) {
                     if (typeof d.jpegThumbnail === "string")
-                        $util.base64.decode(d.jpegThumbnail, m.jpegThumbnail = $util.newBuffer($util.base64.length(d.jpegThumbnail)), 0);
+                        m.jpegThumbnail = $bytesFromBase64(d.jpegThumbnail);
                     else if (d.jpegThumbnail.length >= 0)
                         m.jpegThumbnail = d.jpegThumbnail;
                 }
@@ -83528,7 +83534,7 @@ export const proto = $root.proto = (() => {
                 }
                 if (d.streamingSidecar != null) {
                     if (typeof d.streamingSidecar === "string")
-                        $util.base64.decode(d.streamingSidecar, m.streamingSidecar = $util.newBuffer($util.base64.length(d.streamingSidecar)), 0);
+                        m.streamingSidecar = $bytesFromBase64(d.streamingSidecar);
                     else if (d.streamingSidecar.length >= 0)
                         m.streamingSidecar = d.streamingSidecar;
                 }
@@ -83564,13 +83570,13 @@ export const proto = $root.proto = (() => {
                 }
                 if (d.thumbnailSha256 != null) {
                     if (typeof d.thumbnailSha256 === "string")
-                        $util.base64.decode(d.thumbnailSha256, m.thumbnailSha256 = $util.newBuffer($util.base64.length(d.thumbnailSha256)), 0);
+                        m.thumbnailSha256 = $bytesFromBase64(d.thumbnailSha256);
                     else if (d.thumbnailSha256.length >= 0)
                         m.thumbnailSha256 = d.thumbnailSha256;
                 }
                 if (d.thumbnailEncSha256 != null) {
                     if (typeof d.thumbnailEncSha256 === "string")
-                        $util.base64.decode(d.thumbnailEncSha256, m.thumbnailEncSha256 = $util.newBuffer($util.base64.length(d.thumbnailEncSha256)), 0);
+                        m.thumbnailEncSha256 = $bytesFromBase64(d.thumbnailEncSha256);
                     else if (d.thumbnailEncSha256.length >= 0)
                         m.thumbnailEncSha256 = d.thumbnailEncSha256;
                 }
@@ -84962,7 +84968,7 @@ export const proto = $root.proto = (() => {
                 }
                 if (d.messageSecretProof != null) {
                     if (typeof d.messageSecretProof === "string")
-                        $util.base64.decode(d.messageSecretProof, m.messageSecretProof = $util.newBuffer($util.base64.length(d.messageSecretProof)), 0);
+                        m.messageSecretProof = $bytesFromBase64(d.messageSecretProof);
                     else if (d.messageSecretProof.length >= 0)
                         m.messageSecretProof = d.messageSecretProof;
                 }
@@ -85107,7 +85113,7 @@ export const proto = $root.proto = (() => {
                 }
                 if (d.verifiedIdentityKey != null) {
                     if (typeof d.verifiedIdentityKey === "string")
-                        $util.base64.decode(d.verifiedIdentityKey, m.verifiedIdentityKey = $util.newBuffer($util.base64.length(d.verifiedIdentityKey)), 0);
+                        m.verifiedIdentityKey = $bytesFromBase64(d.verifiedIdentityKey);
                     else if (d.verifiedIdentityKey.length >= 0)
                         m.verifiedIdentityKey = d.verifiedIdentityKey;
                 }
@@ -85483,7 +85489,7 @@ export const proto = $root.proto = (() => {
                 }
                 if (d.keyData != null) {
                     if (typeof d.keyData === "string")
-                        $util.base64.decode(d.keyData, m.keyData = $util.newBuffer($util.base64.length(d.keyData)), 0);
+                        m.keyData = $bytesFromBase64(d.keyData);
                     else if (d.keyData.length >= 0)
                         m.keyData = d.keyData;
                 }
@@ -85835,7 +85841,7 @@ export const proto = $root.proto = (() => {
                 var m = new $root.proto.Message.CompanionRecoveryKeyDistribution();
                 if (d.primaryRecoveryPubKey != null) {
                     if (typeof d.primaryRecoveryPubKey === "string")
-                        $util.base64.decode(d.primaryRecoveryPubKey, m.primaryRecoveryPubKey = $util.newBuffer($util.base64.length(d.primaryRecoveryPubKey)), 0);
+                        m.primaryRecoveryPubKey = $bytesFromBase64(d.primaryRecoveryPubKey);
                     else if (d.primaryRecoveryPubKey.length >= 0)
                         m.primaryRecoveryPubKey = d.primaryRecoveryPubKey;
                 }
@@ -85851,7 +85857,7 @@ export const proto = $root.proto = (() => {
                 }
                 if (d.primaryRecoveryKemPubKey != null) {
                     if (typeof d.primaryRecoveryKemPubKey === "string")
-                        $util.base64.decode(d.primaryRecoveryKemPubKey, m.primaryRecoveryKemPubKey = $util.newBuffer($util.base64.length(d.primaryRecoveryKemPubKey)), 0);
+                        m.primaryRecoveryKemPubKey = $bytesFromBase64(d.primaryRecoveryKemPubKey);
                     else if (d.primaryRecoveryKemPubKey.length >= 0)
                         m.primaryRecoveryKemPubKey = d.primaryRecoveryKemPubKey;
                 }
@@ -86419,7 +86425,7 @@ export const proto = $root.proto = (() => {
                 }
                 if (d.token != null) {
                     if (typeof d.token === "string")
-                        $util.base64.decode(d.token, m.token = $util.newBuffer($util.base64.length(d.token)), 0);
+                        m.token = $bytesFromBase64(d.token);
                     else if (d.token.length >= 0)
                         m.token = d.token;
                 }
@@ -87911,13 +87917,13 @@ export const proto = $root.proto = (() => {
             }
             if (d.messageSecret != null) {
                 if (typeof d.messageSecret === "string")
-                    $util.base64.decode(d.messageSecret, m.messageSecret = $util.newBuffer($util.base64.length(d.messageSecret)), 0);
+                    m.messageSecret = $bytesFromBase64(d.messageSecret);
                 else if (d.messageSecret.length >= 0)
                     m.messageSecret = d.messageSecret;
             }
             if (d.paddingBytes != null) {
                 if (typeof d.paddingBytes === "string")
-                    $util.base64.decode(d.paddingBytes, m.paddingBytes = $util.newBuffer($util.base64.length(d.paddingBytes)), 0);
+                    m.paddingBytes = $bytesFromBase64(d.paddingBytes);
                 else if (d.paddingBytes.length >= 0)
                     m.paddingBytes = d.paddingBytes;
             }
@@ -87926,7 +87932,7 @@ export const proto = $root.proto = (() => {
             }
             if (d.botMessageSecret != null) {
                 if (typeof d.botMessageSecret === "string")
-                    $util.base64.decode(d.botMessageSecret, m.botMessageSecret = $util.newBuffer($util.base64.length(d.botMessageSecret)), 0);
+                    m.botMessageSecret = $bytesFromBase64(d.botMessageSecret);
                 else if (d.botMessageSecret.length >= 0)
                     m.botMessageSecret = d.botMessageSecret;
             }
@@ -88004,7 +88010,7 @@ export const proto = $root.proto = (() => {
             }
             if (d.teeBotMetadata != null) {
                 if (typeof d.teeBotMetadata === "string")
-                    $util.base64.decode(d.teeBotMetadata, m.teeBotMetadata = $util.newBuffer($util.base64.length(d.teeBotMetadata)), 0);
+                    m.teeBotMetadata = $bytesFromBase64(d.teeBotMetadata);
                 else if (d.teeBotMetadata.length >= 0)
                     m.teeBotMetadata = d.teeBotMetadata;
             }
@@ -88015,7 +88021,7 @@ export const proto = $root.proto = (() => {
             }
             if (d.associatedPrimaryIdentityKey != null) {
                 if (typeof d.associatedPrimaryIdentityKey === "string")
-                    $util.base64.decode(d.associatedPrimaryIdentityKey, m.associatedPrimaryIdentityKey = $util.newBuffer($util.base64.length(d.associatedPrimaryIdentityKey)), 0);
+                    m.associatedPrimaryIdentityKey = $bytesFromBase64(d.associatedPrimaryIdentityKey);
                 else if (d.associatedPrimaryIdentityKey.length >= 0)
                     m.associatedPrimaryIdentityKey = d.associatedPrimaryIdentityKey;
             }
@@ -88444,13 +88450,13 @@ export const proto = $root.proto = (() => {
             }
             if (d.encIv != null) {
                 if (typeof d.encIv === "string")
-                    $util.base64.decode(d.encIv, m.encIv = $util.newBuffer($util.base64.length(d.encIv)), 0);
+                    m.encIv = $bytesFromBase64(d.encIv);
                 else if (d.encIv.length >= 0)
                     m.encIv = d.encIv;
             }
             if (d.encPayload != null) {
                 if (typeof d.encPayload === "string")
-                    $util.base64.decode(d.encPayload, m.encPayload = $util.newBuffer($util.base64.length(d.encPayload)), 0);
+                    m.encPayload = $bytesFromBase64(d.encPayload);
                 else if (d.encPayload.length >= 0)
                     m.encPayload = d.encPayload;
             }
@@ -89570,7 +89576,7 @@ export const proto = $root.proto = (() => {
             }
             if (d.futureproofBuffer != null) {
                 if (typeof d.futureproofBuffer === "string")
-                    $util.base64.decode(d.futureproofBuffer, m.futureproofBuffer = $util.newBuffer($util.base64.length(d.futureproofBuffer)), 0);
+                    m.futureproofBuffer = $bytesFromBase64(d.futureproofBuffer);
                 else if (d.futureproofBuffer.length >= 0)
                     m.futureproofBuffer = d.futureproofBuffer;
             }
@@ -89598,7 +89604,7 @@ export const proto = $root.proto = (() => {
             }
             if (d.messageSecret != null) {
                 if (typeof d.messageSecret === "string")
-                    $util.base64.decode(d.messageSecret, m.messageSecret = $util.newBuffer($util.base64.length(d.messageSecret)), 0);
+                    m.messageSecret = $bytesFromBase64(d.messageSecret);
                 else if (d.messageSecret.length >= 0)
                     m.messageSecret = d.messageSecret;
             }
@@ -89675,19 +89681,19 @@ export const proto = $root.proto = (() => {
             }
             if (d.encReactionEncPayload != null) {
                 if (typeof d.encReactionEncPayload === "string")
-                    $util.base64.decode(d.encReactionEncPayload, m.encReactionEncPayload = $util.newBuffer($util.base64.length(d.encReactionEncPayload)), 0);
+                    m.encReactionEncPayload = $bytesFromBase64(d.encReactionEncPayload);
                 else if (d.encReactionEncPayload.length >= 0)
                     m.encReactionEncPayload = d.encReactionEncPayload;
             }
             if (d.encReactionEncIv != null) {
                 if (typeof d.encReactionEncIv === "string")
-                    $util.base64.decode(d.encReactionEncIv, m.encReactionEncIv = $util.newBuffer($util.base64.length(d.encReactionEncIv)), 0);
+                    m.encReactionEncIv = $bytesFromBase64(d.encReactionEncIv);
                 else if (d.encReactionEncIv.length >= 0)
                     m.encReactionEncIv = d.encReactionEncIv;
             }
             if (d.botMessageSecret != null) {
                 if (typeof d.botMessageSecret === "string")
-                    $util.base64.decode(d.botMessageSecret, m.botMessageSecret = $util.newBuffer($util.base64.length(d.botMessageSecret)), 0);
+                    m.botMessageSecret = $bytesFromBase64(d.botMessageSecret);
                 else if (d.botMessageSecret.length >= 0)
                     m.botMessageSecret = d.botMessageSecret;
             }
@@ -89696,13 +89702,13 @@ export const proto = $root.proto = (() => {
             }
             if (d.encPayload != null) {
                 if (typeof d.encPayload === "string")
-                    $util.base64.decode(d.encPayload, m.encPayload = $util.newBuffer($util.base64.length(d.encPayload)), 0);
+                    m.encPayload = $bytesFromBase64(d.encPayload);
                 else if (d.encPayload.length >= 0)
                     m.encPayload = d.encPayload;
             }
             if (d.encIv != null) {
                 if (typeof d.encIv === "string")
-                    $util.base64.decode(d.encIv, m.encIv = $util.newBuffer($util.base64.length(d.encIv)), 0);
+                    m.encIv = $bytesFromBase64(d.encIv);
                 else if (d.encIv.length >= 0)
                     m.encIv = d.encIv;
             }
@@ -89751,7 +89757,7 @@ export const proto = $root.proto = (() => {
             }
             if (d.plainProtobufBytes != null) {
                 if (typeof d.plainProtobufBytes === "string")
-                    $util.base64.decode(d.plainProtobufBytes, m.plainProtobufBytes = $util.newBuffer($util.base64.length(d.plainProtobufBytes)), 0);
+                    m.plainProtobufBytes = $bytesFromBase64(d.plainProtobufBytes);
                 else if (d.plainProtobufBytes.length >= 0)
                     m.plainProtobufBytes = d.plainProtobufBytes;
             }
@@ -89808,7 +89814,7 @@ export const proto = $root.proto = (() => {
             }
             if (d.sharableEventInviteJpegThumbnail != null) {
                 if (typeof d.sharableEventInviteJpegThumbnail === "string")
-                    $util.base64.decode(d.sharableEventInviteJpegThumbnail, m.sharableEventInviteJpegThumbnail = $util.newBuffer($util.base64.length(d.sharableEventInviteJpegThumbnail)), 0);
+                    m.sharableEventInviteJpegThumbnail = $bytesFromBase64(d.sharableEventInviteJpegThumbnail);
                 else if (d.sharableEventInviteJpegThumbnail.length >= 0)
                     m.sharableEventInviteJpegThumbnail = d.sharableEventInviteJpegThumbnail;
             }
@@ -90381,7 +90387,7 @@ export const proto = $root.proto = (() => {
                 }
                 if (d.jpegThumbnail != null) {
                     if (typeof d.jpegThumbnail === "string")
-                        $util.base64.decode(d.jpegThumbnail, m.jpegThumbnail = $util.newBuffer($util.base64.length(d.jpegThumbnail)), 0);
+                        m.jpegThumbnail = $bytesFromBase64(d.jpegThumbnail);
                     else if (d.jpegThumbnail.length >= 0)
                         m.jpegThumbnail = d.jpegThumbnail;
                 }
@@ -91196,7 +91202,7 @@ export const proto = $root.proto = (() => {
                 }
                 if (d.countryBlocklist != null) {
                     if (typeof d.countryBlocklist === "string")
-                        $util.base64.decode(d.countryBlocklist, m.countryBlocklist = $util.newBuffer($util.base64.length(d.countryBlocklist)), 0);
+                        m.countryBlocklist = $bytesFromBase64(d.countryBlocklist);
                     else if (d.countryBlocklist.length >= 0)
                         m.countryBlocklist = d.countryBlocklist;
                 }
@@ -91208,19 +91214,19 @@ export const proto = $root.proto = (() => {
                 }
                 if (d.artworkSha256 != null) {
                     if (typeof d.artworkSha256 === "string")
-                        $util.base64.decode(d.artworkSha256, m.artworkSha256 = $util.newBuffer($util.base64.length(d.artworkSha256)), 0);
+                        m.artworkSha256 = $bytesFromBase64(d.artworkSha256);
                     else if (d.artworkSha256.length >= 0)
                         m.artworkSha256 = d.artworkSha256;
                 }
                 if (d.artworkEncSha256 != null) {
                     if (typeof d.artworkEncSha256 === "string")
-                        $util.base64.decode(d.artworkEncSha256, m.artworkEncSha256 = $util.newBuffer($util.base64.length(d.artworkEncSha256)), 0);
+                        m.artworkEncSha256 = $bytesFromBase64(d.artworkEncSha256);
                     else if (d.artworkEncSha256.length >= 0)
                         m.artworkEncSha256 = d.artworkEncSha256;
                 }
                 if (d.artworkMediaKey != null) {
                     if (typeof d.artworkMediaKey === "string")
-                        $util.base64.decode(d.artworkMediaKey, m.artworkMediaKey = $util.newBuffer($util.base64.length(d.artworkMediaKey)), 0);
+                        m.artworkMediaKey = $bytesFromBase64(d.artworkMediaKey);
                     else if (d.artworkMediaKey.length >= 0)
                         m.artworkMediaKey = d.artworkMediaKey;
                 }
@@ -91785,7 +91791,7 @@ export const proto = $root.proto = (() => {
                 var m = new $root.proto.MsgOpaqueData.ReportingTokenContentInfo();
                 if (d.content != null) {
                     if (typeof d.content === "string")
-                        $util.base64.decode(d.content, m.content = $util.newBuffer($util.base64.length(d.content)), 0);
+                        m.content = $bytesFromBase64(d.content);
                     else if (d.content.length >= 0)
                         m.content = d.content;
                 }
@@ -92144,25 +92150,25 @@ export const proto = $root.proto = (() => {
             var m = new $root.proto.NoiseCertificate();
             if (d.details != null) {
                 if (typeof d.details === "string")
-                    $util.base64.decode(d.details, m.details = $util.newBuffer($util.base64.length(d.details)), 0);
+                    m.details = $bytesFromBase64(d.details);
                 else if (d.details.length >= 0)
                     m.details = d.details;
             }
             if (d.signature != null) {
                 if (typeof d.signature === "string")
-                    $util.base64.decode(d.signature, m.signature = $util.newBuffer($util.base64.length(d.signature)), 0);
+                    m.signature = $bytesFromBase64(d.signature);
                 else if (d.signature.length >= 0)
                     m.signature = d.signature;
             }
             if (d.signatureExtra != null) {
                 if (typeof d.signatureExtra === "string")
-                    $util.base64.decode(d.signatureExtra, m.signatureExtra = $util.newBuffer($util.base64.length(d.signatureExtra)), 0);
+                    m.signatureExtra = $bytesFromBase64(d.signatureExtra);
                 else if (d.signatureExtra.length >= 0)
                     m.signatureExtra = d.signatureExtra;
             }
             if (d.altSignature != null) {
                 if (typeof d.altSignature === "string")
-                    $util.base64.decode(d.altSignature, m.altSignature = $util.newBuffer($util.base64.length(d.altSignature)), 0);
+                    m.altSignature = $bytesFromBase64(d.altSignature);
                 else if (d.altSignature.length >= 0)
                     m.altSignature = d.altSignature;
             }
@@ -92380,13 +92386,13 @@ export const proto = $root.proto = (() => {
                 }
                 if (d.key != null) {
                     if (typeof d.key === "string")
-                        $util.base64.decode(d.key, m.key = $util.newBuffer($util.base64.length(d.key)), 0);
+                        m.key = $bytesFromBase64(d.key);
                     else if (d.key.length >= 0)
                         m.key = d.key;
                 }
                 if (d.keyExtra != null) {
                     if (typeof d.keyExtra === "string")
-                        $util.base64.decode(d.keyExtra, m.keyExtra = $util.newBuffer($util.base64.length(d.keyExtra)), 0);
+                        m.keyExtra = $bytesFromBase64(d.keyExtra);
                     else if (d.keyExtra.length >= 0)
                         m.keyExtra = d.keyExtra;
                 }
@@ -92395,7 +92401,7 @@ export const proto = $root.proto = (() => {
                 }
                 if (d.altKey != null) {
                     if (typeof d.altKey === "string")
-                        $util.base64.decode(d.altKey, m.altKey = $util.newBuffer($util.base64.length(d.altKey)), 0);
+                        m.altKey = $bytesFromBase64(d.altKey);
                     else if (d.altKey.length >= 0)
                         m.altKey = d.altKey;
                 }
@@ -92935,19 +92941,19 @@ export const proto = $root.proto = (() => {
             var m = new $root.proto.PairingRequest();
             if (d.companionPublicKey != null) {
                 if (typeof d.companionPublicKey === "string")
-                    $util.base64.decode(d.companionPublicKey, m.companionPublicKey = $util.newBuffer($util.base64.length(d.companionPublicKey)), 0);
+                    m.companionPublicKey = $bytesFromBase64(d.companionPublicKey);
                 else if (d.companionPublicKey.length >= 0)
                     m.companionPublicKey = d.companionPublicKey;
             }
             if (d.companionIdentityKey != null) {
                 if (typeof d.companionIdentityKey === "string")
-                    $util.base64.decode(d.companionIdentityKey, m.companionIdentityKey = $util.newBuffer($util.base64.length(d.companionIdentityKey)), 0);
+                    m.companionIdentityKey = $bytesFromBase64(d.companionIdentityKey);
                 else if (d.companionIdentityKey.length >= 0)
                     m.companionIdentityKey = d.companionIdentityKey;
             }
             if (d.advSecret != null) {
                 if (typeof d.advSecret === "string")
-                    $util.base64.decode(d.advSecret, m.advSecret = $util.newBuffer($util.base64.length(d.advSecret)), 0);
+                    m.advSecret = $bytesFromBase64(d.advSecret);
                 else if (d.advSecret.length >= 0)
                     m.advSecret = d.advSecret;
             }
@@ -93481,37 +93487,37 @@ export const proto = $root.proto = (() => {
             var m = new $root.proto.PatchDebugData();
             if (d.currentLthash != null) {
                 if (typeof d.currentLthash === "string")
-                    $util.base64.decode(d.currentLthash, m.currentLthash = $util.newBuffer($util.base64.length(d.currentLthash)), 0);
+                    m.currentLthash = $bytesFromBase64(d.currentLthash);
                 else if (d.currentLthash.length >= 0)
                     m.currentLthash = d.currentLthash;
             }
             if (d.newLthash != null) {
                 if (typeof d.newLthash === "string")
-                    $util.base64.decode(d.newLthash, m.newLthash = $util.newBuffer($util.base64.length(d.newLthash)), 0);
+                    m.newLthash = $bytesFromBase64(d.newLthash);
                 else if (d.newLthash.length >= 0)
                     m.newLthash = d.newLthash;
             }
             if (d.patchVersion != null) {
                 if (typeof d.patchVersion === "string")
-                    $util.base64.decode(d.patchVersion, m.patchVersion = $util.newBuffer($util.base64.length(d.patchVersion)), 0);
+                    m.patchVersion = $bytesFromBase64(d.patchVersion);
                 else if (d.patchVersion.length >= 0)
                     m.patchVersion = d.patchVersion;
             }
             if (d.collectionName != null) {
                 if (typeof d.collectionName === "string")
-                    $util.base64.decode(d.collectionName, m.collectionName = $util.newBuffer($util.base64.length(d.collectionName)), 0);
+                    m.collectionName = $bytesFromBase64(d.collectionName);
                 else if (d.collectionName.length >= 0)
                     m.collectionName = d.collectionName;
             }
             if (d.firstFourBytesFromAHashOfSnapshotMacKey != null) {
                 if (typeof d.firstFourBytesFromAHashOfSnapshotMacKey === "string")
-                    $util.base64.decode(d.firstFourBytesFromAHashOfSnapshotMacKey, m.firstFourBytesFromAHashOfSnapshotMacKey = $util.newBuffer($util.base64.length(d.firstFourBytesFromAHashOfSnapshotMacKey)), 0);
+                    m.firstFourBytesFromAHashOfSnapshotMacKey = $bytesFromBase64(d.firstFourBytesFromAHashOfSnapshotMacKey);
                 else if (d.firstFourBytesFromAHashOfSnapshotMacKey.length >= 0)
                     m.firstFourBytesFromAHashOfSnapshotMacKey = d.firstFourBytesFromAHashOfSnapshotMacKey;
             }
             if (d.newLthashSubtract != null) {
                 if (typeof d.newLthashSubtract === "string")
-                    $util.base64.decode(d.newLthashSubtract, m.newLthashSubtract = $util.newBuffer($util.base64.length(d.newLthashSubtract)), 0);
+                    m.newLthashSubtract = $bytesFromBase64(d.newLthashSubtract);
                 else if (d.newLthashSubtract.length >= 0)
                     m.newLthashSubtract = d.newLthashSubtract;
             }
@@ -94104,7 +94110,7 @@ export const proto = $root.proto = (() => {
                 var m = new $root.proto.PaymentBackground.MediaData();
                 if (d.mediaKey != null) {
                     if (typeof d.mediaKey === "string")
-                        $util.base64.decode(d.mediaKey, m.mediaKey = $util.newBuffer($util.base64.length(d.mediaKey)), 0);
+                        m.mediaKey = $bytesFromBase64(d.mediaKey);
                     else if (d.mediaKey.length >= 0)
                         m.mediaKey = d.mediaKey;
                 }
@@ -94120,13 +94126,13 @@ export const proto = $root.proto = (() => {
                 }
                 if (d.fileSha256 != null) {
                     if (typeof d.fileSha256 === "string")
-                        $util.base64.decode(d.fileSha256, m.fileSha256 = $util.newBuffer($util.base64.length(d.fileSha256)), 0);
+                        m.fileSha256 = $bytesFromBase64(d.fileSha256);
                     else if (d.fileSha256.length >= 0)
                         m.fileSha256 = d.fileSha256;
                 }
                 if (d.fileEncSha256 != null) {
                     if (typeof d.fileEncSha256 === "string")
-                        $util.base64.decode(d.fileEncSha256, m.fileEncSha256 = $util.newBuffer($util.base64.length(d.fileEncSha256)), 0);
+                        m.fileEncSha256 = $bytesFromBase64(d.fileEncSha256);
                     else if (d.fileEncSha256.length >= 0)
                         m.fileEncSha256 = d.fileEncSha256;
                 }
@@ -95048,13 +95054,13 @@ export const proto = $root.proto = (() => {
             var m = new $root.proto.PhotoChange();
             if (d.oldPhoto != null) {
                 if (typeof d.oldPhoto === "string")
-                    $util.base64.decode(d.oldPhoto, m.oldPhoto = $util.newBuffer($util.base64.length(d.oldPhoto)), 0);
+                    m.oldPhoto = $bytesFromBase64(d.oldPhoto);
                 else if (d.oldPhoto.length >= 0)
                     m.oldPhoto = d.oldPhoto;
             }
             if (d.newPhoto != null) {
                 if (typeof d.newPhoto === "string")
-                    $util.base64.decode(d.newPhoto, m.newPhoto = $util.newBuffer($util.base64.length(d.newPhoto)), 0);
+                    m.newPhoto = $bytesFromBase64(d.newPhoto);
                 else if (d.newPhoto.length >= 0)
                     m.newPhoto = d.newPhoto;
             }
@@ -95770,7 +95776,7 @@ export const proto = $root.proto = (() => {
                 }
                 if (d.pollNameHash != null) {
                     if (typeof d.pollNameHash === "string")
-                        $util.base64.decode(d.pollNameHash, m.pollNameHash = $util.newBuffer($util.base64.length(d.pollNameHash)), 0);
+                        m.pollNameHash = $bytesFromBase64(d.pollNameHash);
                     else if (d.pollNameHash.length >= 0)
                         m.pollNameHash = d.pollNameHash;
                 }
@@ -96286,7 +96292,7 @@ export const proto = $root.proto = (() => {
                     var m = new $root.proto.PollAdditionalMetadata.PollOptionReplayBase.Option();
                     if (d.optionHash != null) {
                         if (typeof d.optionHash === "string")
-                            $util.base64.decode(d.optionHash, m.optionHash = $util.newBuffer($util.base64.length(d.optionHash)), 0);
+                            m.optionHash = $bytesFromBase64(d.optionHash);
                         else if (d.optionHash.length >= 0)
                             m.optionHash = d.optionHash;
                     }
@@ -96432,13 +96438,13 @@ export const proto = $root.proto = (() => {
             var m = new $root.proto.PollEncValue();
             if (d.encPayload != null) {
                 if (typeof d.encPayload === "string")
-                    $util.base64.decode(d.encPayload, m.encPayload = $util.newBuffer($util.base64.length(d.encPayload)), 0);
+                    m.encPayload = $bytesFromBase64(d.encPayload);
                 else if (d.encPayload.length >= 0)
                     m.encPayload = d.encPayload;
             }
             if (d.encIv != null) {
                 if (typeof d.encIv === "string")
-                    $util.base64.decode(d.encIv, m.encIv = $util.newBuffer($util.base64.length(d.encIv)), 0);
+                    m.encIv = $bytesFromBase64(d.encIv);
                 else if (d.encIv.length >= 0)
                     m.encIv = d.encIv;
             }
@@ -96798,13 +96804,13 @@ export const proto = $root.proto = (() => {
             }
             if (d.publicKey != null) {
                 if (typeof d.publicKey === "string")
-                    $util.base64.decode(d.publicKey, m.publicKey = $util.newBuffer($util.base64.length(d.publicKey)), 0);
+                    m.publicKey = $bytesFromBase64(d.publicKey);
                 else if (d.publicKey.length >= 0)
                     m.publicKey = d.publicKey;
             }
             if (d.privateKey != null) {
                 if (typeof d.privateKey === "string")
-                    $util.base64.decode(d.privateKey, m.privateKey = $util.newBuffer($util.base64.length(d.privateKey)), 0);
+                    m.privateKey = $bytesFromBase64(d.privateKey);
                 else if (d.privateKey.length >= 0)
                     m.privateKey = d.privateKey;
             }
@@ -97011,19 +97017,19 @@ export const proto = $root.proto = (() => {
             }
             if (d.baseKey != null) {
                 if (typeof d.baseKey === "string")
-                    $util.base64.decode(d.baseKey, m.baseKey = $util.newBuffer($util.base64.length(d.baseKey)), 0);
+                    m.baseKey = $bytesFromBase64(d.baseKey);
                 else if (d.baseKey.length >= 0)
                     m.baseKey = d.baseKey;
             }
             if (d.identityKey != null) {
                 if (typeof d.identityKey === "string")
-                    $util.base64.decode(d.identityKey, m.identityKey = $util.newBuffer($util.base64.length(d.identityKey)), 0);
+                    m.identityKey = $bytesFromBase64(d.identityKey);
                 else if (d.identityKey.length >= 0)
                     m.identityKey = d.identityKey;
             }
             if (d.message != null) {
                 if (typeof d.message === "string")
-                    $util.base64.decode(d.message, m.message = $util.newBuffer($util.base64.length(d.message)), 0);
+                    m.message = $bytesFromBase64(d.message);
                 else if (d.message.length >= 0)
                     m.message = d.message;
             }
@@ -97032,7 +97038,7 @@ export const proto = $root.proto = (() => {
             }
             if (d.kyberCiphertext != null) {
                 if (typeof d.kyberCiphertext === "string")
-                    $util.base64.decode(d.kyberCiphertext, m.kyberCiphertext = $util.newBuffer($util.base64.length(d.kyberCiphertext)), 0);
+                    m.kyberCiphertext = $bytesFromBase64(d.kyberCiphertext);
                 else if (d.kyberCiphertext.length >= 0)
                     m.kyberCiphertext = d.kyberCiphertext;
             }
@@ -97299,13 +97305,13 @@ export const proto = $root.proto = (() => {
             var m = new $root.proto.PrimaryEphemeralIdentity();
             if (d.publicKey != null) {
                 if (typeof d.publicKey === "string")
-                    $util.base64.decode(d.publicKey, m.publicKey = $util.newBuffer($util.base64.length(d.publicKey)), 0);
+                    m.publicKey = $bytesFromBase64(d.publicKey);
                 else if (d.publicKey.length >= 0)
                     m.publicKey = d.publicKey;
             }
             if (d.nonce != null) {
                 if (typeof d.nonce === "string")
-                    $util.base64.decode(d.nonce, m.nonce = $util.newBuffer($util.base64.length(d.nonce)), 0);
+                    m.nonce = $bytesFromBase64(d.nonce);
                 else if (d.nonce.length >= 0)
                     m.nonce = d.nonce;
             }
@@ -97526,7 +97532,7 @@ export const proto = $root.proto = (() => {
             }
             if (d.fileSha256 != null) {
                 if (typeof d.fileSha256 === "string")
-                    $util.base64.decode(d.fileSha256, m.fileSha256 = $util.newBuffer($util.base64.length(d.fileSha256)), 0);
+                    m.fileSha256 = $bytesFromBase64(d.fileSha256);
                 else if (d.fileSha256.length >= 0)
                     m.fileSha256 = d.fileSha256;
             }
@@ -97752,7 +97758,7 @@ export const proto = $root.proto = (() => {
             var m = new $root.proto.ProloguePayload();
             if (d.companionEphemeralIdentity != null) {
                 if (typeof d.companionEphemeralIdentity === "string")
-                    $util.base64.decode(d.companionEphemeralIdentity, m.companionEphemeralIdentity = $util.newBuffer($util.base64.length(d.companionEphemeralIdentity)), 0);
+                    m.companionEphemeralIdentity = $bytesFromBase64(d.companionEphemeralIdentity);
                 else if (d.companionEphemeralIdentity.length >= 0)
                     m.companionEphemeralIdentity = d.companionEphemeralIdentity;
             }
@@ -97763,7 +97769,7 @@ export const proto = $root.proto = (() => {
             }
             if (d.shortcakeMessage1 != null) {
                 if (typeof d.shortcakeMessage1 === "string")
-                    $util.base64.decode(d.shortcakeMessage1, m.shortcakeMessage1 = $util.newBuffer($util.base64.length(d.shortcakeMessage1)), 0);
+                    m.shortcakeMessage1 = $bytesFromBase64(d.shortcakeMessage1);
                 else if (d.shortcakeMessage1.length >= 0)
                     m.shortcakeMessage1 = d.shortcakeMessage1;
             }
@@ -98002,7 +98008,7 @@ export const proto = $root.proto = (() => {
             var m = new $root.proto.QuarantinedMessage();
             if (d.originalData != null) {
                 if (typeof d.originalData === "string")
-                    $util.base64.decode(d.originalData, m.originalData = $util.newBuffer($util.base64.length(d.originalData)), 0);
+                    m.originalData = $bytesFromBase64(d.originalData);
                 else if (d.originalData.length >= 0)
                     m.originalData = d.originalData;
             }
@@ -100836,7 +100842,7 @@ export const proto = $root.proto = (() => {
             }
             if (d.rootKey != null) {
                 if (typeof d.rootKey === "string")
-                    $util.base64.decode(d.rootKey, m.rootKey = $util.newBuffer($util.base64.length(d.rootKey)), 0);
+                    m.rootKey = $bytesFromBase64(d.rootKey);
                 else if (d.rootKey.length >= 0)
                     m.rootKey = d.rootKey;
             }
@@ -101098,7 +101104,7 @@ export const proto = $root.proto = (() => {
             }
             if (d.keyFingerprint != null) {
                 if (typeof d.keyFingerprint === "string")
-                    $util.base64.decode(d.keyFingerprint, m.keyFingerprint = $util.newBuffer($util.base64.length(d.keyFingerprint)), 0);
+                    m.keyFingerprint = $bytesFromBase64(d.keyFingerprint);
                 else if (d.keyFingerprint.length >= 0)
                     m.keyFingerprint = d.keyFingerprint;
             }
@@ -101994,7 +102000,7 @@ export const proto = $root.proto = (() => {
             }
             if (d.fileSha256 != null) {
                 if (typeof d.fileSha256 === "string")
-                    $util.base64.decode(d.fileSha256, m.fileSha256 = $util.newBuffer($util.base64.length(d.fileSha256)), 0);
+                    m.fileSha256 = $bytesFromBase64(d.fileSha256);
                 else if (d.fileSha256.length >= 0)
                     m.fileSha256 = d.fileSha256;
             }
@@ -102013,13 +102019,13 @@ export const proto = $root.proto = (() => {
             }
             if (d.mediaKey != null) {
                 if (typeof d.mediaKey === "string")
-                    $util.base64.decode(d.mediaKey, m.mediaKey = $util.newBuffer($util.base64.length(d.mediaKey)), 0);
+                    m.mediaKey = $bytesFromBase64(d.mediaKey);
                 else if (d.mediaKey.length >= 0)
                     m.mediaKey = d.mediaKey;
             }
             if (d.fileEncSha256 != null) {
                 if (typeof d.fileEncSha256 === "string")
-                    $util.base64.decode(d.fileEncSha256, m.fileEncSha256 = $util.newBuffer($util.base64.length(d.fileEncSha256)), 0);
+                    m.fileEncSha256 = $bytesFromBase64(d.fileEncSha256);
                 else if (d.fileEncSha256.length >= 0)
                     m.fileEncSha256 = d.fileEncSha256;
             }
@@ -102038,7 +102044,7 @@ export const proto = $root.proto = (() => {
             }
             if (d.waveform != null) {
                 if (typeof d.waveform === "string")
-                    $util.base64.decode(d.waveform, m.waveform = $util.newBuffer($util.base64.length(d.waveform)), 0);
+                    m.waveform = $bytesFromBase64(d.waveform);
                 else if (d.waveform.length >= 0)
                     m.waveform = d.waveform;
             }
@@ -102846,7 +102852,7 @@ export const proto = $root.proto = (() => {
             }
             if (d.marketMetadata != null) {
                 if (typeof d.marketMetadata === "string")
-                    $util.base64.decode(d.marketMetadata, m.marketMetadata = $util.newBuffer($util.base64.length(d.marketMetadata)), 0);
+                    m.marketMetadata = $bytesFromBase64(d.marketMetadata);
                 else if (d.marketMetadata.length >= 0)
                     m.marketMetadata = d.marketMetadata;
             }
@@ -103877,7 +103883,7 @@ export const proto = $root.proto = (() => {
             }
             if (d.psiChatRequestMetadata != null) {
                 if (typeof d.psiChatRequestMetadata === "string")
-                    $util.base64.decode(d.psiChatRequestMetadata, m.psiChatRequestMetadata = $util.newBuffer($util.base64.length(d.psiChatRequestMetadata)), 0);
+                    m.psiChatRequestMetadata = $bytesFromBase64(d.psiChatRequestMetadata);
                 else if (d.psiChatRequestMetadata.length >= 0)
                     m.psiChatRequestMetadata = d.psiChatRequestMetadata;
             }
@@ -104075,7 +104081,7 @@ export const proto = $root.proto = (() => {
             }
             if (d.psiChatResponseMetadata != null) {
                 if (typeof d.psiChatResponseMetadata === "string")
-                    $util.base64.decode(d.psiChatResponseMetadata, m.psiChatResponseMetadata = $util.newBuffer($util.base64.length(d.psiChatResponseMetadata)), 0);
+                    m.psiChatResponseMetadata = $bytesFromBase64(d.psiChatResponseMetadata);
                 else if (d.psiChatResponseMetadata.length >= 0)
                     m.psiChatResponseMetadata = d.psiChatResponseMetadata;
             }
@@ -105369,43 +105375,43 @@ export const proto = $root.proto = (() => {
             var m = new $root.proto.AddDeviceKeysOutput();
             if (d.devicePublicKey != null) {
                 if (typeof d.devicePublicKey === "string")
-                    $util.base64.decode(d.devicePublicKey, m.devicePublicKey = $util.newBuffer($util.base64.length(d.devicePublicKey)), 0);
+                    m.devicePublicKey = $bytesFromBase64(d.devicePublicKey);
                 else if (d.devicePublicKey.length >= 0)
                     m.devicePublicKey = d.devicePublicKey;
             }
             if (d.epochAuthPublicKey != null) {
                 if (typeof d.epochAuthPublicKey === "string")
-                    $util.base64.decode(d.epochAuthPublicKey, m.epochAuthPublicKey = $util.newBuffer($util.base64.length(d.epochAuthPublicKey)), 0);
+                    m.epochAuthPublicKey = $bytesFromBase64(d.epochAuthPublicKey);
                 else if (d.epochAuthPublicKey.length >= 0)
                     m.epochAuthPublicKey = d.epochAuthPublicKey;
             }
             if (d.epochAuthPublicKeySig != null) {
                 if (typeof d.epochAuthPublicKeySig === "string")
-                    $util.base64.decode(d.epochAuthPublicKeySig, m.epochAuthPublicKeySig = $util.newBuffer($util.base64.length(d.epochAuthPublicKeySig)), 0);
+                    m.epochAuthPublicKeySig = $bytesFromBase64(d.epochAuthPublicKeySig);
                 else if (d.epochAuthPublicKeySig.length >= 0)
                     m.epochAuthPublicKeySig = d.epochAuthPublicKeySig;
             }
             if (d.epochStoragePublicKey != null) {
                 if (typeof d.epochStoragePublicKey === "string")
-                    $util.base64.decode(d.epochStoragePublicKey, m.epochStoragePublicKey = $util.newBuffer($util.base64.length(d.epochStoragePublicKey)), 0);
+                    m.epochStoragePublicKey = $bytesFromBase64(d.epochStoragePublicKey);
                 else if (d.epochStoragePublicKey.length >= 0)
                     m.epochStoragePublicKey = d.epochStoragePublicKey;
             }
             if (d.epochStoragePublicKeySig != null) {
                 if (typeof d.epochStoragePublicKeySig === "string")
-                    $util.base64.decode(d.epochStoragePublicKeySig, m.epochStoragePublicKeySig = $util.newBuffer($util.base64.length(d.epochStoragePublicKeySig)), 0);
+                    m.epochStoragePublicKeySig = $bytesFromBase64(d.epochStoragePublicKeySig);
                 else if (d.epochStoragePublicKeySig.length >= 0)
                     m.epochStoragePublicKeySig = d.epochStoragePublicKeySig;
             }
             if (d.epochStoragePrivateKey != null) {
                 if (typeof d.epochStoragePrivateKey === "string")
-                    $util.base64.decode(d.epochStoragePrivateKey, m.epochStoragePrivateKey = $util.newBuffer($util.base64.length(d.epochStoragePrivateKey)), 0);
+                    m.epochStoragePrivateKey = $bytesFromBase64(d.epochStoragePrivateKey);
                 else if (d.epochStoragePrivateKey.length >= 0)
                     m.epochStoragePrivateKey = d.epochStoragePrivateKey;
             }
             if (d.orfClientState != null) {
                 if (typeof d.orfClientState === "string")
-                    $util.base64.decode(d.orfClientState, m.orfClientState = $util.newBuffer($util.base64.length(d.orfClientState)), 0);
+                    m.orfClientState = $bytesFromBase64(d.orfClientState);
                 else if (d.orfClientState.length >= 0)
                     m.orfClientState = d.orfClientState;
             }
@@ -105594,13 +105600,13 @@ export const proto = $root.proto = (() => {
             }
             if (d.encryptedEpochKey != null) {
                 if (typeof d.encryptedEpochKey === "string")
-                    $util.base64.decode(d.encryptedEpochKey, m.encryptedEpochKey = $util.newBuffer($util.base64.length(d.encryptedEpochKey)), 0);
+                    m.encryptedEpochKey = $bytesFromBase64(d.encryptedEpochKey);
                 else if (d.encryptedEpochKey.length >= 0)
                     m.encryptedEpochKey = d.encryptedEpochKey;
             }
             if (d.senderAuthPubKey != null) {
                 if (typeof d.senderAuthPubKey === "string")
-                    $util.base64.decode(d.senderAuthPubKey, m.senderAuthPubKey = $util.newBuffer($util.base64.length(d.senderAuthPubKey)), 0);
+                    m.senderAuthPubKey = $bytesFromBase64(d.senderAuthPubKey);
                 else if (d.senderAuthPubKey.length >= 0)
                     m.senderAuthPubKey = d.senderAuthPubKey;
             }
@@ -105746,7 +105752,7 @@ export const proto = $root.proto = (() => {
             var m = new $root.proto.AgentStateRootProvisioningRequest();
             if (d.agentStateRootKey != null) {
                 if (typeof d.agentStateRootKey === "string")
-                    $util.base64.decode(d.agentStateRootKey, m.agentStateRootKey = $util.newBuffer($util.base64.length(d.agentStateRootKey)), 0);
+                    m.agentStateRootKey = $bytesFromBase64(d.agentStateRootKey);
                 else if (d.agentStateRootKey.length >= 0)
                     m.agentStateRootKey = d.agentStateRootKey;
             }
@@ -105961,7 +105967,7 @@ export const proto = $root.proto = (() => {
             var m = new $root.proto.AggregationData();
             if (d.key != null) {
                 if (typeof d.key === "string")
-                    $util.base64.decode(d.key, m.key = $util.newBuffer($util.base64.length(d.key)), 0);
+                    m.key = $bytesFromBase64(d.key);
                 else if (d.key.length >= 0)
                     m.key = d.key;
             }
@@ -106649,7 +106655,7 @@ export const proto = $root.proto = (() => {
             }
             if (d.cikPub != null) {
                 if (typeof d.cikPub === "string")
-                    $util.base64.decode(d.cikPub, m.cikPub = $util.newBuffer($util.base64.length(d.cikPub)), 0);
+                    m.cikPub = $bytesFromBase64(d.cikPub);
                 else if (d.cikPub.length >= 0)
                     m.cikPub = d.cikPub;
             }
@@ -106896,19 +106902,19 @@ export const proto = $root.proto = (() => {
             var m = new $root.proto.BackwardEdge();
             if (d.encryptedPrevEpochAnonId != null) {
                 if (typeof d.encryptedPrevEpochAnonId === "string")
-                    $util.base64.decode(d.encryptedPrevEpochAnonId, m.encryptedPrevEpochAnonId = $util.newBuffer($util.base64.length(d.encryptedPrevEpochAnonId)), 0);
+                    m.encryptedPrevEpochAnonId = $bytesFromBase64(d.encryptedPrevEpochAnonId);
                 else if (d.encryptedPrevEpochAnonId.length >= 0)
                     m.encryptedPrevEpochAnonId = d.encryptedPrevEpochAnonId;
             }
             if (d.encryptedPrevEpochRootKey != null) {
                 if (typeof d.encryptedPrevEpochRootKey === "string")
-                    $util.base64.decode(d.encryptedPrevEpochRootKey, m.encryptedPrevEpochRootKey = $util.newBuffer($util.base64.length(d.encryptedPrevEpochRootKey)), 0);
+                    m.encryptedPrevEpochRootKey = $bytesFromBase64(d.encryptedPrevEpochRootKey);
                 else if (d.encryptedPrevEpochRootKey.length >= 0)
                     m.encryptedPrevEpochRootKey = d.encryptedPrevEpochRootKey;
             }
             if (d.prevEpochRootKeyFingerprint != null) {
                 if (typeof d.prevEpochRootKeyFingerprint === "string")
-                    $util.base64.decode(d.prevEpochRootKeyFingerprint, m.prevEpochRootKeyFingerprint = $util.newBuffer($util.base64.length(d.prevEpochRootKeyFingerprint)), 0);
+                    m.prevEpochRootKeyFingerprint = $bytesFromBase64(d.prevEpochRootKeyFingerprint);
                 else if (d.prevEpochRootKeyFingerprint.length >= 0)
                     m.prevEpochRootKeyFingerprint = d.prevEpochRootKeyFingerprint;
             }
@@ -107327,13 +107333,13 @@ export const proto = $root.proto = (() => {
             }
             if (d.messageSecret != null) {
                 if (typeof d.messageSecret === "string")
-                    $util.base64.decode(d.messageSecret, m.messageSecret = $util.newBuffer($util.base64.length(d.messageSecret)), 0);
+                    m.messageSecret = $bytesFromBase64(d.messageSecret);
                 else if (d.messageSecret.length >= 0)
                     m.messageSecret = d.messageSecret;
             }
             if (d.deviceIdentityToken != null) {
                 if (typeof d.deviceIdentityToken === "string")
-                    $util.base64.decode(d.deviceIdentityToken, m.deviceIdentityToken = $util.newBuffer($util.base64.length(d.deviceIdentityToken)), 0);
+                    m.deviceIdentityToken = $bytesFromBase64(d.deviceIdentityToken);
                 else if (d.deviceIdentityToken.length >= 0)
                     m.deviceIdentityToken = d.deviceIdentityToken;
             }
@@ -107364,7 +107370,7 @@ export const proto = $root.proto = (() => {
             }
             if (d.teeClientRoutingSecret != null) {
                 if (typeof d.teeClientRoutingSecret === "string")
-                    $util.base64.decode(d.teeClientRoutingSecret, m.teeClientRoutingSecret = $util.newBuffer($util.base64.length(d.teeClientRoutingSecret)), 0);
+                    m.teeClientRoutingSecret = $bytesFromBase64(d.teeClientRoutingSecret);
                 else if (d.teeClientRoutingSecret.length >= 0)
                     m.teeClientRoutingSecret = d.teeClientRoutingSecret;
             }
@@ -107930,7 +107936,7 @@ export const proto = $root.proto = (() => {
             var m = new $root.proto.CloudflareSignatureResponse();
             if (d.signature != null) {
                 if (typeof d.signature === "string")
-                    $util.base64.decode(d.signature, m.signature = $util.newBuffer($util.base64.length(d.signature)), 0);
+                    m.signature = $bytesFromBase64(d.signature);
                 else if (d.signature.length >= 0)
                     m.signature = d.signature;
             }
@@ -107939,7 +107945,7 @@ export const proto = $root.proto = (() => {
             }
             if (d.serializedMessage != null) {
                 if (typeof d.serializedMessage === "string")
-                    $util.base64.decode(d.serializedMessage, m.serializedMessage = $util.newBuffer($util.base64.length(d.serializedMessage)), 0);
+                    m.serializedMessage = $bytesFromBase64(d.serializedMessage);
                 else if (d.serializedMessage.length >= 0)
                     m.serializedMessage = d.serializedMessage;
             }
@@ -108095,7 +108101,7 @@ export const proto = $root.proto = (() => {
             var m = new $root.proto.CompanionRecoverySession();
             if (d.recoverySessionPubKey != null) {
                 if (typeof d.recoverySessionPubKey === "string")
-                    $util.base64.decode(d.recoverySessionPubKey, m.recoverySessionPubKey = $util.newBuffer($util.base64.length(d.recoverySessionPubKey)), 0);
+                    m.recoverySessionPubKey = $bytesFromBase64(d.recoverySessionPubKey);
                 else if (d.recoverySessionPubKey.length >= 0)
                     m.recoverySessionPubKey = d.recoverySessionPubKey;
             }
@@ -108111,19 +108117,19 @@ export const proto = $root.proto = (() => {
             }
             if (d.primaryRecoveryPubKey != null) {
                 if (typeof d.primaryRecoveryPubKey === "string")
-                    $util.base64.decode(d.primaryRecoveryPubKey, m.primaryRecoveryPubKey = $util.newBuffer($util.base64.length(d.primaryRecoveryPubKey)), 0);
+                    m.primaryRecoveryPubKey = $bytesFromBase64(d.primaryRecoveryPubKey);
                 else if (d.primaryRecoveryPubKey.length >= 0)
                     m.primaryRecoveryPubKey = d.primaryRecoveryPubKey;
             }
             if (d.primaryIdentityPubKey != null) {
                 if (typeof d.primaryIdentityPubKey === "string")
-                    $util.base64.decode(d.primaryIdentityPubKey, m.primaryIdentityPubKey = $util.newBuffer($util.base64.length(d.primaryIdentityPubKey)), 0);
+                    m.primaryIdentityPubKey = $bytesFromBase64(d.primaryIdentityPubKey);
                 else if (d.primaryIdentityPubKey.length >= 0)
                     m.primaryIdentityPubKey = d.primaryIdentityPubKey;
             }
             if (d.originalCompanionIdentityPubKey != null) {
                 if (typeof d.originalCompanionIdentityPubKey === "string")
-                    $util.base64.decode(d.originalCompanionIdentityPubKey, m.originalCompanionIdentityPubKey = $util.newBuffer($util.base64.length(d.originalCompanionIdentityPubKey)), 0);
+                    m.originalCompanionIdentityPubKey = $bytesFromBase64(d.originalCompanionIdentityPubKey);
                 else if (d.originalCompanionIdentityPubKey.length >= 0)
                     m.originalCompanionIdentityPubKey = d.originalCompanionIdentityPubKey;
             }
@@ -108340,25 +108346,25 @@ export const proto = $root.proto = (() => {
             var m = new $root.proto.CompanionRecoverySessionSigned();
             if (d.companionRecoverySession != null) {
                 if (typeof d.companionRecoverySession === "string")
-                    $util.base64.decode(d.companionRecoverySession, m.companionRecoverySession = $util.newBuffer($util.base64.length(d.companionRecoverySession)), 0);
+                    m.companionRecoverySession = $bytesFromBase64(d.companionRecoverySession);
                 else if (d.companionRecoverySession.length >= 0)
                     m.companionRecoverySession = d.companionRecoverySession;
             }
             if (d.sessionSignature != null) {
                 if (typeof d.sessionSignature === "string")
-                    $util.base64.decode(d.sessionSignature, m.sessionSignature = $util.newBuffer($util.base64.length(d.sessionSignature)), 0);
+                    m.sessionSignature = $bytesFromBase64(d.sessionSignature);
                 else if (d.sessionSignature.length >= 0)
                     m.sessionSignature = d.sessionSignature;
             }
             if (d.delegationSignature != null) {
                 if (typeof d.delegationSignature === "string")
-                    $util.base64.decode(d.delegationSignature, m.delegationSignature = $util.newBuffer($util.base64.length(d.delegationSignature)), 0);
+                    m.delegationSignature = $bytesFromBase64(d.delegationSignature);
                 else if (d.delegationSignature.length >= 0)
                     m.delegationSignature = d.delegationSignature;
             }
             if (d.companionRecoveryPubKey != null) {
                 if (typeof d.companionRecoveryPubKey === "string")
-                    $util.base64.decode(d.companionRecoveryPubKey, m.companionRecoveryPubKey = $util.newBuffer($util.base64.length(d.companionRecoveryPubKey)), 0);
+                    m.companionRecoveryPubKey = $bytesFromBase64(d.companionRecoveryPubKey);
                 else if (d.companionRecoveryPubKey.length >= 0)
                     m.companionRecoveryPubKey = d.companionRecoveryPubKey;
             }
@@ -108374,25 +108380,25 @@ export const proto = $root.proto = (() => {
             }
             if (d.companionRecoveryKeyOriginalSig != null) {
                 if (typeof d.companionRecoveryKeyOriginalSig === "string")
-                    $util.base64.decode(d.companionRecoveryKeyOriginalSig, m.companionRecoveryKeyOriginalSig = $util.newBuffer($util.base64.length(d.companionRecoveryKeyOriginalSig)), 0);
+                    m.companionRecoveryKeyOriginalSig = $bytesFromBase64(d.companionRecoveryKeyOriginalSig);
                 else if (d.companionRecoveryKeyOriginalSig.length >= 0)
                     m.companionRecoveryKeyOriginalSig = d.companionRecoveryKeyOriginalSig;
             }
             if (d.companionRecoveryKeyNewSig != null) {
                 if (typeof d.companionRecoveryKeyNewSig === "string")
-                    $util.base64.decode(d.companionRecoveryKeyNewSig, m.companionRecoveryKeyNewSig = $util.newBuffer($util.base64.length(d.companionRecoveryKeyNewSig)), 0);
+                    m.companionRecoveryKeyNewSig = $bytesFromBase64(d.companionRecoveryKeyNewSig);
                 else if (d.companionRecoveryKeyNewSig.length >= 0)
                     m.companionRecoveryKeyNewSig = d.companionRecoveryKeyNewSig;
             }
             if (d.companionIdentityPubKey != null) {
                 if (typeof d.companionIdentityPubKey === "string")
-                    $util.base64.decode(d.companionIdentityPubKey, m.companionIdentityPubKey = $util.newBuffer($util.base64.length(d.companionIdentityPubKey)), 0);
+                    m.companionIdentityPubKey = $bytesFromBase64(d.companionIdentityPubKey);
                 else if (d.companionIdentityPubKey.length >= 0)
                     m.companionIdentityPubKey = d.companionIdentityPubKey;
             }
             if (d.companionKemCiphertext != null) {
                 if (typeof d.companionKemCiphertext === "string")
-                    $util.base64.decode(d.companionKemCiphertext, m.companionKemCiphertext = $util.newBuffer($util.base64.length(d.companionKemCiphertext)), 0);
+                    m.companionKemCiphertext = $bytesFromBase64(d.companionKemCiphertext);
                 else if (d.companionKemCiphertext.length >= 0)
                     m.companionKemCiphertext = d.companionKemCiphertext;
             }
@@ -108823,7 +108829,7 @@ export const proto = $root.proto = (() => {
             var m = new $root.proto.ComputeClientSealTokenInput();
             if (d.orfClientState != null) {
                 if (typeof d.orfClientState === "string")
-                    $util.base64.decode(d.orfClientState, m.orfClientState = $util.newBuffer($util.base64.length(d.orfClientState)), 0);
+                    m.orfClientState = $bytesFromBase64(d.orfClientState);
                 else if (d.orfClientState.length >= 0)
                     m.orfClientState = d.orfClientState;
             }
@@ -109056,7 +109062,7 @@ export const proto = $root.proto = (() => {
             var m = new $root.proto.ComputeClientSealTokenSuccess();
             if (d.clientSealToken != null) {
                 if (typeof d.clientSealToken === "string")
-                    $util.base64.decode(d.clientSealToken, m.clientSealToken = $util.newBuffer($util.base64.length(d.clientSealToken)), 0);
+                    m.clientSealToken = $bytesFromBase64(d.clientSealToken);
                 else if (d.clientSealToken.length >= 0)
                     m.clientSealToken = d.clientSealToken;
             }
@@ -109206,7 +109212,7 @@ export const proto = $root.proto = (() => {
             }
             if (d.bytesConfigValue != null) {
                 if (typeof d.bytesConfigValue === "string")
-                    $util.base64.decode(d.bytesConfigValue, m.bytesConfigValue = $util.newBuffer($util.base64.length(d.bytesConfigValue)), 0);
+                    m.bytesConfigValue = $bytesFromBase64(d.bytesConfigValue);
                 else if (d.bytesConfigValue.length >= 0)
                     m.bytesConfigValue = d.bytesConfigValue;
             }
@@ -110080,7 +110086,7 @@ export const proto = $root.proto = (() => {
             }
             if (d.mailboxRootKey != null) {
                 if (typeof d.mailboxRootKey === "string")
-                    $util.base64.decode(d.mailboxRootKey, m.mailboxRootKey = $util.newBuffer($util.base64.length(d.mailboxRootKey)), 0);
+                    m.mailboxRootKey = $bytesFromBase64(d.mailboxRootKey);
                 else if (d.mailboxRootKey.length >= 0)
                     m.mailboxRootKey = d.mailboxRootKey;
             }
@@ -110241,7 +110247,7 @@ export const proto = $root.proto = (() => {
             var m = new $root.proto.DecryptMessageInput();
             if (d.epochRootKey != null) {
                 if (typeof d.epochRootKey === "string")
-                    $util.base64.decode(d.epochRootKey, m.epochRootKey = $util.newBuffer($util.base64.length(d.epochRootKey)), 0);
+                    m.epochRootKey = $bytesFromBase64(d.epochRootKey);
                 else if (d.epochRootKey.length >= 0)
                     m.epochRootKey = d.epochRootKey;
             }
@@ -110256,7 +110262,7 @@ export const proto = $root.proto = (() => {
             }
             if (d.ciphertext != null) {
                 if (typeof d.ciphertext === "string")
-                    $util.base64.decode(d.ciphertext, m.ciphertext = $util.newBuffer($util.base64.length(d.ciphertext)), 0);
+                    m.ciphertext = $bytesFromBase64(d.ciphertext);
                 else if (d.ciphertext.length >= 0)
                     m.ciphertext = d.ciphertext;
             }
@@ -110491,7 +110497,7 @@ export const proto = $root.proto = (() => {
             var m = new $root.proto.DecryptMessageSuccess();
             if (d.plaintextPayload != null) {
                 if (typeof d.plaintextPayload === "string")
-                    $util.base64.decode(d.plaintextPayload, m.plaintextPayload = $util.newBuffer($util.base64.length(d.plaintextPayload)), 0);
+                    m.plaintextPayload = $bytesFromBase64(d.plaintextPayload);
                 else if (d.plaintextPayload.length >= 0)
                     m.plaintextPayload = d.plaintextPayload;
             }
@@ -110611,7 +110617,7 @@ export const proto = $root.proto = (() => {
             var m = new $root.proto.DeriveEpochsInput();
             if (d.epochStoragePrivateKey != null) {
                 if (typeof d.epochStoragePrivateKey === "string")
-                    $util.base64.decode(d.epochStoragePrivateKey, m.epochStoragePrivateKey = $util.newBuffer($util.base64.length(d.epochStoragePrivateKey)), 0);
+                    m.epochStoragePrivateKey = $bytesFromBase64(d.epochStoragePrivateKey);
                 else if (d.epochStoragePrivateKey.length >= 0)
                     m.epochStoragePrivateKey = d.epochStoragePrivateKey;
             }
@@ -110991,7 +110997,7 @@ export const proto = $root.proto = (() => {
             var m = new $root.proto.DeriveMessageKeyInput();
             if (d.epochRootKey != null) {
                 if (typeof d.epochRootKey === "string")
-                    $util.base64.decode(d.epochRootKey, m.epochRootKey = $util.newBuffer($util.base64.length(d.epochRootKey)), 0);
+                    m.epochRootKey = $bytesFromBase64(d.epochRootKey);
                 else if (d.epochRootKey.length >= 0)
                     m.epochRootKey = d.epochRootKey;
             }
@@ -111222,7 +111228,7 @@ export const proto = $root.proto = (() => {
             var m = new $root.proto.DeriveMessageKeySuccess();
             if (d.messageKey != null) {
                 if (typeof d.messageKey === "string")
-                    $util.base64.decode(d.messageKey, m.messageKey = $util.newBuffer($util.base64.length(d.messageKey)), 0);
+                    m.messageKey = $bytesFromBase64(d.messageKey);
                 else if (d.messageKey.length >= 0)
                     m.messageKey = d.messageKey;
             }
@@ -111562,7 +111568,7 @@ export const proto = $root.proto = (() => {
             var m = new $root.proto.DeriveVirtualDeviceIdSuccess();
             if (d.virtualDeviceId != null) {
                 if (typeof d.virtualDeviceId === "string")
-                    $util.base64.decode(d.virtualDeviceId, m.virtualDeviceId = $util.newBuffer($util.base64.length(d.virtualDeviceId)), 0);
+                    m.virtualDeviceId = $bytesFromBase64(d.virtualDeviceId);
                 else if (d.virtualDeviceId.length >= 0)
                     m.virtualDeviceId = d.virtualDeviceId;
             }
@@ -111791,31 +111797,31 @@ export const proto = $root.proto = (() => {
             var m = new $root.proto.DeviceOutput();
             if (d.publicKey != null) {
                 if (typeof d.publicKey === "string")
-                    $util.base64.decode(d.publicKey, m.publicKey = $util.newBuffer($util.base64.length(d.publicKey)), 0);
+                    m.publicKey = $bytesFromBase64(d.publicKey);
                 else if (d.publicKey.length >= 0)
                     m.publicKey = d.publicKey;
             }
             if (d.epochAuthPublicKey != null) {
                 if (typeof d.epochAuthPublicKey === "string")
-                    $util.base64.decode(d.epochAuthPublicKey, m.epochAuthPublicKey = $util.newBuffer($util.base64.length(d.epochAuthPublicKey)), 0);
+                    m.epochAuthPublicKey = $bytesFromBase64(d.epochAuthPublicKey);
                 else if (d.epochAuthPublicKey.length >= 0)
                     m.epochAuthPublicKey = d.epochAuthPublicKey;
             }
             if (d.epochAuthPublicKeySig != null) {
                 if (typeof d.epochAuthPublicKeySig === "string")
-                    $util.base64.decode(d.epochAuthPublicKeySig, m.epochAuthPublicKeySig = $util.newBuffer($util.base64.length(d.epochAuthPublicKeySig)), 0);
+                    m.epochAuthPublicKeySig = $bytesFromBase64(d.epochAuthPublicKeySig);
                 else if (d.epochAuthPublicKeySig.length >= 0)
                     m.epochAuthPublicKeySig = d.epochAuthPublicKeySig;
             }
             if (d.epochStoragePublicKey != null) {
                 if (typeof d.epochStoragePublicKey === "string")
-                    $util.base64.decode(d.epochStoragePublicKey, m.epochStoragePublicKey = $util.newBuffer($util.base64.length(d.epochStoragePublicKey)), 0);
+                    m.epochStoragePublicKey = $bytesFromBase64(d.epochStoragePublicKey);
                 else if (d.epochStoragePublicKey.length >= 0)
                     m.epochStoragePublicKey = d.epochStoragePublicKey;
             }
             if (d.epochStoragePublicKeySig != null) {
                 if (typeof d.epochStoragePublicKeySig === "string")
-                    $util.base64.decode(d.epochStoragePublicKeySig, m.epochStoragePublicKeySig = $util.newBuffer($util.base64.length(d.epochStoragePublicKeySig)), 0);
+                    m.epochStoragePublicKeySig = $bytesFromBase64(d.epochStoragePublicKeySig);
                 else if (d.epochStoragePublicKeySig.length >= 0)
                     m.epochStoragePublicKeySig = d.epochStoragePublicKeySig;
             }
@@ -111829,7 +111835,7 @@ export const proto = $root.proto = (() => {
             }
             if (d.encryptionVersionSignature != null) {
                 if (typeof d.encryptionVersionSignature === "string")
-                    $util.base64.decode(d.encryptionVersionSignature, m.encryptionVersionSignature = $util.newBuffer($util.base64.length(d.encryptionVersionSignature)), 0);
+                    m.encryptionVersionSignature = $bytesFromBase64(d.encryptionVersionSignature);
                 else if (d.encryptionVersionSignature.length >= 0)
                     m.encryptionVersionSignature = d.encryptionVersionSignature;
             }
@@ -111838,25 +111844,25 @@ export const proto = $root.proto = (() => {
             }
             if (d.ocmfClientState != null) {
                 if (typeof d.ocmfClientState === "string")
-                    $util.base64.decode(d.ocmfClientState, m.ocmfClientState = $util.newBuffer($util.base64.length(d.ocmfClientState)), 0);
+                    m.ocmfClientState = $bytesFromBase64(d.ocmfClientState);
                 else if (d.ocmfClientState.length >= 0)
                     m.ocmfClientState = d.ocmfClientState;
             }
             if (d.epochStoragePrivateKey != null) {
                 if (typeof d.epochStoragePrivateKey === "string")
-                    $util.base64.decode(d.epochStoragePrivateKey, m.epochStoragePrivateKey = $util.newBuffer($util.base64.length(d.epochStoragePrivateKey)), 0);
+                    m.epochStoragePrivateKey = $bytesFromBase64(d.epochStoragePrivateKey);
                 else if (d.epochStoragePrivateKey.length >= 0)
                     m.epochStoragePrivateKey = d.epochStoragePrivateKey;
             }
             if (d.epochAuthPrivateKey != null) {
                 if (typeof d.epochAuthPrivateKey === "string")
-                    $util.base64.decode(d.epochAuthPrivateKey, m.epochAuthPrivateKey = $util.newBuffer($util.base64.length(d.epochAuthPrivateKey)), 0);
+                    m.epochAuthPrivateKey = $bytesFromBase64(d.epochAuthPrivateKey);
                 else if (d.epochAuthPrivateKey.length >= 0)
                     m.epochAuthPrivateKey = d.epochAuthPrivateKey;
             }
             if (d.deviceEpochHmac != null) {
                 if (typeof d.deviceEpochHmac === "string")
-                    $util.base64.decode(d.deviceEpochHmac, m.deviceEpochHmac = $util.newBuffer($util.base64.length(d.deviceEpochHmac)), 0);
+                    m.deviceEpochHmac = $bytesFromBase64(d.deviceEpochHmac);
                 else if (d.deviceEpochHmac.length >= 0)
                     m.deviceEpochHmac = d.deviceEpochHmac;
             }
@@ -112248,19 +112254,19 @@ export const proto = $root.proto = (() => {
             var m = new $root.proto.EncryptMessageInput();
             if (d.epochRootKey != null) {
                 if (typeof d.epochRootKey === "string")
-                    $util.base64.decode(d.epochRootKey, m.epochRootKey = $util.newBuffer($util.base64.length(d.epochRootKey)), 0);
+                    m.epochRootKey = $bytesFromBase64(d.epochRootKey);
                 else if (d.epochRootKey.length >= 0)
                     m.epochRootKey = d.epochRootKey;
             }
             if (d.mailboxRootKey != null) {
                 if (typeof d.mailboxRootKey === "string")
-                    $util.base64.decode(d.mailboxRootKey, m.mailboxRootKey = $util.newBuffer($util.base64.length(d.mailboxRootKey)), 0);
+                    m.mailboxRootKey = $bytesFromBase64(d.mailboxRootKey);
                 else if (d.mailboxRootKey.length >= 0)
                     m.mailboxRootKey = d.mailboxRootKey;
             }
             if (d.orfClientState != null) {
                 if (typeof d.orfClientState === "string")
-                    $util.base64.decode(d.orfClientState, m.orfClientState = $util.newBuffer($util.base64.length(d.orfClientState)), 0);
+                    m.orfClientState = $bytesFromBase64(d.orfClientState);
                 else if (d.orfClientState.length >= 0)
                     m.orfClientState = d.orfClientState;
             }
@@ -112312,7 +112318,7 @@ export const proto = $root.proto = (() => {
             }
             if (d.plaintextPayload != null) {
                 if (typeof d.plaintextPayload === "string")
-                    $util.base64.decode(d.plaintextPayload, m.plaintextPayload = $util.newBuffer($util.base64.length(d.plaintextPayload)), 0);
+                    m.plaintextPayload = $bytesFromBase64(d.plaintextPayload);
                 else if (d.plaintextPayload.length >= 0)
                     m.plaintextPayload = d.plaintextPayload;
             }
@@ -112640,13 +112646,13 @@ export const proto = $root.proto = (() => {
             var m = new $root.proto.EncryptMessageSuccess();
             if (d.encryptedProtobuf != null) {
                 if (typeof d.encryptedProtobuf === "string")
-                    $util.base64.decode(d.encryptedProtobuf, m.encryptedProtobuf = $util.newBuffer($util.base64.length(d.encryptedProtobuf)), 0);
+                    m.encryptedProtobuf = $bytesFromBase64(d.encryptedProtobuf);
                 else if (d.encryptedProtobuf.length >= 0)
                     m.encryptedProtobuf = d.encryptedProtobuf;
             }
             if (d.orfThreadId != null) {
                 if (typeof d.orfThreadId === "string")
-                    $util.base64.decode(d.orfThreadId, m.orfThreadId = $util.newBuffer($util.base64.length(d.orfThreadId)), 0);
+                    m.orfThreadId = $bytesFromBase64(d.orfThreadId);
                 else if (d.orfThreadId.length >= 0)
                     m.orfThreadId = d.orfThreadId;
             }
@@ -112829,25 +112835,25 @@ export const proto = $root.proto = (() => {
             var m = new $root.proto.EncryptedJoinRequestPayload();
             if (d.encryptedAnswers != null) {
                 if (typeof d.encryptedAnswers === "string")
-                    $util.base64.decode(d.encryptedAnswers, m.encryptedAnswers = $util.newBuffer($util.base64.length(d.encryptedAnswers)), 0);
+                    m.encryptedAnswers = $bytesFromBase64(d.encryptedAnswers);
                 else if (d.encryptedAnswers.length >= 0)
                     m.encryptedAnswers = d.encryptedAnswers;
             }
             if (d.encIv != null) {
                 if (typeof d.encIv === "string")
-                    $util.base64.decode(d.encIv, m.encIv = $util.newBuffer($util.base64.length(d.encIv)), 0);
+                    m.encIv = $bytesFromBase64(d.encIv);
                 else if (d.encIv.length >= 0)
                     m.encIv = d.encIv;
             }
             if (d.signalIdentityPublicKey != null) {
                 if (typeof d.signalIdentityPublicKey === "string")
-                    $util.base64.decode(d.signalIdentityPublicKey, m.signalIdentityPublicKey = $util.newBuffer($util.base64.length(d.signalIdentityPublicKey)), 0);
+                    m.signalIdentityPublicKey = $bytesFromBase64(d.signalIdentityPublicKey);
                 else if (d.signalIdentityPublicKey.length >= 0)
                     m.signalIdentityPublicKey = d.signalIdentityPublicKey;
             }
             if (d.kemCiphertext != null) {
                 if (typeof d.kemCiphertext === "string")
-                    $util.base64.decode(d.kemCiphertext, m.kemCiphertext = $util.newBuffer($util.base64.length(d.kemCiphertext)), 0);
+                    m.kemCiphertext = $bytesFromBase64(d.kemCiphertext);
                 else if (d.kemCiphertext.length >= 0)
                     m.kemCiphertext = d.kemCiphertext;
             }
@@ -113032,43 +113038,43 @@ export const proto = $root.proto = (() => {
             var m = new $root.proto.EncryptedSecretValuesOutput();
             if (d.encryptedDevicePrivateKey != null) {
                 if (typeof d.encryptedDevicePrivateKey === "string")
-                    $util.base64.decode(d.encryptedDevicePrivateKey, m.encryptedDevicePrivateKey = $util.newBuffer($util.base64.length(d.encryptedDevicePrivateKey)), 0);
+                    m.encryptedDevicePrivateKey = $bytesFromBase64(d.encryptedDevicePrivateKey);
                 else if (d.encryptedDevicePrivateKey.length >= 0)
                     m.encryptedDevicePrivateKey = d.encryptedDevicePrivateKey;
             }
             if (d.encryptedObliviousValidationTokenBlob != null) {
                 if (typeof d.encryptedObliviousValidationTokenBlob === "string")
-                    $util.base64.decode(d.encryptedObliviousValidationTokenBlob, m.encryptedObliviousValidationTokenBlob = $util.newBuffer($util.base64.length(d.encryptedObliviousValidationTokenBlob)), 0);
+                    m.encryptedObliviousValidationTokenBlob = $bytesFromBase64(d.encryptedObliviousValidationTokenBlob);
                 else if (d.encryptedObliviousValidationTokenBlob.length >= 0)
                     m.encryptedObliviousValidationTokenBlob = d.encryptedObliviousValidationTokenBlob;
             }
             if (d.encryptedEpochStoragePrivateKey != null) {
                 if (typeof d.encryptedEpochStoragePrivateKey === "string")
-                    $util.base64.decode(d.encryptedEpochStoragePrivateKey, m.encryptedEpochStoragePrivateKey = $util.newBuffer($util.base64.length(d.encryptedEpochStoragePrivateKey)), 0);
+                    m.encryptedEpochStoragePrivateKey = $bytesFromBase64(d.encryptedEpochStoragePrivateKey);
                 else if (d.encryptedEpochStoragePrivateKey.length >= 0)
                     m.encryptedEpochStoragePrivateKey = d.encryptedEpochStoragePrivateKey;
             }
             if (d.encryptedOcmfClientState != null) {
                 if (typeof d.encryptedOcmfClientState === "string")
-                    $util.base64.decode(d.encryptedOcmfClientState, m.encryptedOcmfClientState = $util.newBuffer($util.base64.length(d.encryptedOcmfClientState)), 0);
+                    m.encryptedOcmfClientState = $bytesFromBase64(d.encryptedOcmfClientState);
                 else if (d.encryptedOcmfClientState.length >= 0)
                     m.encryptedOcmfClientState = d.encryptedOcmfClientState;
             }
             if (d.encryptedMailboxRootKeyBlob != null) {
                 if (typeof d.encryptedMailboxRootKeyBlob === "string")
-                    $util.base64.decode(d.encryptedMailboxRootKeyBlob, m.encryptedMailboxRootKeyBlob = $util.newBuffer($util.base64.length(d.encryptedMailboxRootKeyBlob)), 0);
+                    m.encryptedMailboxRootKeyBlob = $bytesFromBase64(d.encryptedMailboxRootKeyBlob);
                 else if (d.encryptedMailboxRootKeyBlob.length >= 0)
                     m.encryptedMailboxRootKeyBlob = d.encryptedMailboxRootKeyBlob;
             }
             if (d.encryptedEpochAnonId != null) {
                 if (typeof d.encryptedEpochAnonId === "string")
-                    $util.base64.decode(d.encryptedEpochAnonId, m.encryptedEpochAnonId = $util.newBuffer($util.base64.length(d.encryptedEpochAnonId)), 0);
+                    m.encryptedEpochAnonId = $bytesFromBase64(d.encryptedEpochAnonId);
                 else if (d.encryptedEpochAnonId.length >= 0)
                     m.encryptedEpochAnonId = d.encryptedEpochAnonId;
             }
             if (d.encryptedEpochRootKey != null) {
                 if (typeof d.encryptedEpochRootKey === "string")
-                    $util.base64.decode(d.encryptedEpochRootKey, m.encryptedEpochRootKey = $util.newBuffer($util.base64.length(d.encryptedEpochRootKey)), 0);
+                    m.encryptedEpochRootKey = $bytesFromBase64(d.encryptedEpochRootKey);
                 else if (d.encryptedEpochRootKey.length >= 0)
                     m.encryptedEpochRootKey = d.encryptedEpochRootKey;
             }
@@ -113328,13 +113334,13 @@ export const proto = $root.proto = (() => {
             }
             if (d.epochRootKeyFingerprint != null) {
                 if (typeof d.epochRootKeyFingerprint === "string")
-                    $util.base64.decode(d.epochRootKeyFingerprint, m.epochRootKeyFingerprint = $util.newBuffer($util.base64.length(d.epochRootKeyFingerprint)), 0);
+                    m.epochRootKeyFingerprint = $bytesFromBase64(d.epochRootKeyFingerprint);
                 else if (d.epochRootKeyFingerprint.length >= 0)
                     m.epochRootKeyFingerprint = d.epochRootKeyFingerprint;
             }
             if (d.epochRootKey != null) {
                 if (typeof d.epochRootKey === "string")
-                    $util.base64.decode(d.epochRootKey, m.epochRootKey = $util.newBuffer($util.base64.length(d.epochRootKey)), 0);
+                    m.epochRootKey = $bytesFromBase64(d.epochRootKey);
                 else if (d.epochRootKey.length >= 0)
                     m.epochRootKey = d.epochRootKey;
             }
@@ -113493,7 +113499,7 @@ export const proto = $root.proto = (() => {
             }
             if (d.backwardEdge != null) {
                 if (typeof d.backwardEdge === "string")
-                    $util.base64.decode(d.backwardEdge, m.backwardEdge = $util.newBuffer($util.base64.length(d.backwardEdge)), 0);
+                    m.backwardEdge = $bytesFromBase64(d.backwardEdge);
                 else if (d.backwardEdge.length >= 0)
                     m.backwardEdge = d.backwardEdge;
             }
@@ -113768,7 +113774,7 @@ export const proto = $root.proto = (() => {
             }
             if (d.epochRootKey != null) {
                 if (typeof d.epochRootKey === "string")
-                    $util.base64.decode(d.epochRootKey, m.epochRootKey = $util.newBuffer($util.base64.length(d.epochRootKey)), 0);
+                    m.epochRootKey = $bytesFromBase64(d.epochRootKey);
                 else if (d.epochRootKey.length >= 0)
                     m.epochRootKey = d.epochRootKey;
             }
@@ -113894,7 +113900,7 @@ export const proto = $root.proto = (() => {
             }
             if (d.rootKey != null) {
                 if (typeof d.rootKey === "string")
-                    $util.base64.decode(d.rootKey, m.rootKey = $util.newBuffer($util.base64.length(d.rootKey)), 0);
+                    m.rootKey = $bytesFromBase64(d.rootKey);
                 else if (d.rootKey.length >= 0)
                     m.rootKey = d.rootKey;
             }
@@ -114009,13 +114015,13 @@ export const proto = $root.proto = (() => {
             var m = new $root.proto.ForwardEdgeInput();
             if (d.encryptedEntropy != null) {
                 if (typeof d.encryptedEntropy === "string")
-                    $util.base64.decode(d.encryptedEntropy, m.encryptedEntropy = $util.newBuffer($util.base64.length(d.encryptedEntropy)), 0);
+                    m.encryptedEntropy = $bytesFromBase64(d.encryptedEntropy);
                 else if (d.encryptedEntropy.length >= 0)
                     m.encryptedEntropy = d.encryptedEntropy;
             }
             if (d.authPublicKey != null) {
                 if (typeof d.authPublicKey === "string")
-                    $util.base64.decode(d.authPublicKey, m.authPublicKey = $util.newBuffer($util.base64.length(d.authPublicKey)), 0);
+                    m.authPublicKey = $bytesFromBase64(d.authPublicKey);
                 else if (d.authPublicKey.length >= 0)
                     m.authPublicKey = d.authPublicKey;
             }
@@ -114452,7 +114458,7 @@ export const proto = $root.proto = (() => {
             }
             if (d.deviceIdentityToken != null) {
                 if (typeof d.deviceIdentityToken === "string")
-                    $util.base64.decode(d.deviceIdentityToken, m.deviceIdentityToken = $util.newBuffer($util.base64.length(d.deviceIdentityToken)), 0);
+                    m.deviceIdentityToken = $bytesFromBase64(d.deviceIdentityToken);
                 else if (d.deviceIdentityToken.length >= 0)
                     m.deviceIdentityToken = d.deviceIdentityToken;
             }
@@ -114509,7 +114515,7 @@ export const proto = $root.proto = (() => {
             }
             if (d.teeClientRoutingSecret != null) {
                 if (typeof d.teeClientRoutingSecret === "string")
-                    $util.base64.decode(d.teeClientRoutingSecret, m.teeClientRoutingSecret = $util.newBuffer($util.base64.length(d.teeClientRoutingSecret)), 0);
+                    m.teeClientRoutingSecret = $bytesFromBase64(d.teeClientRoutingSecret);
                 else if (d.teeClientRoutingSecret.length >= 0)
                     m.teeClientRoutingSecret = d.teeClientRoutingSecret;
             }
@@ -114521,7 +114527,7 @@ export const proto = $root.proto = (() => {
             }
             if (d.messageSecret != null) {
                 if (typeof d.messageSecret === "string")
-                    $util.base64.decode(d.messageSecret, m.messageSecret = $util.newBuffer($util.base64.length(d.messageSecret)), 0);
+                    m.messageSecret = $bytesFromBase64(d.messageSecret);
                 else if (d.messageSecret.length >= 0)
                     m.messageSecret = d.messageSecret;
             }
@@ -114711,7 +114717,7 @@ export const proto = $root.proto = (() => {
             var m = new $root.proto.GenericRequest();
             if (d.requestData != null) {
                 if (typeof d.requestData === "string")
-                    $util.base64.decode(d.requestData, m.requestData = $util.newBuffer($util.base64.length(d.requestData)), 0);
+                    m.requestData = $bytesFromBase64(d.requestData);
                 else if (d.requestData.length >= 0)
                     m.requestData = d.requestData;
             }
@@ -116529,13 +116535,13 @@ export const proto = $root.proto = (() => {
             }
             if (d.messageSecret != null) {
                 if (typeof d.messageSecret === "string")
-                    $util.base64.decode(d.messageSecret, m.messageSecret = $util.newBuffer($util.base64.length(d.messageSecret)), 0);
+                    m.messageSecret = $bytesFromBase64(d.messageSecret);
                 else if (d.messageSecret.length >= 0)
                     m.messageSecret = d.messageSecret;
             }
             if (d.deviceIdentityToken != null) {
                 if (typeof d.deviceIdentityToken === "string")
-                    $util.base64.decode(d.deviceIdentityToken, m.deviceIdentityToken = $util.newBuffer($util.base64.length(d.deviceIdentityToken)), 0);
+                    m.deviceIdentityToken = $bytesFromBase64(d.deviceIdentityToken);
                 else if (d.deviceIdentityToken.length >= 0)
                     m.deviceIdentityToken = d.deviceIdentityToken;
             }
@@ -116821,7 +116827,7 @@ export const proto = $root.proto = (() => {
             }
             if (d.deviceIdentityToken != null) {
                 if (typeof d.deviceIdentityToken === "string")
-                    $util.base64.decode(d.deviceIdentityToken, m.deviceIdentityToken = $util.newBuffer($util.base64.length(d.deviceIdentityToken)), 0);
+                    m.deviceIdentityToken = $bytesFromBase64(d.deviceIdentityToken);
                 else if (d.deviceIdentityToken.length >= 0)
                     m.deviceIdentityToken = d.deviceIdentityToken;
             }
@@ -117454,13 +117460,13 @@ export const proto = $root.proto = (() => {
             var m = new $root.proto.MembershipFormPublicKeys();
             if (d.mlKemPublicKey != null) {
                 if (typeof d.mlKemPublicKey === "string")
-                    $util.base64.decode(d.mlKemPublicKey, m.mlKemPublicKey = $util.newBuffer($util.base64.length(d.mlKemPublicKey)), 0);
+                    m.mlKemPublicKey = $bytesFromBase64(d.mlKemPublicKey);
                 else if (d.mlKemPublicKey.length >= 0)
                     m.mlKemPublicKey = d.mlKemPublicKey;
             }
             if (d.x25519PublicKey != null) {
                 if (typeof d.x25519PublicKey === "string")
-                    $util.base64.decode(d.x25519PublicKey, m.x25519PublicKey = $util.newBuffer($util.base64.length(d.x25519PublicKey)), 0);
+                    m.x25519PublicKey = $bytesFromBase64(d.x25519PublicKey);
                 else if (d.x25519PublicKey.length >= 0)
                     m.x25519PublicKey = d.x25519PublicKey;
             }
@@ -117634,7 +117640,7 @@ export const proto = $root.proto = (() => {
             var m = new $root.proto.MetaBtProof();
             if (d.checkpoint != null) {
                 if (typeof d.checkpoint === "string")
-                    $util.base64.decode(d.checkpoint, m.checkpoint = $util.newBuffer($util.base64.length(d.checkpoint)), 0);
+                    m.checkpoint = $bytesFromBase64(d.checkpoint);
                 else if (d.checkpoint.length >= 0)
                     m.checkpoint = d.checkpoint;
             }
@@ -117671,13 +117677,13 @@ export const proto = $root.proto = (() => {
             }
             if (d.digest != null) {
                 if (typeof d.digest === "string")
-                    $util.base64.decode(d.digest, m.digest = $util.newBuffer($util.base64.length(d.digest)), 0);
+                    m.digest = $bytesFromBase64(d.digest);
                 else if (d.digest.length >= 0)
                     m.digest = d.digest;
             }
             if (d.aad != null) {
                 if (typeof d.aad === "string")
-                    $util.base64.decode(d.aad, m.aad = $util.newBuffer($util.base64.length(d.aad)), 0);
+                    m.aad = $bytesFromBase64(d.aad);
                 else if (d.aad.length >= 0)
                     m.aad = d.aad;
             }
@@ -117827,7 +117833,7 @@ export const proto = $root.proto = (() => {
             var m = new $root.proto.MetadataSnapshotRequest();
             if (d.historySync != null) {
                 if (typeof d.historySync === "string")
-                    $util.base64.decode(d.historySync, m.historySync = $util.newBuffer($util.base64.length(d.historySync)), 0);
+                    m.historySync = $bytesFromBase64(d.historySync);
                 else if (d.historySync.length >= 0)
                     m.historySync = d.historySync;
             }
@@ -118061,7 +118067,7 @@ export const proto = $root.proto = (() => {
             }
             if (d.sealedThreadId != null) {
                 if (typeof d.sealedThreadId === "string")
-                    $util.base64.decode(d.sealedThreadId, m.sealedThreadId = $util.newBuffer($util.base64.length(d.sealedThreadId)), 0);
+                    m.sealedThreadId = $bytesFromBase64(d.sealedThreadId);
                 else if (d.sealedThreadId.length >= 0)
                     m.sealedThreadId = d.sealedThreadId;
             }
@@ -118430,7 +118436,7 @@ export const proto = $root.proto = (() => {
             var m = new $root.proto.OrfThreadIdInput();
             if (d.orfClientState != null) {
                 if (typeof d.orfClientState === "string")
-                    $util.base64.decode(d.orfClientState, m.orfClientState = $util.newBuffer($util.base64.length(d.orfClientState)), 0);
+                    m.orfClientState = $bytesFromBase64(d.orfClientState);
                 else if (d.orfClientState.length >= 0)
                     m.orfClientState = d.orfClientState;
             }
@@ -118653,7 +118659,7 @@ export const proto = $root.proto = (() => {
             var m = new $root.proto.OrfThreadIdSuccess();
             if (d.orfThreadId != null) {
                 if (typeof d.orfThreadId === "string")
-                    $util.base64.decode(d.orfThreadId, m.orfThreadId = $util.newBuffer($util.base64.length(d.orfThreadId)), 0);
+                    m.orfThreadId = $bytesFromBase64(d.orfThreadId);
                 else if (d.orfThreadId.length >= 0)
                     m.orfThreadId = d.orfThreadId;
             }
@@ -119867,7 +119873,7 @@ export const proto = $root.proto = (() => {
             var m = new $root.proto.ParseCompanionTestMessageInput();
             if (d.plaintext != null) {
                 if (typeof d.plaintext === "string")
-                    $util.base64.decode(d.plaintext, m.plaintext = $util.newBuffer($util.base64.length(d.plaintext)), 0);
+                    m.plaintext = $bytesFromBase64(d.plaintext);
                 else if (d.plaintext.length >= 0)
                     m.plaintext = d.plaintext;
             }
@@ -120199,7 +120205,7 @@ export const proto = $root.proto = (() => {
             var m = new $root.proto.PersonalizationInfo();
             if (d.identityToken != null) {
                 if (typeof d.identityToken === "string")
-                    $util.base64.decode(d.identityToken, m.identityToken = $util.newBuffer($util.base64.length(d.identityToken)), 0);
+                    m.identityToken = $bytesFromBase64(d.identityToken);
                 else if (d.identityToken.length >= 0)
                     m.identityToken = d.identityToken;
             }
@@ -120762,25 +120768,25 @@ export const proto = $root.proto = (() => {
             }
             if (d.mailboxRootSalt != null) {
                 if (typeof d.mailboxRootSalt === "string")
-                    $util.base64.decode(d.mailboxRootSalt, m.mailboxRootSalt = $util.newBuffer($util.base64.length(d.mailboxRootSalt)), 0);
+                    m.mailboxRootSalt = $bytesFromBase64(d.mailboxRootSalt);
                 else if (d.mailboxRootSalt.length >= 0)
                     m.mailboxRootSalt = d.mailboxRootSalt;
             }
             if (d.orfRotationToken != null) {
                 if (typeof d.orfRotationToken === "string")
-                    $util.base64.decode(d.orfRotationToken, m.orfRotationToken = $util.newBuffer($util.base64.length(d.orfRotationToken)), 0);
+                    m.orfRotationToken = $bytesFromBase64(d.orfRotationToken);
                 else if (d.orfRotationToken.length >= 0)
                     m.orfRotationToken = d.orfRotationToken;
             }
             if (d.deviceEpochHmac != null) {
                 if (typeof d.deviceEpochHmac === "string")
-                    $util.base64.decode(d.deviceEpochHmac, m.deviceEpochHmac = $util.newBuffer($util.base64.length(d.deviceEpochHmac)), 0);
+                    m.deviceEpochHmac = $bytesFromBase64(d.deviceEpochHmac);
                 else if (d.deviceEpochHmac.length >= 0)
                     m.deviceEpochHmac = d.deviceEpochHmac;
             }
             if (d.epochRootKeyFingerprint != null) {
                 if (typeof d.epochRootKeyFingerprint === "string")
-                    $util.base64.decode(d.epochRootKeyFingerprint, m.epochRootKeyFingerprint = $util.newBuffer($util.base64.length(d.epochRootKeyFingerprint)), 0);
+                    m.epochRootKeyFingerprint = $bytesFromBase64(d.epochRootKeyFingerprint);
                 else if (d.epochRootKeyFingerprint.length >= 0)
                     m.epochRootKeyFingerprint = d.epochRootKeyFingerprint;
             }
@@ -120794,7 +120800,7 @@ export const proto = $root.proto = (() => {
             }
             if (d.encryptionVersionSignature != null) {
                 if (typeof d.encryptionVersionSignature === "string")
-                    $util.base64.decode(d.encryptionVersionSignature, m.encryptionVersionSignature = $util.newBuffer($util.base64.length(d.encryptionVersionSignature)), 0);
+                    m.encryptionVersionSignature = $bytesFromBase64(d.encryptionVersionSignature);
                 else if (d.encryptionVersionSignature.length >= 0)
                     m.encryptionVersionSignature = d.encryptionVersionSignature;
             }
@@ -120999,13 +121005,13 @@ export const proto = $root.proto = (() => {
             var m = new $root.proto.PrepareAddPeerDeviceInput();
             if (d.advSecret != null) {
                 if (typeof d.advSecret === "string")
-                    $util.base64.decode(d.advSecret, m.advSecret = $util.newBuffer($util.base64.length(d.advSecret)), 0);
+                    m.advSecret = $bytesFromBase64(d.advSecret);
                 else if (d.advSecret.length >= 0)
                     m.advSecret = d.advSecret;
             }
             if (d.sealedPayload != null) {
                 if (typeof d.sealedPayload === "string")
-                    $util.base64.decode(d.sealedPayload, m.sealedPayload = $util.newBuffer($util.base64.length(d.sealedPayload)), 0);
+                    m.sealedPayload = $bytesFromBase64(d.sealedPayload);
                 else if (d.sealedPayload.length >= 0)
                     m.sealedPayload = d.sealedPayload;
             }
@@ -121031,7 +121037,7 @@ export const proto = $root.proto = (() => {
             }
             if (d.companionIdentityPub != null) {
                 if (typeof d.companionIdentityPub === "string")
-                    $util.base64.decode(d.companionIdentityPub, m.companionIdentityPub = $util.newBuffer($util.base64.length(d.companionIdentityPub)), 0);
+                    m.companionIdentityPub = $bytesFromBase64(d.companionIdentityPub);
                 else if (d.companionIdentityPub.length >= 0)
                     m.companionIdentityPub = d.companionIdentityPub;
             }
@@ -121365,7 +121371,7 @@ export const proto = $root.proto = (() => {
             }
             if (d.companionDeviceBinding != null) {
                 if (typeof d.companionDeviceBinding === "string")
-                    $util.base64.decode(d.companionDeviceBinding, m.companionDeviceBinding = $util.newBuffer($util.base64.length(d.companionDeviceBinding)), 0);
+                    m.companionDeviceBinding = $bytesFromBase64(d.companionDeviceBinding);
                 else if (d.companionDeviceBinding.length >= 0)
                     m.companionDeviceBinding = d.companionDeviceBinding;
             }
@@ -121381,13 +121387,13 @@ export const proto = $root.proto = (() => {
             }
             if (d.identityBindingBlob != null) {
                 if (typeof d.identityBindingBlob === "string")
-                    $util.base64.decode(d.identityBindingBlob, m.identityBindingBlob = $util.newBuffer($util.base64.length(d.identityBindingBlob)), 0);
+                    m.identityBindingBlob = $bytesFromBase64(d.identityBindingBlob);
                 else if (d.identityBindingBlob.length >= 0)
                     m.identityBindingBlob = d.identityBindingBlob;
             }
             if (d.bindingSigByLabyrinthDevice != null) {
                 if (typeof d.bindingSigByLabyrinthDevice === "string")
-                    $util.base64.decode(d.bindingSigByLabyrinthDevice, m.bindingSigByLabyrinthDevice = $util.newBuffer($util.base64.length(d.bindingSigByLabyrinthDevice)), 0);
+                    m.bindingSigByLabyrinthDevice = $bytesFromBase64(d.bindingSigByLabyrinthDevice);
                 else if (d.bindingSigByLabyrinthDevice.length >= 0)
                     m.bindingSigByLabyrinthDevice = d.bindingSigByLabyrinthDevice;
             }
@@ -121528,13 +121534,13 @@ export const proto = $root.proto = (() => {
             var m = new $root.proto.PrimaryPayload();
             if (d.primaryEphemeralIdentity != null) {
                 if (typeof d.primaryEphemeralIdentity === "string")
-                    $util.base64.decode(d.primaryEphemeralIdentity, m.primaryEphemeralIdentity = $util.newBuffer($util.base64.length(d.primaryEphemeralIdentity)), 0);
+                    m.primaryEphemeralIdentity = $bytesFromBase64(d.primaryEphemeralIdentity);
                 else if (d.primaryEphemeralIdentity.length >= 0)
                     m.primaryEphemeralIdentity = d.primaryEphemeralIdentity;
             }
             if (d.shortcakeMessage2 != null) {
                 if (typeof d.shortcakeMessage2 === "string")
-                    $util.base64.decode(d.shortcakeMessage2, m.shortcakeMessage2 = $util.newBuffer($util.base64.length(d.shortcakeMessage2)), 0);
+                    m.shortcakeMessage2 = $bytesFromBase64(d.shortcakeMessage2);
                 else if (d.shortcakeMessage2.length >= 0)
                     m.shortcakeMessage2 = d.shortcakeMessage2;
             }
@@ -121803,7 +121809,7 @@ export const proto = $root.proto = (() => {
             var m = new $root.proto.RotateEpochInput();
             if (d.currentEpochRootKey != null) {
                 if (typeof d.currentEpochRootKey === "string")
-                    $util.base64.decode(d.currentEpochRootKey, m.currentEpochRootKey = $util.newBuffer($util.base64.length(d.currentEpochRootKey)), 0);
+                    m.currentEpochRootKey = $bytesFromBase64(d.currentEpochRootKey);
                 else if (d.currentEpochRootKey.length >= 0)
                     m.currentEpochRootKey = d.currentEpochRootKey;
             }
@@ -121822,7 +121828,7 @@ export const proto = $root.proto = (() => {
             }
             if (d.epochStorageAuthPrivateKey != null) {
                 if (typeof d.epochStorageAuthPrivateKey === "string")
-                    $util.base64.decode(d.epochStorageAuthPrivateKey, m.epochStorageAuthPrivateKey = $util.newBuffer($util.base64.length(d.epochStorageAuthPrivateKey)), 0);
+                    m.epochStorageAuthPrivateKey = $bytesFromBase64(d.epochStorageAuthPrivateKey);
                 else if (d.epochStorageAuthPrivateKey.length >= 0)
                     m.epochStorageAuthPrivateKey = d.epochStorageAuthPrivateKey;
             }
@@ -121991,13 +121997,13 @@ export const proto = $root.proto = (() => {
             }
             if (d.encryptedEpochKey != null) {
                 if (typeof d.encryptedEpochKey === "string")
-                    $util.base64.decode(d.encryptedEpochKey, m.encryptedEpochKey = $util.newBuffer($util.base64.length(d.encryptedEpochKey)), 0);
+                    m.encryptedEpochKey = $bytesFromBase64(d.encryptedEpochKey);
                 else if (d.encryptedEpochKey.length >= 0)
                     m.encryptedEpochKey = d.encryptedEpochKey;
             }
             if (d.deviceEpochHmac != null) {
                 if (typeof d.deviceEpochHmac === "string")
-                    $util.base64.decode(d.deviceEpochHmac, m.deviceEpochHmac = $util.newBuffer($util.base64.length(d.deviceEpochHmac)), 0);
+                    m.deviceEpochHmac = $bytesFromBase64(d.deviceEpochHmac);
                 else if (d.deviceEpochHmac.length >= 0)
                     m.deviceEpochHmac = d.deviceEpochHmac;
             }
@@ -122166,25 +122172,25 @@ export const proto = $root.proto = (() => {
             }
             if (d.epochStoragePublicKey != null) {
                 if (typeof d.epochStoragePublicKey === "string")
-                    $util.base64.decode(d.epochStoragePublicKey, m.epochStoragePublicKey = $util.newBuffer($util.base64.length(d.epochStoragePublicKey)), 0);
+                    m.epochStoragePublicKey = $bytesFromBase64(d.epochStoragePublicKey);
                 else if (d.epochStoragePublicKey.length >= 0)
                     m.epochStoragePublicKey = d.epochStoragePublicKey;
             }
             if (d.devicePublicKey != null) {
                 if (typeof d.devicePublicKey === "string")
-                    $util.base64.decode(d.devicePublicKey, m.devicePublicKey = $util.newBuffer($util.base64.length(d.devicePublicKey)), 0);
+                    m.devicePublicKey = $bytesFromBase64(d.devicePublicKey);
                 else if (d.devicePublicKey.length >= 0)
                     m.devicePublicKey = d.devicePublicKey;
             }
             if (d.prevDeviceEpochHmac != null) {
                 if (typeof d.prevDeviceEpochHmac === "string")
-                    $util.base64.decode(d.prevDeviceEpochHmac, m.prevDeviceEpochHmac = $util.newBuffer($util.base64.length(d.prevDeviceEpochHmac)), 0);
+                    m.prevDeviceEpochHmac = $bytesFromBase64(d.prevDeviceEpochHmac);
                 else if (d.prevDeviceEpochHmac.length >= 0)
                     m.prevDeviceEpochHmac = d.prevDeviceEpochHmac;
             }
             if (d.epochStoragePublicKeySig != null) {
                 if (typeof d.epochStoragePublicKeySig === "string")
-                    $util.base64.decode(d.epochStoragePublicKeySig, m.epochStoragePublicKeySig = $util.newBuffer($util.base64.length(d.epochStoragePublicKeySig)), 0);
+                    m.epochStoragePublicKeySig = $bytesFromBase64(d.epochStoragePublicKeySig);
                 else if (d.epochStoragePublicKeySig.length >= 0)
                     m.epochStoragePublicKeySig = d.epochStoragePublicKeySig;
             }
@@ -122469,7 +122475,7 @@ export const proto = $root.proto = (() => {
             var m = new $root.proto.RotateEpochSuccess();
             if (d.newEpochRootKey != null) {
                 if (typeof d.newEpochRootKey === "string")
-                    $util.base64.decode(d.newEpochRootKey, m.newEpochRootKey = $util.newBuffer($util.base64.length(d.newEpochRootKey)), 0);
+                    m.newEpochRootKey = $bytesFromBase64(d.newEpochRootKey);
                 else if (d.newEpochRootKey.length >= 0)
                     m.newEpochRootKey = d.newEpochRootKey;
             }
@@ -122493,7 +122499,7 @@ export const proto = $root.proto = (() => {
             }
             if (d.epochRootKeyFingerprint != null) {
                 if (typeof d.epochRootKeyFingerprint === "string")
-                    $util.base64.decode(d.epochRootKeyFingerprint, m.epochRootKeyFingerprint = $util.newBuffer($util.base64.length(d.epochRootKeyFingerprint)), 0);
+                    m.epochRootKeyFingerprint = $bytesFromBase64(d.epochRootKeyFingerprint);
                 else if (d.epochRootKeyFingerprint.length >= 0)
                     m.epochRootKeyFingerprint = d.epochRootKeyFingerprint;
             }
@@ -122651,7 +122657,7 @@ export const proto = $root.proto = (() => {
             var m = new $root.proto.SealThreadIdInput();
             if (d.epochRootKey != null) {
                 if (typeof d.epochRootKey === "string")
-                    $util.base64.decode(d.epochRootKey, m.epochRootKey = $util.newBuffer($util.base64.length(d.epochRootKey)), 0);
+                    m.epochRootKey = $bytesFromBase64(d.epochRootKey);
                 else if (d.epochRootKey.length >= 0)
                     m.epochRootKey = d.epochRootKey;
             }
@@ -122900,7 +122906,7 @@ export const proto = $root.proto = (() => {
             var m = new $root.proto.SealThreadIdSuccess();
             if (d.sealedThreadId != null) {
                 if (typeof d.sealedThreadId === "string")
-                    $util.base64.decode(d.sealedThreadId, m.sealedThreadId = $util.newBuffer($util.base64.length(d.sealedThreadId)), 0);
+                    m.sealedThreadId = $bytesFromBase64(d.sealedThreadId);
                 else if (d.sealedThreadId.length >= 0)
                     m.sealedThreadId = d.sealedThreadId;
             }
@@ -123067,7 +123073,7 @@ export const proto = $root.proto = (() => {
             }
             if (d.digest != null) {
                 if (typeof d.digest === "string")
-                    $util.base64.decode(d.digest, m.digest = $util.newBuffer($util.base64.length(d.digest)), 0);
+                    m.digest = $bytesFromBase64(d.digest);
                 else if (d.digest.length >= 0)
                     m.digest = d.digest;
             }
@@ -123229,7 +123235,7 @@ export const proto = $root.proto = (() => {
             }
             if (d.signature != null) {
                 if (typeof d.signature === "string")
-                    $util.base64.decode(d.signature, m.signature = $util.newBuffer($util.base64.length(d.signature)), 0);
+                    m.signature = $bytesFromBase64(d.signature);
                 else if (d.signature.length >= 0)
                     m.signature = d.signature;
             }
@@ -123238,7 +123244,7 @@ export const proto = $root.proto = (() => {
             }
             if (d.serializedMessage != null) {
                 if (typeof d.serializedMessage === "string")
-                    $util.base64.decode(d.serializedMessage, m.serializedMessage = $util.newBuffer($util.base64.length(d.serializedMessage)), 0);
+                    m.serializedMessage = $bytesFromBase64(d.serializedMessage);
                 else if (d.serializedMessage.length >= 0)
                     m.serializedMessage = d.serializedMessage;
             }
@@ -124643,7 +124649,7 @@ export const proto = $root.proto = (() => {
             }
             if (d.fileSha256 != null) {
                 if (typeof d.fileSha256 === "string")
-                    $util.base64.decode(d.fileSha256, m.fileSha256 = $util.newBuffer($util.base64.length(d.fileSha256)), 0);
+                    m.fileSha256 = $bytesFromBase64(d.fileSha256);
                 else if (d.fileSha256.length >= 0)
                     m.fileSha256 = d.fileSha256;
             }
@@ -124659,7 +124665,7 @@ export const proto = $root.proto = (() => {
             }
             if (d.fileEncSha256 != null) {
                 if (typeof d.fileEncSha256 === "string")
-                    $util.base64.decode(d.fileEncSha256, m.fileEncSha256 = $util.newBuffer($util.base64.length(d.fileEncSha256)), 0);
+                    m.fileEncSha256 = $bytesFromBase64(d.fileEncSha256);
                 else if (d.fileEncSha256.length >= 0)
                     m.fileEncSha256 = d.fileEncSha256;
             }
@@ -124668,7 +124674,7 @@ export const proto = $root.proto = (() => {
             }
             if (d.mediaKey != null) {
                 if (typeof d.mediaKey === "string")
-                    $util.base64.decode(d.mediaKey, m.mediaKey = $util.newBuffer($util.base64.length(d.mediaKey)), 0);
+                    m.mediaKey = $bytesFromBase64(d.mediaKey);
                 else if (d.mediaKey.length >= 0)
                     m.mediaKey = d.mediaKey;
             }
@@ -124684,7 +124690,7 @@ export const proto = $root.proto = (() => {
             }
             if (d.mediaDigest != null) {
                 if (typeof d.mediaDigest === "string")
-                    $util.base64.decode(d.mediaDigest, m.mediaDigest = $util.newBuffer($util.base64.length(d.mediaDigest)), 0);
+                    m.mediaDigest = $bytesFromBase64(d.mediaDigest);
                 else if (d.mediaDigest.length >= 0)
                     m.mediaDigest = d.mediaDigest;
             }
@@ -125093,19 +125099,19 @@ export const proto = $root.proto = (() => {
             var m = new $root.proto.TEEFetchPrekeyBundleResponse();
             if (d.identityKey != null) {
                 if (typeof d.identityKey === "string")
-                    $util.base64.decode(d.identityKey, m.identityKey = $util.newBuffer($util.base64.length(d.identityKey)), 0);
+                    m.identityKey = $bytesFromBase64(d.identityKey);
                 else if (d.identityKey.length >= 0)
                     m.identityKey = d.identityKey;
             }
             if (d.signedPrekeyPublic != null) {
                 if (typeof d.signedPrekeyPublic === "string")
-                    $util.base64.decode(d.signedPrekeyPublic, m.signedPrekeyPublic = $util.newBuffer($util.base64.length(d.signedPrekeyPublic)), 0);
+                    m.signedPrekeyPublic = $bytesFromBase64(d.signedPrekeyPublic);
                 else if (d.signedPrekeyPublic.length >= 0)
                     m.signedPrekeyPublic = d.signedPrekeyPublic;
             }
             if (d.signedPrekeySignature != null) {
                 if (typeof d.signedPrekeySignature === "string")
-                    $util.base64.decode(d.signedPrekeySignature, m.signedPrekeySignature = $util.newBuffer($util.base64.length(d.signedPrekeySignature)), 0);
+                    m.signedPrekeySignature = $bytesFromBase64(d.signedPrekeySignature);
                 else if (d.signedPrekeySignature.length >= 0)
                     m.signedPrekeySignature = d.signedPrekeySignature;
             }
@@ -125126,13 +125132,13 @@ export const proto = $root.proto = (() => {
             }
             if (d.kyberPrekeyPublic != null) {
                 if (typeof d.kyberPrekeyPublic === "string")
-                    $util.base64.decode(d.kyberPrekeyPublic, m.kyberPrekeyPublic = $util.newBuffer($util.base64.length(d.kyberPrekeyPublic)), 0);
+                    m.kyberPrekeyPublic = $bytesFromBase64(d.kyberPrekeyPublic);
                 else if (d.kyberPrekeyPublic.length >= 0)
                     m.kyberPrekeyPublic = d.kyberPrekeyPublic;
             }
             if (d.kyberPrekeySignature != null) {
                 if (typeof d.kyberPrekeySignature === "string")
-                    $util.base64.decode(d.kyberPrekeySignature, m.kyberPrekeySignature = $util.newBuffer($util.base64.length(d.kyberPrekeySignature)), 0);
+                    m.kyberPrekeySignature = $bytesFromBase64(d.kyberPrekeySignature);
                 else if (d.kyberPrekeySignature.length >= 0)
                     m.kyberPrekeySignature = d.kyberPrekeySignature;
             }
@@ -125478,7 +125484,7 @@ export const proto = $root.proto = (() => {
             var m = new $root.proto.TEELabyrinthReadBundle();
             if (d.graphqlAccessToken != null) {
                 if (typeof d.graphqlAccessToken === "string")
-                    $util.base64.decode(d.graphqlAccessToken, m.graphqlAccessToken = $util.newBuffer($util.base64.length(d.graphqlAccessToken)), 0);
+                    m.graphqlAccessToken = $bytesFromBase64(d.graphqlAccessToken);
                 else if (d.graphqlAccessToken.length >= 0)
                     m.graphqlAccessToken = d.graphqlAccessToken;
             }
@@ -125514,7 +125520,7 @@ export const proto = $root.proto = (() => {
             }
             if (d.orfClientKey != null) {
                 if (typeof d.orfClientKey === "string")
-                    $util.base64.decode(d.orfClientKey, m.orfClientKey = $util.newBuffer($util.base64.length(d.orfClientKey)), 0);
+                    m.orfClientKey = $bytesFromBase64(d.orfClientKey);
                 else if (d.orfClientKey.length >= 0)
                     m.orfClientKey = d.orfClientKey;
             }
@@ -125530,7 +125536,7 @@ export const proto = $root.proto = (() => {
             }
             if (d.initialEpochRootKey != null) {
                 if (typeof d.initialEpochRootKey === "string")
-                    $util.base64.decode(d.initialEpochRootKey, m.initialEpochRootKey = $util.newBuffer($util.base64.length(d.initialEpochRootKey)), 0);
+                    m.initialEpochRootKey = $bytesFromBase64(d.initialEpochRootKey);
                 else if (d.initialEpochRootKey.length >= 0)
                     m.initialEpochRootKey = d.initialEpochRootKey;
             }
@@ -125709,7 +125715,7 @@ export const proto = $root.proto = (() => {
             }
             if (d.orfThreadId != null) {
                 if (typeof d.orfThreadId === "string")
-                    $util.base64.decode(d.orfThreadId, m.orfThreadId = $util.newBuffer($util.base64.length(d.orfThreadId)), 0);
+                    m.orfThreadId = $bytesFromBase64(d.orfThreadId);
                 else if (d.orfThreadId.length >= 0)
                     m.orfThreadId = d.orfThreadId;
             }
@@ -125891,19 +125897,19 @@ export const proto = $root.proto = (() => {
             }
             if (d.data != null) {
                 if (typeof d.data === "string")
-                    $util.base64.decode(d.data, m.data = $util.newBuffer($util.base64.length(d.data)), 0);
+                    m.data = $bytesFromBase64(d.data);
                 else if (d.data.length >= 0)
                     m.data = d.data;
             }
             if (d.mediaDigest != null) {
                 if (typeof d.mediaDigest === "string")
-                    $util.base64.decode(d.mediaDigest, m.mediaDigest = $util.newBuffer($util.base64.length(d.mediaDigest)), 0);
+                    m.mediaDigest = $bytesFromBase64(d.mediaDigest);
                 else if (d.mediaDigest.length >= 0)
                     m.mediaDigest = d.mediaDigest;
             }
             if (d.fileSha256 != null) {
                 if (typeof d.fileSha256 === "string")
-                    $util.base64.decode(d.fileSha256, m.fileSha256 = $util.newBuffer($util.base64.length(d.fileSha256)), 0);
+                    m.fileSha256 = $bytesFromBase64(d.fileSha256);
                 else if (d.fileSha256.length >= 0)
                     m.fileSha256 = d.fileSha256;
             }
@@ -126347,7 +126353,7 @@ export const proto = $root.proto = (() => {
             }
             if (d.e2EMessage != null) {
                 if (typeof d.e2EMessage === "string")
-                    $util.base64.decode(d.e2EMessage, m.e2EMessage = $util.newBuffer($util.base64.length(d.e2EMessage)), 0);
+                    m.e2EMessage = $bytesFromBase64(d.e2EMessage);
                 else if (d.e2EMessage.length >= 0)
                     m.e2EMessage = d.e2EMessage;
             }
@@ -126359,7 +126365,7 @@ export const proto = $root.proto = (() => {
             }
             if (d.senderPrimaryIk != null) {
                 if (typeof d.senderPrimaryIk === "string")
-                    $util.base64.decode(d.senderPrimaryIk, m.senderPrimaryIk = $util.newBuffer($util.base64.length(d.senderPrimaryIk)), 0);
+                    m.senderPrimaryIk = $bytesFromBase64(d.senderPrimaryIk);
                 else if (d.senderPrimaryIk.length >= 0)
                     m.senderPrimaryIk = d.senderPrimaryIk;
             }
@@ -126883,13 +126889,13 @@ export const proto = $root.proto = (() => {
             var m = new $root.proto.TEEPrefixCacheContext();
             if (d.cacheSalt != null) {
                 if (typeof d.cacheSalt === "string")
-                    $util.base64.decode(d.cacheSalt, m.cacheSalt = $util.newBuffer($util.base64.length(d.cacheSalt)), 0);
+                    m.cacheSalt = $bytesFromBase64(d.cacheSalt);
                 else if (d.cacheSalt.length >= 0)
                     m.cacheSalt = d.cacheSalt;
             }
             if (d.routingKey != null) {
                 if (typeof d.routingKey === "string")
-                    $util.base64.decode(d.routingKey, m.routingKey = $util.newBuffer($util.base64.length(d.routingKey)), 0);
+                    m.routingKey = $bytesFromBase64(d.routingKey);
                 else if (d.routingKey.length >= 0)
                     m.routingKey = d.routingKey;
             }
@@ -127485,7 +127491,7 @@ export const proto = $root.proto = (() => {
             var m = new $root.proto.TEERequestKVStorageKeys();
             if (d.miStoreEncKey != null) {
                 if (typeof d.miStoreEncKey === "string")
-                    $util.base64.decode(d.miStoreEncKey, m.miStoreEncKey = $util.newBuffer($util.base64.length(d.miStoreEncKey)), 0);
+                    m.miStoreEncKey = $bytesFromBase64(d.miStoreEncKey);
                 else if (d.miStoreEncKey.length >= 0)
                     m.miStoreEncKey = d.miStoreEncKey;
             }
@@ -127745,7 +127751,7 @@ export const proto = $root.proto = (() => {
             }
             if (d.serializedClientPolicy != null) {
                 if (typeof d.serializedClientPolicy === "string")
-                    $util.base64.decode(d.serializedClientPolicy, m.serializedClientPolicy = $util.newBuffer($util.base64.length(d.serializedClientPolicy)), 0);
+                    m.serializedClientPolicy = $bytesFromBase64(d.serializedClientPolicy);
                 else if (d.serializedClientPolicy.length >= 0)
                     m.serializedClientPolicy = d.serializedClientPolicy;
             }
@@ -128790,7 +128796,7 @@ export const proto = $root.proto = (() => {
             }
             if (d.pkmsg != null) {
                 if (typeof d.pkmsg === "string")
-                    $util.base64.decode(d.pkmsg, m.pkmsg = $util.newBuffer($util.base64.length(d.pkmsg)), 0);
+                    m.pkmsg = $bytesFromBase64(d.pkmsg);
                 else if (d.pkmsg.length >= 0)
                     m.pkmsg = d.pkmsg;
             }
@@ -129165,7 +129171,7 @@ export const proto = $root.proto = (() => {
             }
             if (d.senderPrimaryIk != null) {
                 if (typeof d.senderPrimaryIk === "string")
-                    $util.base64.decode(d.senderPrimaryIk, m.senderPrimaryIk = $util.newBuffer($util.base64.length(d.senderPrimaryIk)), 0);
+                    m.senderPrimaryIk = $bytesFromBase64(d.senderPrimaryIk);
                 else if (d.senderPrimaryIk.length >= 0)
                     m.senderPrimaryIk = d.senderPrimaryIk;
             }
@@ -130057,7 +130063,7 @@ export const proto = $root.proto = (() => {
             }
             if (d.agentStateRootKey != null) {
                 if (typeof d.agentStateRootKey === "string")
-                    $util.base64.decode(d.agentStateRootKey, m.agentStateRootKey = $util.newBuffer($util.base64.length(d.agentStateRootKey)), 0);
+                    m.agentStateRootKey = $bytesFromBase64(d.agentStateRootKey);
                 else if (d.agentStateRootKey.length >= 0)
                     m.agentStateRootKey = d.agentStateRootKey;
             }
@@ -131177,7 +131183,7 @@ export const proto = $root.proto = (() => {
             }
             if (d.digest != null) {
                 if (typeof d.digest === "string")
-                    $util.base64.decode(d.digest, m.digest = $util.newBuffer($util.base64.length(d.digest)), 0);
+                    m.digest = $bytesFromBase64(d.digest);
                 else if (d.digest.length >= 0)
                     m.digest = d.digest;
             }
@@ -131653,7 +131659,7 @@ export const proto = $root.proto = (() => {
             }
             if (d.userRootKey != null) {
                 if (typeof d.userRootKey === "string")
-                    $util.base64.decode(d.userRootKey, m.userRootKey = $util.newBuffer($util.base64.length(d.userRootKey)), 0);
+                    m.userRootKey = $bytesFromBase64(d.userRootKey);
                 else if (d.userRootKey.length >= 0)
                     m.userRootKey = d.userRootKey;
             }
@@ -132359,37 +132365,37 @@ export const proto = $root.proto = (() => {
             var m = new $root.proto.VirtualDeviceOutput();
             if (d.vdId != null) {
                 if (typeof d.vdId === "string")
-                    $util.base64.decode(d.vdId, m.vdId = $util.newBuffer($util.base64.length(d.vdId)), 0);
+                    m.vdId = $bytesFromBase64(d.vdId);
                 else if (d.vdId.length >= 0)
                     m.vdId = d.vdId;
             }
             if (d.vdPublicKey != null) {
                 if (typeof d.vdPublicKey === "string")
-                    $util.base64.decode(d.vdPublicKey, m.vdPublicKey = $util.newBuffer($util.base64.length(d.vdPublicKey)), 0);
+                    m.vdPublicKey = $bytesFromBase64(d.vdPublicKey);
                 else if (d.vdPublicKey.length >= 0)
                     m.vdPublicKey = d.vdPublicKey;
             }
             if (d.vdEpochStoragePublicKey != null) {
                 if (typeof d.vdEpochStoragePublicKey === "string")
-                    $util.base64.decode(d.vdEpochStoragePublicKey, m.vdEpochStoragePublicKey = $util.newBuffer($util.base64.length(d.vdEpochStoragePublicKey)), 0);
+                    m.vdEpochStoragePublicKey = $bytesFromBase64(d.vdEpochStoragePublicKey);
                 else if (d.vdEpochStoragePublicKey.length >= 0)
                     m.vdEpochStoragePublicKey = d.vdEpochStoragePublicKey;
             }
             if (d.vdEpochStoragePublicKeySig != null) {
                 if (typeof d.vdEpochStoragePublicKeySig === "string")
-                    $util.base64.decode(d.vdEpochStoragePublicKeySig, m.vdEpochStoragePublicKeySig = $util.newBuffer($util.base64.length(d.vdEpochStoragePublicKeySig)), 0);
+                    m.vdEpochStoragePublicKeySig = $bytesFromBase64(d.vdEpochStoragePublicKeySig);
                 else if (d.vdEpochStoragePublicKeySig.length >= 0)
                     m.vdEpochStoragePublicKeySig = d.vdEpochStoragePublicKeySig;
             }
             if (d.ocmfRotationToken != null) {
                 if (typeof d.ocmfRotationToken === "string")
-                    $util.base64.decode(d.ocmfRotationToken, m.ocmfRotationToken = $util.newBuffer($util.base64.length(d.ocmfRotationToken)), 0);
+                    m.ocmfRotationToken = $bytesFromBase64(d.ocmfRotationToken);
                 else if (d.ocmfRotationToken.length >= 0)
                     m.ocmfRotationToken = d.ocmfRotationToken;
             }
             if (d.deviceEpochHmac != null) {
                 if (typeof d.deviceEpochHmac === "string")
-                    $util.base64.decode(d.deviceEpochHmac, m.deviceEpochHmac = $util.newBuffer($util.base64.length(d.deviceEpochHmac)), 0);
+                    m.deviceEpochHmac = $bytesFromBase64(d.deviceEpochHmac);
                 else if (d.deviceEpochHmac.length >= 0)
                     m.deviceEpochHmac = d.deviceEpochHmac;
             }
@@ -132522,7 +132528,7 @@ export const proto = $root.proto = (() => {
             var m = new $root.proto.VoiceSessionRequest();
             if (d.requestBytes != null) {
                 if (typeof d.requestBytes === "string")
-                    $util.base64.decode(d.requestBytes, m.requestBytes = $util.newBuffer($util.base64.length(d.requestBytes)), 0);
+                    m.requestBytes = $bytesFromBase64(d.requestBytes);
                 else if (d.requestBytes.length >= 0)
                     m.requestBytes = d.requestBytes;
             }
@@ -132620,7 +132626,7 @@ export const proto = $root.proto = (() => {
             var m = new $root.proto.VoiceSessionResponse();
             if (d.responseBytes != null) {
                 if (typeof d.responseBytes === "string")
-                    $util.base64.decode(d.responseBytes, m.responseBytes = $util.newBuffer($util.base64.length(d.responseBytes)), 0);
+                    m.responseBytes = $bytesFromBase64(d.responseBytes);
                 else if (d.responseBytes.length >= 0)
                     m.responseBytes = d.responseBytes;
             }
@@ -132937,7 +132943,7 @@ export const proto = $root.proto = (() => {
             var m = new $root.proto.WAMessage();
             if (d.webMessageInfo != null) {
                 if (typeof d.webMessageInfo === "string")
-                    $util.base64.decode(d.webMessageInfo, m.webMessageInfo = $util.newBuffer($util.base64.length(d.webMessageInfo)), 0);
+                    m.webMessageInfo = $bytesFromBase64(d.webMessageInfo);
                 else if (d.webMessageInfo.length >= 0)
                     m.webMessageInfo = d.webMessageInfo;
             }
@@ -133222,7 +133228,7 @@ export const proto = $root.proto = (() => {
             }
             if (d.mediaDigest != null) {
                 if (typeof d.mediaDigest === "string")
-                    $util.base64.decode(d.mediaDigest, m.mediaDigest = $util.newBuffer($util.base64.length(d.mediaDigest)), 0);
+                    m.mediaDigest = $bytesFromBase64(d.mediaDigest);
                 else if (d.mediaDigest.length >= 0)
                     m.mediaDigest = d.mediaDigest;
             }
@@ -133412,7 +133418,7 @@ export const proto = $root.proto = (() => {
             }
             if (d.messageBytes != null) {
                 if (typeof d.messageBytes === "string")
-                    $util.base64.decode(d.messageBytes, m.messageBytes = $util.newBuffer($util.base64.length(d.messageBytes)), 0);
+                    m.messageBytes = $bytesFromBase64(d.messageBytes);
                 else if (d.messageBytes.length >= 0)
                     m.messageBytes = d.messageBytes;
             }
@@ -134036,25 +134042,25 @@ export const proto = $root.proto = (() => {
             var m = new $root.proto.FingerprintData();
             if (d.publicKey != null) {
                 if (typeof d.publicKey === "string")
-                    $util.base64.decode(d.publicKey, m.publicKey = $util.newBuffer($util.base64.length(d.publicKey)), 0);
+                    m.publicKey = $bytesFromBase64(d.publicKey);
                 else if (d.publicKey.length >= 0)
                     m.publicKey = d.publicKey;
             }
             if (d.pnIdentifier != null) {
                 if (typeof d.pnIdentifier === "string")
-                    $util.base64.decode(d.pnIdentifier, m.pnIdentifier = $util.newBuffer($util.base64.length(d.pnIdentifier)), 0);
+                    m.pnIdentifier = $bytesFromBase64(d.pnIdentifier);
                 else if (d.pnIdentifier.length >= 0)
                     m.pnIdentifier = d.pnIdentifier;
             }
             if (d.lidIdentifier != null) {
                 if (typeof d.lidIdentifier === "string")
-                    $util.base64.decode(d.lidIdentifier, m.lidIdentifier = $util.newBuffer($util.base64.length(d.lidIdentifier)), 0);
+                    m.lidIdentifier = $bytesFromBase64(d.lidIdentifier);
                 else if (d.lidIdentifier.length >= 0)
                     m.lidIdentifier = d.lidIdentifier;
             }
             if (d.usernameIdentifier != null) {
                 if (typeof d.usernameIdentifier === "string")
-                    $util.base64.decode(d.usernameIdentifier, m.usernameIdentifier = $util.newBuffer($util.base64.length(d.usernameIdentifier)), 0);
+                    m.usernameIdentifier = $bytesFromBase64(d.usernameIdentifier);
                 else if (d.usernameIdentifier.length >= 0)
                     m.usernameIdentifier = d.usernameIdentifier;
             }
@@ -134063,7 +134069,7 @@ export const proto = $root.proto = (() => {
             }
             if (d.hashedPublicKey != null) {
                 if (typeof d.hashedPublicKey === "string")
-                    $util.base64.decode(d.hashedPublicKey, m.hashedPublicKey = $util.newBuffer($util.base64.length(d.hashedPublicKey)), 0);
+                    m.hashedPublicKey = $bytesFromBase64(d.hashedPublicKey);
                 else if (d.hashedPublicKey.length >= 0)
                     m.hashedPublicKey = d.hashedPublicKey;
             }
@@ -134424,13 +134430,13 @@ export const proto = $root.proto = (() => {
             }
             if (d.keyId != null) {
                 if (typeof d.keyId === "string")
-                    $util.base64.decode(d.keyId, m.keyId = $util.newBuffer($util.base64.length(d.keyId)), 0);
+                    m.keyId = $bytesFromBase64(d.keyId);
                 else if (d.keyId.length >= 0)
                     m.keyId = d.keyId;
             }
             if (d.mac != null) {
                 if (typeof d.mac === "string")
-                    $util.base64.decode(d.mac, m.mac = $util.newBuffer($util.base64.length(d.mac)), 0);
+                    m.mac = $bytesFromBase64(d.mac);
                 else if (d.mac.length >= 0)
                     m.mac = d.mac;
             }
@@ -134591,7 +134597,7 @@ export const proto = $root.proto = (() => {
             }
             if (d.collectionLthash != null) {
                 if (typeof d.collectionLthash === "string")
-                    $util.base64.decode(d.collectionLthash, m.collectionLthash = $util.newBuffer($util.base64.length(d.collectionLthash)), 0);
+                    m.collectionLthash = $bytesFromBase64(d.collectionLthash);
                 else if (d.collectionLthash.length >= 0)
                     m.collectionLthash = d.collectionLthash;
             }
@@ -135169,7 +135175,7 @@ export const proto = $root.proto = (() => {
             }
             if (d.graphqlAccessToken != null) {
                 if (typeof d.graphqlAccessToken === "string")
-                    $util.base64.decode(d.graphqlAccessToken, m.graphqlAccessToken = $util.newBuffer($util.base64.length(d.graphqlAccessToken)), 0);
+                    m.graphqlAccessToken = $bytesFromBase64(d.graphqlAccessToken);
                 else if (d.graphqlAccessToken.length >= 0)
                     m.graphqlAccessToken = d.graphqlAccessToken;
             }
@@ -135990,7 +135996,7 @@ export const proto = $root.proto = (() => {
             }
             if (d.fpBlob != null) {
                 if (typeof d.fpBlob === "string")
-                    $util.base64.decode(d.fpBlob, m.fpBlob = $util.newBuffer($util.base64.length(d.fpBlob)), 0);
+                    m.fpBlob = $bytesFromBase64(d.fpBlob);
                 else if (d.fpBlob.length >= 0)
                     m.fpBlob = d.fpBlob;
             }
@@ -136140,13 +136146,13 @@ export const proto = $root.proto = (() => {
             }
             if (d.offerDigest != null) {
                 if (typeof d.offerDigest === "string")
-                    $util.base64.decode(d.offerDigest, m.offerDigest = $util.newBuffer($util.base64.length(d.offerDigest)), 0);
+                    m.offerDigest = $bytesFromBase64(d.offerDigest);
                 else if (d.offerDigest.length >= 0)
                     m.offerDigest = d.offerDigest;
             }
             if (d.confirmTag != null) {
                 if (typeof d.confirmTag === "string")
-                    $util.base64.decode(d.confirmTag, m.confirmTag = $util.newBuffer($util.base64.length(d.confirmTag)), 0);
+                    m.confirmTag = $bytesFromBase64(d.confirmTag);
                 else if (d.confirmTag.length >= 0)
                     m.confirmTag = d.confirmTag;
             }
@@ -136859,7 +136865,7 @@ export const proto = $root.proto = (() => {
             }
             if (d.validatorCtx != null) {
                 if (typeof d.validatorCtx === "string")
-                    $util.base64.decode(d.validatorCtx, m.validatorCtx = $util.newBuffer($util.base64.length(d.validatorCtx)), 0);
+                    m.validatorCtx = $bytesFromBase64(d.validatorCtx);
                 else if (d.validatorCtx.length >= 0)
                     m.validatorCtx = d.validatorCtx;
             }
@@ -137161,13 +137167,13 @@ export const proto = $root.proto = (() => {
             }
             if (d.payloadEgress != null) {
                 if (typeof d.payloadEgress === "string")
-                    $util.base64.decode(d.payloadEgress, m.payloadEgress = $util.newBuffer($util.base64.length(d.payloadEgress)), 0);
+                    m.payloadEgress = $bytesFromBase64(d.payloadEgress);
                 else if (d.payloadEgress.length >= 0)
                     m.payloadEgress = d.payloadEgress;
             }
             if (d.payloadIngress != null) {
                 if (typeof d.payloadIngress === "string")
-                    $util.base64.decode(d.payloadIngress, m.payloadIngress = $util.newBuffer($util.base64.length(d.payloadIngress)), 0);
+                    m.payloadIngress = $bytesFromBase64(d.payloadIngress);
                 else if (d.payloadIngress.length >= 0)
                     m.payloadIngress = d.payloadIngress;
             }
@@ -137465,7 +137471,7 @@ export const proto = $root.proto = (() => {
             }
             if (d.nodeIdentity != null) {
                 if (typeof d.nodeIdentity === "string")
-                    $util.base64.decode(d.nodeIdentity, m.nodeIdentity = $util.newBuffer($util.base64.length(d.nodeIdentity)), 0);
+                    m.nodeIdentity = $bytesFromBase64(d.nodeIdentity);
                 else if (d.nodeIdentity.length >= 0)
                     m.nodeIdentity = d.nodeIdentity;
             }
@@ -137568,7 +137574,7 @@ export const proto = $root.proto = (() => {
             var m = new $root.proto.NodeToken();
             if (d.nodeToken != null) {
                 if (typeof d.nodeToken === "string")
-                    $util.base64.decode(d.nodeToken, m.nodeToken = $util.newBuffer($util.base64.length(d.nodeToken)), 0);
+                    m.nodeToken = $bytesFromBase64(d.nodeToken);
                 else if (d.nodeToken.length >= 0)
                     m.nodeToken = d.nodeToken;
             }
@@ -138878,19 +138884,19 @@ export const proto = $root.proto = (() => {
             }
             if (d.classicalPublicKey != null) {
                 if (typeof d.classicalPublicKey === "string")
-                    $util.base64.decode(d.classicalPublicKey, m.classicalPublicKey = $util.newBuffer($util.base64.length(d.classicalPublicKey)), 0);
+                    m.classicalPublicKey = $bytesFromBase64(d.classicalPublicKey);
                 else if (d.classicalPublicKey.length >= 0)
                     m.classicalPublicKey = d.classicalPublicKey;
             }
             if (d.pqPublicKey != null) {
                 if (typeof d.pqPublicKey === "string")
-                    $util.base64.decode(d.pqPublicKey, m.pqPublicKey = $util.newBuffer($util.base64.length(d.pqPublicKey)), 0);
+                    m.pqPublicKey = $bytesFromBase64(d.pqPublicKey);
                 else if (d.pqPublicKey.length >= 0)
                     m.pqPublicKey = d.pqPublicKey;
             }
             if (d.pqKeyHash != null) {
                 if (typeof d.pqKeyHash === "string")
-                    $util.base64.decode(d.pqKeyHash, m.pqKeyHash = $util.newBuffer($util.base64.length(d.pqKeyHash)), 0);
+                    m.pqKeyHash = $bytesFromBase64(d.pqKeyHash);
                 else if (d.pqKeyHash.length >= 0)
                     m.pqKeyHash = d.pqKeyHash;
             }
@@ -139019,7 +139025,7 @@ export const proto = $root.proto = (() => {
             }
             if (d.nodeIdentity != null) {
                 if (typeof d.nodeIdentity === "string")
-                    $util.base64.decode(d.nodeIdentity, m.nodeIdentity = $util.newBuffer($util.base64.length(d.nodeIdentity)), 0);
+                    m.nodeIdentity = $bytesFromBase64(d.nodeIdentity);
                 else if (d.nodeIdentity.length >= 0)
                     m.nodeIdentity = d.nodeIdentity;
             }
@@ -139122,7 +139128,7 @@ export const proto = $root.proto = (() => {
             var m = new $root.proto.AttestPolicy.NodeToken();
             if (d.nodeToken != null) {
                 if (typeof d.nodeToken === "string")
-                    $util.base64.decode(d.nodeToken, m.nodeToken = $util.newBuffer($util.base64.length(d.nodeToken)), 0);
+                    m.nodeToken = $bytesFromBase64(d.nodeToken);
                 else if (d.nodeToken.length >= 0)
                     m.nodeToken = d.nodeToken;
             }
@@ -139372,7 +139378,7 @@ export const proto = $root.proto = (() => {
             var m = new $root.proto.ReportingTokenInfo();
             if (d.reportingTag != null) {
                 if (typeof d.reportingTag === "string")
-                    $util.base64.decode(d.reportingTag, m.reportingTag = $util.newBuffer($util.base64.length(d.reportingTag)), 0);
+                    m.reportingTag = $bytesFromBase64(d.reportingTag);
                 else if (d.reportingTag.length >= 0)
                     m.reportingTag = d.reportingTag;
             }
@@ -139518,7 +139524,7 @@ export const proto = $root.proto = (() => {
             }
             if (d.revealKey != null) {
                 if (typeof d.revealKey === "string")
-                    $util.base64.decode(d.revealKey, m.revealKey = $util.newBuffer($util.base64.length(d.revealKey)), 0);
+                    m.revealKey = $bytesFromBase64(d.revealKey);
                 else if (d.revealKey.length >= 0)
                     m.revealKey = d.revealKey;
             }
@@ -139694,7 +139700,7 @@ export const proto = $root.proto = (() => {
             }
             if (d.chainKey != null) {
                 if (typeof d.chainKey === "string")
-                    $util.base64.decode(d.chainKey, m.chainKey = $util.newBuffer($util.base64.length(d.chainKey)), 0);
+                    m.chainKey = $bytesFromBase64(d.chainKey);
                 else if (d.chainKey.length >= 0)
                     m.chainKey = d.chainKey;
             }
@@ -139704,7 +139710,7 @@ export const proto = $root.proto = (() => {
                 m.chainkeys = [];
                 for (var i = 0; i < d.chainkeys.length; ++i) {
                     if (typeof d.chainkeys[i] === "string")
-                        $util.base64.decode(d.chainkeys[i], m.chainkeys[i] = $util.newBuffer($util.base64.length(d.chainkeys[i])), 0);
+                        m.chainkeys[i] = $bytesFromBase64(d.chainkeys[i]);
                     else if (d.chainkeys[i] != null && d.chainkeys[i].length >= 0)
                         m.chainkeys[i] = d.chainkeys[i];
                 }
@@ -139717,7 +139723,7 @@ export const proto = $root.proto = (() => {
             }
             if (d.signingKey != null) {
                 if (typeof d.signingKey === "string")
-                    $util.base64.decode(d.signingKey, m.signingKey = $util.newBuffer($util.base64.length(d.signingKey)), 0);
+                    m.signingKey = $bytesFromBase64(d.signingKey);
                 else if (d.signingKey.length >= 0)
                     m.signingKey = d.signingKey;
             }
@@ -139875,7 +139881,7 @@ export const proto = $root.proto = (() => {
             }
             if (d.ciphertext != null) {
                 if (typeof d.ciphertext === "string")
-                    $util.base64.decode(d.ciphertext, m.ciphertext = $util.newBuffer($util.base64.length(d.ciphertext)), 0);
+                    m.ciphertext = $bytesFromBase64(d.ciphertext);
                 else if (d.ciphertext.length >= 0)
                     m.ciphertext = d.ciphertext;
             }
@@ -140274,7 +140280,7 @@ export const proto = $root.proto = (() => {
                 }
                 if (d.seed != null) {
                     if (typeof d.seed === "string")
-                        $util.base64.decode(d.seed, m.seed = $util.newBuffer($util.base64.length(d.seed)), 0);
+                        m.seed = $bytesFromBase64(d.seed);
                     else if (d.seed.length >= 0)
                         m.seed = d.seed;
                 }
@@ -140394,7 +140400,7 @@ export const proto = $root.proto = (() => {
                 }
                 if (d.seed != null) {
                     if (typeof d.seed === "string")
-                        $util.base64.decode(d.seed, m.seed = $util.newBuffer($util.base64.length(d.seed)), 0);
+                        m.seed = $bytesFromBase64(d.seed);
                     else if (d.seed.length >= 0)
                         m.seed = d.seed;
                 }
@@ -140511,13 +140517,13 @@ export const proto = $root.proto = (() => {
                 var m = new $root.proto.SenderKeyStateStructure.SenderSigningKey();
                 if (d["public"] != null) {
                     if (typeof d["public"] === "string")
-                        $util.base64.decode(d["public"], m["public"] = $util.newBuffer($util.base64.length(d["public"])), 0);
+                        m["public"] = $bytesFromBase64(d["public"]);
                     else if (d["public"].length >= 0)
                         m["public"] = d["public"];
                 }
                 if (d["private"] != null) {
                     if (typeof d["private"] === "string")
-                        $util.base64.decode(d["private"], m["private"] = $util.newBuffer($util.base64.length(d["private"])), 0);
+                        m["private"] = $bytesFromBase64(d["private"]);
                     else if (d["private"].length >= 0)
                         m["private"] = d["private"];
                 }
@@ -140910,19 +140916,19 @@ export const proto = $root.proto = (() => {
             }
             if (d.localIdentityPublic != null) {
                 if (typeof d.localIdentityPublic === "string")
-                    $util.base64.decode(d.localIdentityPublic, m.localIdentityPublic = $util.newBuffer($util.base64.length(d.localIdentityPublic)), 0);
+                    m.localIdentityPublic = $bytesFromBase64(d.localIdentityPublic);
                 else if (d.localIdentityPublic.length >= 0)
                     m.localIdentityPublic = d.localIdentityPublic;
             }
             if (d.remoteIdentityPublic != null) {
                 if (typeof d.remoteIdentityPublic === "string")
-                    $util.base64.decode(d.remoteIdentityPublic, m.remoteIdentityPublic = $util.newBuffer($util.base64.length(d.remoteIdentityPublic)), 0);
+                    m.remoteIdentityPublic = $bytesFromBase64(d.remoteIdentityPublic);
                 else if (d.remoteIdentityPublic.length >= 0)
                     m.remoteIdentityPublic = d.remoteIdentityPublic;
             }
             if (d.rootKey != null) {
                 if (typeof d.rootKey === "string")
-                    $util.base64.decode(d.rootKey, m.rootKey = $util.newBuffer($util.base64.length(d.rootKey)), 0);
+                    m.rootKey = $bytesFromBase64(d.rootKey);
                 else if (d.rootKey.length >= 0)
                     m.rootKey = d.rootKey;
             }
@@ -140965,7 +140971,7 @@ export const proto = $root.proto = (() => {
             }
             if (d.aliceBaseKey != null) {
                 if (typeof d.aliceBaseKey === "string")
-                    $util.base64.decode(d.aliceBaseKey, m.aliceBaseKey = $util.newBuffer($util.base64.length(d.aliceBaseKey)), 0);
+                    m.aliceBaseKey = $bytesFromBase64(d.aliceBaseKey);
                 else if (d.aliceBaseKey.length >= 0)
                     m.aliceBaseKey = d.aliceBaseKey;
             }
@@ -141173,13 +141179,13 @@ export const proto = $root.proto = (() => {
                 var m = new $root.proto.SessionStructure.Chain();
                 if (d.senderRatchetKey != null) {
                     if (typeof d.senderRatchetKey === "string")
-                        $util.base64.decode(d.senderRatchetKey, m.senderRatchetKey = $util.newBuffer($util.base64.length(d.senderRatchetKey)), 0);
+                        m.senderRatchetKey = $bytesFromBase64(d.senderRatchetKey);
                     else if (d.senderRatchetKey.length >= 0)
                         m.senderRatchetKey = d.senderRatchetKey;
                 }
                 if (d.senderRatchetKeyPrivate != null) {
                     if (typeof d.senderRatchetKeyPrivate === "string")
-                        $util.base64.decode(d.senderRatchetKeyPrivate, m.senderRatchetKeyPrivate = $util.newBuffer($util.base64.length(d.senderRatchetKeyPrivate)), 0);
+                        m.senderRatchetKeyPrivate = $bytesFromBase64(d.senderRatchetKeyPrivate);
                     else if (d.senderRatchetKeyPrivate.length >= 0)
                         m.senderRatchetKeyPrivate = d.senderRatchetKeyPrivate;
                 }
@@ -141325,7 +141331,7 @@ export const proto = $root.proto = (() => {
                     }
                     if (d.key != null) {
                         if (typeof d.key === "string")
-                            $util.base64.decode(d.key, m.key = $util.newBuffer($util.base64.length(d.key)), 0);
+                            m.key = $bytesFromBase64(d.key);
                         else if (d.key.length >= 0)
                             m.key = d.key;
                     }
@@ -141471,19 +141477,19 @@ export const proto = $root.proto = (() => {
                     }
                     if (d.cipherKey != null) {
                         if (typeof d.cipherKey === "string")
-                            $util.base64.decode(d.cipherKey, m.cipherKey = $util.newBuffer($util.base64.length(d.cipherKey)), 0);
+                            m.cipherKey = $bytesFromBase64(d.cipherKey);
                         else if (d.cipherKey.length >= 0)
                             m.cipherKey = d.cipherKey;
                     }
                     if (d.macKey != null) {
                         if (typeof d.macKey === "string")
-                            $util.base64.decode(d.macKey, m.macKey = $util.newBuffer($util.base64.length(d.macKey)), 0);
+                            m.macKey = $bytesFromBase64(d.macKey);
                         else if (d.macKey.length >= 0)
                             m.macKey = d.macKey;
                     }
                     if (d.iv != null) {
                         if (typeof d.iv === "string")
-                            $util.base64.decode(d.iv, m.iv = $util.newBuffer($util.base64.length(d.iv)), 0);
+                            m.iv = $bytesFromBase64(d.iv);
                         else if (d.iv.length >= 0)
                             m.iv = d.iv;
                     }
@@ -141681,37 +141687,37 @@ export const proto = $root.proto = (() => {
                 }
                 if (d.localBaseKey != null) {
                     if (typeof d.localBaseKey === "string")
-                        $util.base64.decode(d.localBaseKey, m.localBaseKey = $util.newBuffer($util.base64.length(d.localBaseKey)), 0);
+                        m.localBaseKey = $bytesFromBase64(d.localBaseKey);
                     else if (d.localBaseKey.length >= 0)
                         m.localBaseKey = d.localBaseKey;
                 }
                 if (d.localBaseKeyPrivate != null) {
                     if (typeof d.localBaseKeyPrivate === "string")
-                        $util.base64.decode(d.localBaseKeyPrivate, m.localBaseKeyPrivate = $util.newBuffer($util.base64.length(d.localBaseKeyPrivate)), 0);
+                        m.localBaseKeyPrivate = $bytesFromBase64(d.localBaseKeyPrivate);
                     else if (d.localBaseKeyPrivate.length >= 0)
                         m.localBaseKeyPrivate = d.localBaseKeyPrivate;
                 }
                 if (d.localRatchetKey != null) {
                     if (typeof d.localRatchetKey === "string")
-                        $util.base64.decode(d.localRatchetKey, m.localRatchetKey = $util.newBuffer($util.base64.length(d.localRatchetKey)), 0);
+                        m.localRatchetKey = $bytesFromBase64(d.localRatchetKey);
                     else if (d.localRatchetKey.length >= 0)
                         m.localRatchetKey = d.localRatchetKey;
                 }
                 if (d.localRatchetKeyPrivate != null) {
                     if (typeof d.localRatchetKeyPrivate === "string")
-                        $util.base64.decode(d.localRatchetKeyPrivate, m.localRatchetKeyPrivate = $util.newBuffer($util.base64.length(d.localRatchetKeyPrivate)), 0);
+                        m.localRatchetKeyPrivate = $bytesFromBase64(d.localRatchetKeyPrivate);
                     else if (d.localRatchetKeyPrivate.length >= 0)
                         m.localRatchetKeyPrivate = d.localRatchetKeyPrivate;
                 }
                 if (d.localIdentityKey != null) {
                     if (typeof d.localIdentityKey === "string")
-                        $util.base64.decode(d.localIdentityKey, m.localIdentityKey = $util.newBuffer($util.base64.length(d.localIdentityKey)), 0);
+                        m.localIdentityKey = $bytesFromBase64(d.localIdentityKey);
                     else if (d.localIdentityKey.length >= 0)
                         m.localIdentityKey = d.localIdentityKey;
                 }
                 if (d.localIdentityKeyPrivate != null) {
                     if (typeof d.localIdentityKeyPrivate === "string")
-                        $util.base64.decode(d.localIdentityKeyPrivate, m.localIdentityKeyPrivate = $util.newBuffer($util.base64.length(d.localIdentityKeyPrivate)), 0);
+                        m.localIdentityKeyPrivate = $bytesFromBase64(d.localIdentityKeyPrivate);
                     else if (d.localIdentityKeyPrivate.length >= 0)
                         m.localIdentityKeyPrivate = d.localIdentityKeyPrivate;
                 }
@@ -141896,7 +141902,7 @@ export const proto = $root.proto = (() => {
                 }
                 if (d.baseKey != null) {
                     if (typeof d.baseKey === "string")
-                        $util.base64.decode(d.baseKey, m.baseKey = $util.newBuffer($util.base64.length(d.baseKey)), 0);
+                        m.baseKey = $bytesFromBase64(d.baseKey);
                     else if (d.baseKey.length >= 0)
                         m.baseKey = d.baseKey;
                 }
@@ -141905,7 +141911,7 @@ export const proto = $root.proto = (() => {
                 }
                 if (d.kyberCiphertext != null) {
                     if (typeof d.kyberCiphertext === "string")
-                        $util.base64.decode(d.kyberCiphertext, m.kyberCiphertext = $util.newBuffer($util.base64.length(d.kyberCiphertext)), 0);
+                        m.kyberCiphertext = $bytesFromBase64(d.kyberCiphertext);
                     else if (d.kyberCiphertext.length >= 0)
                         m.kyberCiphertext = d.kyberCiphertext;
                 }
@@ -142038,7 +142044,7 @@ export const proto = $root.proto = (() => {
                 }
                 if (d.ciphertext != null) {
                     if (typeof d.ciphertext === "string")
-                        $util.base64.decode(d.ciphertext, m.ciphertext = $util.newBuffer($util.base64.length(d.ciphertext)), 0);
+                        m.ciphertext = $bytesFromBase64(d.ciphertext);
                     else if (d.ciphertext.length >= 0)
                         m.ciphertext = d.ciphertext;
                 }
@@ -142342,7 +142348,7 @@ export const proto = $root.proto = (() => {
             var m = new $root.proto.SignalMessage();
             if (d.ratchetKey != null) {
                 if (typeof d.ratchetKey === "string")
-                    $util.base64.decode(d.ratchetKey, m.ratchetKey = $util.newBuffer($util.base64.length(d.ratchetKey)), 0);
+                    m.ratchetKey = $bytesFromBase64(d.ratchetKey);
                 else if (d.ratchetKey.length >= 0)
                     m.ratchetKey = d.ratchetKey;
             }
@@ -142354,7 +142360,7 @@ export const proto = $root.proto = (() => {
             }
             if (d.ciphertext != null) {
                 if (typeof d.ciphertext === "string")
-                    $util.base64.decode(d.ciphertext, m.ciphertext = $util.newBuffer($util.base64.length(d.ciphertext)), 0);
+                    m.ciphertext = $bytesFromBase64(d.ciphertext);
                 else if (d.ciphertext.length >= 0)
                     m.ciphertext = d.ciphertext;
             }
@@ -142523,19 +142529,19 @@ export const proto = $root.proto = (() => {
             }
             if (d.publicKey != null) {
                 if (typeof d.publicKey === "string")
-                    $util.base64.decode(d.publicKey, m.publicKey = $util.newBuffer($util.base64.length(d.publicKey)), 0);
+                    m.publicKey = $bytesFromBase64(d.publicKey);
                 else if (d.publicKey.length >= 0)
                     m.publicKey = d.publicKey;
             }
             if (d.privateKey != null) {
                 if (typeof d.privateKey === "string")
-                    $util.base64.decode(d.privateKey, m.privateKey = $util.newBuffer($util.base64.length(d.privateKey)), 0);
+                    m.privateKey = $bytesFromBase64(d.privateKey);
                 else if (d.privateKey.length >= 0)
                     m.privateKey = d.privateKey;
             }
             if (d.signature != null) {
                 if (typeof d.signature === "string")
-                    $util.base64.decode(d.signature, m.signature = $util.newBuffer($util.base64.length(d.signature)), 0);
+                    m.signature = $bytesFromBase64(d.signature);
                 else if (d.signature.length >= 0)
                     m.signature = d.signature;
             }
@@ -144662,19 +144668,19 @@ export const proto = $root.proto = (() => {
             }
             if (d.fileSha256 != null) {
                 if (typeof d.fileSha256 === "string")
-                    $util.base64.decode(d.fileSha256, m.fileSha256 = $util.newBuffer($util.base64.length(d.fileSha256)), 0);
+                    m.fileSha256 = $bytesFromBase64(d.fileSha256);
                 else if (d.fileSha256.length >= 0)
                     m.fileSha256 = d.fileSha256;
             }
             if (d.fileEncSha256 != null) {
                 if (typeof d.fileEncSha256 === "string")
-                    $util.base64.decode(d.fileEncSha256, m.fileEncSha256 = $util.newBuffer($util.base64.length(d.fileEncSha256)), 0);
+                    m.fileEncSha256 = $bytesFromBase64(d.fileEncSha256);
                 else if (d.fileEncSha256.length >= 0)
                     m.fileEncSha256 = d.fileEncSha256;
             }
             if (d.mediaKey != null) {
                 if (typeof d.mediaKey === "string")
-                    $util.base64.decode(d.mediaKey, m.mediaKey = $util.newBuffer($util.base64.length(d.mediaKey)), 0);
+                    m.mediaKey = $bytesFromBase64(d.mediaKey);
                 else if (d.mediaKey.length >= 0)
                     m.mediaKey = d.mediaKey;
             }
@@ -144937,7 +144943,7 @@ export const proto = $root.proto = (() => {
             var m = new $root.proto.SyncActionData();
             if (d.index != null) {
                 if (typeof d.index === "string")
-                    $util.base64.decode(d.index, m.index = $util.newBuffer($util.base64.length(d.index)), 0);
+                    m.index = $bytesFromBase64(d.index);
                 else if (d.index.length >= 0)
                     m.index = d.index;
             }
@@ -144948,7 +144954,7 @@ export const proto = $root.proto = (() => {
             }
             if (d.padding != null) {
                 if (typeof d.padding === "string")
-                    $util.base64.decode(d.padding, m.padding = $util.newBuffer($util.base64.length(d.padding)), 0);
+                    m.padding = $bytesFromBase64(d.padding);
                 else if (d.padding.length >= 0)
                     m.padding = d.padding;
             }
@@ -153875,7 +153881,7 @@ export const proto = $root.proto = (() => {
                 var m = new $root.proto.SyncActionValue.NctSaltSyncAction();
                 if (d.salt != null) {
                     if (typeof d.salt === "string")
-                        $util.base64.decode(d.salt, m.salt = $util.newBuffer($util.base64.length(d.salt)), 0);
+                        m.salt = $bytesFromBase64(d.salt);
                     else if (d.salt.length >= 0)
                         m.salt = d.salt;
                 }
@@ -157928,13 +157934,13 @@ export const proto = $root.proto = (() => {
                 }
                 if (d.fileEncSha256 != null) {
                     if (typeof d.fileEncSha256 === "string")
-                        $util.base64.decode(d.fileEncSha256, m.fileEncSha256 = $util.newBuffer($util.base64.length(d.fileEncSha256)), 0);
+                        m.fileEncSha256 = $bytesFromBase64(d.fileEncSha256);
                     else if (d.fileEncSha256.length >= 0)
                         m.fileEncSha256 = d.fileEncSha256;
                 }
                 if (d.mediaKey != null) {
                     if (typeof d.mediaKey === "string")
-                        $util.base64.decode(d.mediaKey, m.mediaKey = $util.newBuffer($util.base64.length(d.mediaKey)), 0);
+                        m.mediaKey = $bytesFromBase64(d.mediaKey);
                     else if (d.mediaKey.length >= 0)
                         m.mediaKey = d.mediaKey;
                 }
@@ -159355,7 +159361,7 @@ export const proto = $root.proto = (() => {
                 var m = new $root.proto.SyncActionValue.UGCBot();
                 if (d.definition != null) {
                     if (typeof d.definition === "string")
-                        $util.base64.decode(d.definition, m.definition = $util.newBuffer($util.base64.length(d.definition)), 0);
+                        m.definition = $bytesFromBase64(d.definition);
                     else if (d.definition.length >= 0)
                         m.definition = d.definition;
                 }
@@ -159924,7 +159930,7 @@ export const proto = $root.proto = (() => {
                     }
                     if (d.rootSecret != null) {
                         if (typeof d.rootSecret === "string")
-                            $util.base64.decode(d.rootSecret, m.rootSecret = $util.newBuffer($util.base64.length(d.rootSecret)), 0);
+                            m.rootSecret = $bytesFromBase64(d.rootSecret);
                         else if (d.rootSecret.length >= 0)
                             m.rootSecret = d.rootSecret;
                     }
@@ -161140,7 +161146,7 @@ export const proto = $root.proto = (() => {
                 var m = new $root.proto.SyncActionValue.SharedDeviceSecretAction();
                 if (d.secret != null) {
                     if (typeof d.secret === "string")
-                        $util.base64.decode(d.secret, m.secret = $util.newBuffer($util.base64.length(d.secret)), 0);
+                        m.secret = $bytesFromBase64(d.secret);
                     else if (d.secret.length >= 0)
                         m.secret = d.secret;
                 }
@@ -161268,7 +161274,7 @@ export const proto = $root.proto = (() => {
                 var m = new $root.proto.SyncActionValue.HatchCVMSecretAction();
                 if (d.secret != null) {
                     if (typeof d.secret === "string")
-                        $util.base64.decode(d.secret, m.secret = $util.newBuffer($util.base64.length(d.secret)), 0);
+                        m.secret = $bytesFromBase64(d.secret);
                     else if (d.secret.length >= 0)
                         m.secret = d.secret;
                 }
@@ -161503,13 +161509,13 @@ export const proto = $root.proto = (() => {
                 var m = new $root.proto.SyncActionValue.TeeClusterAssignmentAction();
                 if (d.clusterId != null) {
                     if (typeof d.clusterId === "string")
-                        $util.base64.decode(d.clusterId, m.clusterId = $util.newBuffer($util.base64.length(d.clusterId)), 0);
+                        m.clusterId = $bytesFromBase64(d.clusterId);
                     else if (d.clusterId.length >= 0)
                         m.clusterId = d.clusterId;
                 }
                 if (d.membershipPublicKey != null) {
                     if (typeof d.membershipPublicKey === "string")
-                        $util.base64.decode(d.membershipPublicKey, m.membershipPublicKey = $util.newBuffer($util.base64.length(d.membershipPublicKey)), 0);
+                        m.membershipPublicKey = $bytesFromBase64(d.membershipPublicKey);
                     else if (d.membershipPublicKey.length >= 0)
                         m.membershipPublicKey = d.membershipPublicKey;
                 }
@@ -162079,7 +162085,7 @@ export const proto = $root.proto = (() => {
             var m = new $root.proto.SyncdIndex();
             if (d.blob != null) {
                 if (typeof d.blob === "string")
-                    $util.base64.decode(d.blob, m.blob = $util.newBuffer($util.base64.length(d.blob)), 0);
+                    m.blob = $bytesFromBase64(d.blob);
                 else if (d.blob.length >= 0)
                     m.blob = d.blob;
             }
@@ -162544,13 +162550,13 @@ export const proto = $root.proto = (() => {
             }
             if (d.snapshotMac != null) {
                 if (typeof d.snapshotMac === "string")
-                    $util.base64.decode(d.snapshotMac, m.snapshotMac = $util.newBuffer($util.base64.length(d.snapshotMac)), 0);
+                    m.snapshotMac = $bytesFromBase64(d.snapshotMac);
                 else if (d.snapshotMac.length >= 0)
                     m.snapshotMac = d.snapshotMac;
             }
             if (d.patchMac != null) {
                 if (typeof d.patchMac === "string")
-                    $util.base64.decode(d.patchMac, m.patchMac = $util.newBuffer($util.base64.length(d.patchMac)), 0);
+                    m.patchMac = $bytesFromBase64(d.patchMac);
                 else if (d.patchMac.length >= 0)
                     m.patchMac = d.patchMac;
             }
@@ -162569,7 +162575,7 @@ export const proto = $root.proto = (() => {
             }
             if (d.clientDebugData != null) {
                 if (typeof d.clientDebugData === "string")
-                    $util.base64.decode(d.clientDebugData, m.clientDebugData = $util.newBuffer($util.base64.length(d.clientDebugData)), 0);
+                    m.clientDebugData = $bytesFromBase64(d.clientDebugData);
                 else if (d.clientDebugData.length >= 0)
                     m.clientDebugData = d.clientDebugData;
             }
@@ -162909,7 +162915,7 @@ export const proto = $root.proto = (() => {
             }
             if (d.mac != null) {
                 if (typeof d.mac === "string")
-                    $util.base64.decode(d.mac, m.mac = $util.newBuffer($util.base64.length(d.mac)), 0);
+                    m.mac = $bytesFromBase64(d.mac);
                 else if (d.mac.length >= 0)
                     m.mac = d.mac;
             }
@@ -163032,7 +163038,7 @@ export const proto = $root.proto = (() => {
             var m = new $root.proto.SyncdValue();
             if (d.blob != null) {
                 if (typeof d.blob === "string")
-                    $util.base64.decode(d.blob, m.blob = $util.newBuffer($util.base64.length(d.blob)), 0);
+                    m.blob = $bytesFromBase64(d.blob);
                 else if (d.blob.length >= 0)
                     m.blob = d.blob;
             }
@@ -164358,7 +164364,7 @@ export const proto = $root.proto = (() => {
             }
             if (d.transformedData != null) {
                 if (typeof d.transformedData === "string")
-                    $util.base64.decode(d.transformedData, m.transformedData = $util.newBuffer($util.base64.length(d.transformedData)), 0);
+                    m.transformedData = $bytesFromBase64(d.transformedData);
                 else if (d.transformedData.length >= 0)
                     m.transformedData = d.transformedData;
             }
@@ -164610,7 +164616,7 @@ export const proto = $root.proto = (() => {
                     var m = new $root.proto.UserPassword.TransformerArg.Value();
                     if (d.asBlob != null) {
                         if (typeof d.asBlob === "string")
-                            $util.base64.decode(d.asBlob, m.asBlob = $util.newBuffer($util.base64.length(d.asBlob)), 0);
+                            m.asBlob = $bytesFromBase64(d.asBlob);
                         else if (d.asBlob.length >= 0)
                             m.asBlob = d.asBlob;
                     }
@@ -164989,19 +164995,19 @@ export const proto = $root.proto = (() => {
             var m = new $root.proto.VerifiedNameCertificate();
             if (d.details != null) {
                 if (typeof d.details === "string")
-                    $util.base64.decode(d.details, m.details = $util.newBuffer($util.base64.length(d.details)), 0);
+                    m.details = $bytesFromBase64(d.details);
                 else if (d.details.length >= 0)
                     m.details = d.details;
             }
             if (d.signature != null) {
                 if (typeof d.signature === "string")
-                    $util.base64.decode(d.signature, m.signature = $util.newBuffer($util.base64.length(d.signature)), 0);
+                    m.signature = $bytesFromBase64(d.signature);
                 else if (d.signature.length >= 0)
                     m.signature = d.signature;
             }
             if (d.serverSignature != null) {
                 if (typeof d.serverSignature === "string")
-                    $util.base64.decode(d.serverSignature, m.serverSignature = $util.newBuffer($util.base64.length(d.serverSignature)), 0);
+                    m.serverSignature = $bytesFromBase64(d.serverSignature);
                 else if (d.serverSignature.length >= 0)
                     m.serverSignature = d.serverSignature;
             }
@@ -168458,7 +168464,7 @@ export const proto = $root.proto = (() => {
             }
             if (d.mediaCiphertextSha256 != null) {
                 if (typeof d.mediaCiphertextSha256 === "string")
-                    $util.base64.decode(d.mediaCiphertextSha256, m.mediaCiphertextSha256 = $util.newBuffer($util.base64.length(d.mediaCiphertextSha256)), 0);
+                    m.mediaCiphertextSha256 = $bytesFromBase64(d.mediaCiphertextSha256);
                 else if (d.mediaCiphertextSha256.length >= 0)
                     m.mediaCiphertextSha256 = d.mediaCiphertextSha256;
             }
@@ -169503,7 +169509,7 @@ export const proto = $root.proto = (() => {
             }
             if (d.futureproofData != null) {
                 if (typeof d.futureproofData === "string")
-                    $util.base64.decode(d.futureproofData, m.futureproofData = $util.newBuffer($util.base64.length(d.futureproofData)), 0);
+                    m.futureproofData = $bytesFromBase64(d.futureproofData);
                 else if (d.futureproofData.length >= 0)
                     m.futureproofData = d.futureproofData;
             }
@@ -169535,7 +169541,7 @@ export const proto = $root.proto = (() => {
             }
             if (d.messageSecret != null) {
                 if (typeof d.messageSecret === "string")
-                    $util.base64.decode(d.messageSecret, m.messageSecret = $util.newBuffer($util.base64.length(d.messageSecret)), 0);
+                    m.messageSecret = $bytesFromBase64(d.messageSecret);
                 else if (d.messageSecret.length >= 0)
                     m.messageSecret = d.messageSecret;
             }

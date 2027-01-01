@@ -67,6 +67,10 @@ export const toNewsletterAdminProfileSettingInput = (jid, enabled) => {
         }
     };
 };
+export const normalizeNewsletterSubscriberCount = (value) => {
+    const count = typeof value === 'string' ? Number(value.replace(/[^0-9]/g, '')) : Number(value);
+    return Number.isFinite(count) && count >= 0 ? Math.floor(count) : 0;
+};
 const parseNewsletterCreateResponse = (response) => {
     const { id, thread_metadata: thread, viewer_metadata: viewer } = response;
     return {
@@ -76,7 +80,7 @@ const parseNewsletterCreateResponse = (response) => {
         creation_time: parseInt(thread.creation_time, 10),
         description: thread.description.text,
         invite: thread.invite,
-        subscribers: parseInt(thread.subscribers_count, 10),
+        subscribers: normalizeNewsletterSubscriberCount(thread.subscribers_count ?? thread.subscribers),
         verification: thread.verification,
         picture: {
             id: thread.picture?.id,
@@ -90,10 +94,14 @@ const parseNewsletterMetadata = (result) => {
         return null;
     }
     if ('id' in result && typeof result.id === 'string') {
-        return result;
+        const thread = result.thread_metadata || {};
+        return {
+            ...result,
+            subscribers: normalizeNewsletterSubscriberCount(result.subscribers ?? result.subscribers_count ?? thread.subscribers_count ?? thread.subscribers)
+        };
     }
     if ('result' in result && typeof result.result === 'object' && result.result !== null && 'id' in result.result) {
-        return result.result;
+        return parseNewsletterMetadata(result.result);
     }
     return null;
 };
@@ -144,6 +152,7 @@ const decodeNewsletterMessageNodes = (parentNode, newsletterJid, logger) => {
 export const makeNewsletterSocket = (config) => {
     const sock = makeGroupsSocket(config);
     const { query, generateMessageTag } = sock;
+    const logger = config.logger;
     const executeWMexQuery = (variables, queryId, dataPath) => {
         return genericExecuteWMexQuery(variables, queryId, dataPath, query, generateMessageTag);
     };

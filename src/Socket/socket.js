@@ -617,8 +617,16 @@ export const makeSocket = (config) => {
                 logger.error({ err }, 'error in socket end handler');
             }
         }
+        try {
+            ev.flush();
+        }
+        catch (err) {
+            logger.warn({ err }, 'failed to flush buffered events before close');
+        }
+        const statusCode = error?.output?.statusCode;
         const closeUpdate = {
             connection: 'close',
+            reconnectDelayMs: statusCode === DisconnectReason.restartRequired ? 3000 : undefined,
             lastDisconnect: {
                 error,
                 date: new Date()
@@ -660,11 +668,15 @@ export const makeSocket = (config) => {
     const startKeepAliveRequest = () => {
         clearInterval(keepAliveReq);
         const generation = ++keepAliveGeneration;
+        let lastTick = Date.now();
         keepAliveReq = setInterval(() => {
-            if (!lastDateRecv) {
-                lastDateRecv = new Date();
+            const now = Date.now();
+            const tickGap = now - lastTick;
+            lastTick = now;
+            if (!lastDateRecv || tickGap > keepAliveIntervalMs + 5000 || now < lastDateRecv.getTime()) {
+                lastDateRecv = new Date(now);
             }
-            const diff = Date.now() - lastDateRecv.getTime();
+            const diff = now - lastDateRecv.getTime();
 
             if (diff > keepAliveIntervalMs + 5000) {
                 void end(new Boom('Connection was lost', { statusCode: DisconnectReason.connectionLost }));

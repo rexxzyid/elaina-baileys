@@ -44,11 +44,18 @@ export class WebSocketClient extends AbstractSocketClient {
             this.socket = null;
             return;
         }
-        const closePromise = new Promise(resolve => {
-            this.socket?.once('close', resolve);
+        const socket = this.socket;
+        await new Promise(resolve => {
+            const timer = setTimeout(() => {
+                socket.terminate();
+                resolve();
+            }, 5000);
+            socket.once('close', () => {
+                clearTimeout(timer);
+                resolve();
+            });
+            socket.close();
         });
-        this.socket.close();
-        await closePromise;
         this.socket = null;
     }
     send(str, cb) {

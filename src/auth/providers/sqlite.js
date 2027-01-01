@@ -41,6 +41,7 @@ export async function useSqliteAuthState(opts) {
         owned = true;
     }
 
+    db.pragma('busy_timeout = 5000');
     db.pragma('journal_mode = WAL');
     db.pragma('synchronous = NORMAL');
     db.exec(CREATE_SCHEMA_SQL);

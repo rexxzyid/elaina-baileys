@@ -200,6 +200,9 @@ export const prepareWAMessageMedia = async (message, options) => {
             const obj = proto.Message.decode(mediaBuff);
             const key = `${mediaType}Message`;
             Object.assign(obj[key], { ...uploadData, media: undefined });
+            if (!('caption' in uploadData)) {
+                delete obj[key].caption;
+            }
             return obj;
         }
     }
@@ -2105,9 +2108,11 @@ export function getAggregateVotesInPollMessage({ message, pollUpdates }, meId) {
     const opts = message?.pollCreationMessage?.options ||
         message?.pollCreationMessageV2?.options ||
         message?.pollCreationMessageV3?.options ||
+        message?.pollCreationMessageV5?.options ||
+        message?.pollCreationMessageV6?.options ||
         [];
     const voteHashMap = opts.reduce((acc, opt) => {
-        const hash = sha256(Buffer.from(opt.optionName || '')).toString();
+        const hash = opt.optionHash?.length ? Buffer.from(opt.optionHash).toString() : sha256(Buffer.from(opt.optionName || '')).toString();
         acc[hash] = {
             name: opt.optionName || '',
             voters: []

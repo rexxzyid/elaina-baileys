@@ -9,7 +9,7 @@ import { join } from 'path';
 import { pipeline, Readable, Transform } from 'stream';
 import { URL } from 'url';
 import { proto } from '../../WAProto/index.js';
-import { DEFAULT_ORIGIN, MEDIA_HKDF_KEY_MAPPING, MEDIA_PATH_MAP, NEWSLETTER_MEDIA_PATH_MAP } from '../Defaults/index.js';
+import { DEFAULT_ORIGIN, MEDIA_HKDF_KEY_MAPPING, MEDIA_PATH_MAP, NEWSLETTER_MEDIA_PATH_MAP, UPLOAD_TIMEOUT } from '../Defaults/index.js';
 import { getBinaryNodeChild, getBinaryNodeChildBuffer, jidNormalizedUser } from '../WABinary/index.js';
 import { aesDecryptGCM, aesEncryptGCM, hkdf } from '../crypto/index.js';
 import { generateMessageIDV2 } from '../internal/generics.js';
@@ -177,12 +177,13 @@ export const extractImageThumb = async (bufferOrFilePath, width = 32) => {
     if ('sharp' in lib && lib.sharp?.default) {
         const img = lib.sharp.default(bufferOrFilePath);
         const dimensions = await img.metadata();
-        const buffer = await img.resize(width).jpeg({ quality: 50 }).toBuffer();
+        const buffer = await img.rotate().resize(width).jpeg({ quality: 50 }).toBuffer();
+        const swapped = dimensions.orientation >= 5;
         return {
             buffer,
             original: {
-                width: dimensions.width,
-                height: dimensions.height
+                width: swapped ? dimensions.height : dimensions.width,
+                height: swapped ? dimensions.width : dimensions.height
             }
         };
     }
@@ -606,8 +607,76 @@ export const getHttpStream = async (url, options = {}) => {
     stream.headers = Object.fromEntries(response.headers.entries());
     return stream;
 };
+
+const remuxVideoFaststartIfNeeded = async (filePath, logger) => {
+    const file = await fs.open(filePath, 'r');
+    let needsRemux = false;
+    try {
+        const source = await fileSource(file);
+        const boxes = await readMp4Boxes(source, 0, source.size, newMp4BoxBudget());
+        const moov = boxes.find(box => box.type === 'moov');
+        const mdat = boxes.find(box => box.type === 'mdat');
+        needsRemux = !!moov && !!mdat && moov.start > mdat.start;
+    }
+    finally {
+        await file.close();
+    }
+    if (!needsRemux) {
+        return undefined;
+    }
+    const outputPath = filePath + '-faststart.mp4';
+    const code = await new Promise((resolve) => {
+        const ffmpeg = spawn('ffmpeg', ['-loglevel', 'error', '-y', '-i', filePath, '-c', 'copy', '-movflags', '+faststart', outputPath], { stdio: ['ignore', 'ignore', 'pipe'] });
+        ffmpeg.stderr.on('data', () => {});
+        ffmpeg.once('error', () => resolve(-1));
+        ffmpeg.once('close', resolve);
+    });
+    if (code !== 0) {
+        await fs.unlink(outputPath).catch(() => {});
+        logger?.warn('video faststart remux failed, uploading the original file');
+        return undefined;
+    }
+    const stat = await fs.stat(outputPath).catch(() => undefined);
+    if (!stat?.size) {
+        await fs.unlink(outputPath).catch(() => {});
+        return undefined;
+    }
+    return outputPath;
+};
 export const encryptedStream = async (media, mediaType, { logger, saveOriginalFileIfRequired, opts } = {}, hkdfInfo) => {
-    const { stream, type } = await getStream(media, opts);
+    let { stream, type } = await getStream(media, opts);
+    const videoTempPaths = [];
+    if (mediaType === 'video') {
+        try {
+            const collectedPath = join(getTmpFilesDirectory(), mediaType + generateMessageIDV2() + '-input');
+            videoTempPaths.push(collectedPath);
+            const collected = createWriteStream(collectedPath);
+            let collectedLength = 0;
+            for await (const data of stream) {
+                collectedLength += data.length;
+                if (type === 'remote' && opts?.maxContentLength && collectedLength > opts.maxContentLength) {
+                    collected.destroy();
+                    throw new Boom(`content length exceeded when encrypting "${type}"`, { data: { media, type } });
+                }
+                if (!collected.write(data)) {
+                    await once(collected, 'drain');
+                }
+            }
+            collected.end();
+            await once(collected, 'finish');
+            const remuxedPath = await remuxVideoFaststartIfNeeded(collectedPath, logger).catch(() => undefined);
+            if (remuxedPath) {
+                videoTempPaths.push(remuxedPath);
+            }
+            stream = createReadStream(remuxedPath || collectedPath);
+        }
+        catch (error) {
+            for (const tempPath of videoTempPaths) {
+                await fs.unlink(tempPath).catch(() => {});
+            }
+            throw error;
+        }
+    }
     logger?.debug('fetched media stream');
     const mediaKey = Crypto.randomBytes(32);
     const { cipherKey, iv, macKey } = await getMediaKeys(mediaKey, mediaType, hkdfInfo);
@@ -664,6 +733,9 @@ export const encryptedStream = async (media, mediaType, { logger, saveOriginalFi
 
         await encFinishPromise;
         await originalFinishPromise;
+        for (const tempPath of videoTempPaths) {
+            await fs.unlink(tempPath).catch(() => {});
+        }
         logger?.debug('encrypted data successfully');
         return {
             mediaKey,
@@ -684,6 +756,9 @@ export const encryptedStream = async (media, mediaType, { logger, saveOriginalFi
         sha256Plain.destroy();
         sha256Enc.destroy();
         stream.destroy();
+        for (const tempPath of videoTempPaths) {
+            await fs.unlink(tempPath).catch(() => {});
+        }
         try {
             await fs.unlink(encFilePath);
             if (originalFilePath) {
@@ -1060,15 +1135,12 @@ const uploadMedia = async (params, logger) => {
 };
 export const getWAUploadToServer = ({ customUploadHosts, fetchAgent, logger, options }, refreshMediaConn) => {
     return async (filePath, { mediaType, fileEncSha256B64, timeoutMs, newsletter }) => {
-
         let uploadInfo = await refreshMediaConn(false);
-        let urls;
-        const customHosts = customUploadHosts.map(host => typeof host === 'string' ? { hostname: host } : host);
-        const serverHosts = uploadInfo.hosts.filter(host => isWhatsAppMediaHost(String(host.hostname || '').toLowerCase()));
-        const hosts = [...customHosts, ...serverHosts];
+        const customHosts = (customUploadHosts || []).map(host => typeof host === 'string' ? { hostname: host } : host);
+        const buildHosts = () => [...customHosts, ...(uploadInfo.hosts || []).filter(host => isWhatsAppMediaHost(String(host.hostname || '').toLowerCase()))];
+        let hosts = buildHosts();
         const allowedHosts = customHosts.map(host => host.hostname);
         fileEncSha256B64 = encodeBase64EncodedStringForUpload(fileEncSha256B64);
-
         const customHeaders = (() => {
             const hdrs = options?.headers;
             if (!hdrs)
@@ -1080,12 +1152,17 @@ export const getWAUploadToServer = ({ customUploadHosts, fetchAgent, logger, opt
             'Content-Type': 'application/octet-stream',
             Origin: DEFAULT_ORIGIN
         };
-        for (const { hostname } of hosts) {
+        const tried = new Set();
+        let refreshed = false;
+        while (hosts.length) {
+            const { hostname } = hosts.shift();
+            if (!hostname || tried.has(hostname)) {
+                continue;
+            }
+            tried.add(hostname);
             logger.debug(`uploading to "${hostname}"`);
             const auth = encodeURIComponent(uploadInfo.auth);
-
             const mediaPathMap = newsletter ? NEWSLETTER_MEDIA_PATH_MAP : MEDIA_PATH_MAP;
-
             const serverThumb = newsletter ? '&server_thumb_gen=1' : '';
             const url = `https://${hostname}${mediaPathMap[mediaType]}/${fileEncSha256B64}?auth=${auth}&token=${fileEncSha256B64}${serverThumb}`;
             let result;
@@ -1094,12 +1171,12 @@ export const getWAUploadToServer = ({ customUploadHosts, fetchAgent, logger, opt
                     url,
                     filePath,
                     headers,
-                    timeoutMs,
+                    timeoutMs: Number.isFinite(timeoutMs) && timeoutMs > 0 ? timeoutMs : UPLOAD_TIMEOUT,
                     agent: fetchAgent,
                     allowedHosts
                 }, logger);
                 if (result?.url || result?.direct_path) {
-                    urls = {
+                    return {
                         mediaUrl: result.url,
                         directPath: result.direct_path,
                         meta_hmac: result.meta_hmac,
@@ -1109,22 +1186,19 @@ export const getWAUploadToServer = ({ customUploadHosts, fetchAgent, logger, opt
                         thumbnailDirectPath: result.thumbnail_info?.thumbnail_direct_path,
                         thumbnailSha256: result.thumbnail_info?.thumbnail_sha256
                     };
-                    break;
                 }
-                else {
-                    uploadInfo = await refreshMediaConn(true);
-                    throw new Error(`upload failed, reason: ${JSON.stringify(result)}`);
-                }
+                throw new Error(`upload failed, reason: ${JSON.stringify(result)}`);
             }
             catch (error) {
-                const isLast = hostname === hosts[uploadInfo.hosts.length - 1]?.hostname;
-                logger.warn({ trace: error?.stack, uploadResult: result }, `Error in uploading to ${hostname} ${isLast ? '' : ', retrying...'}`);
+                logger.warn({ trace: error?.stack, uploadResult: result }, `Error in uploading to ${hostname}${hosts.length ? ', retrying...' : ''}`);
+                if (!hosts.length && !refreshed) {
+                    refreshed = true;
+                    uploadInfo = await refreshMediaConn(true);
+                    hosts = buildHosts().filter(host => !tried.has(host.hostname));
+                }
             }
         }
-        if (!urls) {
-            throw new Boom('Media upload failed on all hosts', { statusCode: 500 });
-        }
-        return urls;
+        throw new Boom('Media upload failed on all hosts', { statusCode: 500 });
     };
 };
 const getMediaRetryKey = (mediaKey) => {

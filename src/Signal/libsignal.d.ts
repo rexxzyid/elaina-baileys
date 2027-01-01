@@ -31,6 +31,13 @@ export function makeLibSignalRepository(auth: any, logger: any, pnToLIDFunc: any
         group: any;
         meId: any;
     }): Promise<boolean>;
+    rotateGroupSenderKey({ group, meIds }: {
+        group: any;
+        meIds: any[];
+    }): Promise<{
+        rotated: number;
+        names: string[];
+    }>;
     getSessionInfo(jid: any): Promise<{
         baseKey: Uint8Array<any>;
         registrationId: number;

@@ -8,6 +8,7 @@ import { SyncState } from '../Types/State.js';
 import { chatModificationToAppPatch, decodePatches, decodeSyncdSnapshot, encodeSyncdPatch, ensureLTHashStateVersion, extractSyncdPatches, generateProfilePicture, getHistoryMsg, isAppStateSyncIrrecoverable, isMissingKeyError, MAX_SYNC_ATTEMPTS, newLTHashState, processSyncAction } from '../public-api.js';
 import { makeMutex } from '../internal/mutex.js';
 import processMessage from '../messages/process.js';
+import { createAppStateVersionSaver, emitAppStateMutationsThenSave, getHistoryStage, hasProcessedHistoryMessage, markHistoryStagePaused, recordHistoryChunk } from '../chat/sync-progress.js';
 import { buildTcTokenFromJid } from '../protocol/tc-token.js';
 import { isUsernamePin, stripUsernamePrefix, validateUsername } from '../username/index.js';
 import { executeWMexQuery as genericExecuteWMexQuery } from './mex.js';
@@ -98,6 +99,45 @@ export const makeChatsSocket = (config) => {
         recentSyncComplete: false
     };
     let historySyncPausedTimeout;
+    const restoreHistorySyncStatus = () => {
+        historySyncStatus.initialBootstrapComplete = !!getHistoryStage(authState.creds.historySyncProgress, proto.HistorySync.HistorySyncType.INITIAL_BOOTSTRAP)?.complete;
+        historySyncStatus.recentSyncComplete = !!getHistoryStage(authState.creds.historySyncProgress, proto.HistorySync.HistorySyncType.RECENT)?.complete;
+    };
+    const armHistorySyncPausedTimer = () => {
+        clearTimeout(historySyncPausedTimeout);
+        historySyncPausedTimeout = setTimeout(() => {
+            historySyncPausedTimeout = undefined;
+            if (historySyncStatus.recentSyncComplete) {
+                return;
+            }
+            const { progress, changed } = markHistoryStagePaused(authState.creds.historySyncProgress, proto.HistorySync.HistorySyncType.RECENT);
+            historySyncStatus.recentSyncComplete = true;
+            ev.emit('messaging-history.status', {
+                syncType: proto.HistorySync.HistorySyncType.RECENT,
+                status: 'paused',
+                explicit: false
+            });
+            if (changed) {
+                ev.emit('creds.update', { historySyncProgress: progress });
+            }
+        }, HISTORY_SYNC_PAUSED_TIMEOUT_MS);
+    };
+    const resumeHistorySyncPausedTimer = () => {
+        const recentStage = getHistoryStage(authState.creds.historySyncProgress, proto.HistorySync.HistorySyncType.RECENT);
+        if (recentStage && !recentStage.complete && (recentStage.progress > 0 || recentStage.chunks.length)) {
+            armHistorySyncPausedTimer();
+        }
+        else {
+            clearTimeout(historySyncPausedTimeout);
+            historySyncPausedTimeout = undefined;
+        }
+    };
+    restoreHistorySyncStatus();
+    const appStateVersionSaver = createAppStateVersionSaver({
+        isBuffering: () => ev.isBuffering(),
+        saveVersion: (name, state) => authState.keys.set({ 'app-state-sync-version': { [name]: state } }),
+        onError: (error, name) => logger.warn({ error, name }, 'failed to save app state version after emitting mutations, will retry')
+    });
 
     const blockedCollections = new Set();
     const placeholderResendCache = config.placeholderResendCache ||
@@ -748,7 +788,7 @@ export const makeChatsSocket = (config) => {
         };
 
         const initialVersionMap = {};
-        const globalMutationMap = {};
+        const { onMutation } = newAppStateChunkHandler(isInitialSync);
         await authState.keys.transaction(async () => {
             const collectionsToHandle = new Set(collections);
 
@@ -761,7 +801,7 @@ export const makeChatsSocket = (config) => {
                 const nodes = [];
                 for (const name of collectionsToHandle) {
                     const result = await authState.keys.get('app-state-sync-version', [name]);
-                    let state = result[name];
+                    let state = appStateVersionSaver.get(name) ?? result[name];
                     if (state) {
                         state = ensureLTHashStateVersion(state);
                         if (typeof initialVersionMap[name] === 'undefined') {
@@ -808,20 +848,25 @@ export const makeChatsSocket = (config) => {
                     const name = key;
                     const { patches, hasMorePatches, snapshot } = decoded[name];
                     try {
+                        let pendingState = states[name];
+                        const pendingMutationMap = {};
                         if (snapshot) {
                             const { state: newState, mutationMap } = await decodeSyncdSnapshot(name, snapshot, getCachedAppStateSyncKey, initialVersionMap[name], appStateMacVerification.snapshot, logger);
-                            states[name] = newState;
-                            Object.assign(globalMutationMap, mutationMap);
+                            pendingState = newState;
+                            Object.assign(pendingMutationMap, mutationMap);
                             logger.info(`restored state of ${name} from snapshot to v${newState.version} with mutations`);
-                            await authState.keys.set({ 'app-state-sync-version': { [name]: newState } });
                         }
 
                         if (patches.length) {
-                            const { state: newState, mutationMap } = await decodePatches(name, patches, states[name], getCachedAppStateSyncKey, downloadOptions, initialVersionMap[name], logger, appStateMacVerification.patch);
-                            await authState.keys.set({ 'app-state-sync-version': { [name]: newState } });
+                            const { state: newState, mutationMap } = await decodePatches(name, patches, pendingState, getCachedAppStateSyncKey, downloadOptions, initialVersionMap[name], logger, appStateMacVerification.patch);
+                            pendingState = newState;
+                            Object.assign(pendingMutationMap, mutationMap);
                             logger.info(`synced ${name} to v${newState.version}`);
-                            initialVersionMap[name] = newState.version;
-                            Object.assign(globalMutationMap, mutationMap);
+                        }
+                        if (snapshot || patches.length) {
+                            await emitAppStateMutationsThenSave(pendingMutationMap, onMutation, () => appStateVersionSaver.stage(name, pendingState));
+                            states[name] = pendingState;
+                            initialVersionMap[name] = Math.max(initialVersionMap[name] ?? 0, pendingState.version);
                         }
                         if (hasMorePatches) {
                             logger.info(`${name} has more patches...`);
@@ -865,10 +910,6 @@ export const makeChatsSocket = (config) => {
                 }
             }
         }, authState?.creds?.me?.id || 'resync-app-state');
-        const { onMutation } = newAppStateChunkHandler(isInitialSync);
-        for (const key in globalMutationMap) {
-            onMutation(globalMutationMap[key]);
-        }
     });
 
     const profilePictureUrl = async (jid, type = 'image', timeoutMs = 5000, shouldIncludeTcToken = true) => {
@@ -958,7 +999,13 @@ export const makeChatsSocket = (config) => {
 
     const presenceSubscribe = async (toJid) => {
 
-        const normalizedToJid = jidNormalizedUser(toJid);
+        let normalizedToJid = jidNormalizedUser(toJid);
+        if (isLidUser(normalizedToJid)) {
+            const pn = (await signalRepository.lidMapping.getPNsForLIDs([normalizedToJid]))?.[0]?.pn;
+            if (pn) {
+                normalizedToJid = jidNormalizedUser(pn);
+            }
+        }
         const isUserJid = isPnUser(normalizedToJid) || isLidUser(normalizedToJid);
         const tcTokenContent = isUserJid
             ? await buildTcTokenFromJid({ authState, jid: normalizedToJid, getLIDForPN })
@@ -966,7 +1013,7 @@ export const makeChatsSocket = (config) => {
         return sendNode({
             tag: 'presence',
             attrs: {
-                to: toJid,
+                to: normalizedToJid,
                 id: generateMessageTag(),
                 type: 'subscribe'
             },
@@ -1017,7 +1064,8 @@ export const makeChatsSocket = (config) => {
             await authState.keys.transaction(async () => {
                 logger.debug({ patch: patchCreate }, 'applying app patch');
                 await resyncAppState([name], false);
-                const { [name]: currentSyncVersion } = await authState.keys.get('app-state-sync-version', [name]);
+                const { [name]: storedSyncVersion } = await authState.keys.get('app-state-sync-version', [name]);
+                const currentSyncVersion = appStateVersionSaver.get(name) ?? storedSyncVersion;
                 initial = currentSyncVersion ? ensureLTHashStateVersion(currentSyncVersion) : newLTHashState();
                 encodeResult = await encodeSyncdPatch(patchCreate, myAppStateKeyId, initial, getAppStateSyncKey);
                 const { patch, state } = encodeResult;
@@ -1053,16 +1101,16 @@ export const makeChatsSocket = (config) => {
                     ]
                 };
                 await query(node);
-                await authState.keys.set({ 'app-state-sync-version': { [name]: state } });
+                if (config.emitOwnEvents) {
+                    const { onMutation } = newAppStateChunkHandler(false);
+                    const { mutationMap } = await decodePatches(name, [{ ...encodeResult.patch, version: { version: encodeResult.state.version } }], initial, getAppStateSyncKey, downloadOptions, undefined, logger);
+                    await emitAppStateMutationsThenSave(mutationMap, onMutation, () => appStateVersionSaver.stage(name, state));
+                }
+                else {
+                    await appStateVersionSaver.stage(name, state);
+                }
             }, authState?.creds?.me?.id || 'app-patch');
         });
-        if (config.emitOwnEvents) {
-            const { onMutation } = newAppStateChunkHandler(false);
-            const { mutationMap } = await decodePatches(name, [{ ...encodeResult.patch, version: { version: encodeResult.state.version } }], initial, getAppStateSyncKey, downloadOptions, undefined, logger);
-            for (const key in mutationMap) {
-                onMutation(mutationMap[key]);
-            }
-        }
     };
 
     const fetchProps = async ({ full = false } = {}) => {
@@ -1264,48 +1312,9 @@ export const makeChatsSocket = (config) => {
             ? shouldSyncHistoryMessage(historyMsg) &&
                 PROCESSABLE_HISTORY_TYPES.includes(historyMsg.syncType)
             : false;
-        if (historyMsg && shouldProcessHistoryMsg) {
-            const syncType = historyMsg.syncType;
-
-            if (syncType === proto.HistorySync.HistorySyncType.INITIAL_BOOTSTRAP &&
-                !historySyncStatus.initialBootstrapComplete) {
-                historySyncStatus.initialBootstrapComplete = true;
-                ev.emit('messaging-history.status', {
-                    syncType,
-                    status: 'complete',
-                    explicit: true
-                });
-            }
-
-            if (syncType === proto.HistorySync.HistorySyncType.RECENT &&
-                historyMsg.progress === 100 &&
-                !historySyncStatus.recentSyncComplete) {
-                historySyncStatus.recentSyncComplete = true;
-                clearTimeout(historySyncPausedTimeout);
-                historySyncPausedTimeout = undefined;
-                ev.emit('messaging-history.status', {
-                    syncType,
-                    status: 'complete',
-                    explicit: true
-                });
-            }
-
-            if (syncType === proto.HistorySync.HistorySyncType.RECENT && !historySyncStatus.recentSyncComplete) {
-                clearTimeout(historySyncPausedTimeout);
-                historySyncPausedTimeout = setTimeout(() => {
-                    if (!historySyncStatus.recentSyncComplete) {
-                        historySyncStatus.recentSyncComplete = true;
-                        ev.emit('messaging-history.status', {
-                            syncType: proto.HistorySync.HistorySyncType.RECENT,
-                            status: 'paused',
-                            explicit: false
-                        });
-                    }
-                    historySyncPausedTimeout = undefined;
-                }, HISTORY_SYNC_PAUSED_TIMEOUT_MS);
-            }
-        }
-
+        const historyChunkAlreadyProcessed = !!(historyMsg && shouldProcessHistoryMsg &&
+            historyMsg.syncType !== proto.HistorySync.HistorySyncType.ON_DEMAND &&
+            hasProcessedHistoryMessage(authState.creds.processedHistoryMessages, msg.key));
         if (historyMsg && syncState === SyncState.AwaitingInitialSync) {
             if (awaitingSyncTimeout) {
                 clearTimeout(awaitingSyncTimeout);
@@ -1359,6 +1368,50 @@ export const makeChatsSocket = (config) => {
             logger.info('Sync complete, transitioning to Online state and flushing buffer');
             ev.flush();
         }
+        if (results[1].status === 'fulfilled' && historyMsg && shouldProcessHistoryMsg &&
+            historyMsg.syncType !== proto.HistorySync.HistorySyncType.ON_DEMAND) {
+            const syncType = historyMsg.syncType;
+            const recorded = recordHistoryChunk(authState.creds.historySyncProgress, {
+                syncType,
+                chunkOrder: historyMsg.chunkOrder,
+                progress: historyMsg.progress,
+                alreadyProcessed: historyChunkAlreadyProcessed
+            });
+            if (recorded.isNewCycle) {
+                if (syncType === proto.HistorySync.HistorySyncType.INITIAL_BOOTSTRAP) {
+                    historySyncStatus.initialBootstrapComplete = false;
+                }
+                if (syncType === proto.HistorySync.HistorySyncType.RECENT) {
+                    historySyncStatus.recentSyncComplete = false;
+                }
+            }
+            if (syncType === proto.HistorySync.HistorySyncType.INITIAL_BOOTSTRAP &&
+                recorded.stage.complete && !historySyncStatus.initialBootstrapComplete) {
+                historySyncStatus.initialBootstrapComplete = true;
+                ev.emit('messaging-history.status', {
+                    syncType,
+                    status: 'complete',
+                    explicit: true
+                });
+            }
+            if (syncType === proto.HistorySync.HistorySyncType.RECENT && recorded.stage.complete &&
+                !recorded.stage.paused && !historySyncStatus.recentSyncComplete) {
+                historySyncStatus.recentSyncComplete = true;
+                clearTimeout(historySyncPausedTimeout);
+                historySyncPausedTimeout = undefined;
+                ev.emit('messaging-history.status', {
+                    syncType,
+                    status: 'complete',
+                    explicit: true
+                });
+            }
+            if (recorded.changed) {
+                ev.emit('creds.update', { historySyncProgress: recorded.progress });
+            }
+            if (syncType === proto.HistorySync.HistorySyncType.RECENT && !recorded.stage.complete) {
+                armHistorySyncPausedTimer();
+            }
+        }
         for (const result of results) {
             if (result.status === 'rejected')
                 throw result.reason;
@@ -1408,10 +1461,7 @@ export const makeChatsSocket = (config) => {
         if (!receivedPendingNotifications || syncState !== SyncState.Connecting) {
             return;
         }
-        historySyncStatus.initialBootstrapComplete = false;
-        historySyncStatus.recentSyncComplete = false;
-        clearTimeout(historySyncPausedTimeout);
-        historySyncPausedTimeout = undefined;
+        restoreHistorySyncStatus();
         syncState = SyncState.AwaitingInitialSync;
         logger.info('Connection is now AwaitingInitialSync, buffering events');
         ev.buffer();
@@ -1424,6 +1474,7 @@ export const makeChatsSocket = (config) => {
             setTimeout(() => ev.flush(), 0);
             return;
         }
+        resumeHistorySyncPausedTimer();
 
         if (authState.creds.accountSyncCounter > 0) {
             logger.info('Reconnection with existing sync data, skipping history sync wait. Transitioning to Online.');
@@ -1487,6 +1538,8 @@ export const makeChatsSocket = (config) => {
             clearTimeout(awaitingSyncTimeout);
             awaitingSyncTimeout = undefined;
         }
+        clearTimeout(historySyncPausedTimeout);
+        historySyncPausedTimeout = undefined;
         if (!config.placeholderResendCache && placeholderResendCache.close) {
             placeholderResendCache.close();
         }

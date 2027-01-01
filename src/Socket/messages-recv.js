@@ -1874,11 +1874,10 @@ export const makeMessagesRecvSocket = (config) => {
             callHandlerAcks.set(node, runCallStanzaHandler(node));
         }
         const isOffline = !!node.attrs.offline;
-        if (isOffline) {
+        if (isOffline || offlineNodeProcessor.pending() > 0) {
             offlineNodeProcessor.enqueue(type, node);
         }
         else {
-            offlineNodeProcessor.resume();
             await processNodeWithBuffer(node, identifier, exec);
         }
     };

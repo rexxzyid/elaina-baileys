@@ -493,6 +493,18 @@ export function makeLibSignalRepository(auth, logger, pnToLIDFunc) {
             const { [senderName]: key } = await auth.keys.get('sender-key', [senderName]);
             return !!key;
         },
+        async rotateGroupSenderKey({ group, meIds }) {
+            return parsedKeys.transaction(async () => {
+                const names = [...new Set((meIds || []).filter(Boolean).map(meId => jidToSignalSenderKeyName(group, meId).toString()))];
+                if (!names.length) {
+                    return { rotated: 0, names };
+                }
+                const existing = await auth.keys.get('sender-key', names);
+                const rotated = names.filter(name => existing[name]).length;
+                await auth.keys.set({ 'sender-key': Object.fromEntries(names.map(name => [name, null])) });
+                return { rotated, names };
+            }, group);
+        },
         async getSessionInfo(jid) {
             const addr = jidToSignalProtocolAddress(jid).toString();
             const session = (await storage.loadSession(addr));
