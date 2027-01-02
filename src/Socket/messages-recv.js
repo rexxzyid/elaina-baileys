@@ -595,7 +595,6 @@ export const makeMessagesRecvSocket = (config) => {
         if (enableAutoSessionRecreation && messageRetryManager && retryCount > 1 && isDirectSessionFailure) {
             try {
                 const sessionJid = node.attrs.participant || fromJid;
-                const sessionId = signalRepository.jidToSignalProtocolAddress(sessionJid);
                 const hasSession = await signalRepository.validateSession(sessionJid);
                 const result = messageRetryManager.shouldRecreateSession(sessionJid, hasSession.exists, errorCode);
                 shouldRecreateSession = result.recreate;
@@ -603,7 +602,7 @@ export const makeMessagesRecvSocket = (config) => {
                 if (shouldRecreateSession) {
                     logger.debug({ fromJid: sessionJid, retryCount, errorCode, reason: recreateReason }, 'recreating session for retry');
 
-                    await authState.keys.set({ session: { [sessionId]: null } });
+                    await signalRepository.deleteSession([sessionJid]);
                     forceIncludeKeys = true;
                 }
             }
@@ -1287,7 +1286,7 @@ export const makeMessagesRecvSocket = (config) => {
                 const info = await signalRepository.getSessionInfo(participant);
                 if (info && info.registrationId !== 0 && info.registrationId !== receivedRegId) {
                     logger.info({ participant, stored: info.registrationId, received: receivedRegId }, 'reg id mismatch on retry without bundle, deleting session');
-                    await authState.keys.set({ session: { [sessionId]: null } });
+                    await signalRepository.deleteSession([participant]);
                 }
             }
         }
@@ -1301,7 +1300,7 @@ export const makeMessagesRecvSocket = (config) => {
                 else if (retryCount > BASE_KEY_CHECK_RETRY) {
                     if (messageRetryManager.hasSameBaseKey(sessionId, msgId, info.baseKey)) {
                         logger.warn({ participant, retryCount }, 'base key collision on retry, forcing fresh session');
-                        await authState.keys.set({ session: { [sessionId]: null } });
+                        await signalRepository.deleteSession([participant]);
                     }
                     messageRetryManager.deleteBaseKey(sessionId, msgId);
                 }
@@ -1318,7 +1317,7 @@ export const makeMessagesRecvSocket = (config) => {
                 recreateReason = result.reason;
                 if (shouldRecreateSession) {
                     logger.debug({ participant, retryCount, reason: recreateReason }, 'recreating session for outgoing retry');
-                    await authState.keys.set({ session: { [sessionId]: null } });
+                    await signalRepository.deleteSession([participant]);
                 }
             }
             catch (error) {
